@@ -40,7 +40,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 데이터 | 제공처 | 형식 | 사용 주제 | 비고 |
 | --- | --- | --- | --- | --- |
 | [제주특별자치도\_관광객·도민 테마별 카드 소비](https://www.data.go.kr/data/15094859/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub1 | 테마별(교통·소매·쇼핑·숙박·식음료 등) 월 단위 인당·건당 이용금액, 도민/관광객 구분 |
-| [제주특별자치도\_관광지 및 상업지구 요일별 카드 데이터](https://www.data.go.kr/data/15094893/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub3, sub4 | 관광지·상업지구(구도심 포함) 단위 요일별 소비 |
 | [제주특별자치도\_단체/개별 관광객 소비 데이터](https://www.data.go.kr/data/15094888/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub1 | 업종별 월 단위 인당·건당 이용금액 |
 | [제주특별자치도\_월간 내국인관광객 카드 사용 정보](https://www.data.go.kr/data/15056636/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub1 | 관광객 소비 추세 보조 |
 | [소상공인시장진흥공단\_상가(상권)정보](https://www.data.go.kr/data/15012005/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub3 | 행정동별 업종 점포 수 |
