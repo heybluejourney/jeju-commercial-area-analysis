@@ -22,12 +22,12 @@ DDL_PATH = ROOT_DIR / 'database' / 'sub2' / '01_create_tables.sql'
 
 # 적재 순서: 외래 키가 가리키는 코드표를 먼저 넣는다.
 # dong_visit_spend.csv 는 DB 에서 뷰(sub2_dong_visit_spend)로 계산하므로 적재하지 않는다.
-# [sub1 담당] 표시 테이블은 BC카드·내비 데이터로, sub1 병합 전 탐색용으로 남겨 둔다.
+# [sub1 담당] 표시 테이블은 BC카드 데이터로, sub1 병합 전 탐색용으로 남겨 둔다.
 #   sub1과 병합할 때 sub1 쪽 적재와 비교한 뒤, 중복되면 정리하거나 sub1으로 옮긴다.
 TABLES = [
-    ('sub2_dong_code', 'dong_code.csv'),                      # [sub1 담당] 공통 코드표 후보
+    ('sub2_dong_code', 'dong_code.csv'),                      # [공통 후보] sub1·sub2 공용 코드표
     ('sub2_card_spend_monthly', 'card_spend_monthly.csv'),    # [sub1 담당]
-    ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),  # [sub1 담당]
+    ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),  # sub2 내비 도착
     ('sub2_survey_daily_goods', 'survey_daily_goods.csv'),    # sub2
     ('sub2_dining_industry', 'dining_industry.csv'),          # sub2 도민 외식
     ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),
@@ -38,7 +38,7 @@ TABLES = [
 # 적재 후 CSV 와 DB 의 합계를 비교할 컬럼
 SUM_CHECKS = {
     'sub2_card_spend_monthly': 'spend_amount',     # [sub1 담당]
-    'sub2_nav_arrival_monthly': 'arrival_count',   # [sub1 담당]
+    'sub2_nav_arrival_monthly': 'arrival_count',
     'sub2_dining_spend_monthly': 'spend_amount',
     'sub2_dining_price_monthly': 'price',
 }
