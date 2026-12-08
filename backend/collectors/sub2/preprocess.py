@@ -1,14 +1,16 @@
 """sub2 원본 데이터 정제·가공.
 
 ※ [sub1 담당] 표시 부분 안내
-    BC카드 개인/업종별 데이터와 관광객(내국인·외국인) 분석은 sub1 담당이다.
+    BC카드 개인/업종별 데이터와 그 소비 분석(도민·관광객 카드 소비)은 sub1 담당이다.
     sub1 데이터가 병합되기 전에 sub2 쪽에서 미리 탐색·가공해 본 코드라 지우지 않고 남겨 둔다.
     sub1과 병합할 때 sub1 쪽 가공 결과와 비교한 뒤, 중복되면 이 부분을 정리하거나 sub1으로 옮긴다.
-    sub2 고유 범위는 사회조사 생활필수품(가공 규칙 6)과 도민 외식(음식점 세부·외식물가, 가공 규칙 7~8)이다.
+    [sub1 결합] 표시는 sub1 데이터(BC카드 소비)와 sub2 데이터(내비 도착)를 합친 부분이다.
+    sub2 범위는 내비게이션 도착(유입, 가공 규칙 5·9), 사회조사 생활필수품(규칙 6),
+    도민 외식(음식점 세부·외식물가, 규칙 7~8)이다.
 
 입력: data/raw/sub2/
     - BC카드 개인_업종별 데이터_*.csv   [sub1 담당] 월 × 읍면동 × 도민/내국인/외국인 관광객 × 업종 카드 소비
-    - 내비게이션 도착 데이터_*.csv       [sub1 담당] 월 × 목적지, 관광객·도민 도착 수
+    - 내비게이션 도착 데이터_*.csv       월 × 목적지, 관광객·도민 도착 수
     - SKT 읍면동별 유동인구 (통합)_*.csv [sub1 담당] 읍면동 10자리 코드와 시군구 확인용
     - KOSIS-2025년사회조사/생활필수품_구매장소별_이용횟수_및_비용_{이용률,이용횟수,구매비용}__*.csv
       (제주 사회조사, 응답자 그룹 × 구매 장소)
@@ -16,26 +18,26 @@
     - 제주 지역별 외식물가_*.csv         (월 × 메뉴 8개 가격)
 
 출력: data/processed/sub2/
-    - dong_code.csv          [sub1 담당] 읍면동 코드표 (카드 7자리, 내비 8자리, SKT 10자리, 시군구, 권역)
-                             병합 시 collectors/common/ 공통 코드표 후보
+    - dong_code.csv          [공통 후보] 읍면동 코드표 (카드 7자리, 내비 8자리, SKT 10자리, 시군구, 권역)
+                             sub1·sub2가 함께 쓰므로 병합 시 collectors/common/ 공통 코드표로 옮길 후보
     - card_spend_monthly.csv [sub1 담당] 월 × 읍면동 × 방문객 유형 × 업종 카드 소비
-    - nav_arrival_monthly.csv [sub1 담당] 월 × 읍면동 × 방문객 유형 내비 도착 수
-    - dong_visit_spend.csv   [sub1 담당] 월 × 읍면동 × 방문객 유형 도착·소비 결합, 관광객 도착 1건당 소비
+    - nav_arrival_monthly.csv 월 × 읍면동 × 방문객 유형 내비 도착 수
+    - dong_visit_spend.csv   [sub1 결합] 월 × 읍면동 × 방문객 유형 도착·소비 결합, 관광객 도착 1건당 소비
     - survey_daily_goods.csv 조사연도 × 응답자 그룹 × 구매 장소 생활필수품 이용률·횟수·비용
     - dining_industry.csv    음식점 세부업종 코드표 (19개)
     - dining_spend_monthly.csv 월 × 음식점 세부업종 도민 외식 소비금액
     - dining_price_monthly.csv 월 × 메뉴 외식 가격
     - dining_menu_industry.csv 외식물가 메뉴 → 음식점 세부업종 연결표 (제안안)
 
-가공 규칙 (1~5는 [sub1 담당] 데이터, 6~8은 sub2)
-    1. 원본은 같은 키(월·구분·읍면동·업종)에 여러 행이 있으므로 합산한다.
+가공 규칙
+    1. [sub1 담당] BC카드 원본은 같은 키(월·구분·읍면동·업종)에 여러 행이 있으므로 합산한다.
        값이 모두 같은 행도 지우지 않는다. 합산해야 BC카드 업종별 합계 파일과 일치한다.
-    2. 읍면동은 카드 코드 × 10 = 내비 코드로 맞추고, SKT 코드는 읍면동명으로 맞춘다.
-    3. 내비 '관광객'은 국내 내비 기록이므로 카드의 '내국인 관광객'과 짝짓는다.
-    4. 도착 1건당 소비(spend_per_arrival)는 내국인 관광객만 계산한다.
+    2. [공통 후보] 읍면동은 카드 코드 × 10 = 내비 코드로 맞추고, SKT 코드는 읍면동명으로 맞춘다.
+    3. [sub1 결합] 내비 '관광객'은 국내 내비 기록이므로 카드의 '내국인 관광객'과 짝짓는다.
+    4. [sub1 결합] 도착 1건당 소비(spend_per_arrival)는 내국인 관광객만 계산한다.
        도민은 생활권 안에서 내비 없이 다니며 장보기·외식·쇼핑 위주로 소비하므로,
        도착 대비 소비가 부풀려진다. 도민은 업종 구성으로 분석한다.
-    5. 추자면·우도면은 차량 도착이 거의 없는 섬이라 지수가 왜곡된다.
+    5. 추자면·우도면은 배로 들어가는 섬이라 내비(차량) 도착이 거의 없어 지수가 왜곡된다.
        행은 남기고 exclude_reason에 사유를 적는다.
     6. 사회조사 세 표(이용률 %, 월평균 이용횟수 회, 월평균 구매비용 만 원)를 한 테이블로 합친다.
        구매비용은 그 장소를 이용한 사람 기준 평균이라 장소끼리 그냥 더하면 안 된다.
@@ -47,6 +49,9 @@
     8. 외식물가는 월 × 메뉴 1행이므로 그대로 쓴다. 음식점 세부업종과 비교할 수 있도록
        한국표준산업분류(KSIC) 기준으로 메뉴 → 세부업종 연결표를 만든다.
        이 연결표는 팀 확정 전 제안안이다 (CLAUDE.md 확인 필요 목록 3번).
+    9. 내비게이션 도착은 목적지 단위를 월 × 읍면동 × 도민/관광객으로 합산한다.
+       도착건수 컬럼 대신 관광객·도민 도착 수 컬럼을 쓴다(원본 약 3% 행은 둘의 합이 도착건수와 다름).
+       내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리 비교하는 상대 지표로 쓴다.
 
 실행: 저장소 루트에서 python backend/collectors/sub2/preprocess.py
 """
@@ -59,10 +64,12 @@ ROOT_DIR = Path(__file__).resolve().parents[3]
 RAW_DIR = ROOT_DIR / 'data' / 'raw' / 'sub2'
 PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub2'
 
-# [sub1 담당] BC카드·내비·SKT 데이터. sub1 병합 전 탐색용으로 남겨 둔다.
+# [sub1 담당] BC카드·SKT 데이터. sub1 병합 전 탐색용으로 남겨 둔다.
 CARD_PATTERN = 'BC카드 개인_업종별 데이터_*.csv'
-NAV_PATTERN = '내비게이션 도착 데이터_*.csv'
 SKT_PATTERN = 'SKT 읍면동별 유동인구 (통합)_*.csv'
+
+# 내비게이션 도착 (유입)
+NAV_PATTERN = '내비게이션 도착 데이터_*.csv'
 
 # 사회조사 파일 이름에는 세 파일 모두 '이용횟수'가 들어 있으므로 '_지표명__'까지 붙여 찾는다.
 SURVEY_DIR = 'KOSIS-2025년사회조사'
@@ -90,14 +97,16 @@ MENU_INDUSTRY = {
     '짜장면': ('56121', ''),
 }
 
-# [sub1 담당] 방문객 유형·업종·내비 매핑·제외 읍면동
+# 방문객 유형 (내비·카드 공통 이름)
 RESIDENT = '도민'
 DOMESTIC_TOURIST = '내국인 관광객'
 FOREIGN_TOURIST = '외국인 관광객'
+
+# [sub1 담당] BC카드 방문객 유형·업종
 VISITOR_TYPES = [RESIDENT, DOMESTIC_TOURIST, FOREIGN_TOURIST]
 INDUSTRIES = ['소매업', '음식점업', '숙박업', '예술스포츠여가업', '기타서비스업']
 
-# 내비 컬럼 → 카드 방문객 유형
+# 내비 컬럼 → 방문객 유형 (내비 '관광객'은 카드의 '내국인 관광객'과 짝지음)
 NAV_COLUMNS = {
     '도민 도착 수': RESIDENT,
     '관광객 도착 수': DOMESTIC_TOURIST,
@@ -134,9 +143,9 @@ def write_csv(name, fieldnames, rows):
 
 
 def build_dong_codes(card_rows, nav_rows, skt_rows):
-    """[sub1 담당] 카드·내비·SKT의 읍면동 코드를 하나의 코드표로 묶는다.
+    """[공통 후보] 카드·내비·SKT의 읍면동 코드를 하나의 코드표로 묶는다.
 
-    sub1도 같은 읍면동 단위를 쓰므로 병합 시 collectors/common/ 공통 코드표로 옮길 후보다.
+    sub1(카드)과 sub2(내비)가 같은 읍면동 단위를 쓰므로 병합 시 collectors/common/ 공통 코드표로 옮길 후보다.
     """
     card_dongs = {}
     for row in card_rows:
@@ -201,7 +210,7 @@ def build_card_spend(card_rows):
 
 
 def build_nav_arrival(nav_rows):
-    """[sub1 담당] 목적지 단위 내비 도착을 월 × 읍면동 × 방문객 유형으로 합산한다.
+    """목적지 단위 내비 도착을 월 × 읍면동 × 방문객 유형으로 합산한다.
 
     도착건수 컬럼 대신 관광객·도민 도착 수 컬럼을 쓴다.
     원본의 약 3% 행은 두 값을 더해도 도착건수와 맞지 않기 때문이다.
@@ -224,7 +233,7 @@ def build_nav_arrival(nav_rows):
 
 
 def build_visit_spend(card_spend, nav_arrival, dong_codes):
-    """[sub1 담당] 도착과 소비를 월 × 읍면동 × 방문객 유형으로 결합한다."""
+    """[sub1 결합] 내비 도착(sub2)과 BC카드 소비(sub1)를 월 × 읍면동 × 방문객 유형으로 결합한다."""
     spend = defaultdict(lambda: [0, 0])
     for row in card_spend:
         key = (row['year_month'], row['dong_code'], row['visitor_type'])
@@ -377,7 +386,7 @@ def check_dining_totals(dining_rows, dining_spend):
 
 
 def check_totals(card_rows, nav_rows, card_spend, nav_arrival, visit_spend):
-    """[sub1 담당] 카드·내비 데이터의 가공 전후 합계가 같은지 확인한다."""
+    """카드([sub1 담당])·내비 데이터의 가공 전후 합계가 같은지 확인한다."""
     raw_spend = sum(int(row['소비금액(원)']) for row in card_rows)
     raw_arrival = sum(int(row[column]) for row in nav_rows for column in NAV_COLUMNS)
     checks = [
@@ -405,11 +414,10 @@ def main():
           f'음식점 세부 {len(dining_rows):,}행, 외식물가 {len(price_rows):,}행')
 
     print('가공 중')
-    # [sub1 담당] BC카드·내비 가공 (sub1 병합 전 탐색용)
-    dong_codes = build_dong_codes(card_rows, nav_rows, skt_rows)
-    card_spend = build_card_spend(card_rows)
-    nav_arrival = build_nav_arrival(nav_rows)
-    visit_spend = build_visit_spend(card_spend, nav_arrival, dong_codes)
+    dong_codes = build_dong_codes(card_rows, nav_rows, skt_rows)      # [공통 후보]
+    card_spend = build_card_spend(card_rows)                           # [sub1 담당]
+    nav_arrival = build_nav_arrival(nav_rows)                          # sub2 내비 도착
+    visit_spend = build_visit_spend(card_spend, nav_arrival, dong_codes)  # [sub1 결합]
     check_totals(card_rows, nav_rows, card_spend, nav_arrival, visit_spend)
     # sub2: 사회조사 생활필수품, 도민 외식
     survey_daily_goods = build_survey_daily_goods()

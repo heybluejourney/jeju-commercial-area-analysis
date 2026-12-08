@@ -3,10 +3,12 @@
 -- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 가 이 파일을 먼저 실행한다).
 --
 -- ※ [sub1 담당] 표시 테이블·뷰 안내
---    BC카드 개인/업종별 데이터와 관광객(내국인·외국인) 분석은 sub1 담당이다.
+--    BC카드 개인/업종별 데이터와 그 소비 분석은 sub1 담당이다.
 --    sub1 데이터 병합 전에 sub2 쪽에서 미리 만들어 본 것이라 지우지 않고 남겨 둔다.
 --    sub1과 병합할 때 sub1 테이블과 비교한 뒤, 중복되면 정리하거나 sub1 DDL로 옮긴다.
---    sub2 고유 테이블: sub2_survey_daily_goods, sub2_dining_* (도민 외식)
+--    [sub1 결합]: sub1 데이터(BC카드 소비)와 sub2 데이터(내비 도착)를 합친 뷰
+--    [공통 후보]: sub1·sub2가 함께 쓰는 코드표
+--    sub2 테이블: sub2_nav_arrival_monthly (내비 도착), sub2_survey_daily_goods, sub2_dining_* (도민 외식)
 
 DROP VIEW IF EXISTS sub2_dong_visit_spend;
 DROP TABLE IF EXISTS sub2_dining_price_monthly;
@@ -19,8 +21,8 @@ DROP TABLE IF EXISTS sub2_card_spend_monthly;
 DROP TABLE IF EXISTS sub2_dong_code;
 
 
--- [sub1 담당] 읍면동 코드표 -------------------------------------------------
--- sub1도 같은 읍면동 단위를 쓰므로 병합 시 database/init/ 공통 코드 테이블로 옮길 후보
+-- [공통 후보] 읍면동 코드표 -------------------------------------------------
+-- sub1(카드)과 sub2(내비)가 같은 읍면동 단위를 쓰므로 병합 시 database/init/ 공통 코드 테이블로 옮길 후보
 CREATE TABLE sub2_dong_code (
     dong_code       VARCHAR(7)  PRIMARY KEY,
     dong_name       VARCHAR(20) NOT NULL UNIQUE,
@@ -60,7 +62,7 @@ COMMENT ON COLUMN sub2_card_spend_monthly.spend_amount IS '소비금액 (원)';
 COMMENT ON COLUMN sub2_card_spend_monthly.use_count IS '이용건수';
 
 
--- [sub1 담당] 내비게이션 도착 -----------------------------------------------
+-- [sub2] 내비게이션 도착 (유입) ---------------------------------------------
 CREATE TABLE sub2_nav_arrival_monthly (
     year_month      CHAR(6)     NOT NULL CHECK (year_month ~ '^[0-9]{6}$'),
     dong_code       VARCHAR(7)  NOT NULL REFERENCES sub2_dong_code (dong_code),
@@ -73,7 +75,7 @@ COMMENT ON TABLE sub2_nav_arrival_monthly IS '내비게이션 도착: 월 × 읍
 COMMENT ON COLUMN sub2_nav_arrival_monthly.arrival_count IS '도착 수 (내비 이용자 표본이므로 실제 방문자 수가 아님)';
 
 
--- [sub1 담당] 도착·소비 결합 뷰 ---------------------------------------------
+-- [sub1 결합] 도착·소비 결합 뷰: 내비 도착(sub2) + BC카드 소비(sub1) ---------
 -- 도착 1건당 소비는 내국인 관광객만 계산한다.
 -- 도민은 생활권 안에서 내비 없이 다녀 도착이 적게 잡히므로 지수가 부풀려진다.
 CREATE VIEW sub2_dong_visit_spend AS
