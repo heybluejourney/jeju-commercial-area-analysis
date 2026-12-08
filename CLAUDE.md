@@ -57,7 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 6. 차트 데이터와 인사이트를 함께 프론트엔드에 돌려줍니다.
 
 - 브라우저는 AI 서버를 직접 호출하지 않습니다. 반드시 팀 백엔드를 거칩니다.
-- ⚠️ 인사이트를 매번 생성할지, DB(`insights` 테이블)에 저장해 재사용할지 결정이 필요합니다.
+- **인사이트는 요청마다 매번 생성합니다.** 생성한 결과를 DB에 저장하거나 재사용하지 않으므로 `insights` 테이블은 만들지 않습니다. 같은 조건이어도 호출할 때마다 문구가 달라질 수 있고, 응답이 느릴 수 있으며, AI 서버 장애 시 인사이트 영역이 502 에러가 됩니다. 프론트엔드는 로딩 표시와 실패 시 안내 문구를 반드시 처리하고, 차트 데이터는 인사이트 실패와 상관없이 표시되도록 합니다.
 
 ## 프로젝트 폴더 구조
 
@@ -153,7 +153,7 @@ AI_TIMEOUT_SECONDS=30
 DATABASE_URL=postgresql://<user>:<password>@localhost:5432/<db_name>
 
 # 공공데이터 API 키
-DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키 (sub1, sub3, sub4)
+DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키, Encoding 키 (sub1, sub3, sub4)
 KOSIS_API_KEY=                # KOSIS OpenAPI 인증키 (sub5 후보)
 JEJU_DATAHUB_API_KEY=         # ⚠️ 제주데이터허브 API 제공·인증 방식 확인 필요 (sub2, sub4)
 
@@ -161,8 +161,8 @@ JEJU_DATAHUB_API_KEY=         # ⚠️ 제주데이터허브 API 제공·인증 
 CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 정해지면 수정
 ```
 
-- 공공데이터포털 인증키는 Encoding 키와 Decoding 키 두 가지입니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 Encoding 키가 이중 인코딩되어 인증 오류가 납니다. 어떤 키를 쓰는지 팀에서 통일하세요.
-- ⚠️ DB를 각자 로컬에 둘지 공용 서버 하나를 쓸지 결정이 필요합니다.
+- 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
+- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 `.env`로만 관리합니다. 스키마(`database/`)와 적재 스크립트(`load.py`)는 누구나 로컬 DB를 처음부터 다시 만들 수 있도록 재실행 가능하게 작성하고, 서버 이전 시 같은 SQL과 적재 스크립트를 다시 실행합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
@@ -235,8 +235,6 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 5 | 시간대·연령대 소비 데이터 제공 여부 | sub4 | 0단계 |
 | 6 | 제주데이터허브 제공 형식, 인증 방식 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
-| 8 | DB 운영 방식 (각자 로컬 / 공용 서버) | 전체 | 1단계 전 |
-| 9 | 인사이트 저장 여부 (매번 생성 / DB 저장) | 전체 | 3단계 전 |
 | 10 | 차트 라이브러리, Tailwind 사용 방식 (CDN / 빌드), 프론트 실행 방식 | 프론트 | 1단계 전 |
 | 11 | Python 버전, DB 접근 방식 (ORM 사용 여부) | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
