@@ -43,6 +43,7 @@
 - 제주데이터허브 - 읍면동·연령대별 카드 소비 (확인 중)
 - [제주관광빅데이터플랫폼](https://data.ijto.or.kr/bigdata/index.do) - 제주 소비 음식점 세부, 제주 지역별 외식물가
 - [제주관광빅데이터플랫폼](https://data.ijto.or.kr/prog/dataPick/bigdata/sub02/view.do?regSn=27#BC카드) 개인/업종별 데이터
+
 데이터별 상세 정보는 [CLAUDE.md](CLAUDE.md#데이터-출처)를 참고하세요.
 
 ## 폴더 구조
