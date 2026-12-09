@@ -24,14 +24,12 @@ PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub5'
 TABLES = [
     ('sub5_price_index_yearly', 'price_index_yearly.csv'),
     ('sub5_consumer_survey_monthly', 'consumer_survey_monthly.csv'),
-    ('sub5_card_amount_monthly', 'card_amount_monthly.csv'),
 ]
 
 # 적재 후 CSV 와 DB 의 합계를 비교할 컬럼
 SUM_CHECKS = {
     'sub5_price_index_yearly': 'consumer_price',
     'sub5_consumer_survey_monthly': 'value',
-    'sub5_card_amount_monthly': 'amount_million',
 }
 
 
