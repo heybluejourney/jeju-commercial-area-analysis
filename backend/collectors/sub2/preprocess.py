@@ -5,17 +5,15 @@
     sub1 데이터가 병합되기 전에 sub2 쪽에서 미리 탐색·가공해 본 코드라 지우지 않고 남겨 둔다.
     sub1과 병합할 때 sub1 쪽 가공 결과와 비교한 뒤, 중복되면 이 부분을 정리하거나 sub1으로 옮긴다.
     [sub1 결합] 표시는 sub1 데이터(BC카드 소비)와 sub2 데이터(내비 도착)를 합친 부분이다.
-    sub2 범위는 내비게이션 도착(유입, 가공 규칙 5·9), 사회조사 생활필수품(규칙 6),
-    도민 외식(음식점 세부·외식물가, 규칙 7~8)이다.
+    sub2 범위는 내비게이션 도착(유입, 가공 규칙 5·8), 도민 외식(음식점 세부·외식물가, 규칙 6~7)이다.
 
 입력: data/raw/sub2/
     - BC카드 개인_업종별 데이터_*.csv   [sub1 담당] 월 × 읍면동 × 도민/내국인/외국인 관광객 × 업종 카드 소비
     - 내비게이션 도착 데이터_*.csv       월 × 목적지, 관광객·도민 도착 수
     - SKT 읍면동별 유동인구 (통합)_*.csv [sub1 담당] 읍면동 10자리 코드와 시군구 확인용
-    - KOSIS-2025년사회조사/생활필수품_구매장소별_이용횟수_및_비용_{이용률,이용횟수,구매비용}__*.csv
-      (제주 사회조사, 응답자 그룹 × 구매 장소)
     - 제주 소비 음식점 세부_*.csv       (월 × 음식점 세부업종 도민 소비금액, 지역 구분 없음)
-    - 제주 지역별 외식물가_*.csv         (월 × 메뉴 8개 가격)
+    - mois_dining_price/*.json          행안부 외식비(개인서비스) 원본, collect_dining_price.py 로 수집
+                                        (월 × 시도 16개 × 메뉴 9개 가격, 원본은 2011-09~)
 
 출력: data/processed/sub2/
     - dong_code.csv          [공통 후보] 읍면동 코드표 (카드 7자리, 내비 8자리, SKT 10자리, 시군구, 권역)
@@ -23,10 +21,9 @@
     - card_spend_monthly.csv [sub1 담당] 월 × 읍면동 × 방문객 유형 × 업종 카드 소비
     - nav_arrival_monthly.csv 월 × 읍면동 × 방문객 유형 내비 도착 수
     - dong_visit_spend.csv   [sub1 결합] 월 × 읍면동 × 방문객 유형 도착·소비 결합, 관광객 도착 1건당 소비
-    - survey_daily_goods.csv 조사연도 × 응답자 그룹 × 구매 장소 생활필수품 이용률·횟수·비용
     - dining_industry.csv    음식점 세부업종 코드표 (19개)
     - dining_spend_monthly.csv 월 × 음식점 세부업종 도민 외식 소비금액
-    - dining_price_monthly.csv 월 × 메뉴 외식 가격
+    - dining_price_monthly.csv 월 × 시도 × 메뉴 외식 가격
     - dining_menu_industry.csv 외식물가 메뉴 → 음식점 세부업종 연결표 (제안안)
 
 가공 규칙
@@ -39,17 +36,18 @@
        도착 대비 소비가 부풀려진다. 도민은 업종 구성으로 분석한다.
     5. 추자면·우도면은 배로 들어가는 섬이라 내비(차량) 도착이 거의 없어 지수가 왜곡된다.
        행은 남기고 exclude_reason에 사유를 적는다.
-    6. 사회조사 세 표(이용률 %, 월평균 이용횟수 회, 월평균 구매비용 만 원)를 한 테이블로 합친다.
-       구매비용은 그 장소를 이용한 사람 기준 평균이라 장소끼리 그냥 더하면 안 된다.
-       응답자 전체 기준 지출은 expected_cost = 이용률/100 × 구매비용(만 원)으로 따로 계산한다.
-       이 값은 보고서 값이 아닌 추정치다. 원본의 '-'(해당 응답 없음)는 빈 값으로 둔다.
-    7. 음식점 세부는 도민·개인 데이터만 있고 지역 컬럼이 없다. 같은 월·업종에 행이 여러 개(최대 191개)
+    6. 음식점 세부는 도민·개인 데이터만 있고 지역 컬럼이 없다. 같은 월·업종에 행이 여러 개(최대 191개)
        있으므로 월 × 세부업종으로 합산한다. 다른 구분 값(관광객, 법인 등)이 들어오면 멈춘다.
        업종코드는 원본 그대로 문자열로 둔다(제과점업은 원본이 4자리 '5615').
-    8. 외식물가는 월 × 메뉴 1행이므로 그대로 쓴다. 음식점 세부업종과 비교할 수 있도록
+    7. 외식물가는 행안부 원본(월 × 시도 × 메뉴)을 그대로 쓴다. 제주와 다른 시도를 비교할 수 있도록
+       시도 16개를 모두 남긴다(세종은 충남에 포함). 같은 월·시도·메뉴를 여러 번 받았으면 나중 값을 쓴다.
+       기간은 DINING_PRICE_START(2026-01)부터 쓴다. 올해 가격 비교만 하기로 정했다.
+       (과거 값에는 이상치가 있다: 2011-09 제주 삼계탕 4,000원, 2020-01 제주 짜장면·칼국수가 다른 메뉴 값과 같음)
+       원본은 2011-09부터 그대로 보관하므로 시작 시점을 바꿀 때 다시 받을 필요가 없다.
+       음식점 세부업종과 비교할 수 있도록
        한국표준산업분류(KSIC) 기준으로 메뉴 → 세부업종 연결표를 만든다.
        이 연결표는 팀 확정 전 제안안이다 (CLAUDE.md 확인 필요 목록 3번).
-    9. 내비게이션 도착은 목적지 단위를 월 × 읍면동 × 도민/관광객으로 합산한다.
+    8. 내비게이션 도착은 목적지 단위를 월 × 읍면동 × 도민/관광객으로 합산한다.
        도착건수 컬럼 대신 관광객·도민 도착 수 컬럼을 쓴다(원본 약 3% 행은 둘의 합이 도착건수와 다름).
        내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리 비교하는 상대 지표로 쓴다.
 
@@ -57,8 +55,12 @@
 """
 
 import csv
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from collect_dining_price import ITEMS as DINING_PRICE_MENUS, read_raw_prices  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 RAW_DIR = ROOT_DIR / 'data' / 'raw' / 'sub2'
@@ -71,28 +73,22 @@ SKT_PATTERN = 'SKT 읍면동별 유동인구 (통합)_*.csv'
 # 내비게이션 도착 (유입)
 NAV_PATTERN = '내비게이션 도착 데이터_*.csv'
 
-# 사회조사 파일 이름에는 세 파일 모두 '이용횟수'가 들어 있으므로 '_지표명__'까지 붙여 찾는다.
-SURVEY_DIR = 'KOSIS-2025년사회조사'
-SURVEY_PATTERNS = {
-    'usage_rate': '생활필수품_*_이용률__*.csv',
-    'visit_count': '생활필수품_*_이용횟수__*.csv',
-    'purchase_cost': '생활필수품_*_구매비용__*.csv',
-}
-
 # 도민 외식
 DINING_SPEND_PATTERN = '제주 소비 음식점 세부_*.csv'
-DINING_PRICE_PATTERN = '제주 지역별 외식물가_*.csv'
+DINING_PRICE_START = '202601'
 DINING_USER_TYPE = '개인'
 DINING_VISITOR_TYPE = '도민'
 
 # 외식물가 메뉴 → 음식점 세부업종 코드 (KSIC 기준 제안안, 팀 확정 전)
+# 메뉴 이름은 행안부 원본 그대로 쓴다 (collect_dining_price.ITEMS).
 MENU_INDUSTRY = {
-    '김밥': ('56191', '김밥 전문점은 간이 음식점업으로 분류'),
+    '김밥': ('56191', '김밥 전문점은 간이 음식점업으로 분류. 2016-12까지는 1인분, 2017-01부터 1줄'),
     '비빔밥': ('56111', ''),
-    '김치찌개': ('56111', ''),
+    '김치찌개 백반': ('56111', ''),
     '냉면': ('56112', ''),
     '칼국수': ('56112', ''),
-    '삼겹살': ('56113', ''),
+    '삼겹살 환산 전': ('56113', '판매 단위 그대로(100~250g)의 가격'),
+    '삼겹살 환산 후': ('56113', '200g으로 환산한 가격. 메뉴끼리 비교할 때는 이 값을 쓴다'),
     '삼계탕': ('56113', '삼계탕 전문점은 육류요리 전문점으로 분류'),
     '짜장면': ('56121', ''),
 }
@@ -267,61 +263,6 @@ def build_visit_spend(card_spend, nav_arrival, dong_codes):
     return rows
 
 
-def read_survey_table(path):
-    """KOSIS 표를 {(그룹 구분, 그룹명, 장소): 값}으로 읽는다.
-
-    1행은 조사연도, 2행은 구매 장소, 3행부터 '구분(1), 구분(2), 장소별 값'이다.
-    """
-    with open(path, encoding='utf-8-sig', newline='') as f:
-        rows = list(csv.reader(f))
-    years = set(rows[0][2:])
-    if len(years) != 1:
-        raise ValueError(f'{path.name}: 조사연도가 하나가 아닙니다 {years}')
-    places = rows[1][2:]
-
-    values = {}
-    for row in rows[2:]:
-        if not row:
-            continue
-        group_type, group_name = row[0], row[1]
-        for place, value in zip(places, row[2:]):
-            values[(group_type, group_name, place)] = None if value.strip() == '-' else float(value)
-    return years.pop(), places, values
-
-
-def build_survey_daily_goods():
-    """사회조사 생활필수품 이용률·이용횟수·구매비용 세 표를 한 테이블로 합친다."""
-    tables = {}
-    for metric, pattern in SURVEY_PATTERNS.items():
-        tables[metric] = read_survey_table(find_raw_file(pattern, SURVEY_DIR))
-
-    survey_year, places, _ = tables['usage_rate']
-    keys = list(tables['usage_rate'][2])
-    for metric, (year, metric_places, values) in tables.items():
-        if year != survey_year or metric_places != places or set(values) != set(keys):
-            raise ValueError(f'사회조사 {metric} 표의 연도·장소·그룹이 이용률 표와 다릅니다.')
-
-    rows = []
-    for key in keys:
-        group_type, group_name, place = key
-        usage_rate = tables['usage_rate'][2][key]
-        purchase_cost = tables['purchase_cost'][2][key]
-        expected_cost = ''
-        if usage_rate is not None and purchase_cost is not None:
-            expected_cost = round(usage_rate / 100 * purchase_cost, 2)
-        rows.append({
-            'survey_year': survey_year,
-            'group_type': group_type,
-            'group_name': group_name,
-            'place_name': place,
-            'usage_rate': '' if usage_rate is None else usage_rate,
-            'visit_count': '' if tables['visit_count'][2][key] is None else tables['visit_count'][2][key],
-            'purchase_cost': '' if purchase_cost is None else purchase_cost,
-            'expected_cost': expected_cost,
-        })
-    return rows
-
-
 def build_dining_spend(dining_rows):
     """음식점 세부 데이터를 업종 코드표와 월 × 세부업종 도민 외식 소비로 정리한다."""
     industry_names = {}
@@ -349,32 +290,33 @@ def build_dining_spend(dining_rows):
     return industries, monthly
 
 
-def build_dining_price(price_rows, industries):
-    """외식물가를 월 × 메뉴 가격과 메뉴 → 세부업종 연결표로 정리한다."""
-    prices = {}
-    for row in price_rows:
-        key = (row['기준월(YYYYMM)'], row['메뉴'].strip())
-        if key in prices:
-            raise ValueError(f'외식물가에 같은 월·메뉴가 두 번 있습니다: {key}')
-        prices[key] = {
-            'year_month': key[0],
-            'region_name': row['지역'].strip(),
-            'menu_name': key[1],
-            'price': int(row['가격']),
-        }
+def build_dining_price(raw_prices, industries):
+    """행안부 외식물가를 월 × 시도 × 메뉴 가격과 메뉴 → 세부업종 연결표로 정리한다."""
+    prices = sorted((r for r in raw_prices.values() if r['year_month'] >= DINING_PRICE_START),
+                    key=lambda r: (r['year_month'], r['region_code'], r['menu_code']))
+    region_names = {}
+    for row in prices:
+        if region_names.setdefault(row['region_code'], row['region_name']) != row['region_name']:
+            raise ValueError(f"시도코드 {row['region_code']}의 이름이 둘 이상입니다.")
+    if '제주' not in region_names.values():
+        raise ValueError('외식물가 원본에 제주가 없습니다.')
 
-    menus = {menu for _, menu in prices}
+    menus = {row['menu_name'] for row in prices}
     if menus != set(MENU_INDUSTRY):
         raise ValueError(f'연결표와 외식물가 메뉴가 다릅니다. 연결표에 없음: {menus - set(MENU_INDUSTRY)}, '
                          f'원본에 없음: {set(MENU_INDUSTRY) - menus}')
     industry_codes = {row['industry_code'] for row in industries}
     menu_industry = []
-    for menu, (code, note) in sorted(MENU_INDUSTRY.items()):
+    menu_codes = {name: code for code, name in DINING_PRICE_MENUS.items()}
+    for menu, (code, note) in sorted(MENU_INDUSTRY.items(), key=lambda m: menu_codes[m[0]]):
         if code not in industry_codes:
             raise ValueError(f'메뉴 {menu}의 업종코드 {code}가 음식점 세부 데이터에 없습니다.')
-        menu_industry.append({'menu_name': menu, 'industry_code': code, 'mapping_note': note})
+        menu_industry.append({'menu_name': menu, 'menu_code': menu_codes[menu],
+                              'industry_code': code, 'mapping_note': note})
 
-    return [prices[key] for key in sorted(prices)], menu_industry
+    price_rows = [{k: row[k] for k in ('year_month', 'region_code', 'region_name', 'menu_name', 'price')}
+                  for row in prices]
+    return price_rows, menu_industry
 
 
 def check_dining_totals(dining_rows, dining_spend):
@@ -409,9 +351,9 @@ def main():
     nav_rows = read_csv(nav_path)
     skt_rows = read_csv(skt_path)
     dining_rows = read_csv(find_raw_file(DINING_SPEND_PATTERN))
-    price_rows = read_csv(find_raw_file(DINING_PRICE_PATTERN))
+    raw_prices = read_raw_prices()
     print(f'  카드 {len(card_rows):,}행, 내비 {len(nav_rows):,}행, SKT {len(skt_rows):,}행, '
-          f'음식점 세부 {len(dining_rows):,}행, 외식물가 {len(price_rows):,}행')
+          f'음식점 세부 {len(dining_rows):,}행, 외식물가 {len(raw_prices):,}개 값')
 
     print('가공 중')
     dong_codes = build_dong_codes(card_rows, nav_rows, skt_rows)      # [공통 후보]
@@ -419,10 +361,9 @@ def main():
     nav_arrival = build_nav_arrival(nav_rows)                          # sub2 내비 도착
     visit_spend = build_visit_spend(card_spend, nav_arrival, dong_codes)  # [sub1 결합]
     check_totals(card_rows, nav_rows, card_spend, nav_arrival, visit_spend)
-    # sub2: 사회조사 생활필수품, 도민 외식
-    survey_daily_goods = build_survey_daily_goods()
+    # sub2: 도민 외식
     dining_industries, dining_spend = build_dining_spend(dining_rows)
-    dining_price, menu_industry = build_dining_price(price_rows, dining_industries)
+    dining_price, menu_industry = build_dining_price(raw_prices, dining_industries)
     check_dining_totals(dining_rows, dining_spend)
 
     print('저장 중')
@@ -430,7 +371,6 @@ def main():
     write_csv('card_spend_monthly.csv', list(card_spend[0]), card_spend)
     write_csv('nav_arrival_monthly.csv', list(nav_arrival[0]), nav_arrival)
     write_csv('dong_visit_spend.csv', list(visit_spend[0]), visit_spend)
-    write_csv('survey_daily_goods.csv', list(survey_daily_goods[0]), survey_daily_goods)
     write_csv('dining_industry.csv', list(dining_industries[0]), dining_industries)
     write_csv('dining_spend_monthly.csv', list(dining_spend[0]), dining_spend)
     write_csv('dining_price_monthly.csv', list(dining_price[0]), dining_price)

@@ -28,7 +28,6 @@ TABLES = [
     ('sub2_dong_code', 'dong_code.csv'),                      # [공통 후보] sub1·sub2 공용 코드표
     ('sub2_card_spend_monthly', 'card_spend_monthly.csv'),    # [sub1 담당]
     ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),  # sub2 내비 도착
-    ('sub2_survey_daily_goods', 'survey_daily_goods.csv'),    # sub2
     ('sub2_dining_industry', 'dining_industry.csv'),          # sub2 도민 외식
     ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),
     ('sub2_dining_spend_monthly', 'dining_spend_monthly.csv'),
