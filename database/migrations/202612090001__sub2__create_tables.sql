@@ -1,6 +1,6 @@
--- sub2 테이블 정의
--- 다시 실행하면 sub2 테이블과 뷰를 지우고 새로 만든다. 다른 주제 테이블은 건드리지 않는다.
--- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 가 이 파일을 먼저 실행한다).
+-- sub2 테이블 정의 (마이그레이션)
+-- python database/migrate.py up 으로 적용한다. 적용된 파일은 수정하지 말고 새 마이그레이션 파일을 추가한다.
+-- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 는 테이블을 만들지 않고 비운 뒤 채운다).
 --
 -- ※ [sub1 담당] 표시 테이블·뷰 안내
 --    BC카드 개인/업종별 데이터와 그 소비 분석은 sub1 담당이다.
@@ -8,18 +8,7 @@
 --    sub1과 병합할 때 sub1 테이블과 비교한 뒤, 중복되면 정리하거나 sub1 DDL로 옮긴다.
 --    [sub1 결합]: sub1 데이터(BC카드 소비)와 sub2 데이터(내비 도착)를 합친 뷰
 --    [공통 후보]: sub1·sub2가 함께 쓰는 코드표
---    sub2 테이블: sub2_nav_arrival_monthly (내비 도착), sub2_dining_* (도민 외식)
-
-DROP VIEW IF EXISTS sub2_dong_visit_spend;
-DROP TABLE IF EXISTS sub2_dining_price_monthly;
-DROP TABLE IF EXISTS sub2_dining_spend_monthly;
-DROP TABLE IF EXISTS sub2_dining_menu_industry;
-DROP TABLE IF EXISTS sub2_dining_industry;
-DROP TABLE IF EXISTS sub2_survey_daily_goods;  -- 사회조사 생활필수품은 쓰지 않기로 함. 예전 DB에 남은 테이블 정리용
-DROP TABLE IF EXISTS sub2_nav_arrival_monthly;
-DROP TABLE IF EXISTS sub2_card_spend_monthly;
-DROP TABLE IF EXISTS sub2_dong_code;
-
+--    sub2 테이블: sub2_nav_arrival_monthly (내비 도착), sub2_survey_daily_goods, sub2_dining_* (도민 외식)
 
 -- [공통 후보] 읍면동 코드표 -------------------------------------------------
 -- sub1(카드)과 sub2(내비)가 같은 읍면동 단위를 쓰므로 병합 시 database/init/ 공통 코드 테이블로 옮길 후보
@@ -109,6 +98,29 @@ LEFT JOIN sub2_nav_arrival_monthly n
 COMMENT ON VIEW sub2_dong_visit_spend IS '월 × 읍면동 × 방문객 유형 도착·소비 결합. spend_per_arrival 은 내국인 관광객만 값이 있음';
 
 
+-- [sub2] 사회조사 생활필수품 ------------------------------------------------
+CREATE TABLE sub2_survey_daily_goods (
+    survey_year     SMALLINT     NOT NULL,
+    group_type      VARCHAR(20)  NOT NULL,
+    group_name      VARCHAR(30)  NOT NULL,
+    place_name      VARCHAR(30)  NOT NULL,
+    usage_rate      NUMERIC(5,1),
+    visit_count     NUMERIC(6,2),
+    purchase_cost   NUMERIC(8,2),
+    expected_cost   NUMERIC(8,2),
+    PRIMARY KEY (survey_year, group_type, group_name, place_name)
+);
+
+COMMENT ON TABLE sub2_survey_daily_goods IS '제주 사회조사 생활필수품 구매장소별 이용률·이용횟수·구매비용';
+COMMENT ON COLUMN sub2_survey_daily_goods.group_type IS '응답자 그룹 구분 (전체, 권역별, 소득별, 연령별 등)';
+COMMENT ON COLUMN sub2_survey_daily_goods.group_name IS '응답자 그룹명 (예: 제주시 동지역, 40~49세)';
+COMMENT ON COLUMN sub2_survey_daily_goods.place_name IS '구매 장소 (중소형 슈퍼마켓 및 편의점, 대형마트, 전통시장, TV홈쇼핑, 인터넷쇼핑몰, 기타)';
+COMMENT ON COLUMN sub2_survey_daily_goods.usage_rate IS '이용률 (%)';
+COMMENT ON COLUMN sub2_survey_daily_goods.visit_count IS '월평균 이용횟수 (회)';
+COMMENT ON COLUMN sub2_survey_daily_goods.purchase_cost IS '이용자 기준 월평균 구매비용 (만 원). 장소끼리 더하면 안 됨';
+COMMENT ON COLUMN sub2_survey_daily_goods.expected_cost IS '응답자 전체 기준 추정 지출 = 이용률/100 × 구매비용 (만 원). 보고서 값이 아닌 추정치';
+
+
 -- [sub2] 도민 외식: 음식점 세부업종 코드표 ----------------------------------
 CREATE TABLE sub2_dining_industry (
     industry_code   VARCHAR(5)  PRIMARY KEY,
@@ -136,31 +148,23 @@ COMMENT ON COLUMN sub2_dining_spend_monthly.spend_amount IS '소비금액 (원)'
 -- [sub2] 도민 외식: 외식물가 메뉴 → 세부업종 연결표 -------------------------
 CREATE TABLE sub2_dining_menu_industry (
     menu_name       VARCHAR(20) PRIMARY KEY,
-    menu_code       CHAR(2)     NOT NULL UNIQUE,
     industry_code   VARCHAR(5)  NOT NULL REFERENCES sub2_dining_industry (industry_code),
     mapping_note    TEXT
 );
 
 COMMENT ON TABLE sub2_dining_menu_industry IS '외식물가 메뉴 → 음식점 세부업종 연결표. 한국표준산업분류 기준 제안안 (팀 확정 전)';
-COMMENT ON COLUMN sub2_dining_menu_industry.menu_name IS '메뉴명 (행안부 외식비 품목명 그대로)';
-COMMENT ON COLUMN sub2_dining_menu_industry.menu_code IS '행안부 하모니시스템 품목 코드 (BA~BI)';
 COMMENT ON COLUMN sub2_dining_menu_industry.mapping_note IS '연결 근거 (판단이 갈릴 수 있는 메뉴만 기록)';
 
 
 -- [sub2] 도민 외식: 월별 외식물가 ------------------------------------------
 CREATE TABLE sub2_dining_price_monthly (
     year_month      CHAR(6)     NOT NULL CHECK (year_month ~ '^[0-9]{6}$'),
-    region_code     CHAR(7)     NOT NULL,
-    region_name     VARCHAR(20) NOT NULL,
+    region_name     VARCHAR(10) NOT NULL,
     menu_name       VARCHAR(20) NOT NULL REFERENCES sub2_dining_menu_industry (menu_name),
     price           INTEGER     NOT NULL CHECK (price > 0),
-    PRIMARY KEY (year_month, region_code, menu_name)
+    PRIMARY KEY (year_month, region_name, menu_name)
 );
 
-CREATE INDEX ON sub2_dining_price_monthly (region_name, menu_name, year_month);
-
-COMMENT ON TABLE sub2_dining_price_monthly IS '외식물가: 월 × 시도 × 메뉴 가격 (행정안전부 지방물가정보 개인서비스 외식비, 원출처 국가데이터처, 2026-01~)';
-COMMENT ON COLUMN sub2_dining_price_monthly.year_month IS '기준연월 (YYYYMM)';
-COMMENT ON COLUMN sub2_dining_price_monthly.region_code IS '시도 코드 (행안부 하모니시스템, 제주 6490000)';
-COMMENT ON COLUMN sub2_dining_price_monthly.region_name IS '시도명 (16개, 세종은 충남에 포함). 조사 대상처가 시도마다 달라 시도 간 비교는 참고용';
+COMMENT ON TABLE sub2_dining_price_monthly IS '외식물가: 월 × 메뉴 가격';
+COMMENT ON COLUMN sub2_dining_price_monthly.region_name IS '지역 (현재 제주만 있음)';
 COMMENT ON COLUMN sub2_dining_price_monthly.price IS '가격 (원)';

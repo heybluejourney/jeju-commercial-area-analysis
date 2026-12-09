@@ -1,0 +1,95 @@
+/* 커스텀 스타일. 레이아웃·간격은 Tailwind 유틸리티 클래스를 우선 쓰고, 여기에는 테마 변수와 공통 컴포넌트만 둔다. */
+
+:root {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-border: #e3e6eb;
+  --color-text: #1f2933;
+  --color-text-muted: #616e7c;
+  --color-primary: #0f766e;   /* 제주 바다색 */
+  --color-primary-soft: #ccfbf1;
+  --color-accent: #f97316;    /* 감귤색 */
+  --color-danger: #dc2626;
+  --color-success: #16a34a;
+  --radius: 0.75rem;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+}
+
+/* 헤더 */
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__link {
+  color: var(--color-text-muted);
+  border-radius: 0.5rem;
+}
+
+.site-header__link:hover,
+.site-header__link--active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* 서버 상태 표시 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.status-badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+
+.status-badge__dot--ok { background: var(--color-success); }
+.status-badge__dot--error { background: var(--color-danger); }
+
+/* 주제 카드 */
+.topic-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.topic-card:hover,
+.topic-card:focus-visible {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.topic-card__label {
+  color: var(--color-primary);
+}
+
+/* 인사이트 카드 (utils.js renderInsight) */
+.insight-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.insight-card__status { color: var(--color-text-muted); }
+.insight-card__status--error { color: var(--color-danger); }
+.insight-card__notice { font-size: 0.75rem; color: var(--color-accent); margin-bottom: 0.5rem; }
+.insight-card__summary { line-height: 1.7; }
+.insight-card__group { margin-top: 1rem; }
+.insight-card__subtitle { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem; }
+.insight-card__group--risks .insight-card__subtitle { color: var(--color-danger); }
+.insight-card__group--actions .insight-card__subtitle { color: var(--color-primary); }
+.insight-card__list { list-style: disc; padding-left: 1.25rem; line-height: 1.7; }

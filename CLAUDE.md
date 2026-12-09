@@ -12,8 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 제주 카드 소비 데이터를 중심으로 공공데이터를 수집·가공합니다. 이를 바탕으로 주제 5개에 대한 인사이트를 LLM API로 자동 생성하고, 대시보드에 보여주는 풀스택 서비스입니다.
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
-  - 프론트엔드: HTML, CSS, JavaScript, TailwindCSS (반응형 웹)
-  - 백엔드: FastAPI
+  - 프론트엔드: HTML, CSS, JavaScript (PC 화면 기준, 반응형 미적용). TailwindCSS는 쓰지 않고 순수 CSS로 작성합니다. 차트는 Chart.js(CDN)를 쓰고, 필요하면 sub4에서만 ECharts를 추가합니다.
+  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 `database/migrate.py`)
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
 
@@ -26,7 +26,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `sub1` | 지역별(읍/면/동 기준) 도민·내국인 관광객·외국인 관광객 소비 동향 | 지역별(읍/면/동 기준), 방문객 유형별, 월별, 업종(테마)별 이용금액 추이 |
 | `sub2` | 제주음식점 외식물가를 반영한 도민외식 업종분석, 유입대비 소비 지역패턴 | 읍면동별 유입(내비게이션 도착) 규모와 월별 추이, 도민 외식 세부업종(19개)별 소비 구성과 월별 추이, 외식물가(9개 메뉴, 제주·다른 시도) 변동과 비교, 도민 생활필수품 구매장소별 이용률·횟수·비용(권역·연령·소득별) | 내비게이션 도착, 제주 소비 음식점 세부, KOSIS 2025 제주 사회조사 |  |
 | `sub3` | 점포·경쟁 강도 | 지역·업종별 점포 수, 경쟁 강도| 상가(상권)정보 | |
-| `sub4` | 시간대·요일·연령대별 소비 패턴 | 시간대·요일·연령대별 이용금액 분포 | 제주데이터허브 카드 소비 | ⚠️ 시간대·연령대 데이터 제공 여부 확인 필요 |
+| `sub4` | 시간대·연령대별 소비 패턴 | 월별 시간대(오전·점심·오후·저녁·밤)·연령대별 이용금액 분포, 공휴일 수와 비교 | 제주데이터허브 「시간대별 카드 이용금액 현황」(CSV), 한국천문연구원 특일 정보 API | ✅ 확인 완료 (2017.01~2026.09 월별, 요일 데이터 없음 → 제외) |
 | `sub5` | 제주지역 물가지수 동향 | 매출증감과 물가 간의 관계 | 제주특별자치도_물가지수 동향, 소비자동향조사(한국은행, 지역별)(월) |  |
 
 ## 데이터 출처
@@ -37,7 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | [제주특별자치도\_단체/개별 관광객 소비 데이터](https://www.data.go.kr/data/15094888/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub1 | 업종별 월 단위 인당·건당 이용금액 |
 | [제주특별자치도\_월간 내국인관광객 카드 사용 정보](https://www.data.go.kr/data/15056636/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub1 | 관광객 소비 추세 보조 |
 | [소상공인시장진흥공단\_상가(상권)정보](https://www.data.go.kr/data/15012005/openapi.do) | 공공데이터포털 | 오픈API, JSON | sub3 | 행정동별 업종 점포 수. **확인 완료(2026-12-08)**: 엔드포인트 `storeListInDong`(`divId=ctprvnCd`, `key=50`), 제주 59,100건(제주시 42,347 / 서귀포시 16,753), 읍면동 43개, 업종 대분류 10·중분류 74·소분류 245개. 기준월은 항상 최신(현재 `202609`) 단일 스냅샷이며 `stdrYm` 등으로 과거 시점을 지정할 수 없어 **월별 추이는 불가**(필요하면 매월 수집해 직접 누적). 보건의료는 381건뿐이라 해석에 주의. 수집: `backend/collectors/sub3/collect.py` |
-| 제주데이터허브 카드 소비 데이터 | 제주데이터허브 | 외부반출불가 | sub2, sub4 |  |
+| 제주데이터허브 카드 소비 데이터 | 제주데이터허브 | CSV 다운로드 (sub4: 「시간대별 카드 이용금액 현황」) | sub2, sub4 | 읍면동·연령대·성별 단위. **sub4 ✅ 확인 완료**: 「시간대별 카드 이용금액 현황」 2017.01~2026.09 월별, 시간대(오전·점심·오후·저녁·밤)·연령대별 이용금액. 요일 데이터 없음 → 제외. 유동인구 데이터 여부는 sub2에서 확인 |
 | 내비게이션 도착 데이터 | [제주관광빅데이터플랫폼](https://data.ijto.or.kr/bigdata/index.do) | CSV 다운로드 | sub2 | 2026-01~10, 월 × 목적지(약 4.9만 곳) × 카테고리(540종). 읍면동(43) 코드, 도착건수, 관광객·도민 도착 수 |
 | 제주 소비 음식점 세부 | [제주관광빅데이터플랫폼](https://data.ijto.or.kr/bigdata/index.do) | CSV 다운로드 | sub2 | 2026-01~10, 월 × 세부업종(19개) 소비금액. 도민·개인만, **지역 구분 없음** |
 | [행정안전부 지방물가정보: 개인서비스(외식비)](https://www.mois.go.kr/frt/sub/a02/lpid020101/screen.do) | 행정안전부(하모니시스템), 원출처 국가데이터처 | 웹 조회 JSON(`hamoni.mois.go.kr/portal/lcpr/getIndvSrcvEatoutCstList.do`, POST) | sub2 (sub5와 겹침) |
@@ -71,15 +71,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AICommericalAreaAnalysis/
 ├── CLAUDE.md
 ├── README.md                      # 프로젝트 소개, 실행 방법 (산출물 2)
+├── .env.example                   # 환경변수 템플릿 (실제 .env는 이 위치에 하나만 두며 커밋 금지)
 ├── .gitignore                     # .env, data/raw 등 제외
+├── requirements.txt               # Python 3.13.x 패키지 목록 (프로젝트 루트에 생성)
 │
 ├── backend/                       # FastAPI 백엔드
-│   ├── .env.example               # 환경변수 템플릿 (.env는 커밋 금지)
-│   ├── requirements.txt
 │   ├── app/
-│   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, CORS
+│   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, frontend/ 정적 서빙
 │   │   ├── core/                  # 공통 설정
-│   │   │   ├── config.py          # .env 로드
+│   │   │   ├── config.py          # 루트 .env 로드
 │   │   │   └── database.py        # PostgreSQL 연결, 세션
 │   │   ├── common/                # 공통 AI 연동 (팀 공통 규칙 구현)
 │   │   │   ├── ai_client.py       # AI 서버 호출, X-Team-Token, 401/연결 실패를 502로 변환
@@ -104,15 +104,15 @@ AICommericalAreaAnalysis/
 │   └── tests/
 │       └── sub1/ ... sub5/
 │
-├── database/                      # PostgreSQL 스키마
-│   ├── init/                      # 공통 초기화 SQL, 공통 코드 테이블
-│   └── sub1/ ... sub5/            # 주제별 DDL, 샘플 데이터
+├── database/                      # PostgreSQL 스키마 (마이그레이션)
+│   ├── migrate.py                 # 마이그레이션 실행기 (up / status / new / mark)
+│   └── migrations/                # {YYYYMMDDHHMM}__{common|subN}__{설명}.sql. 적용된 파일은 수정 금지
 │
 ├── data/                          # 수집 원본과 가공 결과 (git 제외)
 │   ├── raw/common/, sub1/ ... sub5/
 │   └── processed/common/, sub1/ ... sub5/
 │
-├── frontend/                      # 정적 대시보드 (HTML + TailwindCSS + JS)
+├── frontend/                      # 정적 대시보드 (HTML + CSS + JS, Chart.js). FastAPI가 정적 파일로 서빙
 │   ├── index.html                 # 메인 대시보드 (주제 요약 카드, 각 주제로 이동)
 │   ├── pages/
 │   │   └── sub1.html ... sub5.html  # 주제별 상세 대시보드
@@ -143,9 +143,9 @@ AICommericalAreaAnalysis/
 
 **폴더 이름을 바꿀 때**는 위 경로의 `sub1`을 모두 바꾸고, `main.py`의 라우터 등록과 프론트엔드 링크도 함께 고칩니다. 주제 이름은 라우터 등록부처럼 한 곳에서만 참조하세요.
 
-## 환경변수 (`backend/.env`)
+## 환경변수 (프로젝트 루트 `.env`)
 
-`.env`는 커밋하지 않습니다. 같은 키에 빈 값을 넣은 `.env.example`만 커밋합니다.
+환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, `database/migrate.py`가 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
 
 ```
 # LLM AI 서버
@@ -154,7 +154,7 @@ AI_TEAM_TOKEN=                # 팀 토큰 (team1~team6 중 지급받은 값)
 AI_TIMEOUT_SECONDS=30
 
 # 데이터베이스
-DATABASE_URL=postgresql://<user>:<password>@localhost:5432/<db_name>
+DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<db_name>   # SQLAlchemy 2.1 + psycopg 3 형식
 
 # 공공데이터 API 키
 DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키, Encoding 키 (sub1, sub3, sub4)
@@ -162,11 +162,11 @@ KOSIS_API_KEY=                # KOSIS OpenAPI 인증키 (sub2 참고용. 지금�
 JEJU_DATAHUB_API_KEY=         # ⚠️ 제주데이터허브 API 제공·인증 방식 확인 필요 (sub2, sub4)
 
 # 웹
-CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 정해지면 수정
+CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처로 서빙하므로 CORS 설정이 필요 없음 (별도 서버로 띄울 때만 사용)
 ```
 
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
-- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 `.env`로만 관리합니다. 스키마(`database/`)와 적재 스크립트(`load.py`)는 누구나 로컬 DB를 처음부터 다시 만들 수 있도록 재실행 가능하게 작성하고, 서버 이전 시 같은 SQL과 적재 스크립트를 다시 실행합니다.
+- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 루트 `.env`로만 관리합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 자기 주제 테이블을 비운 뒤 다시 채우며, 누구나 로컬 DB를 처음부터 다시 만들 수 있어야 합니다. 서버 이전 시 `DATABASE_URL`만 바꿔 `migrate.py up`과 적재 스크립트를 다시 실행합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
@@ -175,7 +175,7 @@ CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 �
 | 서버 | `http://172.18.31.50:8001` (내부망 `172.18.31.0/24`에서만 접근 가능) |
 | `GET /health` | 인증 없음 → `{"status": "ok"}` |
 | `POST /ai/generate` | 헤더 `X-Team-Token`, Body `{"prompt": "..."}` → `{"result": "..."}` |
-| 토큰 | 백엔드 `.env`의 `AI_TEAM_TOKEN`에만 보관하고 프론트 코드에 절대 넣지 않음 |
+| 토큰 | 루트 `.env`의 `AI_TEAM_TOKEN`에만 보관하고 프론트 코드에 절대 넣지 않음 |
 | 현재 상태 | 목업 응답: `[MOCK]` + 프롬프트 앞 50자. 개발 중에는 JSON 파싱 실패 경로(`parsed: false`)로 동작함 |
 
 **프롬프트 작성 규칙**
@@ -212,12 +212,11 @@ CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 �
 - BEM 방법론을 따른 클래스 네이밍
 - 접근성을 위한 ARIA 레이블 포함
 
-### CSS/TailwindCSS
-- 모바일 우선 반응형 디자인
-- TailwindCSS 유틸리티 클래스 우선 사용
-- 커스텀 스타일은 `frontend/css/style.css`에 작성
+### CSS
+- 반응형 웹은 적용하지 않음. 데스크톱 화면(너비 1280px 이상)을 기준으로 작성
+- TailwindCSS는 사용하지 않고 순수 CSS로 작성 (BEM 클래스 기준)
+- 공통 스타일은 `frontend/css/style.css`에 작성
 - CSS 변수를 활용한 테마 관리
-- 반응형 브레이크포인트: 모바일 < 768px, 태블릿 768px~1024px, 데스크톱 > 1024px
 
 ### JavaScript
 - ES6+ 문법 사용
@@ -227,7 +226,15 @@ CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 �
 
 ## 명령어
 
-TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, 데이터 수집·적재, 테스트 명령을 여기에 추가합니다.
+백엔드 실행과 테스트 명령은 공통 기반이 만들어지면 추가합니다(TBD). DB 스키마와 적재는 저장소 루트에서 아래 순서로 실행합니다. 자세한 절차는 `docs/02_구축운영가이드/`를 참고하세요.
+
+```bash
+python database/migrate.py up                  # 스키마 적용 (git pull 후에도 항상 먼저 실행)
+python database/migrate.py status              # 적용 현황
+python database/migrate.py new sub3 설명       # 새 마이그레이션 파일 (설명은 영문 소문자·밑줄)
+python backend/collectors/sub2/preprocess.py   # 가공: data/raw → data/processed
+python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 다시 채움 + 행 수·합계 검증
+```
 
 ## 확인 필요 목록
 
@@ -236,11 +243,11 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 1 | sub5 주제 결정 | sub5 | 0단계 |
 | 2 | 외국인 관광객 구분 데이터가 있는지 | sub1 | 0단계 |
 | 3 | 외식물가 메뉴 ↔ 음식점 세부업종 연결표 확정 (제안안 적용 중, 특히 삼계탕·김밥), 외식물가 사용 범위(sub5와 조율) | sub2 | 3단계 전 |
-| 5 | 시간대·연령대 소비 데이터 제공 여부 | sub4 | 0단계 |
-| 6 | 제주데이터허브 제공 형식, 인증 방식 | sub2, sub4 | 0단계 |
+| 5 | ✅ 시간대·연령대 소비 데이터 제공 여부: 제주데이터허브 CSV로 확인 (요일은 없음) | sub4 | 0단계 |
+| 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
-| 10 | 차트 라이브러리, Tailwind 사용 방식 (CDN / 빌드), 프론트 실행 방식 | 프론트 | 1단계 전 |
-| 11 | Python 버전, DB 접근 방식 (ORM 사용 여부) | 백엔드 | 1단계 전 |
+| 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, 필요하면 sub4만 ECharts 추가. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 현재 `core/database.py`는 psycopg 직접 사용 중 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 
@@ -252,7 +259,7 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | **1. 공통 기반** | 1~2일차 | Git 저장소, `.gitignore`, 폴더 골격 생성<br>`requirements.txt`, `.env.example`, `core/config.py`, `core/database.py`<br>`common/ai_client.py`, `common/prompt.py` (목업 서버로 확인)<br>공통 코드 테이블 DDL과 적재 (지역·업종·기간)<br>`main.py` 라우터 등록 구조, `frontend` 공통 레이아웃과 `api.js`<br>README 실행 방법 초안, 이 문서의 "명령어" 섹션 작성 | 1~2명 먼저 진행 후 공유 | 모두 같은 방법으로 서버 실행 성공, `/health` 확인 |
 | **2. 수집·가공·적재** | 2~5일차 | 주제별: 원본 탐색 → 가공 규칙 정의 → DDL → `collect` → `preprocess` → `load`<br>공통 데이터는 `collectors/common/`에서 한 번만 수집<br>sub3 업종 매핑표 작성 | 주제별 병렬 | 주제별 테이블에 데이터 적재 완료 |
 | **3. API·인사이트** | 5~8일차 | 조회 API, `calc_summary()` 집계<br>주제별 프롬프트 템플릿, 인사이트 API<br>Swagger 설명 한국어 작성 | 주제별 병렬 | Swagger에서 조회와 인사이트 API 호출 성공 |
-| **4. 대시보드** | 7~10일차 | 필터(주제·기간·지역), 차트, 인사이트 카드(`summary`/`risks`/`actions`)<br>반응형 확인 | 주제별 병렬 | 주제별 상세 페이지 동작 |
+| **4. 대시보드** | 7~10일차 | 필터(주제·기간·지역), 차트, 인사이트 카드(`summary`/`risks`/`actions`) | 주제별 병렬 | 주제별 상세 페이지 동작 |
 | **5. 통합·점검** | 10~12일차 | 메인 대시보드(`index.html`) 통합<br>공통 에러 처리(401/404/502) 점검<br>실제 LLM 응답 형식 검증 (목업 해제 시)<br>데이터 갱신 절차 점검 | 전원 | 처음부터 끝까지 시연 가능 |
 | **6. 산출물** | 12~14일차 | 설계서, 구축·운영 가이드, 트러블슈팅 보고서 정리<br>화면 캡처, 발표 자료 | 전원 | 산출물 6종 제출 |
 
