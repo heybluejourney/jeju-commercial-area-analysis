@@ -106,16 +106,17 @@ AICommericalAreaAnalysis/
 │   │   ├── common/                # 공통 AI 연동 (팀 공통 규칙 구현)
 │   │   │   ├── ai_client.py       # AI 서버 호출, X-Team-Token, 401/연결 실패를 502로 변환
 │   │   │   ├── prompt.py          # build_prompt(), parse_ai_result()
-│   │   │   └── codes.py           # 공통 코드(지역·업종·기간) 조회
+│   │   │   ├── insight.py         # create_insight(): 프롬프트 생성 → AI 호출 → 파싱을 한 번에
+│   │   │   └── codes.py           # 공통 코드(지역·업종·기간) 조회 (⚠️ 공통 코드 테이블 확정 후 작성)
 │   │   ├── routers/               # API 계층: 요청과 응답만 처리
 │   │   │   └── sub1.py ... sub5.py
 │   │   ├── services/              # 비즈니스 계층: 집계(calc_summary), 인사이트 생성
 │   │   │   └── sub1.py ... sub5.py
 │   │   ├── repositories/          # DB 접근 계층: 조회 쿼리
 │   │   │   └── sub1.py ... sub5.py
-│   │   ├── models/                # DB 테이블 매핑
-│   │   │   └── sub1.py ... sub5.py
+│   │   ├── models/                # (ORM 미사용으로 현재 비어 있음)
 │   │   └── schemas/               # Pydantic 요청·응답 모델 (응답은 camelCase alias, Swagger 설명은 한국어)
+│   │       ├── common.py          # CamelModel(상속용), InsightResult, HealthResult
 │   │       └── sub1.py ... sub5.py
 │   ├── collectors/                # 수집·가공·적재 스크립트 (API 서버와 따로 실행)
 │   │   ├── common/                # 여러 주제가 함께 쓰는 데이터, 공통 코드 적재
@@ -124,6 +125,8 @@ AICommericalAreaAnalysis/
 │   │       ├── preprocess.py      # 정제·가공 → data/processed/subN
 │   │       └── load.py            # DB 적재
 │   └── tests/
+│       ├── conftest.py            # backend 폴더를 import 경로에 추가
+│       ├── common/                # 공통 기반 테스트 (prompt, health)
 │       └── sub1/ ... sub5/
 │
 ├── database/                      # PostgreSQL 스키마
@@ -141,10 +144,12 @@ AICommericalAreaAnalysis/
 │   ├── css/
 │   │   └── style.css              # 커스텀 스타일, CSS 변수 (테마)
 │   └── js/
+│       ├── main.js                # 메인 대시보드 (주제 카드)
 │       ├── common/
 │       │   ├── api.js             # 백엔드 API 호출 공통 모듈 (AI 서버 직접 호출 금지)
-│       │   └── utils.js           # 디바운스·쓰로틀, 포맷 유틸
-│       └── sub1/ ... sub5/        # 주제별 차트, 화면 로직
+│       │   ├── layout.js          # 공통 헤더·주제 메뉴(TOPICS)·서버 상태 표시
+│       │   └── utils.js           # 디바운스·쓰로틀, 포맷 유틸, renderInsight()
+│       └── sub1/ ... sub5/        # 주제별 차트, 화면 로직 (진입점 main.js)
 │
 └── docs/                          # 산출물과 문서
     ├── 프로젝트기획.md
@@ -249,7 +254,25 @@ CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 �
 
 ## 명령어
 
-TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, 데이터 수집·적재, 테스트 명령을 여기에 추가합니다.
+모든 백엔드 명령은 `backend` 폴더에서 가상환경(`.venv`)을 켠 상태로 실행합니다.
+
+```bash
+python -m venv .venv && .venv\Scripts\activate   # 최초 1회
+pip install -r requirements.txt                   # 의존성 설치
+uvicorn app.main:app --reload                     # 서버 실행 → http://localhost:8000/docs
+pytest tests                                      # 전체 테스트
+pytest tests/common/test_prompt.py                # 파일 하나만
+```
+
+- 상태 확인: `GET /api/health` → `{"status","database","aiServer"}`. DB·AI 서버가 실패해도 200으로 응답하고 상태값만 바뀝니다.
+- 프론트엔드: VS Code Live Server로 `frontend/index.html` 실행(포트 5500). ES 모듈이라 `file://`로는 동작하지 않습니다. 백엔드 주소는 `api.js`의 `API_BASE`(기본 `http://localhost:8000`).
+
+**공통 기반 사용법 (주제 담당자용)**
+- 라우터: `app/routers/subN.py`의 `router`(prefix `/api/subN`)에 엔드포인트를 추가합니다. `main.py`는 이미 5개 라우터를 등록해 두었으므로 고칠 필요가 없습니다.
+- DB: `conn=Depends(get_conn)`(`app/core/database.py`)으로 커넥션을 받아 repository에 넘깁니다. 조회 결과는 dict로 옵니다. 요청이 정상 종료되면 commit, 예외면 rollback됩니다. `DATABASE_URL`이 없거나 DB에 연결할 수 없으면 503입니다.
+- 인사이트: `await create_insight(role, topic, summary, conditions)`(`app/common/insight.py`)가 `{summary, risks, actions, parsed}`를 돌려줍니다. 응답 모델은 `InsightResult`를 씁니다.
+- 응답 스키마는 `app/schemas/common.py`의 `CamelModel`을 상속해 snake_case로 쓰면 응답에서 camelCase로 바뀝니다.
+- 화면: `initLayout('subN')`으로 헤더를 그리고, 인사이트 영역은 `renderInsight()`로 loading/done/error 상태를 표시합니다.
 
 ## 확인 필요 목록
 
@@ -261,8 +284,8 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 5 | ✅ 시간대·연령대 소비 데이터 제공 여부: 제주데이터허브 CSV로 확인 (요일은 없음) | sub4 | 0단계 |
 | 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
-| 10 | 차트 라이브러리, Tailwind 사용 방식 (CDN / 빌드), 프론트 실행 방식 | 프론트 | 1단계 전 |
-| 11 | Python 버전, DB 접근 방식 (ORM 사용 여부) | 백엔드 | 1단계 전 |
+| 10 | 차트 라이브러리 미정. (잠정 적용: Tailwind v4 브라우저 CDN, Live Server 5500 포트로 실행) | 프론트 | 4단계 전 |
+| 11 | Python 버전 팀 통일 (3.15.2에서 동작 확인). (잠정 적용: ORM 없이 psycopg 3 + 커넥션 풀, SQL 직접 작성. 기존 `sub2/load.py`와 같은 방식) | 백엔드 | 2단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 
