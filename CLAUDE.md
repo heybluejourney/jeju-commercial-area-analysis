@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
   - 프론트엔드: HTML, CSS, JavaScript, TailwindCSS (반응형 웹)
-  - 백엔드: FastAPI
+  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy)
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
 
@@ -94,10 +94,10 @@ AICommericalAreaAnalysis/
 ├── CLAUDE.md
 ├── README.md                      # 프로젝트 소개, 실행 방법 (산출물 2)
 ├── .gitignore                     # .env, data/raw 등 제외
+├── requirements.txt               # Python 3.13.x 패키지 목록 (프로젝트 루트에 생성)
 │
 ├── backend/                       # FastAPI 백엔드
 │   ├── .env.example               # 환경변수 템플릿 (.env는 커밋 금지)
-│   ├── requirements.txt
 │   ├── app/
 │   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, CORS
 │   │   ├── core/                  # 공통 설정
@@ -176,7 +176,7 @@ AI_TEAM_TOKEN=                # 팀 토큰 (team1~team6 중 지급받은 값)
 AI_TIMEOUT_SECONDS=30
 
 # 데이터베이스
-DATABASE_URL=postgresql://<user>:<password>@localhost:5432/<db_name>
+DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<db_name>   # SQLAlchemy + psycopg 3 형식
 
 # 공공데이터 API 키
 DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키, Encoding 키 (sub1, sub3, sub4)
@@ -262,7 +262,7 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
 | 10 | 차트 라이브러리, Tailwind 사용 방식 (CDN / 빌드), 프론트 실행 방식 | 프론트 | 1단계 전 |
-| 11 | Python 버전, DB 접근 방식 (ORM 사용 여부) | 백엔드 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, ORM은 SQLAlchemy로 확정. 남은 확인: SQLAlchemy 버전(2.x 권장)과 마이그레이션 도구(Alembic) 사용 여부 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 

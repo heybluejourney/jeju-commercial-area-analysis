@@ -1,0 +1,13 @@
+# Python 3.13.x
+# 백엔드
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+pydantic-settings
+httpx
+
+# 수집·가공·적재 (collectors)
+pandas
+requests
+python-dotenv

@@ -53,7 +53,8 @@ def load_database_url():
                 url = line.split('=', 1)[1].split('#', 1)[0].strip()
     if not url:
         raise SystemExit('DATABASE_URL 이 환경변수나 backend/.env 에 없습니다.')
-    return url
+    # SQLAlchemy 용 'postgresql+psycopg://' 형식이면 psycopg.connect 가 읽도록 드라이버 표기를 뺀다.
+    return url.replace('postgresql+psycopg://', 'postgresql://', 1)
 
 
 def read_csv_info(path, sum_column=None):
