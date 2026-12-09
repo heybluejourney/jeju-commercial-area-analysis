@@ -19,7 +19,7 @@ def read_csv(path):
 # ---------- 1. 카드 이용금액 ----------
 card = read_csv(RAW_DIR / '시간대별카드이용금액현황.csv')
 card = card.rename(columns={
-    'base_year_month': 'ym',
+    'base_year_month': 'year_month',
     'use_amount_by_million': 'amount_million',
 })
 
@@ -28,20 +28,26 @@ assert set(card['time_type']) <= set(TIME_ORDER), '모르는 시간대가 있어
 unknown = set(card['user_type']) - set(USER_TYPES)
 assert not unknown, f'모르는 이용자 구분: {unknown}'
 
-card = card[['ym', 'time_type', 'user_type', 'age_range', 'amount_million']]
-card.to_csv(OUT_DIR / 'card_time.csv', index=False, encoding='utf-8-sig')
-print('카드:', len(card), '줄 저장 /', card['ym'].min(), '~', card['ym'].max())
+card = card[['year_month', 'time_type', 'user_type', 'age_range', 'amount_million']]
+card.to_csv(OUT_DIR / 'card_time.csv', index=False, encoding='utf-8')
+print('카드:', len(card), '줄 저장 /', card['year_month'].min(), '~', card['year_month'].max())
 
 # ---------- 2. 공휴일 ----------
 hol = read_csv(RAW_DIR / 'holidays_raw.csv')
 hol = hol[hol['isHoliday'] == 'Y']
 hol = hol.drop_duplicates(subset='locdate')           # 같은 날짜 중복 제거
-hol['ym'] = hol['locdate'].astype(str).str[:6].astype(int)
-monthly = hol.groupby('ym').size().rename('holiday_count')
+hol['year_month'] = hol['locdate'].astype(str).str[:6].astype(int)
+hol['date'] = pd.to_datetime(hol['locdate'].astype(str), format='%Y%m%d')
+hol['is_weekday'] = hol['date'].dt.day_of_week < 5     # 월(0)~금(4)
+monthly = hol.groupby('year_month').agg(
+    holiday_count=('locdate', 'size'),
+    weekday_holiday_count=('is_weekday', 'sum'),       # 평일에 쉬는 공휴일 수
+)
 
 # 공휴일 없는 달도 0으로 채우기
 all_months = pd.period_range('2017-01', '2026-12', freq='M').strftime('%Y%m').astype(int)
-monthly = monthly.reindex(all_months, fill_value=0).rename_axis('ym').reset_index()
-monthly.to_csv(OUT_DIR / 'holidays_monthly.csv', index=False, encoding='utf-8-sig')
+monthly = monthly.reindex(all_months, fill_value=0).rename_axis('year_month').reset_index()
+monthly.to_csv(OUT_DIR / 'holidays_monthly.csv', index=False, encoding='utf-8')
+oct_2017 = monthly.loc[monthly['year_month'] == 201710].iloc[0]
 print('공휴일:', len(monthly), '달 저장 / 2017년 10월 =',
-      monthly.loc[monthly['ym'] == 201710, 'holiday_count'].item(), '일')
+      oct_2017['holiday_count'], '일 (평일', oct_2017['weekday_holiday_count'], '일)')
