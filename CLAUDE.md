@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 제주 카드 소비 데이터를 중심으로 공공데이터를 수집·가공합니다. 이를 바탕으로 주제 5개에 대한 인사이트를 LLM API로 자동 생성하고, 대시보드에 보여주는 풀스택 서비스입니다.
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
-  - 프론트엔드: HTML, CSS, JavaScript, TailwindCSS (반응형 웹)
+  - 프론트엔드: HTML, CSS, JavaScript (PC 화면 기준, 반응형 미적용). TailwindCSS는 쓰지 않고 순수 CSS로 작성합니다. 차트는 Chart.js(CDN)를 쓰고, 필요하면 sub4에서만 ECharts를 추가합니다.
   - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy)
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
@@ -99,7 +99,7 @@ AICommericalAreaAnalysis/
 ├── backend/                       # FastAPI 백엔드
 │   ├── .env.example               # 환경변수 템플릿 (.env는 커밋 금지)
 │   ├── app/
-│   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, CORS
+│   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, frontend/ 정적 서빙
 │   │   ├── core/                  # 공통 설정
 │   │   │   ├── config.py          # .env 로드
 │   │   │   └── database.py        # PostgreSQL 연결, 세션
@@ -134,7 +134,7 @@ AICommericalAreaAnalysis/
 │   ├── raw/common/, sub1/ ... sub5/
 │   └── processed/common/, sub1/ ... sub5/
 │
-├── frontend/                      # 정적 대시보드 (HTML + TailwindCSS + JS)
+├── frontend/                      # 정적 대시보드 (HTML + CSS + JS, Chart.js). FastAPI가 정적 파일로 서빙
 │   ├── index.html                 # 메인 대시보드 (주제 요약 카드, 각 주제로 이동)
 │   ├── pages/
 │   │   └── sub1.html ... sub5.html  # 주제별 상세 대시보드
@@ -184,7 +184,7 @@ KOSIS_API_KEY=                # KOSIS OpenAPI 인증키 (sub2 참고용. 지금�
 JEJU_DATAHUB_API_KEY=         # ⚠️ 제주데이터허브 API 제공·인증 방식 확인 필요 (sub2, sub4)
 
 # 웹
-CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 정해지면 수정
+CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처로 서빙하므로 CORS 설정이 필요 없음 (별도 서버로 띄울 때만 사용)
 ```
 
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
@@ -234,12 +234,11 @@ CORS_ORIGINS=http://localhost:5500   # ⚠️ 프론트엔드 실행 방식이 �
 - BEM 방법론을 따른 클래스 네이밍
 - 접근성을 위한 ARIA 레이블 포함
 
-### CSS/TailwindCSS
-- 모바일 우선 반응형 디자인
-- TailwindCSS 유틸리티 클래스 우선 사용
-- 커스텀 스타일은 `frontend/css/style.css`에 작성
+### CSS
+- 반응형 웹은 적용하지 않음. 데스크톱 화면(너비 1280px 이상)을 기준으로 작성
+- TailwindCSS는 사용하지 않고 순수 CSS로 작성 (BEM 클래스 기준)
+- 공통 스타일은 `frontend/css/style.css`에 작성
 - CSS 변수를 활용한 테마 관리
-- 반응형 브레이크포인트: 모바일 < 768px, 태블릿 768px~1024px, 데스크톱 > 1024px
 
 ### JavaScript
 - ES6+ 문법 사용
@@ -261,7 +260,7 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 5 | ✅ 시간대·연령대 소비 데이터 제공 여부: 제주데이터허브 CSV로 확인 (요일은 없음) | sub4 | 0단계 |
 | 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
-| 10 | 차트 라이브러리, Tailwind 사용 방식 (CDN / 빌드), 프론트 실행 방식 | 프론트 | 1단계 전 |
+| 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, 필요하면 sub4만 ECharts 추가. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
 | 11 | ✅ Python 3.13.x, ORM은 SQLAlchemy로 확정. 남은 확인: SQLAlchemy 버전(2.x 권장)과 마이그레이션 도구(Alembic) 사용 여부 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
@@ -274,7 +273,7 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | **1. 공통 기반** | 1~2일차 | Git 저장소, `.gitignore`, 폴더 골격 생성<br>`requirements.txt`, `.env.example`, `core/config.py`, `core/database.py`<br>`common/ai_client.py`, `common/prompt.py` (목업 서버로 확인)<br>공통 코드 테이블 DDL과 적재 (지역·업종·기간)<br>`main.py` 라우터 등록 구조, `frontend` 공통 레이아웃과 `api.js`<br>README 실행 방법 초안, 이 문서의 "명령어" 섹션 작성 | 1~2명 먼저 진행 후 공유 | 모두 같은 방법으로 서버 실행 성공, `/health` 확인 |
 | **2. 수집·가공·적재** | 2~5일차 | 주제별: 원본 탐색 → 가공 규칙 정의 → DDL → `collect` → `preprocess` → `load`<br>공통 데이터는 `collectors/common/`에서 한 번만 수집<br>sub3 업종 매핑표 작성 | 주제별 병렬 | 주제별 테이블에 데이터 적재 완료 |
 | **3. API·인사이트** | 5~8일차 | 조회 API, `calc_summary()` 집계<br>주제별 프롬프트 템플릿, 인사이트 API<br>Swagger 설명 한국어 작성 | 주제별 병렬 | Swagger에서 조회와 인사이트 API 호출 성공 |
-| **4. 대시보드** | 7~10일차 | 필터(주제·기간·지역), 차트, 인사이트 카드(`summary`/`risks`/`actions`)<br>반응형 확인 | 주제별 병렬 | 주제별 상세 페이지 동작 |
+| **4. 대시보드** | 7~10일차 | 필터(주제·기간·지역), 차트, 인사이트 카드(`summary`/`risks`/`actions`) | 주제별 병렬 | 주제별 상세 페이지 동작 |
 | **5. 통합·점검** | 10~12일차 | 메인 대시보드(`index.html`) 통합<br>공통 에러 처리(401/404/502) 점검<br>실제 LLM 응답 형식 검증 (목업 해제 시)<br>데이터 갱신 절차 점검 | 전원 | 처음부터 끝까지 시연 가능 |
 | **6. 산출물** | 12~14일차 | 설계서, 구축·운영 가이드, 트러블슈팅 보고서 정리<br>화면 캡처, 발표 자료 | 전원 | 산출물 6종 제출 |
 

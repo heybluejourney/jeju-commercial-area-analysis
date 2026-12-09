@@ -19,7 +19,7 @@
 
 | 구분 | 기술 |
 | --- | --- |
-| 프론트엔드 | HTML, CSS, JavaScript, TailwindCSS (반응형 웹) |
+| 프론트엔드 | HTML, CSS, JavaScript, Chart.js (PC 화면 기준, 반응형 미적용) |
 | 백엔드 | FastAPI (Python) |
 | 데이터베이스 | PostgreSQL |
 | AI | 팀 제공 LLM API 서버 (내부망) |
@@ -53,7 +53,7 @@ AICommericalAreaAnalysis/
 ├── backend/      # FastAPI 백엔드 (app: API 서버, collectors: 데이터 수집·가공·적재)
 ├── database/     # PostgreSQL 스키마 (DDL)
 ├── data/         # 수집 원본·가공 데이터 (git 제외)
-├── frontend/     # 대시보드 (HTML + TailwindCSS + JS)
+├── frontend/     # 대시보드 (HTML + CSS + JS, Chart.js)
 └── docs/         # 설계서, 운영 가이드, 트러블슈팅 보고서, 발표 자료
 ```
 

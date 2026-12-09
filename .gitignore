@@ -20,7 +20,7 @@ env/
 htmlcov/
 *.egg-info/
 
-# Node (Tailwind 빌드 시)
+# Node (필요 시)
 node_modules/
 
 # 로그
