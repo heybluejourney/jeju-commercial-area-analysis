@@ -11,6 +11,7 @@
 
 가공 규칙
 1. 연월은 'YYYYMM' 6자리 문자열, 연도는 'YYYY' 4자리 문자열로 둔다.
+   분석 기간은 2020년 1월부터다(START_YEAR_MONTH). 그 이전 월·연도는 가공하지 않는다.
 2. 물가지수: API 의 문자열 숫자(예: '93.54975000')를 숫자로 바꾼다. 기준은 2020년=100, 연 평균이다.
 3. 소비자동향조사: 월 열('2020년 1월')을 세로형(월 × 지표 × 통계종류)으로 바꾼다.
    - 값이 비었거나 '-' 같은 숫자가 아닌 값은 행을 만들지 않는다(결측은 행 없음으로 표현한다).
@@ -32,6 +33,10 @@ OUT_DIR = ROOT_DIR / 'data' / 'processed' / 'sub5'
 
 PRICE_FILE = RAW_DIR / 'price_index_api.json'
 SURVEY_FILE = RAW_DIR / '소비자 동향 조사.csv'
+
+# sub5 분석 시작 시점: 이 연월보다 앞의 자료는 가공하지 않는다.
+START_YEAR_MONTH = '202001'
+START_YEAR = START_YEAR_MONTH[:4]
 
 
 def to_number(value):
@@ -55,6 +60,8 @@ def price_index_yearly():
     items = json.loads(PRICE_FILE.read_text(encoding='utf-8'))
     rows = []
     for item in items:
+        if str(item['해당연도']) < START_YEAR:
+            continue  # 2020년 이전 연도는 쓰지 않는다
         rows.append([
             str(item['해당연도']),
             to_number(item['소비자물가']),
@@ -85,6 +92,8 @@ def consumer_survey_monthly():
             continue  # 빈 행
         category, indicator, region, stat_type = line[1].strip(), line[2].strip(), line[3].strip(), line[4].strip()
         for year_month, value in zip(months, line[5:]):
+            if year_month < START_YEAR_MONTH:
+                continue  # 2020년 1월 이전 월은 쓰지 않는다
             number = to_number(value)
             if number is None:
                 continue  # 결측('-' 또는 빈 칸)은 행을 만들지 않는다
