@@ -36,7 +36,4 @@ desktop.ini
 
 # Claude Code 개인 설정
 .claude/settings.local.json
-
-# 프론트엔드 (sub2 로컬 실행용, 커밋 제외)
-frontend/
-starter/
+CLAUDE.local.md

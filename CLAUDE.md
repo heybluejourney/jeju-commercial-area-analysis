@@ -135,13 +135,13 @@ AICommericalAreaAnalysis/
 
 **주제 하나를 구현할 때 손대는 위치** (예: `sub1`)
 1. `backend/collectors/sub1/`: 수집하고 가공한 뒤 DB에 적재합니다.
-2. `database/sub1/`: 테이블을 정의합니다.
+2. `database/migrations/`: `python database/migrate.py new sub1 create_tables`로 파일을 만들어 테이블을 정의하고, `python database/migrate.py up`으로 적용합니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
 3. `backend/app/{models,schemas,repositories,services,routers}/sub1.py`: API 조회와 AI 인사이트를 만듭니다.
 4. `backend/app/main.py`: 라우터를 등록합니다. 담당자들이 함께 고치는 파일이라 충돌이 나기 쉬우니 한 줄씩만 추가합니다.
 5. `frontend/pages/sub1.html`, `frontend/js/sub1/`: 대시보드를 표시합니다.
 6. `docs/01_서비스기획_아키텍처설계서/sub1.md`: 설계 내용을 기록합니다.
 
-**폴더 이름을 바꿀 때**는 위 경로의 `sub1`을 모두 바꾸고, `main.py`의 라우터 등록과 프론트엔드 링크도 함께 고칩니다. 주제 이름은 라우터 등록부처럼 한 곳에서만 참조하세요.
+**폴더 이름을 바꿀 때**는 위 경로의 `sub1`을 모두 바꾸고, `main.py`의 라우터 등록과 프론트엔드 링크도 함께 고칩니다. 주제 이름은 라우터 등록부처럼 한 곳에서만 참조하세요. 마이그레이션 파일명의 `sub1`~`sub5`는 바꾸지 않습니다.
 
 ## 환경변수 (프로젝트 루트 `.env`)
 
