@@ -59,21 +59,34 @@ AICommericalAreaAnalysis/
 
 자세한 구조와 계층별 역할은 [CLAUDE.md](CLAUDE.md#프로젝트-폴더-구조)에 있습니다.
 
-## 시작하기 (예정)
-
-> 아래 내용은 계획입니다. 공통 기반 작업이 끝나면 실제 명령으로 갱신합니다.
+## 시작하기
 
 1. 저장소 클론
    ```bash
    git clone https://github.com/rudgns6490/AICommericalAreaAnalysis.git
+   cd AICommericalAreaAnalysis
    ```
-2. 환경변수 설정: `backend/.env.example`을 `backend/.env`로 복사하고 값을 채웁니다.
+2. 가상환경과 의존성 설치 (`backend` 폴더에서)
+   ```bash
+   cd backend
+   python -m venv .venv
+   .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. 환경변수 설정: `backend/.env.example`을 `backend/.env`로 복사하고 값을 채웁니다.
    - `AI_TEAM_TOKEN`: 팀에 지급된 AI 서버 토큰
-   - `DATABASE_URL`: PostgreSQL 접속 정보
+   - `DATABASE_URL`: PostgreSQL 접속 정보 (비워 두면 서버는 뜨지만 DB를 쓰는 API는 503)
    - `DATA_GO_KR_API_KEY`, `KOSIS_API_KEY` 등: 공공데이터 API 인증키
-3. 백엔드 의존성 설치, DB 스키마 생성, 데이터 수집·적재
-4. 백엔드 서버 실행 후 Swagger 문서(`/docs`)에서 API 확인
-5. `frontend/index.html`에서 대시보드 확인
+4. 백엔드 서버 실행 (`backend` 폴더에서)
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   - Swagger 문서: http://localhost:8000/docs
+   - 상태 확인: http://localhost:8000/api/health → `{"status":"ok","database":"ok","aiServer":"ok"}`
+5. 프론트엔드 실행: VS Code Live Server로 `frontend/index.html`을 엽니다 (`http://localhost:5500`).
+   ES 모듈을 쓰므로 파일을 더블클릭(`file://`)해서 열면 동작하지 않습니다.
+6. 테스트 (`backend` 폴더에서): `pytest tests`
+7. 데이터 수집·적재: 주제별 `backend/collectors/subN/`의 안내를 따릅니다.
 
 > ⚠️ AI 서버는 내부망(`172.18.31.0/24`)에서만 접근할 수 있습니다. 토큰과 API 키는 `.env`에만 두고 커밋하지 마세요.
 

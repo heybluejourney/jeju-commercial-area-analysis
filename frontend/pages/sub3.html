@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>점포·경쟁 강도 | 제주 소비 인사이트</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="min-h-screen">
+  <header id="site-header"></header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 md:py-8">
+    <section class="mb-6" aria-labelledby="page-title">
+      <h1 id="page-title" class="text-2xl font-bold">점포·경쟁 강도</h1>
+    </section>
+
+    <!-- 필터: 기간·지역 등 조건 -->
+    <section class="filter mb-6" aria-label="조회 조건">
+      <form id="filter-form" class="filter__form flex flex-col gap-3 md:flex-row md:items-end"></form>
+    </section>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <!-- 차트: 인사이트 실패와 상관없이 표시 -->
+      <section class="chart insight-card p-5 lg:col-span-2" aria-labelledby="chart-title">
+        <h2 id="chart-title" class="mb-4 font-semibold">데이터</h2>
+        <div id="chart-area" class="chart__area min-h-64"></div>
+      </section>
+
+      <!-- AI 인사이트 -->
+      <section class="insight-card p-5" aria-labelledby="insight-title">
+        <h2 id="insight-title" class="mb-4 font-semibold">AI 인사이트</h2>
+        <div id="insight-area" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../js/sub3/main.js"></script>
+</body>
+</html>
