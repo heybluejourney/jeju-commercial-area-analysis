@@ -31,7 +31,7 @@ df.to_csv("data/raw/sub4/holidays_raw.csv", index=False, encoding="utf-8-sig")
 # 월별 공휴일 수로 바꾸기 → 내 데이터 ym과 연결용
 df = df[df["isHoliday"] == "Y"]                  # 실제 쉬는 날만
 df["ym"] = df["locdate"].astype(str).str[:6]     # 20260925 → 202609
-monthly = df.groupby("ym").size().reset_index(name="holiday_count")
+monthly = df.groupby("ym")["locdate"].nunique().reset_index(name="holiday_count")   # 같은 날짜는 1일로 셈
 monthly.to_csv("data/raw/sub4/holidays_monthly.csv", index=False, encoding="utf-8-sig")
 
 print(monthly.tail())                            # 최근 5개월 확인
