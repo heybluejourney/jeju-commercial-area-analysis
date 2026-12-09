@@ -1,10 +1,11 @@
 """sub2 가공 데이터를 PostgreSQL 에 적재한다.
 
 입력: data/processed/sub2/*.csv (preprocess.py 결과)
-순서: database/sub2/01_create_tables.sql 실행(sub2 테이블 재생성) → CSV COPY → 행 수·합계 검증
-      모든 단계가 트랜잭션 하나로 묶여 있어 중간에 실패하면 아무것도 바뀌지 않는다.
+선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
+순서: sub2 테이블 비우기(TRUNCATE) → CSV COPY → 행 수·합계 검증
+      모든 단계가 트랜잭션 하나로 묶여 있어 중간에 실패하면 아무것도 바뀌지 않는다. 몇 번 실행해도 결과가 같다.
 
-접속 정보: 환경변수 또는 backend/.env 의 DATABASE_URL
+접속 정보: 환경변수 또는 프로젝트 루트 .env 의 DATABASE_URL
 실행: 저장소 루트에서 python backend/collectors/sub2/load.py
       (먼저 python backend/collectors/sub2/preprocess.py 를 실행해 CSV 를 만든다)
 """
@@ -18,7 +19,6 @@ import psycopg
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub2'
-DDL_PATH = ROOT_DIR / 'database' / 'sub2' / '01_create_tables.sql'
 
 # 적재 순서: 외래 키가 가리키는 코드표를 먼저 넣는다.
 # dong_visit_spend.csv 는 DB 에서 뷰(sub2_dong_visit_spend)로 계산하므로 적재하지 않는다.
@@ -46,13 +46,13 @@ SUM_CHECKS = {
 
 def load_database_url():
     url = os.environ.get('DATABASE_URL')
-    env_path = BACKEND_DIR / '.env'
+    env_path = ROOT_DIR / '.env'
     if not url and env_path.exists():
         for line in env_path.read_text(encoding='utf-8').splitlines():
             if line.startswith('DATABASE_URL='):
                 url = line.split('=', 1)[1].split('#', 1)[0].strip()
     if not url:
-        raise SystemExit('DATABASE_URL 이 환경변수나 backend/.env 에 없습니다.')
+        raise SystemExit('DATABASE_URL 이 환경변수나 프로젝트 루트 .env 에 없습니다.')
     # SQLAlchemy 용 'postgresql+psycopg://' 형식이면 psycopg.connect 가 읽도록 드라이버 표기를 뺀다.
     return url.replace('postgresql+psycopg://', 'postgresql://', 1)
 
@@ -86,8 +86,13 @@ def main():
 
     with psycopg.connect(load_database_url()) as conn:
         with conn.cursor() as cur:
-            print(f'테이블 생성: {DDL_PATH.relative_to(ROOT_DIR)}')
-            cur.execute(DDL_PATH.read_text(encoding='utf-8'))
+            table_names = [table for table, _ in TABLES]
+            cur.execute('SELECT to_regclass(%s)', (table_names[0],))
+            if cur.fetchone()[0] is None:
+                raise SystemExit('sub2 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+            # 외래 키로 엮인 테이블을 한 문장으로 비운다. 다시 실행해도 중복 적재되지 않는다.
+            cur.execute(f'TRUNCATE {", ".join(table_names)}')
+            print(f'초기화: {len(table_names)}개 테이블 비움')
 
             for table, file_name in TABLES:
                 path = PROCESSED_DIR / file_name

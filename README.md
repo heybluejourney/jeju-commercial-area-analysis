@@ -73,7 +73,7 @@ AICommericalAreaAnalysis/
    .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
    pip install -r requirements.txt
    ```
-3. 환경변수 설정: `backend/.env.example`을 `backend/.env`로 복사하고 값을 채웁니다.
+3. 환경변수 설정: 프로젝트 루트의 `.env.example`을 같은 위치의 `.env`로 복사하고 값을 채웁니다. 환경변수 파일은 루트의 `.env` 하나만 쓰며, 백엔드·수집·마이그레이션 스크립트가 모두 이 파일을 읽습니다.
    - `AI_TEAM_TOKEN`: 팀에 지급된 AI 서버 토큰
    - `DATABASE_URL`: PostgreSQL 접속 정보 (비워 두면 서버는 뜨지만 DB를 쓰는 API는 503)
    - `DATA_GO_KR_API_KEY`, `KOSIS_API_KEY` 등: 공공데이터 API 인증키
@@ -88,7 +88,7 @@ AICommericalAreaAnalysis/
 6. 테스트 (`backend` 폴더에서): `pytest tests`
 7. 데이터 수집·적재: 주제별 `backend/collectors/subN/`의 안내를 따릅니다.
 
-> ⚠️ AI 서버는 내부망(`172.18.31.0/24`)에서만 접근할 수 있습니다. 토큰과 API 키는 `.env`에만 두고 커밋하지 마세요.
+> ⚠️ AI 서버는 내부망(`172.18.31.0/24`)에서만 접근할 수 있습니다. 토큰과 API 키는 루트 `.env`에만 두고 커밋하지 마세요.
 
 ## 문서
 

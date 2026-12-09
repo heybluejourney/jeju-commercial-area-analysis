@@ -1,6 +1,6 @@
--- sub2 테이블 정의
--- 다시 실행하면 sub2 테이블과 뷰를 지우고 새로 만든다. 다른 주제 테이블은 건드리지 않는다.
--- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 가 이 파일을 먼저 실행한다).
+-- sub2 테이블 정의 (마이그레이션)
+-- python database/migrate.py up 으로 적용한다. 적용된 파일은 수정하지 말고 새 마이그레이션 파일을 추가한다.
+-- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 는 테이블을 만들지 않고 비운 뒤 채운다).
 --
 -- ※ [sub1 담당] 표시 테이블·뷰 안내
 --    BC카드 개인/업종별 데이터와 그 소비 분석은 sub1 담당이다.
@@ -9,17 +9,6 @@
 --    [sub1 결합]: sub1 데이터(BC카드 소비)와 sub2 데이터(내비 도착)를 합친 뷰
 --    [공통 후보]: sub1·sub2가 함께 쓰는 코드표
 --    sub2 테이블: sub2_nav_arrival_monthly (내비 도착), sub2_survey_daily_goods, sub2_dining_* (도민 외식)
-
-DROP VIEW IF EXISTS sub2_dong_visit_spend;
-DROP TABLE IF EXISTS sub2_dining_price_monthly;
-DROP TABLE IF EXISTS sub2_dining_spend_monthly;
-DROP TABLE IF EXISTS sub2_dining_menu_industry;
-DROP TABLE IF EXISTS sub2_dining_industry;
-DROP TABLE IF EXISTS sub2_survey_daily_goods;
-DROP TABLE IF EXISTS sub2_nav_arrival_monthly;
-DROP TABLE IF EXISTS sub2_card_spend_monthly;
-DROP TABLE IF EXISTS sub2_dong_code;
-
 
 -- [공통 후보] 읍면동 코드표 -------------------------------------------------
 -- sub1(카드)과 sub2(내비)가 같은 읍면동 단위를 쓰므로 병합 시 database/init/ 공통 코드 테이블로 옮길 후보

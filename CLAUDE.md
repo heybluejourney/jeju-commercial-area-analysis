@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
   - 프론트엔드: HTML, CSS, JavaScript (PC 화면 기준, 반응형 미적용). TailwindCSS는 쓰지 않고 순수 CSS로 작성합니다. 차트는 Chart.js(CDN)를 쓰고, 필요하면 sub4에서만 ECharts를 추가합니다.
-  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy)
+  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 `database/migrate.py`)
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
 
@@ -62,7 +62,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 생활필수품 지출의 약 25%는 TV홈쇼핑·인터넷쇼핑몰입니다(20~40대는 약 3분의 1). 도외 가맹점 결제는 제주 지역 카드 데이터에 잡히지 않을 수 있으므로 해석할 때 한계로 밝힙니다.
   - 서귀포시 읍면 주민은 대형마트 이용률(35.9%)이 낮고 전통시장(48.2%)과 슈퍼(93.4%) 위주입니다. 60세 이상은 오프라인 비중이 90%입니다.
 - 사회조사는 2025년 한 시점·권역 4개 단위라 월별 데이터와 결합하지 않고, 참고 지표와 AI 프롬프트 배경 정보로 씁니다.
-- 가공·적재: `backend/collectors/sub2/preprocess.py` → `load.py`, 테이블 정의 `database/sub2/01_create_tables.sql`
+- 가공·적재: `backend/collectors/sub2/preprocess.py` → `load.py`, 테이블 정의 `database/migrations/202612090001__sub2__create_tables.sql`
   - 내비 도착: `sub2_nav_arrival_monthly`(월 × 읍면동 × 도민/관광객 도착 수)
   - 생활필수품: `sub2_survey_daily_goods`
   - 도민 외식: `sub2_dining_industry`(세부업종 코드표), `sub2_dining_spend_monthly`(월 × 세부업종 소비), `sub2_dining_price_monthly`(월 × 메뉴 가격), `sub2_dining_menu_industry`(메뉴 → 세부업종 연결표)
@@ -93,15 +93,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AICommericalAreaAnalysis/
 ├── CLAUDE.md
 ├── README.md                      # 프로젝트 소개, 실행 방법 (산출물 2)
+├── .env.example                   # 환경변수 템플릿 (실제 .env는 이 위치에 하나만 두며 커밋 금지)
 ├── .gitignore                     # .env, data/raw 등 제외
 ├── requirements.txt               # Python 3.13.x 패키지 목록 (프로젝트 루트에 생성)
 │
 ├── backend/                       # FastAPI 백엔드
-│   ├── .env.example               # 환경변수 템플릿 (.env는 커밋 금지)
 │   ├── app/
 │   │   ├── main.py                # FastAPI 앱 생성, 주제별 라우터 등록, frontend/ 정적 서빙
 │   │   ├── core/                  # 공통 설정
-│   │   │   ├── config.py          # .env 로드
+│   │   │   ├── config.py          # 루트 .env 로드
 │   │   │   └── database.py        # PostgreSQL 연결, 세션
 │   │   ├── common/                # 공통 AI 연동 (팀 공통 규칙 구현)
 │   │   │   ├── ai_client.py       # AI 서버 호출, X-Team-Token, 401/연결 실패를 502로 변환
@@ -126,9 +126,9 @@ AICommericalAreaAnalysis/
 │   └── tests/
 │       └── sub1/ ... sub5/
 │
-├── database/                      # PostgreSQL 스키마
-│   ├── init/                      # 공통 초기화 SQL, 공통 코드 테이블
-│   └── sub1/ ... sub5/            # 주제별 DDL, 샘플 데이터
+├── database/                      # PostgreSQL 스키마 (마이그레이션)
+│   ├── migrate.py                 # 마이그레이션 실행기 (up / status / new / mark)
+│   └── migrations/                # {YYYYMMDDHHMM}__{common|subN}__{설명}.sql. 적용된 파일은 수정 금지
 │
 ├── data/                          # 수집 원본과 가공 결과 (git 제외)
 │   ├── raw/common/, sub1/ ... sub5/
@@ -165,9 +165,9 @@ AICommericalAreaAnalysis/
 
 **폴더 이름을 바꿀 때**는 위 경로의 `sub1`을 모두 바꾸고, `main.py`의 라우터 등록과 프론트엔드 링크도 함께 고칩니다. 주제 이름은 라우터 등록부처럼 한 곳에서만 참조하세요.
 
-## 환경변수 (`backend/.env`)
+## 환경변수 (프로젝트 루트 `.env`)
 
-`.env`는 커밋하지 않습니다. 같은 키에 빈 값을 넣은 `.env.example`만 커밋합니다.
+환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, `database/migrate.py`가 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
 
 ```
 # LLM AI 서버
@@ -176,7 +176,7 @@ AI_TEAM_TOKEN=                # 팀 토큰 (team1~team6 중 지급받은 값)
 AI_TIMEOUT_SECONDS=30
 
 # 데이터베이스
-DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<db_name>   # SQLAlchemy + psycopg 3 형식
+DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<db_name>   # SQLAlchemy 2.1 + psycopg 3 형식
 
 # 공공데이터 API 키
 DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키, Encoding 키 (sub1, sub3, sub4)
@@ -188,7 +188,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 ```
 
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
-- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 `.env`로만 관리합니다. 스키마(`database/`)와 적재 스크립트(`load.py`)는 누구나 로컬 DB를 처음부터 다시 만들 수 있도록 재실행 가능하게 작성하고, 서버 이전 시 같은 SQL과 적재 스크립트를 다시 실행합니다.
+- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 루트 `.env`로만 관리합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 자기 주제 테이블을 비운 뒤 다시 채우며, 누구나 로컬 DB를 처음부터 다시 만들 수 있어야 합니다. 서버 이전 시 `DATABASE_URL`만 바꿔 `migrate.py up`과 적재 스크립트를 다시 실행합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
@@ -197,7 +197,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 | 서버 | `http://172.18.31.50:8001` (내부망 `172.18.31.0/24`에서만 접근 가능) |
 | `GET /health` | 인증 없음 → `{"status": "ok"}` |
 | `POST /ai/generate` | 헤더 `X-Team-Token`, Body `{"prompt": "..."}` → `{"result": "..."}` |
-| 토큰 | 백엔드 `.env`의 `AI_TEAM_TOKEN`에만 보관하고 프론트 코드에 절대 넣지 않음 |
+| 토큰 | 루트 `.env`의 `AI_TEAM_TOKEN`에만 보관하고 프론트 코드에 절대 넣지 않음 |
 | 현재 상태 | 목업 응답: `[MOCK]` + 프롬프트 앞 50자. 개발 중에는 JSON 파싱 실패 경로(`parsed: false`)로 동작함 |
 
 **프롬프트 작성 규칙**
@@ -248,7 +248,15 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 
 ## 명령어
 
-TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, 데이터 수집·적재, 테스트 명령을 여기에 추가합니다.
+백엔드 실행과 테스트 명령은 공통 기반이 만들어지면 추가합니다(TBD). DB 스키마와 적재는 저장소 루트에서 아래 순서로 실행합니다. 자세한 절차는 `docs/02_구축운영가이드/`를 참고하세요.
+
+```bash
+python database/migrate.py up                  # 스키마 적용 (git pull 후에도 항상 먼저 실행)
+python database/migrate.py status              # 적용 현황
+python database/migrate.py new sub3 설명       # 새 마이그레이션 파일 (설명은 영문 소문자·밑줄)
+python backend/collectors/sub2/preprocess.py   # 가공: data/raw → data/processed
+python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 다시 채움 + 행 수·합계 검증
+```
 
 ## 확인 필요 목록
 
@@ -261,7 +269,7 @@ TBD: 공통 기반(작업 계획 1단계)이 만들어지면 백엔드 실행, �
 | 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
 | 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, 필요하면 sub4만 ECharts 추가. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
-| 11 | ✅ Python 3.13.x, ORM은 SQLAlchemy로 확정. 남은 확인: SQLAlchemy 버전(2.x 권장)과 마이그레이션 도구(Alembic) 사용 여부 | 백엔드 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 현재 `core/database.py`는 psycopg 직접 사용 중 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 

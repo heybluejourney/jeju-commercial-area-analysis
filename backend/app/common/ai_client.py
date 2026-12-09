@@ -17,7 +17,7 @@ def _bad_gateway(message):
 async def generate(prompt: str) -> str:
     """프롬프트를 보내고 AI 가 돌려준 원문(result)을 그대로 돌려준다."""
     if not settings.ai_team_token:
-        raise _bad_gateway('AI_TEAM_TOKEN 이 설정되지 않았습니다. backend/.env 를 확인하세요.')
+        raise _bad_gateway('AI_TEAM_TOKEN 이 설정되지 않았습니다. 프로젝트 루트의 .env 를 확인하세요.')
 
     url = f'{settings.ai_server_url}/ai/generate'
     headers = {'X-Team-Token': settings.ai_team_token}

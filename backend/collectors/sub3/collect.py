@@ -26,13 +26,13 @@ RAW_DIR = BACKEND_DIR.parent / 'data' / 'raw' / 'sub3'
 
 def load_api_key():
     key = os.environ.get('DATA_GO_KR_API_KEY')
-    env_path = BACKEND_DIR / '.env'
+    env_path = BACKEND_DIR.parent / '.env'
     if not key and env_path.exists():
         for line in env_path.read_text(encoding='utf-8').splitlines():
             if line.startswith('DATA_GO_KR_API_KEY='):
                 key = line.split('=', 1)[1].strip()
     if not key:
-        raise SystemExit('DATA_GO_KR_API_KEY 가 backend/.env 에 없습니다.')
+        raise SystemExit('DATA_GO_KR_API_KEY 가 프로젝트 루트 .env 에 없습니다.')
     # Encoding 키(%포함)로 들어와도 한 번 풀어서 urlencode 에서 다시 인코딩한다.
     return urllib.parse.unquote(key)
 

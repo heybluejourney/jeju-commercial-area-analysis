@@ -3,7 +3,7 @@ import requests
 import pandas as pd
 from dotenv import load_dotenv
 
-load_dotenv('backend/.env')                                    # .env 파일 읽기
+load_dotenv('.env')                                            # 프로젝트 루트의 .env 읽기 (저장소 루트에서 실행)
 KEY = os.getenv("DATA_GO_KR_API_KEY")                # 인증키 꺼내기
 URL = "https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
 

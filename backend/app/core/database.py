@@ -39,7 +39,7 @@ def close_pool():
 def get_conn():
     """FastAPI 의존성: 요청 하나에 커넥션 하나를 빌려주고 끝나면 반납한다."""
     if pool is None:
-        raise HTTPException(status_code=503, detail='DATABASE_URL 이 설정되지 않았습니다. backend/.env 를 확인하세요.')
+        raise HTTPException(status_code=503, detail='DATABASE_URL 이 설정되지 않았습니다. 프로젝트 루트의 .env 를 확인하세요.')
     try:
         conn = pool.getconn(timeout=5)
     except PoolTimeout as exc:

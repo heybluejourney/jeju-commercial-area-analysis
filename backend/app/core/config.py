@@ -1,4 +1,4 @@
-"""backend/.env 를 읽어 설정값을 한곳에 모은다.
+"""프로젝트 루트의 .env 를 읽어 설정값을 한곳에 모은다.
 
 다른 모듈은 os.getenv 를 직접 쓰지 말고 `from app.core.config import settings` 로 가져다 쓴다.
 """
@@ -12,8 +12,9 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 
-# 실행 위치와 상관없이 backend/.env 를 읽는다. 이미 있는 환경변수는 덮어쓰지 않는다.
-load_dotenv(BACKEND_DIR / '.env')
+# 환경변수 파일은 프로젝트 루트에 하나만 둔다. 실행 위치와 상관없이 읽고, 이미 있는 환경변수는 덮어쓰지 않는다.
+ENV_PATH = ROOT_DIR / '.env'
+load_dotenv(ENV_PATH)
 
 
 def _get_list(name, default=''):
