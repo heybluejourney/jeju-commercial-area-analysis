@@ -22,21 +22,21 @@ export const pageUrl = (key) => new URL(key ? `pages/${key}.html` : 'index.html'
 const renderHeader = (container, activeKey) => {
   const links = TOPICS.map(({ key, title }) => {
     const active = key === activeKey;
-    return `<li><a class="site-header__link ${active ? 'site-header__link--active' : ''} block px-3 py-2 text-sm"
+    return `<li><a class="site-header__link${active ? ' site-header__link--active' : ''}"
       href="${pageUrl(key)}" ${active ? 'aria-current="page"' : ''}>${title}</a></li>`;
   }).join('');
 
-  container.className = 'site-header sticky top-0 z-10';
+  container.className = 'site-header';
   container.innerHTML = `
-    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-center justify-between gap-4">
-        <a href="${pageUrl()}" class="text-lg font-bold" style="color: var(--color-primary)">제주 소비 인사이트</a>
+    <div class="site-header__inner">
+      <div class="site-header__brand-row">
+        <a href="${pageUrl()}" class="site-header__brand">제주 소비 인사이트</a>
         <span class="status-badge" id="server-status" role="status" aria-live="polite">
           <span class="status-badge__dot" aria-hidden="true"></span><span class="status-badge__text">서버 확인 중</span>
         </span>
       </div>
-      <nav aria-label="주제 메뉴" class="-mx-1 overflow-x-auto">
-        <ul class="flex gap-1 whitespace-nowrap">${links}</ul>
+      <nav aria-label="주제 메뉴">
+        <ul class="site-header__list">${links}</ul>
       </nav>
     </div>`;
 };
