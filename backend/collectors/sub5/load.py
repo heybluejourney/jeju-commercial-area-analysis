@@ -12,7 +12,7 @@
 
 import csv
 import os
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import psycopg
@@ -26,10 +26,11 @@ TABLES = [
     ('sub5_consumer_survey_monthly', 'consumer_survey_monthly.csv'),
 ]
 
-# 적재 후 CSV 와 DB 의 합계를 비교할 컬럼
+# 적재 후 CSV 와 DB 의 합계를 비교할 컬럼과 그 컬럼의 소수 자릿수(NUMERIC 의 scale)
+# DB 컬럼이 값을 소수 자릿수에서 반올림해 저장하므로, CSV 값도 같은 자릿수로 반올림한 뒤 더해서 비교한다.
 SUM_CHECKS = {
-    'sub5_price_index_yearly': 'consumer_price',
-    'sub5_consumer_survey_monthly': 'value',
+    'sub5_price_index_yearly': ('consumer_price', 5),
+    'sub5_consumer_survey_monthly': ('value', 2),
 }
 
 
@@ -46,8 +47,9 @@ def load_database_url():
     return url.replace('postgresql+psycopg://', 'postgresql://', 1)
 
 
-def read_csv_info(path, sum_column=None):
-    """CSV 의 헤더, 행 수, 합계를 읽는다."""
+def read_csv_info(path, sum_column=None, scale=0):
+    """CSV 의 헤더, 행 수, 합계를 읽는다. 합계는 값을 scale 자리까지 반올림해서 더한다."""
+    unit = Decimal(1).scaleb(-scale)
     with open(path, encoding='utf-8', newline='') as f:
         reader = csv.DictReader(f)
         columns = reader.fieldnames
@@ -56,7 +58,7 @@ def read_csv_info(path, sum_column=None):
         for row in reader:
             row_count += 1
             if sum_column:
-                total += Decimal(row[sum_column])
+                total += Decimal(row[sum_column]).quantize(unit, rounding=ROUND_HALF_UP)
     return columns, row_count, total
 
 
@@ -85,8 +87,8 @@ def main():
 
             for table, file_name in TABLES:
                 path = PROCESSED_DIR / file_name
-                sum_column = SUM_CHECKS.get(table)
-                columns, csv_rows, csv_total = read_csv_info(path, sum_column)
+                sum_column, scale = SUM_CHECKS.get(table, (None, 0))
+                columns, csv_rows, csv_total = read_csv_info(path, sum_column, scale)
                 copy_csv(cur, table, path, columns)
 
                 cur.execute(f'SELECT COUNT(*) FROM {table}')
