@@ -101,6 +101,39 @@ def consumer_survey_monthly():
     rows.sort(key=lambda r: (r[0], r[1], r[2], r[4]))
     write_csv(OUT_DIR / 'consumer_survey_monthly.csv',
               ['year_month', 'category', 'indicator', 'region', 'stat_type', 'value'], rows)
+    report_missing_months(months, {row[0] for row in rows})
+
+
+def month_ranges(year_months):
+    """정렬된 연월 목록을 이어진 구간으로 묶는다. 예: ['202303', '202304', '202310'] → ['202303~202304', '202310']"""
+    ranges = []
+    start = prev = None
+    for ym in year_months:
+        index = int(ym[:4]) * 12 + int(ym[4:]) - 1
+        if prev is not None and index == prev + 1:
+            prev = index
+            end = ym
+            continue
+        if start is not None:
+            ranges.append(start if start == end else f'{start}~{end}')
+        start, end, prev = ym, ym, index
+    if start is not None:
+        ranges.append(start if start == end else f'{start}~{end}')
+    return ranges
+
+
+def report_missing_months(all_months, data_months):
+    """원본의 월 열 중 값이 하나도 없는 달을 구간으로 출력한다(행을 만들지 않은 달)."""
+    present = sorted(data_months)
+    empty = [ym for ym in all_months if ym not in data_months]
+    inner = [ym for ym in empty if present[0] <= ym <= present[-1]]
+    trailing = [ym for ym in empty if ym > present[-1]]
+    print(f'  값이 있는 달: {len(present)}개 ({present[0]}~{present[-1]})')
+    print(f'  중간에 빈 달: {len(inner)}개 → 행 없음')
+    for text in month_ranges(inner):
+        print(f'    {text}')
+    if trailing:
+        print(f'  마지막 값 이후 빈 달: {", ".join(month_ranges(trailing))}')
 
 
 def main():
