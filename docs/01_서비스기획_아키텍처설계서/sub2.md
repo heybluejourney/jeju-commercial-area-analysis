@@ -47,13 +47,10 @@
 
 | 출력 (`data/processed/sub2/`) | 행 수 | 컬럼 |
 | --- | --- | --- |
-| `dong_exclude.csv` | 2 | adm_dong_code, exclude_reason (추자면·우도면) |
 | `nav_arrival_monthly.csv` | 860 | year_month, adm_dong_code, visitor_type(도민·관광객), arrival_count |
-| `dining_industry.csv` | 19 | industry_code, industry_name |
-| `dining_spend_monthly.csv` | 190 | year_month, industry_code, spend_amount |
+| `dining_spend_monthly.csv` | 190 | year_month, industry_code, industry_name, spend_amount |
 | `dining_menu_industry.csv` | 9 | menu_code, menu_name, industry_code, mapping_note |
-| `price_region.csv` | 16 | region_code, region_name |
-| `dining_price_monthly.csv` | 1,440 | year_month, region_code, menu_code, price |
+| `dining_price_monthly.csv` | 1,440 | year_month, region_code, region_name, menu_code, price |
 
 - CSV 컬럼은 테이블 컬럼과 같습니다(`sub2_DB_ERD.md`). `load.py`가 헤더 그대로 `COPY`합니다.
 - 가공 규칙은 `preprocess.py` 맨 위 docstring(규칙 1~5)에 있습니다.
@@ -64,7 +61,7 @@
 
 - 내비 원본 8자리 코드(예: 한림읍 `39010110`)는 **팀 공통 코드표 `common_region.ijto_code8`과 43개 모두 코드·이름이 일치함을 확인했습니다**(2026-12-10). sub1 설계서 Q13의 "sub2 대조 필요"가 해결되었습니다.
 - 그래서 가공 단계에서 `common_region`의 행정동 코드 10자리(`adm_dong_code`, sub1과 같은 기준)로 바꿔 저장합니다. 코드표에 없거나 이름이 다르면 가공을 멈춥니다.
-- sub2 전용 코드표는 두지 않고, 추자면·우도면 제외 표시(`exclude_reason`)만 sub2 쪽에 둡니다(7장).
+- sub2 전용 코드표는 두지 않습니다. 추자면·우도면 제외는 테이블 없이 `backend/app/services/sub2.py`의 `EXCLUDED_DONGS` 상수로 둡니다(7장).
 
 ### 2.4 sub1 데이터와의 관계
 
@@ -84,7 +81,7 @@
 | L1 | 내비 도착 | 내비 이용자 표본이라 실제 방문자 수가 아님 | 지역·월 비교용 상대 지표로만 사용 |
 | L2 | 내비 도착 | 도민은 생활권 안에서 내비 없이 다녀 과소 집계 (특히 구도심) | 도민 도착은 순위 대신 추이로만. 도민 도착 대비 소비는 계산하지 않음 |
 | L3 | 내비 도착 | 원본 약 3% 행은 관광객 + 도민 ≠ 도착건수 | `도착건수` 대신 관광객·도민 도착 수 컬럼 사용 |
-| L4 | 내비 도착 | 추자면·우도면은 섬이라 차량 도착이 거의 없음 | 행은 남기고 `exclude_reason` 표시, 도착을 분모로 쓰는 지표에서 제외 |
+| L4 | 내비 도착 | 추자면·우도면은 섬이라 차량 도착이 거의 없음 | 행은 남기고, 도착을 분모로 쓰는 지표에서 `backend/app/services/sub2.py`의 `EXCLUDED_DONGS`로 제외 |
 | L5 | 내비 도착 | **2026-10 도민 도착 급증** (97.2만 건, 다른 달 63만~85만 건) | 3.1 참고. 원인을 단정하지 않고 표시 |
 | L6 | 음식점 세부 | 지역 구분이 없음 | 세부업종은 제주 전체로만 분석. 읍면동별은 sub1 음식점업 합계로 |
 | L7 | 음식점 세부 | 같은 월·업종에 행이 최대 191개 | 합산. 도민·개인이 아닌 행이 섞이면 가공 중단 |
@@ -209,24 +206,23 @@
 - 해석 주의 문구: 내비는 표본이라 실제 방문자 수가 아님, 도착 1건당 소비는 차량 의존도가 낮은 지역에서 부풀려짐, 2026-10 도민 도착 급증은 원인 미확인, 메뉴↔업종 연결표는 제안안, 상관은 인과가 아님.
 - 출력 형식 강제: `반드시 JSON 한 개로만 답해: {"summary": ..., "risks": [...], "actions": [...]}`
 
-## 7. DB 설계 (제안)
+## 7. DB 설계
 
-스키마 기준은 `database/migrations/`의 SQL입니다. sub2 마이그레이션은 데이터 사용 확정 전이라 지운 상태이고(`63d3948`), `python database/migrate.py new sub2 create_tables`로 새로 만듭니다.
+스키마 기준은 `database/migrations/`의 SQL입니다. sub2 테이블 4개를 `202612101426__sub2__create_tables.sql` 하나로 만들고 2026-12-10 공용 DB에 적용했습니다 (처음 설계의 `sub2_dong_exclude`·`sub2_dining_industry`·`sub2_price_region`은 커밋 전에 정리해 이 파일 하나로 합침, 2026-12-10).
 
 | 테이블 | 내용 | 규모 | 키 |
 | --- | --- | --- | --- |
-| `sub2_dong_exclude` | 지표 계산에서 뺄 읍면동과 사유 (추자면·우도면) | 2행 | `adm_dong_code` → `common_region` |
 | `sub2_nav_arrival_monthly` | 월 × 읍면동 × 도민/관광객 도착 수 | 860행 | (`year_month`, `adm_dong_code`, `visitor_type`), 읍면동 → `common_region` |
-| `sub2_dining_industry` | 세부업종 코드표 | 19행 | `industry_code` |
-| `sub2_dining_spend_monthly` | 월 × 세부업종 도민 외식 소비 | 190행 | (`year_month`, `industry_code`) |
-| `sub2_dining_menu_industry` | 메뉴 → 세부업종 연결표 (제안안) | 9행 | `menu_code`, 업종 → `sub2_dining_industry` |
-| `sub2_price_region` | 외식물가 시도 코드표 | 16행 | `region_code` |
-| `sub2_dining_price_monthly` | 월 × 시도 × 메뉴 외식 가격 | 1,440행 | (`year_month`, `region_code`, `menu_code`) |
+| `sub2_dining_spend_monthly` | 월 × 세부업종(코드·이름) 도민 외식 소비 | 190행 | (`year_month`, `industry_code`) |
+| `sub2_dining_menu_industry` | 메뉴 → 세부업종 연결표 (제안안) | 9행 | `menu_code` (업종 코드는 외래키 없음) |
+| `sub2_dining_price_monthly` | 월 × 시도(코드·이름) × 메뉴 외식 가격 | 1,440행 | (`year_month`, `region_code`, `menu_code`) |
 
 - 컬럼 정의, ERD, DDL 초안, 적재 검증 기준, 조회 쿼리는 `sub2_DB_ERD.md`에 있습니다.
 - 내비 8자리 코드는 가공 단계에서 `common_region.ijto_code8`로 찾아 `adm_dong_code`로 바꿉니다(sub1과 같은 기준 코드). 그래서 `sub2_dong_code` 테이블은 필요 없습니다.
+- 지표에서 뺄 읍면동(추자면·우도면)은 sub2 분석에만 쓰는 규칙이라 공통 코드표에 넣지 않고 `backend/app/services/sub2.py`의 `EXCLUDED_DONGS` 상수로 둡니다. 처음 만든 `sub2_dong_exclude` 테이블은 2행뿐이라 삭제했습니다.
+- 시도(16개)·세부업종(19개)은 다른 주제처럼 이름을 월별 테이블에 바로 둡니다. 코드 하나에 이름 하나인지는 `preprocess.py`가 확인합니다.
 - 분석 1~3의 결합 결과는 테이블·뷰로 저장하지 않고 조회할 때 계산합니다. 자주 쓰여 느려지면 뷰로 바꿉니다.
-- `load.py`는 테이블을 만들지 않고 sub2 테이블 7개를 비운 뒤 다시 채우며, 행 수와 합계(내비 15,849,557건, 외식 소비 778,890,278,807원)를 검증합니다.
+- `load.py`는 테이블을 만들지 않고 sub2 테이블 4개를 비운 뒤 다시 채우며, 행 수와 합계(내비 15,849,557건, 외식 소비 778,890,278,807원)를 검증합니다.
 
 ## 8. 수집·가공·적재
 
@@ -234,9 +230,9 @@
 | --- | --- | --- |
 | 수집 (외식물가) | `backend/collectors/sub2/collect_dining_price.py` | ✅ 완료 (2011-09 ~ 2026-10) |
 | 수집 (내비·음식점 세부) | 사람이 CSV 다운로드 | ✅ 완료 (2026-01 ~ 10) |
-| 가공 | `backend/collectors/sub2/preprocess.py` | ✅ 완료 (7개 파일, 합계·읍면동 코드 검증, ERD 기준으로 수정 2026-12-10) |
-| 마이그레이션 | `database/migrations/…__sub2__create_tables.sql` | 미작성 (DDL 초안은 `sub2_DB_ERD.md` 6장) |
-| 적재 | `backend/collectors/sub2/load.py` | ERD 기준으로 수정 완료, 마이그레이션 후 실행 |
+| 가공 | `backend/collectors/sub2/preprocess.py` | ✅ 완료 (4개 파일, 합계·읍면동 코드 검증, ERD 기준으로 수정 2026-12-10) |
+| 마이그레이션 | `database/migrations/202612101426__sub2__create_tables.sql` | ✅ 공용 DB 적용 (2026-12-10, 테이블 4개) |
+| 적재 | `backend/collectors/sub2/load.py` | ✅ 공용 DB 적재 완료 (2026-12-10, 행 수·합계 검증 통과, sub1 도민 음식점업과 월 차이 −15~+23원) |
 
 ## 9. 테스트 계획
 - 가공: 내비 도착 합계 15,849,557건, 음식점 세부 소비 합계 778,890,278,807원이 원본과 같은지. 내비 행 수 = 개월 수 × 43 × 2.

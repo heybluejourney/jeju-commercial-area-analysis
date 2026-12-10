@@ -24,12 +24,9 @@ PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub2'
 
 # 적재 순서: 외래 키가 가리키는 코드표를 먼저 넣는다.
 TABLES = [
-    ('sub2_dong_exclude', 'dong_exclude.csv'),                # 내비 도착 (유입), 읍면동 → common_region
-    ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),
-    ('sub2_dining_industry', 'dining_industry.csv'),          # 도민 외식
-    ('sub2_dining_spend_monthly', 'dining_spend_monthly.csv'),
-    ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),
-    ('sub2_price_region', 'price_region.csv'),                # 외식물가
+    ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),  # 내비 도착 (유입), 읍면동 → common_region
+    ('sub2_dining_spend_monthly', 'dining_spend_monthly.csv'),  # 도민 외식
+    ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),  # 외식물가
     ('sub2_dining_price_monthly', 'dining_price_monthly.csv'),
 ]
 
