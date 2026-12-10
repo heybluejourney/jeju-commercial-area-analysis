@@ -1,4 +1,4 @@
-"""sub2 도민 외식·생활필수품 소비 API (담당자가 채운다).
+"""sub2 도민 외식·유입 대비 소비 API (담당자가 채운다).
 
 흐름: router(요청·응답) → services/sub2.py(calc_summary, 인사이트) → repositories/sub2.py(SQL)
 
@@ -19,4 +19,4 @@
 
 from fastapi import APIRouter
 
-router = APIRouter(prefix='/api/sub2', tags=['sub2 도민 외식·생활필수품 소비'])
+router = APIRouter(prefix='/api/sub2', tags=['sub2 도민 외식·유입 대비 소비'])
