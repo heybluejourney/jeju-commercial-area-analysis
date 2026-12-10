@@ -38,7 +38,7 @@
 ## 데이터 출처
 
 - [공공데이터포털](https://www.data.go.kr) - 제주특별자치도 카드 소비 오픈API, 소상공인시장진흥공단 상가(상권)정보
-- [KOSIS 국가통계포털](https://kosis.kr) - 2025 제주 사회조사(생활필수품 구매장소별 이용률·이용횟수·구매비용)
+- [KOSIS 국가통계포털](https://kosis.kr) - 소비자동향조사(한국은행, 지역별) (sub5)
 - 제주데이터허브 - 읍면동·연령대별 카드 소비 (확인 중)
 - [제주관광빅데이터플랫폼](https://data.ijto.or.kr/bigdata/index.do)
   - sub1: [제주 지역별 소비(BC카드 개인/업종별)](https://data.ijto.or.kr/prog/dataPick/bigdata/sub02/view.do?regSn=27#BC카드), 제주 지역별 방문객(읍면동), 월간 전체 소비 추이
