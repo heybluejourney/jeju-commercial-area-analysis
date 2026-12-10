@@ -2,8 +2,9 @@
 
 입력: data/processed/sub1/*.csv (preprocess.py 결과)
 선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
-순서: sub1 테이블 비우기(TRUNCATE, 외래 키로 엮인 3개를 한 문장으로) → 코드표 → 본 테이블 순서로 CSV COPY
+순서: 공통 읍면동 코드표(common_region) 확인 → sub1 테이블 2개 비우기(TRUNCATE) → CSV COPY
       → 테이블마다 행 수·합계 검증, 카드 테이블은 이상치 표시(outlier) 셀 수도 검증
+      읍면동 코드표는 팀 공통 테이블(common_region, 마이그레이션이 채움)을 외래 키로 참조하므로 여기서 적재하지 않는다.
       모든 단계가 트랜잭션 하나로 묶여 있어 중간에 실패하면 아무것도 바뀌지 않는다. 몇 번 실행해도 결과가 같다.
       다른 주제 테이블은 건드리지 않는다.
 
@@ -22,9 +23,11 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub1'
 
-# 외래 키 방향(코드표 → 본 테이블) 순서
+# 외래 키로 참조하는 팀 공통 읍면동 코드표 (database/migrations/*__common__create_region.sql)
+REGION_TABLE = 'common_region'
+REGION_COUNT = 43
+
 TABLES = [
-    ('sub1_region', 'region.csv'),
     ('sub1_card_consumption_monthly', 'card_consumption_monthly.csv'),
     ('sub1_visitors_monthly', 'visitors_monthly.csv'),
 ]
@@ -112,10 +115,15 @@ def main():
     with psycopg.connect(load_database_url()) as conn:
         with conn.cursor() as cur:
             table_names = [table for table, _ in TABLES]
-            for table in table_names:
+            for table in [REGION_TABLE, *table_names]:
                 cur.execute('SELECT to_regclass(%s)', (table,))
                 if cur.fetchone()[0] is None:
                     raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+            cur.execute(f'SELECT COUNT(*) FROM {REGION_TABLE}')
+            region_count = cur.fetchone()[0]
+            if region_count != REGION_COUNT:
+                raise SystemExit(f'{REGION_TABLE} 이 {region_count}행입니다 (예상 {REGION_COUNT}행). 마이그레이션 적용 상태를 확인하세요.')
+            print(f'확인: {REGION_TABLE} {region_count}행')
             cur.execute(f'TRUNCATE {", ".join(table_names)}')
             print(f'초기화: {len(table_names)}개 테이블 비움')
 

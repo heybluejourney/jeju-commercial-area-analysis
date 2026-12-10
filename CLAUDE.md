@@ -47,7 +47,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 제주데이터허브 「시간대별 카드 이용금액 현황」 | 제주데이터허브 | CSV 다운로드 | sub4, sub5 | sub4와 **같은 원본**(sub4가 적재하고 sub5는 그 테이블을 조회, 원본은 `data/raw/sub4/`에만 둠). 2017.01~2026.09 월별, 단위 백만원, 제주 전체(지역·업종 구분 없음). 이용자 유형 7개(제주도민·내국인·법인·중국·일본·동남아·기타외국), 연령대 8개 |
 
 - ⚠️ 모든 데이터는 제공 기간(몇 년도까지)과 집계 단위(월·연)가 서로 다를 수 있습니다. 실제 API를 호출해 확인한 뒤 이 표에 기록하세요.
-- 여러 주제가 함께 쓰는 데이터는 `collectors/common/`에서 한 번만 수집합니다. 지역·업종·기간 코드는 공통 코드 테이블로 관리합니다.
+- 여러 주제가 함께 쓰는 데이터는 `collectors/common/`에서 한 번만 수집합니다. 지역·업종·기간 코드는 공통 코드 테이블(`common_` 접두어)로 관리합니다. 읍면동은 `common_region`(확인 필요 18번)을 씁니다.
 
 
 **sub5 데이터 기준**
@@ -274,7 +274,7 @@ python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 
 | 15 | 월별 제주 소비자물가지수 확보 여부 (없으면 sub5는 연 단위 분석으로 유지, 있으면 월 단위 실질 소비로 확장) | sub5 | 3단계 전 |
 | 16 | ✅ 공통 헤더·메인·sub1~sub3 Tailwind 제거(순수 CSS), 주제색 변수·`--color-down`은 `style.css`로 이동. ⚠️ `sub4.html`·`sub5.html` 전환 남음(담당자) | 프론트 | 4단계 전 |
 | 17 | ✅ 「AI에게 질문하기」는 전 주제 공통 기능으로 확정. 공통 부분은 구현 완료, 각 주제는 `POST /api/subN/chat`과 페이지 연결 필요 | 전체 | 4단계 전 |
-| 18 | 읍면동 코드 체계: 상가정보 행정동 코드(`50130530`)와 sub1·sub2 코드 매핑 | sub1, sub2, sub3 | 3단계 전 |
+| 18 | ✅ 읍면동 코드 체계: 팀 공통 코드표 `common_region`(43행, 원본 `backend/collectors/common/region.csv`, 마이그레이션 `202612101123__common__create_region.sql`)으로 해결. 행정동 10자리 `adm_dong_code`가 기준, sub3는 `adm_dong_code8`, sub1 BC카드는 `ijto_code7`, sub2 내비는 `ijto_code8`로 연결. ⚠️ sub2 내비 코드 대조와 sub2·sub3 코드표 대체 여부는 담당자 확인 | sub1, sub2, sub3 | 3단계 전 |
 
 ## 순차 작업 계획 (2주)
 

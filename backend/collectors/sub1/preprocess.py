@@ -5,17 +5,18 @@
   - 제주 지역별 방문객(읍면동)_*.csv                    월('YYYY-MM') × '시군구 읍면동' 이름, 내국인·외국인 방문객 수 (2019-01~)
   - SKT 읍면동별 유동인구 (통합)_*.csv                   월 × 읍면동(행정동 10자리 코드), 내국인·외국인 방문객 수 (2020-01~)
   - 제주 월간 전체 소비 추이_BC카드 업종별 이용금액_*.csv  월 × 관광객구분 × 업종 합계 (검증용)
+코드표: backend/collectors/common/region.csv  (팀 공통 읍면동 코드표 43개, DB 의 common_region 과 같은 값)
 출력: data/processed/sub1/*.csv  (DB 테이블과 컬럼 이름·순서가 같다)
-  - region.csv                    읍면동 코드표 43개 (행정동 코드 ↔ BC카드 코드, 시군구, 권역)
   - card_consumption_monthly.csv  월 × 관광객구분 × 읍면동 × 업종, 이용건수·소비금액·품질 표시 (2020-01~2026-09)
   - visitors_monthly.csv          월 × 읍면동, 내국인·외국인·총 방문객 수 (2020-01~2026-09)
 
 가공 규칙 (결정 근거는 docs/01_서비스기획_아키텍처설계서/sub1.md 의 Q번호)
 1. 연월은 'YYYYMM' 6자리 문자열, 코드는 문자열로 둔다(앞자리 0 보존). 금액은 원 단위 정수다.
-2. 읍면동 기준 코드는 행정동 10자리 코드(adm_dong_code, 예: '5011025000')다. SKT 파일에서 가져온다. (Q13)
-   - BC카드 7자리 코드(bc_emd_code, 예: '3901011')와는 읍면동 이름으로 연결한다(43개 이름이 두 파일에서 같고 겹치지 않음).
-   - 상가정보(sub3)의 8자리 행정동 코드(예: '50130530')는 adm_dong_code 앞 8자리다.
-   - 내비게이션(sub2)의 8자리 코드(예: '39010110')는 bc_emd_code 뒤에 '0'을 붙인 값으로 보인다(sub2 대조 전).
+2. 읍면동 기준 코드는 행정동 10자리 코드(adm_dong_code, 예: '5011025000')다. (Q13)
+   - 코드는 팀 공통 코드표(common/region.csv)에서 가져온다. BC카드 7자리 코드는 ijto_code7 로,
+     방문객의 '시군구 읍면동' 이름은 sigungu_name + emd_name 으로 행정동 코드에 연결한다.
+   - 원본의 (코드, 읍면동명) 조합이 코드표와 하나라도 다르면 멈춘다(행정구역 개편·제공처 코드 변경 감지).
+   - 코드표 자체는 backend/collectors/common/build_region.py 가 만든다.
 3. BC카드 소비: 같은 (월, 관광객구분, 읍면동, 업종) 행이 여러 개다. 도민은 1행, 내국인 관광객은 최대 16행
    (거주 시·도별로 보임: 17개 시·도 - 제주), 외국인 관광객은 최대 105행(국적별로 보임)으로, 그 구분 컬럼만
    빠진 채 나뉘어 있다. 키 안의 행은 이용건수 오름차순이라 행 순서로 시·도·국적을 알 수 없다. (Q11)
@@ -56,6 +57,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 RAW_DIR = ROOT_DIR / 'data' / 'raw' / 'sub1'
 OUT_DIR = ROOT_DIR / 'data' / 'processed' / 'sub1'
+REGION_PATH = BACKEND_DIR / 'collectors' / 'common' / 'region.csv'  # 팀 공통 읍면동 코드표
 
 # 원본 파일 이름 앞부분 (뒤의 기간은 내려받을 때마다 바뀌므로 glob 으로 찾는다)
 CARD_PATTERN = '제주 지역별 소비_BC카드 개인_업종별 데이터_*.csv'
@@ -116,30 +118,25 @@ def write_csv(name, columns, rows):
     print(f'  {name}: {len(rows):,}행')
 
 
-def build_region(skt_rows, card_rows):
-    """규칙 2: 행정동 코드(SKT) ↔ BC카드 코드를 읍면동 이름으로 연결한 코드표."""
-    adm = {}
-    for r in skt_rows:
-        adm.setdefault(r['읍면동명'], (r['읍면동코드'], r['시군구명']))
-    bc = {}
-    for r in card_rows:
-        bc.setdefault(r['읍면동명'], (r['읍면동코드'], r['지역명']))
+def load_region(skt_rows, card_rows):
+    """규칙 2: 팀 공통 코드표를 읽고, 원본의 (코드, 읍면동명)이 코드표와 같은지 확인한다."""
+    if not REGION_PATH.exists():
+        raise SystemExit(f'공통 코드표가 없습니다: {REGION_PATH}. git pull 로 받거나 common/build_region.py 로 만드세요.')
+    with open(REGION_PATH, encoding='utf-8', newline='') as f:
+        region = list(csv.DictReader(f))
 
-    if set(adm) != set(bc):
-        raise SystemExit(f'읍면동 이름이 파일마다 다릅니다: {sorted(set(adm) ^ set(bc))}')
-    if len({code for code, _ in adm.values()}) != len(adm) or len({code for code, _ in bc.values()}) != len(bc):
-        raise SystemExit('읍면동 이름 하나에 코드가 여러 개입니다. 코드표를 다시 확인하세요.')
+    expected_adm = {(r['adm_dong_code'], r['emd_name']) for r in region}
+    expected_bc = {(r['ijto_code7'], r['emd_name']) for r in region}
+    found_adm = {(r['읍면동코드'], r['읍면동명']) for r in skt_rows}
+    found_bc = {(r['읍면동코드'], r['읍면동명']) for r in card_rows}
+    for label, found, expected in (('SKT 유동인구', found_adm, expected_adm), ('BC카드 소비', found_bc, expected_bc)):
+        if found != expected:
+            raise SystemExit(f'{label} 원본의 읍면동 코드·이름이 공통 코드표와 다릅니다: {sorted(found ^ expected)}')
+    print(f'  코드표: 공통 읍면동 {len(region)}개와 원본 코드·이름 일치')
 
-    rows = []
-    for emd_name in adm:
-        adm_code, sigungu = adm[emd_name]
-        bc_code, area = bc[emd_name]
-        rows.append([adm_code, bc_code, sigungu, emd_name, area])
-    rows.sort(key=lambda r: r[0])
-    write_csv('region.csv', ['adm_dong_code', 'bc_emd_code', 'sigungu_name', 'emd_name', 'area_name'], rows)
-    bc_to_adm = {r[1]: r[0] for r in rows}
-    name_to_adm = {f'{r[2]} {r[3]}': r[0] for r in rows}
-    adm_to_name = {r[0]: r[3] for r in rows}
+    bc_to_adm = {r['ijto_code7']: r['adm_dong_code'] for r in region}
+    name_to_adm = {f"{r['sigungu_name']} {r['emd_name']}": r['adm_dong_code'] for r in region}
+    adm_to_name = {r['adm_dong_code']: r['emd_name'] for r in region}
     return bc_to_adm, name_to_adm, adm_to_name
 
 
@@ -301,7 +298,7 @@ def main():
     print('sub1 가공:')
     card_rows = read_rows(card_path)
     skt_rows = read_rows(skt_path)
-    bc_to_adm, name_to_adm, adm_to_name = build_region(skt_rows, card_rows)
+    bc_to_adm, name_to_adm, adm_to_name = load_region(skt_rows, card_rows)
     build_card(card_rows, bc_to_adm, read_rows(total_path), adm_to_name)
     build_visitors(read_rows(visitor_path), skt_rows, name_to_adm)
     print('완료')
