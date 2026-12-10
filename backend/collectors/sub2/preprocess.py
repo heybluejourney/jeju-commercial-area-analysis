@@ -10,19 +10,23 @@ DB에 적재한 뒤 조회 단계(repositories/services)에서 한다.
     - mois_dining_price/*.json          행안부 외식비(개인서비스) 원본, collect_dining_price.py 로 수집
                                         (월 × 시도 16개 × 메뉴 9개 가격, 원본은 2011-09~)
 
-출력: data/processed/sub2/
-    - dong_code.csv              읍면동 코드표 (내비 8자리, 시군구, 제외 사유)
+    - backend/collectors/common/region.csv  팀 공통 읍면동 코드표 (common_region 원본)
+
+출력: data/processed/sub2/ (CSV 컬럼 = 테이블 컬럼, 설계는 docs/01_서비스기획_아키텍처설계서/sub2_DB_ERD.md)
+    - dong_exclude.csv           지표 계산에서 뺄 읍면동과 사유 (추자면·우도면)
     - nav_arrival_monthly.csv    월 × 읍면동 × 방문객 유형 내비 도착 수
     - dining_industry.csv        음식점 세부업종 코드표 (19개)
     - dining_spend_monthly.csv   월 × 음식점 세부업종 도민 외식 소비금액
-    - dining_price_monthly.csv   월 × 시도 × 메뉴 외식 가격
     - dining_menu_industry.csv   외식물가 메뉴 → 음식점 세부업종 연결표 (제안안)
+    - price_region.csv           외식물가 시도 코드표 (16개)
+    - dining_price_monthly.csv   월 × 시도 × 메뉴 외식 가격
 
 가공 규칙
-    1. 읍면동 코드는 내비 원본의 8자리 코드(예: 39010110)를 기준으로 쓴다.
-       앞 5자리로 시군구를 정한다(39010 제주시, 39020 서귀포시). 다른 값이 나오면 멈춘다.
+    1. 읍면동은 팀 공통 코드표(common_region)의 행정동 코드 10자리(adm_dong_code)로 바꿔 쓴다.
+       내비 원본 8자리 코드(예: 39010110)는 common_region.ijto_code8과 같다.
+       코드표에 없거나 읍면동명이 다른 코드가 나오면 멈춘다. 시군구·읍면동명은 DB에서 common_region으로 찾는다.
     2. 추자면·우도면은 배로 들어가는 섬이라 내비(차량) 도착이 거의 없어 지수가 왜곡된다.
-       행은 남기고 exclude_reason에 사유를 적는다. 도착을 분모로 쓰는 지표는 DB 조회 단계에서 비운다.
+       도착 행은 남기고 dong_exclude.csv에 사유를 적는다. 도착을 분모로 쓰는 지표는 DB 조회 단계에서 뺀다.
     3. 내비게이션 도착은 목적지 단위를 월 × 읍면동 × 도민/관광객으로 합산한다.
        도착건수 컬럼 대신 관광객·도민 도착 수 컬럼을 쓴다(원본 약 3% 행은 둘의 합이 도착건수와 다름).
        내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리 비교하는 상대 지표로 쓴다.
@@ -31,6 +35,7 @@ DB에 적재한 뒤 조회 단계(repositories/services)에서 한다.
        업종코드는 원본 그대로 문자열로 둔다(제과점업은 원본이 4자리 '5615').
     5. 외식물가는 행안부 원본(월 × 시도 × 메뉴)을 그대로 쓴다. 제주와 다른 시도를 비교할 수 있도록
        시도 16개를 모두 남긴다(세종은 충남에 포함). 같은 월·시도·메뉴를 여러 번 받았으면 나중 값을 쓴다.
+       시도 이름은 코드표(price_region.csv)로 빼고, 가격은 시도 코드·메뉴 코드로만 남긴다.
        기간은 DINING_PRICE_START(2026-01)부터 쓴다. 올해 가격 비교만 하기로 정했다.
        (과거 값에는 이상치가 있다: 2011-09 제주 삼계탕 4,000원, 2020-01 제주 짜장면·칼국수가 다른 메뉴 값과 같음)
        원본은 2011-09부터 그대로 보관하므로 시작 시점을 바꿀 때 다시 받을 필요가 없다.
@@ -52,6 +57,7 @@ from collect_dining_price import ITEMS as DINING_PRICE_MENUS, read_raw_prices  #
 ROOT_DIR = Path(__file__).resolve().parents[3]
 RAW_DIR = ROOT_DIR / 'data' / 'raw' / 'sub2'
 PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub2'
+COMMON_REGION_PATH = ROOT_DIR / 'backend' / 'collectors' / 'common' / 'region.csv'
 
 # 내비게이션 도착 (유입)
 NAV_PATTERN = '내비게이션 도착 데이터_*.csv'
@@ -82,13 +88,7 @@ NAV_COLUMNS = {
     '관광객 도착 수': '관광객',
 }
 
-# 읍면동 코드 앞 5자리 → 시군구
-SIGUNGU_NAMES = {
-    '39010': '제주시',
-    '39020': '서귀포시',
-}
-
-# 지수 계산에서 제외할 읍면동
+# 지수 계산에서 제외할 읍면동 (읍면동명 → 사유)
 EXCLUDED_DONGS = {
     '추자면': '섬 지역: 차량 도착이 거의 없어 지수 왜곡',
     '우도면': '섬 지역: 차량 반입 제한으로 지수 왜곡',
@@ -118,31 +118,45 @@ def write_csv(name, fieldnames, rows):
     print(f'  저장: {path.relative_to(ROOT_DIR)} ({len(rows):,}행)')
 
 
-def build_dong_codes(nav_rows):
-    """내비 8자리 코드를 기준으로 시군구와 제외 사유를 붙인 읍면동 코드표를 만든다."""
+def build_dong_map(nav_rows):
+    """내비 8자리 코드 → 공통 코드표 행정동 코드(adm_dong_code) 대응표를 만든다.
+
+    내비 코드가 common_region.ijto_code8에 없거나 읍면동명이 다르면 멈춘다.
+    """
+    regions = {row['ijto_code8']: row for row in read_csv(COMMON_REGION_PATH)}
+
     nav_names = {}
     for row in nav_rows:
         code = row['읍면동코드'].strip()
         name = row['읍면동명'].strip()
         if nav_names.setdefault(code, name) != name:
             raise ValueError(f'읍면동코드 {code}의 이름이 둘 이상입니다: {nav_names[code]}, {name}')
-    if len(set(nav_names.values())) != len(nav_names):
-        raise ValueError('읍면동명 하나에 코드가 둘 이상입니다.')
 
-    codes = []
+    dong_map = {}
     for code, name in sorted(nav_names.items()):
-        if code[:5] not in SIGUNGU_NAMES:
-            raise ValueError(f'시군구를 알 수 없는 읍면동 코드: {code} {name}')
-        codes.append({
-            'dong_code': code,
-            'dong_name': name,
-            'sigungu_name': SIGUNGU_NAMES[code[:5]],
-            'exclude_reason': EXCLUDED_DONGS.get(name, ''),
-        })
-    return codes
+        region = regions.get(code)
+        if region is None:
+            raise ValueError(f'공통 코드표(common_region)에 없는 내비 읍면동 코드: {code} {name}')
+        if region['emd_name'] != name:
+            raise ValueError(f"내비 읍면동 {code}의 이름이 공통 코드표와 다릅니다: {name} ↔ {region['emd_name']}")
+        dong_map[code] = region
+    print(f'  확인: 내비 읍면동 {len(dong_map)}개가 모두 공통 코드표와 일치 (공통 코드표 {len(regions)}개)')
+    return dong_map
 
 
-def build_nav_arrival(nav_rows):
+def build_dong_exclude(dong_map):
+    """지표 계산에서 뺄 읍면동(추자면·우도면)과 사유를 행정동 코드로 정리한다."""
+    by_name = {region['emd_name']: region['adm_dong_code'] for region in dong_map.values()}
+    missing = set(EXCLUDED_DONGS) - set(by_name)
+    if missing:
+        raise ValueError(f'제외할 읍면동이 내비 데이터에 없습니다: {missing}')
+    return [
+        {'adm_dong_code': by_name[name], 'exclude_reason': reason}
+        for name, reason in sorted(EXCLUDED_DONGS.items(), key=lambda item: by_name[item[0]])
+    ]
+
+
+def build_nav_arrival(nav_rows, dong_map):
     """목적지 단위 내비 도착을 월 × 읍면동 × 방문객 유형으로 합산한다.
 
     도착건수 컬럼 대신 관광객·도민 도착 수 컬럼을 쓴다.
@@ -150,18 +164,18 @@ def build_nav_arrival(nav_rows):
     """
     arrival = defaultdict(int)
     for row in nav_rows:
-        dong_code = row['읍면동코드'].strip()
+        adm_dong_code = dong_map[row['읍면동코드'].strip()]['adm_dong_code']
         for column, visitor_type in NAV_COLUMNS.items():
-            arrival[(row['주행일자(YYYYMM)'], dong_code, visitor_type)] += int(row[column])
+            arrival[(row['주행일자(YYYYMM)'], adm_dong_code, visitor_type)] += int(row[column])
 
     return [
         {
             'year_month': year_month,
-            'dong_code': dong_code,
+            'adm_dong_code': adm_dong_code,
             'visitor_type': visitor_type,
             'arrival_count': count,
         }
-        for (year_month, dong_code, visitor_type), count in sorted(arrival.items())
+        for (year_month, adm_dong_code, visitor_type), count in sorted(arrival.items())
     ]
 
 
@@ -193,7 +207,7 @@ def build_dining_spend(dining_rows):
 
 
 def build_dining_price(raw_prices, industries):
-    """행안부 외식물가를 월 × 시도 × 메뉴 가격과 메뉴 → 세부업종 연결표로 정리한다."""
+    """행안부 외식물가를 시도 코드표, 월 × 시도 × 메뉴 가격, 메뉴 → 세부업종 연결표로 정리한다."""
     prices = sorted((r for r in raw_prices.values() if r['year_month'] >= DINING_PRICE_START),
                     key=lambda r: (r['year_month'], r['region_code'], r['menu_code']))
     region_names = {}
@@ -213,12 +227,16 @@ def build_dining_price(raw_prices, industries):
     for menu, (code, note) in sorted(MENU_INDUSTRY.items(), key=lambda m: menu_codes[m[0]]):
         if code not in industry_codes:
             raise ValueError(f'메뉴 {menu}의 업종코드 {code}가 음식점 세부 데이터에 없습니다.')
-        menu_industry.append({'menu_name': menu, 'menu_code': menu_codes[menu],
+        menu_industry.append({'menu_code': menu_codes[menu], 'menu_name': menu,
                               'industry_code': code, 'mapping_note': note})
 
-    price_rows = [{k: row[k] for k in ('year_month', 'region_code', 'region_name', 'menu_name', 'price')}
+    regions = [
+        {'region_code': code, 'region_name': name}
+        for code, name in sorted(region_names.items())
+    ]
+    price_rows = [{k: row[k] for k in ('year_month', 'region_code', 'menu_code', 'price')}
                   for row in prices]
-    return price_rows, menu_industry
+    return regions, price_rows, menu_industry
 
 
 def check_dining_totals(dining_rows, dining_spend):
@@ -245,21 +263,23 @@ def main():
     print(f'  내비 {len(nav_rows):,}행, 음식점 세부 {len(dining_rows):,}행, 외식물가 {len(raw_prices):,}개 값')
 
     print('가공 중')
-    dong_codes = build_dong_codes(nav_rows)
-    nav_arrival = build_nav_arrival(nav_rows)
+    dong_map = build_dong_map(nav_rows)
+    dong_exclude = build_dong_exclude(dong_map)
+    nav_arrival = build_nav_arrival(nav_rows, dong_map)
     check_nav_totals(nav_rows, nav_arrival)
     dining_industries, dining_spend = build_dining_spend(dining_rows)
-    dining_price, menu_industry = build_dining_price(raw_prices, dining_industries)
+    price_regions, dining_price, menu_industry = build_dining_price(raw_prices, dining_industries)
     check_dining_totals(dining_rows, dining_spend)
 
     print('저장 중')
     outputs = [
-        ('dong_code.csv', dong_codes),
+        ('dong_exclude.csv', dong_exclude),
         ('nav_arrival_monthly.csv', nav_arrival),
         ('dining_industry.csv', dining_industries),
         ('dining_spend_monthly.csv', dining_spend),
-        ('dining_price_monthly.csv', dining_price),
         ('dining_menu_industry.csv', menu_industry),
+        ('price_region.csv', price_regions),
+        ('dining_price_monthly.csv', dining_price),
     ]
     for name, rows in outputs:
         write_csv(name, list(rows[0]), rows)
