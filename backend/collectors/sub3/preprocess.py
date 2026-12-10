@@ -7,7 +7,7 @@
 코드표: backend/collectors/common/region.csv      (팀 공통 읍면동 코드표 43개, DB 의 common_region 과 같은 값)
 출력: data/processed/sub3/*.csv
   - store_count.csv     기준월 × 읍면동 × 업종 소분류 점포 수 (중복 점포 제외, 중심 테이블)
-  - industry.csv        업종 코드표 + 분석 구분(segment: general 일반 상권형 / specialized 전문·사무서비스형)
+  - industry.csv        업종 코드표 + 화면 업종 묶음(view_code·view_name) + 분석 구분(segment: general 일반 상권형 / specialized 전문·사무서비스형)
   - stores_quality.csv  점포 한 줄당 한 행: 중복 여부, 건물 단위 점포 수, 품질 플래그 (지도·점검용, 원본 59,100행 전부)
 
 가공 규칙 (결정 근거는 docs/01_서비스기획_아키텍처설계서/sub3.md 와 2026-12-10 리더 결정)
@@ -23,6 +23,8 @@
 5. 분석 구분(segment): 일반 상권형 = 음식·소매·숙박·수리개인·예술스포츠·교육 + 여행사·자동차 대여업.
    그 외(과학기술·시설관리임대·부동산·보건의료)는 specialized 로 따로 본다.
    쏠림 지수의 분모(전체 점포 수)는 구분 안에서 계산해야 하므로 서비스 단계에서 segment 로 나눠 쓴다.
+   화면 업종 묶음(view_code)은 대분류와 같지만, 예외 소분류(여행사·자동차 대여업)만 '여행·렌터카'(N1G)로 따로 묶는다.
+   그래서 시설관리·임대는 분리 그룹에 '시설관리·임대(여행·렌터카 제외)', 일반 상권에 '여행·렌터카'로 나뉜다.
 6. 건물 단위 좌표: 건물관리번호(bldMngNo)별 점포 수를 building_store_count 로 남기고,
    BUILDING_MIN_STORES 이상이면 building_coord 플래그를 단다(지도에서는 건물당 마커 1개로 묶는 용도).
    읍면동 코드로 집계하므로 점포 수에는 영향이 없다.
@@ -51,9 +53,12 @@ JEJU_LON = (126.0, 127.1)
 FLOOR_SUSPECT_MIN = 60                     # 이 층 이상이면 호수로 의심
 GENERAL_LARGE_CODES = {'I2', 'G2', 'I1', 'S2', 'R1', 'P1'}   # 음식·소매·숙박·수리개인·예술스포츠·교육
 GENERAL_SMALL_EXCEPTIONS = {'N10501': '여행사', 'N10901': '자동차 대여업'}  # 분리 그룹이지만 일반 상권으로 보는 소분류
+EXCEPTION_VIEW_CODE = 'N1G'                # 위 예외 소분류를 화면에서 묶는 업종 묶음 (시설관리·임대에서 따로 뺌)
+EXCEPTION_VIEW_NAME = '여행·렌터카'
 
 STORE_COUNT_COLUMNS = ['year_month', 'adm_dong_code', 'industry_code', 'store_count']
-INDUSTRY_COLUMNS = ['industry_code', 'industry_name', 'middle_code', 'middle_name', 'large_code', 'large_name', 'segment']
+INDUSTRY_COLUMNS = ['industry_code', 'industry_name', 'middle_code', 'middle_name', 'large_code', 'large_name',
+                    'view_code', 'view_name', 'segment']
 QUALITY_COLUMNS = ['bizes_id', 'adm_dong_code', 'industry_code', 'bld_mng_no', 'lat', 'lon',
                    'is_duplicate', 'building_store_count', 'quality_flags']
 
@@ -186,8 +191,12 @@ def main():
     industry_rows = []
     for code in sorted(industries):
         i = industries[code]
+        if code in GENERAL_SMALL_EXCEPTIONS:
+            view_code, view_name = EXCEPTION_VIEW_CODE, EXCEPTION_VIEW_NAME
+        else:
+            view_code, view_name = i['indsLclsCd'], i['indsLclsNm']
         industry_rows.append([code, i['indsSclsNm'], i['indsMclsCd'], i['indsMclsNm'], i['indsLclsCd'], i['indsLclsNm'],
-                              segment_of(code, i['indsLclsCd'])])
+                              view_code, view_name, segment_of(code, i['indsLclsCd'])])
 
     quality_rows, flag_counter = [], Counter()
     for s in sorted(stores, key=lambda x: x['bizesId']):
