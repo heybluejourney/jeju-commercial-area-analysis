@@ -274,7 +274,7 @@ python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 
 | 15 | 월별 제주 소비자물가지수 확보 여부 (없으면 sub5는 연 단위 분석으로 유지, 있으면 월 단위 실질 소비로 확장) | sub5 | 3단계 전 |
 | 16 | ✅ 공통 헤더·메인·sub1~sub3 Tailwind 제거(순수 CSS), 주제색 변수·`--color-down`은 `style.css`로 이동. ⚠️ `sub4.html`·`sub5.html` 전환 남음(담당자) | 프론트 | 4단계 전 |
 | 17 | ✅ 「AI에게 질문하기」는 전 주제 공통 기능으로 확정. 공통 부분은 구현 완료, 각 주제는 `POST /api/subN/chat`과 페이지 연결 필요 | 전체 | 4단계 전 |
-| 18 | ✅ 읍면동 코드 체계: 팀 공통 코드표 `common_region`(43행, 원본 `backend/collectors/common/region.csv`, 마이그레이션 `202612101123__common__create_region.sql`)으로 해결. 행정동 10자리 `adm_dong_code`가 기준, sub3는 `adm_dong_code8`, sub1 BC카드는 `ijto_code7`, sub2 내비는 `ijto_code8`로 연결. ⚠️ sub2 내비 코드 대조와 sub2·sub3 코드표 대체 여부는 담당자 확인 | sub1, sub2, sub3 | 3단계 전 |
+| 18 | ✅ 읍면동 코드 체계: 팀 공통 코드표 `common_region`(43행, 원본 `backend/collectors/common/region.csv`, 마이그레이션 `202612101123__common__create_region.sql`)으로 해결. 행정동 10자리 `adm_dong_code`가 기준, sub3는 `adm_dong_code8`, sub1 BC카드는 `ijto_code7`, sub2 내비는 `ijto_code8`로 연결. sub2가 내비 8자리 코드 43개와 `ijto_code8` 일치를 확인했고(2026-12-10), sub2(`sub2_dong_code` 대체)·sub3(`sub3_dong` 대신) 모두 `common_region`을 참조하기로 함 | sub1, sub2, sub3 | 3단계 전 |
 
 ## 순차 작업 계획 (2주)
 
