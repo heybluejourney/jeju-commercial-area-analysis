@@ -364,7 +364,7 @@ erDiagram
         varchar time_type PK "시간대 5개"
         varchar user_type PK "이용자 유형 7개"
         varchar age_range PK "연령대 8개"
-        bigint amount_million "이용금액 백만원"
+        int amount_million "이용금액 백만원"
     }
 ```
 
