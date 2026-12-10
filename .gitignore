@@ -37,3 +37,6 @@ desktop.ini
 # Claude Code 개인 설정
 .claude/settings.local.json
 CLAUDE.local.md
+
+# 개인 메모
+/note.md
