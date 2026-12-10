@@ -3,7 +3,7 @@
 - 작성일: 2026-12-10
 - 대상: sub2 도민 외식·유입 대비 소비 (내비게이션 도착, 제주 소비 음식점 세부, 행정안전부 외식물가)
 - 상위 문서: `sub2.md`(주제 설계), `00_공통설계서.md` 5.3 DB 설계 원칙
-- 상태: **제안**. 아직 마이그레이션 파일을 만들지 않았고, 팀과 합의하지 않았습니다. `⚠️ 확인 필요`는 확정 전 항목입니다. `preprocess.py`·`load.py`는 이 설계에 맞춰 고쳤습니다(2026-12-10).
+- 상태: 마이그레이션 `202612101426__sub2__create_tables.sql` 공용 DB 적용·데이터 적재 완료(2026-12-10, 8장 검증 기준 모두 통과). 팀 합의는 아직입니다. `⚠️ 확인 필요`는 확정 전 항목입니다. `preprocess.py`·`load.py`는 이 설계에 맞춰 고쳤습니다(2026-12-10).
 - 이 문서의 숫자는 `data/processed/sub2/`의 가공 결과(`preprocess.py` 출력)를 직접 집계한 값입니다.
 
 ---
@@ -28,24 +28,24 @@
 
 | 데이터 | 행 수 | 확인 결과 | 설계에 주는 영향 |
 | --- | --- | --- | --- |
-| 읍면동 (내비 원본) | 43 | 내비 8자리 코드 43개가 `common_region.ijto_code8`과 코드·이름 모두 일치. 제주시 26 / 서귀포시 17. 제외 대상은 추자면(`39010320`)·우도면(`39010330`) 2개 | 코드표는 `common_region`으로 대체하고, 제외 사유만 sub2 테이블로 남김 |
+| 읍면동 (내비 원본) | 43 | 내비 8자리 코드 43개가 `common_region.ijto_code8`과 코드·이름 모두 일치. 제주시 26 / 서귀포시 17. 제외 대상은 추자면(`39010320`)·우도면(`39010330`) 2개 | 코드표는 `common_region`으로 대체하고, 제외 지역은 `backend/app/services/sub2.py`의 상수로 둠 |
 | `nav_arrival_monthly.csv` | 860 | 2026-01~10 × 43 × 2(도민·관광객), 빠진 조합 없음. 키 중복 0. 도착 수 8 ~ 99,382, 합계 15,849,557 (관광객 8,234,628 / 도민 7,614,929) | `INTEGER`, 0행 없음 → `CHECK (arrival_count >= 0)` |
-| `dining_industry.csv` | 19 | 한국표준산업분류 세부업종. 코드는 5자리, 제과점업만 4자리(`5615`) | 코드를 문자열로 저장 (`VARCHAR(5)`) |
+| `dining_industry.csv` | 19 | 한국표준산업분류 세부업종. 코드는 5자리, 제과점업만 4자리(`5615`) | 코드를 문자열로 저장 (`VARCHAR(5)`). 코드표는 따로 두지 않고 이름을 소비 테이블에 함께 둠 (2026-12-10 변경) |
 | `dining_spend_monthly.csv` | 190 | 2026-01~10 × 19, 키 중복 0. 금액 28,016,926 ~ 25,701,687,969원, 합계 778,890,278,807원 | 금액이 21억을 넘으므로 `BIGINT` |
-| `dining_price_monthly.csv` | 1,440 | 2026-01~10 × 시도 16 × 메뉴 9, 키 중복 0. 가격 2,778 ~ 21,406원, 모두 정수 | `INTEGER`. 시도 코드·이름이 행마다 반복 → 시도 코드표로 분리 |
+| `dining_price_monthly.csv` | 1,440 | 2026-01~10 × 시도 16 × 메뉴 9, 키 중복 0. 가격 2,778 ~ 21,406원, 모두 정수 | `INTEGER`. 시도 코드·이름을 가격 행에 함께 둠 (16개뿐이라 반복돼도 부담이 적음) |
 | `dining_menu_industry.csv` | 9 | 메뉴 9개 ↔ 메뉴 코드(`BA`~`BI`) 1:1, 업종은 5개(56111·56112·56113·56121·56191). 한 업종에 메뉴 여러 개 | 메뉴 코드를 기본 키, 메뉴명은 `UNIQUE` |
 
-**시도 16개** (`region_code`, 행정안전부 지자체 코드 7자리): 서울 `6110000`, 부산 `6260000`, 대구 `6270000`, 인천 `6280000`, 전남광주(광주) `6290000`, 대전 `6300000`, 울산 `6310000`, 경기 `6410000`, 강원 `6420000`, 충북 `6430000`, 충남 `6440000`, 전북 `6450000`, 전남광주(전남) `6460000`, 경북 `6470000`, 경남 `6480000`, 제주 `6490000`
+**시도 16개** (`region_code`, 행정안전부 지자체 코드 7자리): 서울 `6110000`, 부산 `6260000`, 대구 `6270000`, 인천 `6280000`, 광주 `6290000`, 대전 `6300000`, 울산 `6310000`, 경기 `6410000`, 강원 `6420000`, 충북 `6430000`, 충남 `6440000`, 전북 `6450000`, 전남 `6460000`, 경북 `6470000`, 경남 `6480000`, 제주 `6490000`
 
 ## 3. 설계 결정
 
 | # | 결정 | 이유 |
 | --- | --- | --- |
 | 1 | 읍면동은 `common_region`을 참조하고, 컬럼은 sub1과 같은 `adm_dong_code`(10자리)를 쓴다 | 분석 1·2에서 sub1 테이블과 `adm_dong_code`로 바로 결합할 수 있음. 내비 8자리 코드는 `common_region.ijto_code8`로 찾음(43개 일치 확인) |
-| 2 | sub2 전용 읍면동 코드표(`sub2_dong_code`)는 만들지 않고, 제외 표시만 `sub2_dong_exclude`로 둔다 | 이름·시군구는 `common_region`과 중복. 추자면·우도면 제외는 sub2 지표(내비 도착을 분모로 쓰는 지표)에만 해당하는 규칙 |
+| 2 | sub2 전용 읍면동 코드표(`sub2_dong_code`)는 만들지 않고, 제외 지역(추자면·우도면)은 테이블 없이 `services/sub2.py`의 `EXCLUDED_DONGS` 상수로 둔다 (2026-12-10 변경: 처음 설계의 `sub2_dong_exclude` 테이블은 뺌) | 이름·시군구는 `common_region`과 중복. 제외는 sub2 지표(내비 도착을 분모로 쓰는 지표)에만 해당하는 분석 규칙이라 공통 코드표에 넣지 않음. 2행뿐이라 테이블로 둘 이유가 적음 |
 | 3 | 방문객 유형은 원본 이름(`도민`, `관광객`)을 `CHECK`로 제한한다 | 2개뿐이라 코드표가 필요 없음. sub1과 결합할 때 `관광객` ↔ `내국인 관광객` 짝은 조회 쿼리에서 정함 |
-| 4 | 외식물가의 시도는 코드표 `sub2_price_region`으로 분리한다 | 1,440행에 시도 이름이 반복됨. 시도 이름 변경(예: 전남광주 통합 표기)도 한 곳만 고치면 됨 |
-| 5 | 메뉴 코드표와 메뉴 → 업종 연결표는 한 테이블(`sub2_dining_menu_industry`)로 둔다 | 메뉴마다 업종이 하나(9행)라 따로 나눌 이유가 없음. 연결표가 바뀌면(⚠️ 확인 필요 3번) 이 테이블의 `industry_code`만 바꿈 |
+| 4 | 시도·세부업종은 코드표를 따로 두지 않고 코드와 이름을 월별 테이블(`sub2_dining_price_monthly.region_name`, `sub2_dining_spend_monthly.industry_name`)에 함께 둔다 (2026-12-10 변경: 처음 설계의 `sub2_price_region`, `sub2_dining_industry`는 뺌) | 다른 주제(sub1 `industry_name`, sub4 `user_type` 등)처럼 이름을 월별 테이블에 바로 두는 팀 방식에 맞춤. 시도 16개·업종 19개뿐이라 반복돼도 부담이 적고, 조회할 때 JOIN이 필요 없음. 코드 하나에 이름 하나인지는 `preprocess.py`가 확인(외래키 대신) |
+| 5 | 메뉴 코드표와 메뉴 → 업종 연결표는 한 테이블(`sub2_dining_menu_industry`)로 두고, 이 테이블은 남긴다 | 단순한 이름표가 아니라 연결 업종과 근거(`mapping_note`)를 담는 표임. 메뉴마다 업종이 하나(9행). 연결표가 바뀌면(⚠️ 확인 필요 3번) 이 테이블의 `industry_code`만 바꿈. 업종 테이블이 없어져 `industry_code` 외래키는 없음 |
 | 6 | 외식물가는 메뉴명이 아니라 메뉴 코드로 참조한다 | 메뉴명은 원본 표기가 바뀔 수 있음(예: "삼겹살 환산 후") |
 | 7 | 분석 결과(도착 1건당 소비, 지수 등)는 저장하지 않는다 | 원본 테이블만 두고 조회할 때 계산. 느려지면 뷰로 바꿈 |
 | 8 | 날짜는 sub1·sub5와 같은 `year_month CHAR(6)`(`YYYYMM`)을 쓴다 | 주제 간 결합 키를 맞춤 |
@@ -55,11 +55,7 @@
 ```mermaid
 erDiagram
     common_region ||--o{ sub2_nav_arrival_monthly : "읍면동"
-    common_region ||--o| sub2_dong_exclude : "제외 지역"
-    sub2_dining_industry ||--o{ sub2_dining_spend_monthly : "세부업종"
-    sub2_dining_industry ||--o{ sub2_dining_menu_industry : "연결 업종"
     sub2_dining_menu_industry ||--o{ sub2_dining_price_monthly : "메뉴"
-    sub2_price_region ||--o{ sub2_dining_price_monthly : "시도"
 
     common_region {
         char10 adm_dong_code PK "행정동 코드 (팀 공통)"
@@ -69,38 +65,28 @@ erDiagram
         varchar sigungu_name "시군구명"
         varchar area_name "권역"
     }
-    sub2_dong_exclude {
-        char10 adm_dong_code PK, FK "행정동 코드"
-        varchar exclude_reason "제외 사유"
-    }
     sub2_nav_arrival_monthly {
         char6 year_month PK "기준연월"
         char10 adm_dong_code PK, FK "행정동 코드"
         varchar visitor_type PK "도민 / 관광객"
         int arrival_count "도착 수"
     }
-    sub2_dining_industry {
-        varchar industry_code PK "세부업종 코드"
-        varchar industry_name "세부업종명"
-    }
     sub2_dining_spend_monthly {
         char6 year_month PK "기준연월"
-        varchar industry_code PK, FK "세부업종 코드"
+        varchar industry_code PK "세부업종 코드"
+        varchar industry_name "세부업종명"
         bigint spend_amount "도민 외식 소비 (원)"
     }
     sub2_dining_menu_industry {
         char2 menu_code PK "메뉴 코드 BA~BI"
         varchar menu_name UK "메뉴명"
-        varchar industry_code FK "연결 세부업종"
+        varchar industry_code "연결 세부업종 (spend 의 industry_code)"
         varchar mapping_note "연결 근거·주의"
-    }
-    sub2_price_region {
-        char7 region_code PK "시도 코드"
-        varchar region_name "시도명"
     }
     sub2_dining_price_monthly {
         char6 year_month PK "기준연월"
-        char7 region_code PK, FK "시도 코드"
+        char7 region_code PK "시도 코드"
+        varchar region_name "시도명"
         char2 menu_code PK, FK "메뉴 코드"
         int price "평균 가격 (원)"
     }
@@ -146,15 +132,16 @@ erDiagram
 
 공통 규칙: 테이블·컬럼은 스네이크케이스, 주제 접두어 `sub2_`, 기준연월은 `year_month CHAR(6)`.
 
-### 5.1 `sub2_dong_exclude` 지표 제외 읍면동
+### 5.1 지표 제외 읍면동 (테이블 없음)
 
-| 컬럼 | 타입 | NULL | 키 | 가공 컬럼 | 설명 |
-| --- | --- | --- | --- | --- | --- |
-| `adm_dong_code` | CHAR(10) | N | PK, FK → `common_region` | `adm_dong_code` | 행정동 코드 |
-| `exclude_reason` | VARCHAR(100) | N | | `exclude_reason` | 제외 사유 |
+처음 설계에는 `sub2_dong_exclude` 테이블이 있었으나, 커밋 전에 빼고 제외 지역을 `backend/app/services/sub2.py`의 `EXCLUDED_DONGS` 상수에 두었습니다(2026-12-10, 설계 결정 2).
 
-- 2행: 추자면 "섬 지역: 차량 도착이 거의 없어 지수 왜곡", 우도면 "섬 지역: 차량 반입 제한으로 지수 왜곡"
-- 도착 행 자체는 `sub2_nav_arrival_monthly`에 남기고, 도착을 분모로 쓰는 지표(분석 1·2)에서만 이 테이블로 뺍니다.
+| 행정동 코드 | 읍면동 | 사유 |
+| --- | --- | --- |
+| `5011032000` | 추자면 | 섬 지역: 차량 도착이 거의 없어 지수 왜곡 |
+| `5011033000` | 우도면 | 섬 지역: 차량 반입 제한으로 지수 왜곡 |
+
+- 도착 행 자체는 `sub2_nav_arrival_monthly`에 남기고, 도착을 분모로 쓰는 지표(분석 1·2)에서만 이 코드로 뺍니다.
 
 ### 5.2 `sub2_nav_arrival_monthly` 내비 도착 (유입)
 
@@ -168,21 +155,19 @@ erDiagram
 - 860행, `arrival_count` 합계 15,849,557.
 - 기본 키가 `(year_month, adm_dong_code, visitor_type)`라서 월 범위 + 읍면동 조회는 기본 키 인덱스를 씁니다. 860행뿐이라 다른 인덱스는 두지 않습니다.
 
-### 5.3 `sub2_dining_industry` 음식점 세부업종 코드표
+### 5.3 음식점 세부업종 코드표 (테이블 없음)
 
-| 컬럼 | 타입 | NULL | 키 | 설명 |
-| --- | --- | --- | --- | --- |
-| `industry_code` | VARCHAR(5) | N | PK | 한국표준산업분류 코드 (예: `56111`, 제과점업 `5615`) |
-| `industry_name` | VARCHAR(40) | N | | 세부업종명 (예: 한식 일반 음식점업) |
+처음 설계에는 `sub2_dining_industry` 코드표가 있었으나, 커밋 전에 빼고 업종 이름을 `sub2_dining_spend_monthly.industry_name`에 함께 둡니다(설계 결정 4).
 
-- 19행: 한식 4(일반·면·육류·해산물), 외국식 4(중식·일식·서양식·기타), 제과점, 간이 4(피자·햄버거, 치킨, 김밥, 포장판매), 주점 4(일반 유흥·무도 유흥·생맥주·기타), 비알코올 2(커피·기타)
+- 세부업종 19개: 한식 4(일반·면·육류·해산물), 외국식 4(중식·일식·서양식·기타), 제과점, 간이 4(피자·햄버거, 치킨, 김밥, 포장판매), 주점 4(일반 유흥·무도 유흥·생맥주·기타), 비알코올 2(커피·기타)
 
 ### 5.4 `sub2_dining_spend_monthly` 도민 외식 소비
 
 | 컬럼 | 타입 | NULL | 키 | 설명 |
 | --- | --- | --- | --- | --- |
 | `year_month` | CHAR(6) | N | PK | 기준연월 |
-| `industry_code` | VARCHAR(5) | N | PK, FK → `sub2_dining_industry` | 세부업종 코드 |
+| `industry_code` | VARCHAR(5) | N | PK | 한국표준산업분류 코드 (예: `56111`, 제과점업은 원본 그대로 4자리 `5615`) |
+| `industry_name` | VARCHAR(40) | N | | 세부업종명 (예: 한식 일반 음식점업) |
 | `spend_amount` | BIGINT | N | | 도민·개인 BC카드 소비 (원, 원본 행 합산) |
 
 - 190행, `spend_amount` 합계 778,890,278,807원. 지역 구분이 없습니다(제주 전체).
@@ -193,7 +178,7 @@ erDiagram
 | --- | --- | --- | --- | --- |
 | `menu_code` | CHAR(2) | N | PK | 행정안전부 메뉴 코드 (`BA`~`BI`) |
 | `menu_name` | VARCHAR(20) | N | UK | 메뉴명 |
-| `industry_code` | VARCHAR(5) | N | FK → `sub2_dining_industry` | 연결 세부업종 |
+| `industry_code` | VARCHAR(5) | N | | 연결 세부업종 (`sub2_dining_spend_monthly.industry_code`와 같은 값, 외래키 없음. `preprocess.py`가 확인) |
 | `mapping_note` | VARCHAR(200) | Y | | 연결 근거와 주의 (빈 값은 NULL) |
 
 | 메뉴 | 코드 | 업종 | 비고 |
@@ -210,41 +195,37 @@ erDiagram
 
 - 연결표는 제안안입니다(CLAUDE.md 확인 필요 3번). 한 업종에 메뉴가 여러 개 연결되므로(56111·56112·56113) 업종 소비를 메뉴별로 합산하면 중복 집계됩니다.
 
-### 5.6 `sub2_price_region` 외식물가 시도 코드표
+### 5.6 외식물가 시도 코드표 (테이블 없음)
 
-| 컬럼 | 타입 | NULL | 키 | 설명 |
-| --- | --- | --- | --- | --- |
-| `region_code` | CHAR(7) | N | PK | 행정안전부 지자체 코드 (제주 `6490000`) |
-| `region_name` | VARCHAR(20) | N | | 시도명 (원본 표기, 예: 전남광주(광주)) |
+처음 설계에는 `sub2_price_region` 코드표가 있었으나, 커밋 전에 빼고 시도 이름을 `sub2_dining_price_monthly.region_name`에 함께 둡니다(설계 결정 4).
 
-- 16행. 제주와 "다른 시도 평균"은 `region_code = '6490000'` 여부로 나눕니다.
+- 시도 16개. 제주와 "다른 시도 평균"은 `region_code = '6490000'` 여부로 나눕니다.
 
 ### 5.7 `sub2_dining_price_monthly` 외식물가
 
 | 컬럼 | 타입 | NULL | 키 | 설명 |
 | --- | --- | --- | --- | --- |
 | `year_month` | CHAR(6) | N | PK | 기준연월 |
-| `region_code` | CHAR(7) | N | PK, FK → `sub2_price_region` | 시도 코드 |
+| `region_code` | CHAR(7) | N | PK | 행정안전부 지자체 코드 7자리 (제주 `6490000`) |
+| `region_name` | VARCHAR(20) | N | | 시도명. 원본의 `전남광주(광주)`·`전남광주(전남)`은 `광주`·`전남`으로 바꿔 씀 (`preprocess.py` `PRICE_REGION_RENAMES`) |
 | `menu_code` | CHAR(2) | N | PK, FK → `sub2_dining_menu_industry` | 메뉴 코드 |
 | `price` | INTEGER | N | | 평균 가격 (원) |
 
 - 1,440행(10개월 × 16 × 9), 제주 90행.
 
-## 6. DDL 초안
+## 6. DDL
 
-마이그레이션 파일은 `python database/migrate.py new sub2 create_tables`로 만들어 아래 내용을 넣습니다. `common_region`(`202612101123__common__create_region.sql`)이 먼저 적용되어 있어야 합니다.
+`202612101426__sub2__create_tables.sql`로 공용 DB에 적용한 내용 그대로입니다 (처음 설계의 `sub2_dong_exclude`·`sub2_dining_industry`·`sub2_price_region`은 커밋 전에 정리해 이 파일 하나로 합침, 2026-12-10). `common_region`(`202612101123__common__create_region.sql`)이 먼저 적용되어 있어야 합니다.
 
 ```sql
 -- [sub2] 도민 외식·유입 대비 소비: 내비 도착, 음식점 세부 소비, 행정안전부 외식물가
 -- 적용 후에는 이 파일을 수정하지 않는다. 변경은 새 마이그레이션으로 추가한다.
 -- 읍면동은 common_region 을 참조한다 (202612101123__common__create_region.sql 이 먼저 적용됨).
 -- 데이터는 backend/collectors/sub2/load.py 로 적재한다 (load.py 는 테이블을 만들지 않고 비운 뒤 채운다).
+-- 시도·세부업종은 코드표를 따로 두지 않고, 다른 주제처럼 코드와 이름을 월별 테이블에 함께 둔다.
+--   코드 하나에 이름 하나인지는 preprocess.py 가 가공할 때 확인한다.
+-- 지표에서 뺄 읍면동(추자면·우도면)은 테이블 없이 backend/app/services/sub2.py 의 EXCLUDED_DONGS 로 둔다.
 
-
-CREATE TABLE sub2_dong_exclude (
-    adm_dong_code   CHAR(10)      PRIMARY KEY REFERENCES common_region (adm_dong_code),
-    exclude_reason  VARCHAR(100)  NOT NULL
-);
 
 CREATE TABLE sub2_nav_arrival_monthly (
     year_month     CHAR(6)     NOT NULL CHECK (year_month ~ '^20[0-9]{2}(0[1-9]|1[0-2])$'),
@@ -254,51 +235,49 @@ CREATE TABLE sub2_nav_arrival_monthly (
     PRIMARY KEY (year_month, adm_dong_code, visitor_type)
 );
 
-CREATE TABLE sub2_dining_industry (
-    industry_code  VARCHAR(5)   PRIMARY KEY CHECK (industry_code ~ '^56[0-9]{2,3}$'),
-    industry_name  VARCHAR(40)  NOT NULL UNIQUE
-);
-
 CREATE TABLE sub2_dining_spend_monthly (
-    year_month     CHAR(6)     NOT NULL CHECK (year_month ~ '^20[0-9]{2}(0[1-9]|1[0-2])$'),
-    industry_code  VARCHAR(5)  NOT NULL REFERENCES sub2_dining_industry (industry_code),
-    spend_amount   BIGINT      NOT NULL CHECK (spend_amount >= 0),
+    year_month     CHAR(6)      NOT NULL CHECK (year_month ~ '^20[0-9]{2}(0[1-9]|1[0-2])$'),
+    industry_code  VARCHAR(5)   NOT NULL CHECK (industry_code ~ '^56[0-9]{2,3}$'),
+    industry_name  VARCHAR(40)  NOT NULL,
+    spend_amount   BIGINT       NOT NULL CHECK (spend_amount >= 0),
     PRIMARY KEY (year_month, industry_code)
 );
 
 CREATE TABLE sub2_dining_menu_industry (
     menu_code      CHAR(2)       PRIMARY KEY CHECK (menu_code ~ '^B[A-Z]$'),
     menu_name      VARCHAR(20)   NOT NULL UNIQUE,
-    industry_code  VARCHAR(5)    NOT NULL REFERENCES sub2_dining_industry (industry_code),
+    industry_code  VARCHAR(5)    NOT NULL CHECK (industry_code ~ '^56[0-9]{2,3}$'),
     mapping_note   VARCHAR(200)
 );
 
-CREATE TABLE sub2_price_region (
-    region_code  CHAR(7)      PRIMARY KEY CHECK (region_code ~ '^6[0-9]{6}$'),
-    region_name  VARCHAR(20)  NOT NULL UNIQUE
-);
-
 CREATE TABLE sub2_dining_price_monthly (
-    year_month   CHAR(6)  NOT NULL CHECK (year_month ~ '^20[0-9]{2}(0[1-9]|1[0-2])$'),
-    region_code  CHAR(7)  NOT NULL REFERENCES sub2_price_region (region_code),
-    menu_code    CHAR(2)  NOT NULL REFERENCES sub2_dining_menu_industry (menu_code),
-    price        INTEGER  NOT NULL CHECK (price > 0),
+    year_month   CHAR(6)      NOT NULL CHECK (year_month ~ '^20[0-9]{2}(0[1-9]|1[0-2])$'),
+    region_code  CHAR(7)      NOT NULL CHECK (region_code ~ '^6[0-9]{6}$'),
+    region_name  VARCHAR(20)  NOT NULL,
+    menu_code    CHAR(2)      NOT NULL REFERENCES sub2_dining_menu_industry (menu_code),
+    price        INTEGER      NOT NULL CHECK (price > 0),
     PRIMARY KEY (year_month, region_code, menu_code)
 );
 
 
-COMMENT ON TABLE sub2_dong_exclude IS '내비 도착을 분모로 쓰는 지표에서 뺄 읍면동 (추자면·우도면, 섬 지역)';
 COMMENT ON TABLE sub2_nav_arrival_monthly IS '내비게이션 도착 수: 월 × 읍면동 × 도민/관광객. 제주관광빅데이터플랫폼, 내비 이용자 표본이라 실제 방문자 수가 아님. 2026-01 ~ 2026-10';
-COMMENT ON COLUMN sub2_nav_arrival_monthly.adm_dong_code IS '도착지 행정동 코드 (common_region). 원본 내비 8자리 코드 = common_region.ijto_code8';
+COMMENT ON COLUMN sub2_nav_arrival_monthly.adm_dong_code IS '도착지 행정동 코드 (common_region). 원본 내비 8자리 코드 = common_region.ijto_code8. 추자면·우도면은 행을 남기고, 도착을 분모로 쓰는 지표에서는 services/sub2.py 의 EXCLUDED_DONGS 로 뺀다';
 COMMENT ON COLUMN sub2_nav_arrival_monthly.visitor_type IS '도민 / 관광객. sub1 BC카드와 결합할 때 관광객은 내국인 관광객과 짝지음';
 COMMENT ON COLUMN sub2_nav_arrival_monthly.arrival_count IS '도착 수 (원본 관광객·도민 도착 수 컬럼, 도착건수 컬럼은 쓰지 않음)';
-COMMENT ON TABLE sub2_dining_industry IS '음식점 세부업종 19개 (한국표준산업분류)';
+
 COMMENT ON TABLE sub2_dining_spend_monthly IS '도민·개인 BC카드 외식 소비: 월 × 세부업종, 지역 구분 없음(제주 전체). 2026-01 ~ 2026-10';
+COMMENT ON COLUMN sub2_dining_spend_monthly.industry_code IS '음식점 세부업종 코드 (한국표준산업분류, 19개. 제과점업은 원본 그대로 4자리 5615)';
+COMMENT ON COLUMN sub2_dining_spend_monthly.industry_name IS '음식점 세부업종명';
 COMMENT ON COLUMN sub2_dining_spend_monthly.spend_amount IS '소비금액 (원, 원본 행 합산)';
+
 COMMENT ON TABLE sub2_dining_menu_industry IS '행정안전부 외식물가 메뉴 9개 → 음식점 세부업종 연결표 (팀 확정 전 제안안)';
-COMMENT ON TABLE sub2_price_region IS '외식물가 시도 16개 (행정안전부 지자체 코드)';
+COMMENT ON COLUMN sub2_dining_menu_industry.industry_code IS '연결 세부업종 코드 (sub2_dining_spend_monthly.industry_code 와 같은 값, 외래키 없음)';
+COMMENT ON COLUMN sub2_dining_menu_industry.mapping_note IS '연결 근거와 주의 (판단이 갈리는 메뉴만)';
+
 COMMENT ON TABLE sub2_dining_price_monthly IS '외식물가 평균 가격: 월 × 시도 × 메뉴. 행정안전부 지방물가정보, 원출처 국가데이터처. 2026-01 ~ 2026-10';
--- 나머지 컬럼 COMMENT 도 같은 방식으로 한국어로 추가한다.
+COMMENT ON COLUMN sub2_dining_price_monthly.region_code IS '시도 코드 (행정안전부 지자체 코드 7자리, 16개)';
+COMMENT ON COLUMN sub2_dining_price_monthly.region_name IS '시도명. 원본 전남광주(광주)·전남광주(전남)은 광주·전남으로 바꿔 씀';
+COMMENT ON COLUMN sub2_dining_price_monthly.price IS '평균 가격 (원)';
 ```
 
 ## 7. 적재 흐름
@@ -311,13 +290,13 @@ data/raw/sub2/  ──preprocess.py──▶  data/processed/sub2/*.csv  ──l
 
 | 대상 | 이전 | 변경 후 |
 | --- | --- | --- |
-| `preprocess.py` 읍면동 | `dong_code.csv`(코드표 4컬럼), 내비 `dong_code`(8자리) | `backend/collectors/common/region.csv`에서 `ijto_code8 → adm_dong_code`로 바꿔 내비 CSV에 `adm_dong_code`를 쓰고, 코드표 대신 `dong_exclude.csv`(`adm_dong_code`, `exclude_reason`, 2행)를 만듦. 코드표에 없거나 읍면동명이 다르면 가공 중단 |
-| `preprocess.py` 외식물가 | `dining_price_monthly.csv`에 `region_name`, `menu_name` 포함 | `price_region.csv`(16행)를 따로 만들고, 가격 CSV는 `year_month, region_code, menu_code, price`. 연결표 컬럼 순서도 `menu_code`가 먼저 |
-| `load.py` `TABLES` | `sub2_dong_code` 포함 6개 | 아래 순서의 7개. 적재 전에 `common_region`과 sub2 테이블 7개가 모두 있는지 확인 |
+| `preprocess.py` 읍면동 | `dong_code.csv`(코드표 4컬럼), 내비 `dong_code`(8자리) | `backend/collectors/common/region.csv`에서 `ijto_code8 → adm_dong_code`로 바꿔 내비 CSV에 `adm_dong_code`를 씀(제외 지역 파일은 만들지 않음, 5.1). 코드표에 없거나 읍면동명이 다르면 가공 중단 |
+| `preprocess.py` 외식물가 | `dining_price_monthly.csv`에 `region_name`, `menu_name` 포함 | 가격 CSV는 `year_month, region_code, region_name, menu_code, price`(시도 코드표 파일 없음). 소비 CSV는 `year_month, industry_code, industry_name, spend_amount`(업종 코드표 파일 없음). 연결표 컬럼 순서는 `menu_code`가 먼저 |
+| `load.py` `TABLES` | `sub2_dong_code` 포함 6개 | 아래 순서의 4개. 적재 전에 `common_region`과 sub2 테이블 4개가 모두 있는지 확인 |
 
-**가공 출력 7개** (`data/processed/sub2/`): `dong_exclude.csv`(2행), `nav_arrival_monthly.csv`(860), `dining_industry.csv`(19), `dining_spend_monthly.csv`(190), `dining_menu_industry.csv`(9), `price_region.csv`(16), `dining_price_monthly.csv`(1,440). 다시 실행해 내비·외식 소비 합계가 이전과 같은 것을 확인했습니다. DB 적재는 마이그레이션을 만든 뒤 실행합니다.
+**가공 출력 4개** (`data/processed/sub2/`): `nav_arrival_monthly.csv`(860), `dining_spend_monthly.csv`(190), `dining_menu_industry.csv`(9), `dining_price_monthly.csv`(1,440). 다시 실행해 내비·외식 소비 합계가 이전과 같은 것을 확인했습니다. 마이그레이션 적용 후 2026-12-10 공용 DB에 적재했습니다.
 
-**적재 순서** (외래 키 순서): `sub2_dong_exclude` → `sub2_nav_arrival_monthly` → `sub2_dining_industry` → `sub2_dining_spend_monthly` → `sub2_dining_menu_industry` → `sub2_price_region` → `sub2_dining_price_monthly`. 비울 때는 반대 순서(또는 한 번의 `TRUNCATE ... ` 문)로 비웁니다. `common_region`은 sub2가 비우거나 채우지 않습니다.
+**적재 순서** (외래 키 순서): `sub2_nav_arrival_monthly` → `sub2_dining_spend_monthly` → `sub2_dining_menu_industry` → `sub2_dining_price_monthly`. 비울 때는 반대 순서(또는 한 번의 `TRUNCATE ... ` 문)로 비웁니다. `common_region`은 sub2가 비우거나 채우지 않습니다.
 
 **갱신**: 내비·음식점 세부는 새 달 파일을 받으면, 외식물가는 매월 15일 무렵 `collect_dining_price.py`로 받은 뒤 `preprocess.py` → `load.py`를 다시 실행해 전부 교체합니다.
 
@@ -325,19 +304,16 @@ data/raw/sub2/  ──preprocess.py──▶  data/processed/sub2/*.csv  ──l
 
 | 검증 | 기대값 |
 | --- | --- |
-| `sub2_dong_exclude` 행 수 | 2 (추자면 `5011032000`, 우도면 `5011033000`) |
 | `sub2_nav_arrival_monthly` 행 수 | 860 (= 개월 수 × 43 × 2) |
 | `arrival_count` 합계 | 15,849,557 (관광객 8,234,628 / 도민 7,614,929) |
 | 월별 도착 합계 | 1월 1,637,708 / 2월 1,421,551 / 3월 1,492,786 / 4월 1,496,415 / 5월 1,608,710 / 6월 1,460,079 / 7월 1,673,024 / 8월 1,931,044 / 9월 1,418,951 / 10월 1,709,289 |
 | 내비 읍면동 수 | 43 (모두 `common_region`에 있음) |
-| `sub2_dining_industry` 행 수 | 19 |
 | `sub2_dining_spend_monthly` 행 수 / 합계 | 190 / 778,890,278,807원 |
 | `sub2_dining_menu_industry` 행 수 | 9 |
-| `sub2_price_region` 행 수 | 16 |
 | `sub2_dining_price_monthly` 행 수 / 제주 행 수 | 1,440 / 90 |
 | 결합 확인 (분석 3) | 월별 `sub2_dining_spend_monthly` 합계와 sub1 도민 음식점업 합계 차이가 월 수십 원 이내 |
 
-- 추자면·우도면의 행정동 코드는 `backend/collectors/common/region.csv`에서 `ijto_code8` `39010320`·`39010330`으로 찾은 값입니다.
+- `EXCLUDED_DONGS`의 추자면·우도면 행정동 코드는 `backend/collectors/common/region.csv`에서 `ijto_code8` `39010320`·`39010330`으로 찾은 값입니다.
 
 ## 9. 조회 쿼리와 API 대응
 
@@ -372,7 +348,7 @@ SELECT r.emd_name, r.sigungu_name, nav.arrivals, card.amount,
 FROM nav
 JOIN common_region r ON r.adm_dong_code = nav.adm_dong_code
 LEFT JOIN card ON card.adm_dong_code = nav.adm_dong_code
-WHERE NOT EXISTS (SELECT 1 FROM sub2_dong_exclude e WHERE e.adm_dong_code = nav.adm_dong_code)
+WHERE nav.adm_dong_code <> ALL(:excluded_codes)   -- services/sub2.py EXCLUDED_DONGS 의 키
   AND (:sigungu IS NULL OR r.sigungu_name = :sigungu)
 ORDER BY spend_per_arrival DESC NULLS LAST;
 ```
@@ -388,7 +364,7 @@ JOIN sub1_visitors_monthly v
 JOIN common_region r ON r.adm_dong_code = n.adm_dong_code
 WHERE n.visitor_type = '관광객'
   AND n.year_month BETWEEN :ym_from AND :ym_to
-  AND n.adm_dong_code NOT IN (SELECT adm_dong_code FROM sub2_dong_exclude)
+  AND n.adm_dong_code <> ALL(:excluded_codes)
 GROUP BY r.emd_name
 ORDER BY arrivals_per_1000 DESC;
 ```
