@@ -2,6 +2,8 @@
 
 입력: data/processed/sub2/*.csv (preprocess.py 결과)
 선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
+      읍면동은 팀 공통 코드표 common_region 을 참조한다. common_region 은 마이그레이션이 채우며 여기서 비우지 않는다.
+설계: docs/01_서비스기획_아키텍처설계서/sub2_DB_ERD.md
 순서: sub2 테이블 비우기(TRUNCATE) → CSV COPY → 행 수·합계 검증
       모든 단계가 트랜잭션 하나로 묶여 있어 중간에 실패하면 아무것도 바뀌지 않는다. 몇 번 실행해도 결과가 같다.
 
@@ -22,11 +24,12 @@ PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub2'
 
 # 적재 순서: 외래 키가 가리키는 코드표를 먼저 넣는다.
 TABLES = [
-    ('sub2_dong_code', 'dong_code.csv'),                      # 내비 도착 (유입)
+    ('sub2_dong_exclude', 'dong_exclude.csv'),                # 내비 도착 (유입), 읍면동 → common_region
     ('sub2_nav_arrival_monthly', 'nav_arrival_monthly.csv'),
     ('sub2_dining_industry', 'dining_industry.csv'),          # 도민 외식
-    ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),
     ('sub2_dining_spend_monthly', 'dining_spend_monthly.csv'),
+    ('sub2_dining_menu_industry', 'dining_menu_industry.csv'),
+    ('sub2_price_region', 'price_region.csv'),                # 외식물가
     ('sub2_dining_price_monthly', 'dining_price_monthly.csv'),
 ]
 
@@ -81,9 +84,10 @@ def main():
     with psycopg.connect(load_database_url()) as conn:
         with conn.cursor() as cur:
             table_names = [table for table, _ in TABLES]
-            cur.execute('SELECT to_regclass(%s)', (table_names[0],))
-            if cur.fetchone()[0] is None:
-                raise SystemExit('sub2 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+            for table in ['common_region', *table_names]:
+                cur.execute('SELECT to_regclass(%s)', (table,))
+                if cur.fetchone()[0] is None:
+                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
             # 외래 키로 엮인 테이블을 한 문장으로 비운다. 다시 실행해도 중복 적재되지 않는다.
             cur.execute(f'TRUNCATE {", ".join(table_names)}')
             print(f'초기화: {len(table_names)}개 테이블 비움')
