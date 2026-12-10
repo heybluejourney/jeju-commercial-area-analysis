@@ -46,7 +46,7 @@
 
 | 공통 코드표 | 행 수 | 컬럼 |
 | --- | --- | --- |
-| `backend/collectors/common/region.csv` → DB `common_region` | 43 | adm_dong_code(행정동 10자리, PK), adm_dong_code8(sub3), ijto_code7(BC 7자리), ijto_code8(sub2 추정), sigungu_code, sigungu_name, emd_name, emd_type(읍·면·동), area_name(권역 6) |
+| `backend/collectors/common/region.csv` → DB `common_region` | 43 | adm_dong_code(행정동 10자리, PK), adm_dong_code8(sub3), ijto_code7(BC 7자리), ijto_code8(sub2 내비, 43개 일치 확인), sigungu_code, sigungu_name, emd_name, emd_type(읍·면·동), area_name(권역 6) |
 
 - `region.csv`는 `backend/collectors/common/build_region.py`가 sub1 원본(SKT·BC)에서 만들고 git에 커밋합니다. DB에는 마이그레이션 `202612101123__common__create_region.sql`이 43행을 바로 넣으므로, 팀원은 원본 없이 `migrate.py up`만 하면 됩니다.
 - `preprocess.py`는 이 CSV로 코드를 바꾸고, 원본의 (코드, 읍면동명)이 코드표와 다르면 멈춥니다.
@@ -169,7 +169,7 @@
 | Q10 | 과거 월 정정 시 전체 재적재, 최근 월 잠정치 표시 | P2 | ✅ | 전체 재가공·재적재 유지, 직전 결과와 비교해 정정 월·변화율 로그 출력(1% 초과 검토), 이전 원본은 `archive/{날짜}/`에 보관, 잠정치 표시 없이 기준월·내려받은 날·정정 가능 문구 표시, 기간은 202609 고정·월별 자동 갱신 보류 유지 (2026-12-10) |
 | Q11 | 숨은 차원(내국인 출발 시도·외국인 국적) 원본 확보 가능 여부 | P4 | ✅ | 현재 원본으로는 식별 불가(키 안 이용건수 오름차순 정렬) → 추정 라벨 금지·합산 유지, 이번 범위에서 제외, 거주지·국적 데이터 재다운로드는 확장 과제, `preprocess.py` 규칙 3 설명 수정 (2026-12-10) |
 | Q12 | 권역 6개를 공식 생활권 구분으로 써도 되는가 | P9 | ✅ | 6개 권역 사용, 표기는 "권역(제공처 구분)", 지역 단계는 제주 전체 → 시 → 권역 6 → 읍면동 43, 추자면 포함 툴팁, 권역 비교는 합계 + 구성비 (2026-12-10. sub2 4권역 경계 확인은 sub2가 사회조사를 쓰지 않게 되어 해당 없음) |
-| Q13 | 읍면동 기준 코드를 행정동 10자리로 통일 (sub3 연계, CLAUDE.md 확인 필요 18번) | P7 | ✅ | 기준 코드 `adm_dong_code`(행정동 10자리) + 원본 추적용 `bc_emd_code`, sub3는 앞 8자리·sub2는 BC 코드+`0`으로 연결(sub2 대조 필요), 팀 공통 읍면동 코드표 `common_region`으로 구현 (2026-12-10) |
+| Q13 | 읍면동 기준 코드를 행정동 10자리로 통일 (sub3 연계, CLAUDE.md 확인 필요 18번) | P7 | ✅ | 기준 코드 `adm_dong_code`(행정동 10자리) + 원본 추적용 `bc_emd_code`, sub3는 앞 8자리·sub2는 BC 코드+`0`으로 연결(sub2가 43개 일치 확인), 팀 공통 읍면동 코드표 `common_region`으로 구현 (2026-12-10) |
 
 ### Q1 검토: 외국인 관광객의 범위
 
@@ -556,7 +556,7 @@ R14(셀 값 > 그 셀 시계열 전체 중앙값의 10배, 그리고 1억 원 �
 - 공통 코드표 `common_region`(43행)을 만들었습니다. 원본 값은 `backend/collectors/common/region.csv`(git 커밋), 생성 스크립트는 `build_region.py`, DB에는 마이그레이션 `202612101123__common__create_region.sql`이 INSERT 합니다.
 - 파생 코드가 어긋나지 않도록 DB CHECK로 묶었습니다: `adm_dong_code8 = left(adm_dong_code, 8)`, `ijto_code8 = ijto_code7 || '0'`, `sigungu_code = left(adm_dong_code, 5)`, 시군구 코드↔이름, `emd_type` = 읍면동명 끝 글자, 권역이 시군구로 시작.
 - sub1은 `202612101125__sub1__use_common_region.sql`로 외래 키를 `common_region`으로 옮기고 `sub1_region`을 지웠습니다. 이미 옛 스키마로 적재한 DB에서도 데이터 손실 없이 적용됨을 임시 DB로 확인했습니다.
-- 다른 주제의 사용 예: sub3 `JOIN common_region r ON r.adm_dong_code8 = s.adong_cd`, sub2 `JOIN common_region r ON r.ijto_code8 = n.dong_code`(⚠️ sub2 대조 후).
+- 다른 주제의 사용 예: sub3 `JOIN common_region r ON r.adm_dong_code8 = s.adong_cd`, sub2 `JOIN common_region r ON r.ijto_code8 = n.dong_code`(sub2가 43개 일치 확인, 2026-12-10. sub2는 가공 단계에서 `adm_dong_code`로 바꿔 적재).
 
 ---
 

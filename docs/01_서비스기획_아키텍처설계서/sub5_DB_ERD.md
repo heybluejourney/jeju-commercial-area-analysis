@@ -10,7 +10,8 @@
 - 작성일: 2026-12-10
 - 대상: sub5 자료(물가지수, 소비자동향조사)를 **sub1 BC카드 소비**(지역별·방문객 유형별)와 결합해 만드는 인사이트
 - 상위 문서: `sub5.md`, `sub1.md`, `00_공통설계서.md` 5.3 DB 설계 원칙, `sub3_DB_ERD.md`(같은 형식)
-- 상태: 사용하는 테이블 4개(sub5 2개, sub1 1개, common 1개)는 **마이그레이션 파일이 있으나 아직 어느 DB에도 적용 전**입니다. 결합 쿼리는 **제안**이며 실행해 보지 않았습니다. `⚠️ 확인 필요`는 확정 전 항목입니다.
+- 상태(2026-12-10): 사용하는 테이블 4개(sub5 2개, sub1 1개, common 1개)는 **공유 DB `3TEAM_JEJU_Commerical`에 적용·적재가 끝났습니다**(`sub5_price_index_yearly` 5행, `sub5_consumer_survey_monthly` 2,160행, `sub1_card_consumption_monthly` 48,598행, `common_region` 43행). 결합 쿼리는 아직 이 문서의 SQL 그대로 실행해 보지 않았고, 같은 계산을 별도 스크립트로 돌려 결과를 확인했습니다. `⚠️ 확인 필요`는 확정 전 항목입니다.
+- **결정**: sub5의 도민·관광객·업종·읍면동 비교와 소비자심리 비교는 **sub1(BC카드)과의 결합을 주력**으로 하고, sub4 결합(Part 2)은 장기 추이 보조로 둡니다. 도민 소비 기준 원본은 sub1 BC카드입니다. 두 시리즈는 섞지 않습니다.
 
 ---
 
@@ -38,7 +39,7 @@ sub1은 "누가(도민·내국인 관광객·외국인 관광객), 어디서(읍
 | 소비자동향조사 | 제주, 값이 있는 달 45개월, 월 48행(지표 16 × 통계종류 3), 2,160행, 결측 달은 행 없음 | 세로형. 조인 때 `indicator`·`stat_type`·`region` 고정 필수 |
 | sub1 BC카드 | 2020-01~2026-09, 월 × 관광객구분(3) × 읍면동(43) × 업종(5), 금액 단위 **원** | 2020-01이 시작이라 **2020년 전년 대비 불가**. 2026은 9월까지라 부분 연도 |
 | 물가 범위 | 2024까지 | 2025~2026은 명목만 표시 |
-| 품질 표시 | `quality_flag = 'outlier'` 행이 있음(값은 그대로) | 합계에는 포함하되 순위·최고/최저·급증 문구에서는 제외 |
+| 품질 표시 | `quality_flag = 'outlier'` 행 16건(금액 비중 0.07%, 외국인 관광객 숙박업이 대부분) | sub1 규칙은 합계에 포함이지만, sub5 **실질 증감 계산은 제외**한다(7.1~7.3, 확인 필요 2번). 작은 단위에서 증감률이 크게 달라지기 때문 |
 | 이용건수 | 30건 미만은 순위 제외, 10건 미만은 건당 금액·증감률 미표시 | 읍면동·업종 단위 증감률도 같은 기준 적용 (⚠️ 아래 확인 필요 3번) |
 
 ## 3. 설계 결정
@@ -144,7 +145,7 @@ erDiagram
 | `industry_name` | VARCHAR(20) | 업종 5개(소매업, 음식점업, 숙박업, 기타서비스업, 예술스포츠여가업) | C2 그룹 |
 | `use_count` | BIGINT | 이용건수 | 표본 부족 판정(30건·10건 기준) |
 | `amount` | BIGINT | 소비금액(원) | 명목 금액. 물가지수로 나눔 |
-| `quality_flag` | VARCHAR(10) | `outlier` 또는 NULL | 순위·최고/최저·급증 문구에서만 제외 |
+| `quality_flag` | VARCHAR(10) | `outlier` 또는 NULL | sub1 규칙은 순위·최고/최저·급증 문구에서만 제외하지만, sub5는 **실질 증감 계산에서도 제외**(7.1~7.3, 확인 필요 2번) |
 
 ### 5.4 `common_region` 읍면동 코드표 — 팀 공통
 
@@ -180,6 +181,7 @@ erDiagram
 WITH card AS (
     SELECT LEFT(year_month, 4) AS year, <grp> AS grp, SUM(amount) AS amt
     FROM sub1_card_consumption_monthly
+    WHERE quality_flag IS DISTINCT FROM 'outlier'     -- 이상치 제외 (확인 필요 2번)
     GROUP BY LEFT(year_month, 4), <grp>
     HAVING COUNT(DISTINCT year_month) = 12            -- 부분 연도(2026) 제외
 ),
@@ -206,7 +208,7 @@ ORDER BY grp, year;
 WITH card AS (
     SELECT LEFT(year_month, 4) AS year, adm_dong_code, SUM(amount) AS amt
     FROM sub1_card_consumption_monthly
-    WHERE (quality_flag IS NULL OR quality_flag <> 'outlier')   -- 순위·증감 문구용이므로 outlier 제외 (⚠️ 확인 필요 2번)
+    WHERE quality_flag IS DISTINCT FROM 'outlier'     -- 이상치 제외 (확인 필요 2번)
     GROUP BY LEFT(year_month, 4), adm_dong_code
     HAVING COUNT(DISTINCT year_month) = 12
 ),
@@ -231,6 +233,7 @@ WITH m AS (
     SELECT year_month, SUM(amount) AS amt
     FROM sub1_card_consumption_monthly
     WHERE visitor_type = '도민'
+      AND quality_flag IS DISTINCT FROM 'outlier'     -- 이상치 제외 (확인 필요 2번)
     GROUP BY year_month
 ),
 yoy AS (
@@ -272,8 +275,8 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 
 | # | 항목 | 비고 |
 | --- | --- | --- |
-| 1 | 도민 소비 기준 원본 (sub1 BC카드 vs sub4 제주데이터허브) | D에서 어느 쪽을 쓸지. 시리즈가 달라 섞지 않음 (`sub5.md` 확인 필요 6번) |
-| 2 | `outlier` 행을 연 증감 계산에 넣을지 | 합계에는 포함하고 순위·급증 문구에서만 제외하는 것이 sub1 규칙. 7.2는 제외했는데 sub1 담당자와 확인 |
+| 1 | ✅ 도민 소비 기준 원본: **sub1 BC카드로 결정** | sub4(제주데이터허브)와 시리즈가 달라 섞지 않음. sub4 결합은 보조 (`sub5.md` 확인 필요 6번) |
+| 2 | ✅ `outlier` 행을 실질 증감 계산에서 **제외**(sub5 결정) | 전체 합계는 차이가 작지만(16행, 금액 0.07%, 2022 전체 실질 포함 +5.08 / 제외 +5.44) 작은 단위에서 크게 달라짐: 외국인 관광객 2022 포함 +55.0 / 제외 +97.1, 2021 +27.0 / +3.5, 남원읍 2021 +26.0 / +6.1, 2022 -12.3 / +7.5. sub1 규칙(합계 포함)과 다르므로 **sub1 담당자에게 이 차이를 알리고**, 화면에는 "이상치 제외" 문구를 표시. 7.1~7.3 쿼리에 제외 조건 적용 |
 | 3 | 읍면동·업종 단위에서 이용건수 30건 미만(순위 제외), 10건 미만(증감률 미표시) 기준 적용 | 연 합계로 묶으면 대부분 넘지만 외국인·소규모 읍면동은 확인 필요 |
 | 4 | 인사이트 C·D를 sub5 화면에 넣을지, sub1 화면에서 물가 참고로만 쓸지 | 넣으면 `/api/sub5/summary`에 sub1 항목 추가 |
 | 5 | 월별 제주 소비자물가지수 확보 여부 | 있으면 `sub5_price_index_monthly` 추가로 월 단위 실질 소비 가능 (공통 확인 필요 15번) |
@@ -288,7 +291,7 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 - 작성일: 2026-12-10
 - 대상: sub5 자료(물가지수, 소비자동향조사)를 **sub4 시간대별 카드 이용금액**(이용자 유형·연령대·시간대별)과 결합해 만드는 인사이트
 - 상위 문서: `sub5.md`, `00_공통설계서.md` 5.3 DB 설계 원칙, `sub3_DB_ERD.md`(같은 형식)
-- 상태: sub5 두 테이블은 **마이그레이션 파일이 있으나 아직 어느 DB에도 적용 전**입니다. sub4는 가공 결과(`data/processed/sub4/card_time.csv`)까지 있고 **DB 테이블(마이그레이션·`load.py`)은 아직 없어서 5.3은 가공 CSV 기준 제안**입니다. 결합 쿼리는 DB에서 실행하지 못했고, 같은 계산을 가공 CSV로 따로 해서 `sub5.md` 표와 맞는 것만 확인했습니다(7.1). `⚠️ 확인 필요`는 확정 전 항목입니다.
+- 상태: sub5 두 테이블은 공유 DB에 적용·적재가 끝났습니다(위 Part 1 상태 참고). sub4는 가공 결과(`data/processed/sub4/card_time.csv`)까지 있고 **공유 DB에 `sub4_card_time_monthly`가 빈 테이블(0행)로 만들어져 있으나, 마이그레이션 파일과 `load.py`는 저장소에 아직 없어서** 5.3은 가공 CSV와 DB 테이블 구조 기준입니다. 결합 쿼리는 DB에서 실행하지 못했고, 같은 계산을 가공 CSV로 따로 해서 `sub5.md` 표와 맞는 것만 확인했습니다(7.1). `⚠️ 확인 필요`는 확정 전 항목입니다.
 
 ---
 
@@ -302,7 +305,7 @@ sub4 카드 자료는 제주 전체를 이용자 유형·연령대·시간대로
 | B | 이용자 유형·연령대·시간대별 실질 증감 (어느 그룹이 실제로 늘었나) | 위와 동일, 그룹 컬럼으로 묶음 | 2021~2024 |
 | E | 소비자심리와 카드 소비(전년 동월 대비)의 관계 | `sub5_consumer_survey_monthly` × sub4 카드 | 소비자동향이 있는 45개월 |
 
-- sub5의 **핵심 질문**(`sub5.md` 1장)에 직접 답하는 결합입니다. 화면(`sub5.html`)도 이 결합을 기준으로 합니다.
+- sub5의 핵심 질문(`sub5.md` 1장)에 답하는 **보조 결합**입니다. 화면의 주력 비교는 Part 1(sub1 결합)이고, 이 결합은 2017년 이후 장기 추이와 소비자동향 월별 짝(45개월)이 더 많다는 점에서 보조로 씁니다(`sub5.md` 4.1 7번).
 - 읍면동·업종은 sub4에 없어서 비교하지 않습니다. 지역·업종 단위는 위 Part 1(sub1 결합)에서 다룹니다.
 - 결합은 **조회 시 JOIN**입니다. 결합 결과를 저장하는 테이블은 만들지 않습니다.
 
@@ -361,7 +364,7 @@ erDiagram
         varchar time_type PK "시간대 5개"
         varchar user_type PK "이용자 유형 7개"
         varchar age_range PK "연령대 8개"
-        bigint amount_million "이용금액 백만원"
+        int amount_million "이용금액 백만원"
     }
 ```
 
@@ -412,7 +415,7 @@ erDiagram
 | `time_type` | VARCHAR(10) | N | PK | 시간대 (오전, 점심, 오후, 저녁, 밤) |
 | `user_type` | VARCHAR(10) | N | PK | 이용자 유형 (제주도민, 내국인, 법인, 중국, 일본, 동남아, 기타외국) |
 | `age_range` | VARCHAR(10) | N | PK | 연령대 (10대~70대 이상, 알수없음) |
-| `amount_million` | BIGINT | N | | 이용금액 (백만원, `CHECK >= 0`) |
+| `amount_million` | INTEGER | N | | 이용금액 (백만원). 공유 DB의 실제 테이블 기준 |
 
 - 값이 0인 행이 307건 있습니다. 합계에는 영향이 없고, 그룹별 증감률에서는 분모가 0이 될 수 있어 NULL 처리가 필요합니다.
 - 월 280행(5×7×8)이 모두 채워져 있지 않습니다. 그룹 합계는 행이 없는 조합을 0으로 보고 더하면 되지만, "그 조합의 값이 0인지 원본에 없는지"는 구분하지 못합니다(원본 제공처 기준).
@@ -524,7 +527,7 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 | 순서 | 대상 | 담당 | 현재 상태 |
 | --- | --- | --- | --- |
 | 1 | `sub5_price_index_yearly`, `sub5_consumer_survey_monthly` | sub5 | `load.py` 작성 완료, DB 미적용으로 미실행 |
-| 2 | `sub4_card_time_monthly` | sub4 | 가공(`preprocess.py` → `card_time.csv`)까지 완료. 마이그레이션·`load.py` 없음. 만들어질 때까지 `data/processed/sub4/card_time.csv`로 분석 |
+| 2 | `sub4_card_time_monthly` | sub4 | 가공(`preprocess.py` → `card_time.csv`)까지 완료. 공유 DB에 빈 테이블(0행)은 있으나 마이그레이션 파일·`load.py`는 저장소에 없음. 적재 전까지 `data/processed/sub4/card_time.csv`로 분석 |
 
 | 검증 | 기대값 |
 | --- | --- |
@@ -542,7 +545,7 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 | # | 항목 | 비고 |
 | --- | --- | --- |
 | 1 | sub4 카드 테이블의 이름과 연월 컬럼의 형 | 컬럼은 `card_time.csv`와 같게 확정했고, 이름(`sub4_card_time_monthly`)은 제안. 연월이 CHAR(6)이 아니면 조인에서 형을 맞춤 (`sub5.md` 확인 필요 5번) |
-| 2 | 도민 소비 기준 원본 (sub1 BC카드 vs sub4 제주데이터허브) | 도민 소비를 따로 볼 때 어느 쪽을 쓸지. 시리즈가 달라 섞지 않음 (`sub5.md` 확인 필요 6번) |
+| 2 | ✅ 도민 소비 기준 원본: **sub1 BC카드로 결정** | 도민 소비를 따로 볼 때는 sub1(`visitor_type = '도민'`)만 씀. sub4 제주도민 값은 참고로만 보고 섞지 않음 (`sub5.md` 확인 필요 6번). 이 결합(Part 2)의 `user_type = '제주도민'`은 쓰지 않음 |
 | 3 | 2019년 물가지수 포함 여부 | 포함하면 sub4 기준 2020년 실질 증감 가능(sub4는 2017년부터 있음) |
 | 4 | 월별 제주 소비자물가지수 확보 여부 | 있으면 `sub5_price_index_monthly` 추가로 월 단위 실질 소비 가능 (공통 확인 필요 15번) |
 | 5 | 소비자동향 지표명 정확한 문자열 | 7.3의 `'소비자심리지수'`, `'소비지출전망CSI'`는 마이그레이션 주석 예시 값. DB에서 확인 후 설정 값으로 분리 |

@@ -15,7 +15,7 @@ DB:   database/migrations/{버전}__common__create_region.sql 이 이 CSV 의 43
 3. 파생 코드
    - adm_dong_code8 = adm_dong_code 앞 8자리 (상가정보 sub3 의 adongCd)
    - sigungu_code   = adm_dong_code 앞 5자리 (50110 제주시, 50130 서귀포시)
-   - ijto_code8     = ijto_code7 뒤에 '0' (내비게이션 sub2 의 8자리 코드로 추정. ⚠️ sub2 담당자 대조 전)
+   - ijto_code8     = ijto_code7 뒤에 '0' (내비게이션 sub2 의 8자리 코드. sub2 가 43개 일치 확인, 2026-12-10)
 4. emd_type 은 읍면동명 끝 글자(읍·면·동)다.
 5. area_name 은 원본 지역명(권역 6개, 제공처 구분)이다.
 

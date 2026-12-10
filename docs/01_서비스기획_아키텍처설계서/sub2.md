@@ -49,7 +49,6 @@
 | --- | --- | --- |
 | `nav_arrival_monthly.csv` | 860 | year_month, adm_dong_code, visitor_type(도민·관광객), arrival_count |
 | `dining_spend_monthly.csv` | 190 | year_month, industry_code, industry_name, spend_amount |
-| `dining_menu_industry.csv` | 9 | menu_code, menu_name, industry_code, mapping_note |
 | `dining_price_monthly.csv` | 1,440 | year_month, region_code, region_name, menu_code, price |
 
 - CSV 컬럼은 테이블 컬럼과 같습니다(`sub2_DB_ERD.md`). `load.py`가 헤더 그대로 `COPY`합니다.
@@ -87,7 +86,7 @@
 | L7 | 음식점 세부 | 같은 월·업종에 행이 최대 191개 | 합산. 도민·개인이 아닌 행이 섞이면 가공 중단 |
 | L8 | 외식물가 | 시도마다 조사 대상처가 다르고, 대상처·상품이 바뀌면 그 변동이 그대로 들어감 | 시도 간 비교는 참고용 |
 | L9 | 외식물가 | 2026년 제주 변동이 작음 (짜장면 7,375→7,750원, 삼계탕 16,000→17,000원, 비빔밥 10,750→10,500원, 나머지 그대로) | 보조 지표로 사용 |
-| L10 | 메뉴↔업종 | 메뉴 → 세부업종 연결표는 팀 확정 전 제안안 (삼계탕·김밥 판단이 갈림) | ⚠️ CLAUDE.md 확인 필요 3번 |
+| L10 | 메뉴↔업종 | 메뉴 → 세부업종 연결(`backend/app/services/sub2.py`의 `MENU_INDUSTRY`)은 팀 확정 전 제안안 (삼계탕·김밥 판단이 갈림) | ⚠️ CLAUDE.md 확인 필요 3번 |
 | L11 | 전체 | 기간이 10개월(결합 분석은 9개월)뿐 | 상관계수 같은 통계보다 사례·추이 설명 위주. 상관 ≠ 인과 |
 | L12 | sub1 결합 | 결합 금액은 BC카드 한 카드사, 가맹점 소재 읍면동 기준 | sub1 공통 주석을 그대로 사용 |
 
@@ -208,13 +207,12 @@
 
 ## 7. DB 설계
 
-스키마 기준은 `database/migrations/`의 SQL입니다. sub2 테이블 4개를 `202612101426__sub2__create_tables.sql` 하나로 만들고 2026-12-10 공용 DB에 적용했습니다 (처음 설계의 `sub2_dong_exclude`·`sub2_dining_industry`·`sub2_price_region`은 커밋 전에 정리해 이 파일 하나로 합침, 2026-12-10).
+스키마 기준은 `database/migrations/`의 SQL입니다. `202612101426__sub2__create_tables.sql`로 테이블 4개를 만들고(처음 설계의 `sub2_dong_exclude`·`sub2_dining_industry`·`sub2_price_region`은 커밋 전에 정리해 이 파일 하나로 합침), `202612101541__sub2__move_menu_industry_to_service.sql`로 메뉴 → 업종 연결표를 `services/sub2.py`의 `MENU_INDUSTRY`로 옮겨, 현재 sub2 테이블은 3개입니다(2026-12-10 공용 DB 적용).
 
 | 테이블 | 내용 | 규모 | 키 |
 | --- | --- | --- | --- |
 | `sub2_nav_arrival_monthly` | 월 × 읍면동 × 도민/관광객 도착 수 | 860행 | (`year_month`, `adm_dong_code`, `visitor_type`), 읍면동 → `common_region` |
 | `sub2_dining_spend_monthly` | 월 × 세부업종(코드·이름) 도민 외식 소비 | 190행 | (`year_month`, `industry_code`) |
-| `sub2_dining_menu_industry` | 메뉴 → 세부업종 연결표 (제안안) | 9행 | `menu_code` (업종 코드는 외래키 없음) |
 | `sub2_dining_price_monthly` | 월 × 시도(코드·이름) × 메뉴 외식 가격 | 1,440행 | (`year_month`, `region_code`, `menu_code`) |
 
 - 컬럼 정의, ERD, DDL 초안, 적재 검증 기준, 조회 쿼리는 `sub2_DB_ERD.md`에 있습니다.
@@ -222,7 +220,7 @@
 - 지표에서 뺄 읍면동(추자면·우도면)은 sub2 분석에만 쓰는 규칙이라 공통 코드표에 넣지 않고 `backend/app/services/sub2.py`의 `EXCLUDED_DONGS` 상수로 둡니다. 처음 만든 `sub2_dong_exclude` 테이블은 2행뿐이라 삭제했습니다.
 - 시도(16개)·세부업종(19개)은 다른 주제처럼 이름을 월별 테이블에 바로 둡니다. 코드 하나에 이름 하나인지는 `preprocess.py`가 확인합니다.
 - 분석 1~3의 결합 결과는 테이블·뷰로 저장하지 않고 조회할 때 계산합니다. 자주 쓰여 느려지면 뷰로 바꿉니다.
-- `load.py`는 테이블을 만들지 않고 sub2 테이블 4개를 비운 뒤 다시 채우며, 행 수와 합계(내비 15,849,557건, 외식 소비 778,890,278,807원)를 검증합니다.
+- `load.py`는 테이블을 만들지 않고 sub2 테이블 3개를 비운 뒤 다시 채우며, 행 수와 합계(내비 15,849,557건, 외식 소비 778,890,278,807원)를 검증합니다.
 
 ## 8. 수집·가공·적재
 
@@ -230,8 +228,8 @@
 | --- | --- | --- |
 | 수집 (외식물가) | `backend/collectors/sub2/collect_dining_price.py` | ✅ 완료 (2011-09 ~ 2026-10) |
 | 수집 (내비·음식점 세부) | 사람이 CSV 다운로드 | ✅ 완료 (2026-01 ~ 10) |
-| 가공 | `backend/collectors/sub2/preprocess.py` | ✅ 완료 (4개 파일, 합계·읍면동 코드 검증, ERD 기준으로 수정 2026-12-10) |
-| 마이그레이션 | `database/migrations/202612101426__sub2__create_tables.sql` | ✅ 공용 DB 적용 (2026-12-10, 테이블 4개) |
+| 가공 | `backend/collectors/sub2/preprocess.py` | ✅ 완료 (3개 파일, 합계·읍면동 코드 검증, ERD 기준으로 수정 2026-12-10) |
+| 마이그레이션 | `database/migrations/202612101426__sub2__create_tables.sql`, `202612101541__sub2__move_menu_industry_to_service.sql` | ✅ 공용 DB 적용 (2026-12-10, 테이블 3개) |
 | 적재 | `backend/collectors/sub2/load.py` | ✅ 공용 DB 적재 완료 (2026-12-10, 행 수·합계 검증 통과, sub1 도민 음식점업과 월 차이 −15~+23원) |
 
 ## 9. 테스트 계획
@@ -249,6 +247,6 @@
 | 1 | 외식물가 메뉴 ↔ 음식점 세부업종 연결표 확정 (특히 삼계탕·김밥) | CLAUDE.md 확인 필요 3번. 외식물가 사용 범위는 sub5와 조율 |
 | 2 | 2026-10 도민 도착 급증 원인 | CLAUDE.md 확인 필요 13번. 3.1 검토 결과, 2026-11 데이터로 재확인 |
 | 3 | ✅ 내비 8자리 코드 = `common_region.ijto_code8` | 43개 코드·이름 일치 확인 (2026-12-10) |
-| 4 | sub2 테이블이 `common_region`을 참조하도록 할지 (`sub2_dong_code` 대체) | 7장 제안. sub1 설계서 5.6 팀 공유 항목. `preprocess.py`·`load.py`는 이 방식으로 먼저 바꿔 둠 |
+| 4 | ✅ sub2 테이블이 `common_region`을 참조하도록 할지 (`sub2_dong_code` 대체) | `common_region` 참조로 결정·적용 (2026-12-10, `sub2_nav_arrival_monthly.adm_dong_code` 외래키). sub2 전용 코드표는 만들지 않음 |
 | 5 | 분석 1 결합 코드의 담당 (sub1 / sub2) | 주제 표상 sub2 주제지만 BC카드 분석은 sub1 몫이라는 결정과 겹침. 현재 sub2가 sub1 테이블을 조회하는 방식으로 설계 |
 | 6 | sub1 적재 기간(~2026-09)과 sub2 기간(~2026-10)의 차이 | 결합 분석은 9개월, sub2 단독 지표는 10개월로 표시 |
