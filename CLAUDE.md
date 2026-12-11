@@ -267,7 +267,7 @@ python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 
 | 6 | 제주데이터허브 제공 형식, 인증 방식 → sub4 ✅ CSV 파일 다운로드 사용 (API 키 사용 안 함) / sub2 확인 필요 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
 | 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, 필요하면 sub4만 ECharts 추가. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
-| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 현재 `core/database.py`는 psycopg 직접 사용 중 | 백엔드 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 백엔드 조회는 ORM이 기본: 라우터에서 `session = Depends(get_session)`(`core/database.py`)으로 ORM 세션을 받아 repository에 넘기고, 모델은 `app/models/`(공통 읍면동 `models/common.py`의 `CommonRegion` 포함). 기존 psycopg 직접 SQL(`get_conn`)도 그대로 쓸 수 있음. 둘 다 같은 `DATABASE_URL`을 읽으며 `.env`에는 `postgresql+psycopg://` 형식을 씀 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 | 14 | ✅ 「시간대별 카드 이용금액 현황」 중복 처리: sub4만 적재하고 sub5는 sub4 테이블을 조회(sub5 카드 테이블 삭제). sub4 카드 적재(`load.py`)는 아직 없어 만들어지면 sub5 조회 쿼리를 연결 | sub4, sub5 | 3단계 전 |

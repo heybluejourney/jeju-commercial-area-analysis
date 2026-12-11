@@ -162,8 +162,8 @@
 | --- | --- | --- |
 | router | `app/routers/sub3.py` | 요청·응답, 조건값 검증 |
 | service | `app/services/sub3.py` | `calc_summary`(쏠림 지수 계산 포함), 인사이트·질문 프롬프트 생성 |
-| repository | `app/repositories/sub3.py` | 읍면동 × 업종 점포 수 조회 |
-| model / schema | `app/models/sub3.py`, `app/schemas/sub3.py` | 테이블 매핑, 요청·응답 모델 |
+| repository | `app/repositories/sub3.py` | 읍면동 × 업종 점포 수 조회. ORM 세션(`Depends(get_session)`)으로 SQLAlchemy 쿼리 실행 |
+| model / schema | `app/models/sub3.py`, `app/schemas/sub3.py` | `models`: SQLAlchemy ORM 테이블 매핑(`Sub3Snapshot`, `Sub3Industry`, `Sub3StoreCount`, 읍면동은 `models/common.py`의 `CommonRegion`). 관계는 `lazy='raise'`라 repository에서 조인을 명시해야 함. `schemas`: 요청·응답 모델 |
 
 ### 5.3 AI 프롬프트 (공통 규칙 적용)
 - 첫 줄에 역할 지정: `너는 제주 상권 데이터 분석가야`.

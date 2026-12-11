@@ -1,25 +1,49 @@
-"""PostgreSQL 연결 풀과 요청별 커넥션.
+"""PostgreSQL 연결: 요청별 ORM 세션(기본)과 psycopg 커넥션.
 
-- ORM 없이 psycopg 로 SQL 을 직접 실행한다. 조회 결과는 dict 로 받는다.
-- 라우터에서는 `conn = Depends(get_conn)` 으로 받아 repository 함수에 넘긴다.
+- ORM(SQLAlchemy): 라우터에서 `session = Depends(get_session)` 으로 받아 repository 함수에 넘긴다.
+  모델은 `app/models/` 에 있다. 테이블은 마이그레이션이 만들고, 모델은 매핑만 한다.
+- psycopg 직접 SQL: `conn = Depends(get_conn)`. 조회 결과는 dict 로 받는다(기존 코드용).
+- 둘 다 같은 DATABASE_URL 을 쓰며, 앱 시작·종료 때 open_pool()/close_pool() 이 함께 열고 닫는다.
 - DATABASE_URL 이 비어 있어도 서버는 뜨고, DB 를 쓰는 API 만 503 을 돌려준다.
 """
 
 from fastapi import HTTPException
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
 pool: ConnectionPool | None = None
+engine: Engine | None = None
+SessionLocal: sessionmaker[Session] | None = None
+
+
+def _psycopg_url():
+    """psycopg 가 읽는 형식(postgresql://). .env 의 SQLAlchemy 표기(postgresql+psycopg://)에서 드라이버를 뺀다."""
+    return settings.database_url.replace('postgresql+psycopg://', 'postgresql://', 1)
+
+
+def _sqlalchemy_url():
+    """SQLAlchemy 가 psycopg 3 을 쓰도록 postgresql+psycopg:// 형식으로 맞춘다."""
+    url = settings.database_url
+    if url.startswith('postgresql://'):
+        url = url.replace('postgresql://', 'postgresql+psycopg://', 1)
+    return url
 
 
 def open_pool():
-    global pool
+    global pool, engine, SessionLocal
     if not settings.database_url or pool is not None:
         return
+    # 엔진은 연결을 처음 쓸 때 맺으므로 DB 가 꺼져 있어도 여기서 실패하지 않는다.
+    engine = create_engine(_sqlalchemy_url(), pool_size=5, max_overflow=5, pool_pre_ping=True, pool_timeout=5)
+    SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
     pool = ConnectionPool(
-        settings.database_url,
+        _psycopg_url(),
         min_size=1,
         max_size=10,
         kwargs={'row_factory': dict_row},
@@ -30,10 +54,32 @@ def open_pool():
 
 
 def close_pool():
-    global pool
+    global pool, engine, SessionLocal
     if pool is not None:
         pool.close(timeout=1)
         pool = None
+    if engine is not None:
+        engine.dispose()
+        engine = None
+        SessionLocal = None
+
+
+def get_session():
+    """FastAPI 의존성: 요청 하나에 ORM 세션 하나를 빌려주고, 정상 종료면 커밋·예외면 롤백한 뒤 닫는다."""
+    if SessionLocal is None:
+        raise HTTPException(status_code=503, detail='DATABASE_URL 이 설정되지 않았습니다. 프로젝트 루트의 .env 를 확인하세요.')
+    session = SessionLocal()
+    try:
+        yield session
+        session.commit()
+    except OperationalError as exc:
+        session.rollback()
+        raise HTTPException(status_code=503, detail='DB 에 연결할 수 없습니다. PostgreSQL 실행 여부와 DATABASE_URL 을 확인하세요.') from exc
+    except BaseException:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
 
 def get_conn():
@@ -56,11 +102,13 @@ def get_conn():
 
 def check_db():
     """헬스 체크용: 'ok' / 'not_configured' / 'error' 중 하나를 돌려준다."""
-    if pool is None:
+    if pool is None or engine is None:
         return 'not_configured'
     try:
         with pool.connection(timeout=3) as conn:
             conn.execute('SELECT 1')
+        with engine.connect() as conn:
+            conn.execute(text('SELECT 1'))
         return 'ok'
     except Exception:
         return 'error'
