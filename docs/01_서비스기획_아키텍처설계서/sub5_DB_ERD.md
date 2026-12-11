@@ -291,7 +291,7 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 - 작성일: 2026-12-10
 - 대상: sub5 자료(물가지수, 소비자동향조사)를 **sub4 시간대별 카드 이용금액**(이용자 유형·연령대·시간대별)과 결합해 만드는 인사이트
 - 상위 문서: `sub5.md`, `00_공통설계서.md` 5.3 DB 설계 원칙, `sub3_DB_ERD.md`(같은 형식)
-- 상태: sub5 두 테이블은 공유 DB에 적용·적재가 끝났습니다(위 Part 1 상태 참고). sub4는 가공 결과(`data/processed/sub4/card_time.csv`)까지 있고 **공유 DB에 `sub4_card_time_monthly`가 빈 테이블(0행)로 만들어져 있으나, 마이그레이션 파일과 `load.py`는 저장소에 아직 없어서** 5.3은 가공 CSV와 DB 테이블 구조 기준입니다. 결합 쿼리는 DB에서 실행하지 못했고, 같은 계산을 가공 CSV로 따로 해서 `sub5.md` 표와 맞는 것만 확인했습니다(7.1). `⚠️ 확인 필요`는 확정 전 항목입니다.
+- 상태: sub5 두 테이블은 공유 DB에 적용·적재가 끝났습니다(위 Part 1 상태 참고). sub4는 마이그레이션(`202612101056__sub4__create_tables.sql`)과 `backend/collectors/sub4/load.py`가 저장소에 있고 **공유 DB의 `sub4_card_time_monthly`에 11,306행이 적재돼 있습니다**(5.3은 이 테이블 구조 기준). 결합 쿼리는 이 문서의 SQL 그대로 실행하지는 않았고, 같은 계산을 가공 CSV로 따로 해서 `sub5.md` 표와 맞는 것만 확인했습니다(7.1). `⚠️ 확인 필요`는 확정 전 항목입니다.
 
 ---
 
@@ -526,8 +526,8 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 
 | 순서 | 대상 | 담당 | 현재 상태 |
 | --- | --- | --- | --- |
-| 1 | `sub5_price_index_yearly`, `sub5_consumer_survey_monthly` | sub5 | `load.py` 작성 완료, DB 미적용으로 미실행 |
-| 2 | `sub4_card_time_monthly` | sub4 | 가공(`preprocess.py` → `card_time.csv`)까지 완료. 공유 DB에 빈 테이블(0행)은 있으나 마이그레이션 파일·`load.py`는 저장소에 없음. 적재 전까지 `data/processed/sub4/card_time.csv`로 분석 |
+| 1 | `sub5_price_index_yearly`, `sub5_consumer_survey_monthly` | sub5 | `load.py`로 적재·검증 완료(물가 5행, 소비자동향 2,160행) |
+| 2 | `sub4_card_time_monthly` | sub4 | 마이그레이션·`load.py`가 저장소에 있고 공유 DB에 11,306행 적재 완료. 사용 여부(보조)는 보류 중 |
 
 | 검증 | 기대값 |
 | --- | --- |
@@ -544,7 +544,7 @@ sub5 테이블에는 외래 키가 없어 적재 순서 제약이 없습니다. 
 
 | # | 항목 | 비고 |
 | --- | --- | --- |
-| 1 | sub4 카드 테이블의 이름과 연월 컬럼의 형 | 컬럼은 `card_time.csv`와 같게 확정했고, 이름(`sub4_card_time_monthly`)은 제안. 연월이 CHAR(6)이 아니면 조인에서 형을 맞춤 (`sub5.md` 확인 필요 5번) |
+| 1 | sub4 카드 테이블의 이름과 연월 컬럼의 형 | ✅ sub4 마이그레이션으로 확정: 이름 `sub4_card_time_monthly`, 연월 `year_month` CHAR(6), 금액 `amount_million` INTEGER(백만원) (`sub5.md` 확인 필요 5번) |
 | 2 | ✅ 도민 소비 기준 원본: **sub1 BC카드로 결정** | 도민 소비를 따로 볼 때는 sub1(`visitor_type = '도민'`)만 씀. sub4 제주도민 값은 참고로만 보고 섞지 않음 (`sub5.md` 확인 필요 6번). 이 결합(Part 2)의 `user_type = '제주도민'`은 쓰지 않음 |
 | 3 | 2019년 물가지수 포함 여부 | 포함하면 sub4 기준 2020년 실질 증감 가능(sub4는 2017년부터 있음) |
 | 4 | 월별 제주 소비자물가지수 확보 여부 | 있으면 `sub5_price_index_monthly` 추가로 월 단위 실질 소비 가능 (공통 확인 필요 15번) |

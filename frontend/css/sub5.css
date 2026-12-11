@@ -1,0 +1,20 @@
+/*
+ * sub5(제주 물가지수 동향) 전용 스타일. 공통 변수·컴포넌트(패널, 버튼, KPI, 질문하기 등)는 style.css 를 쓴다.
+ * 여기에는 이 주제에서만 쓰는 KPI 색, 낮은 차트 상자, 상관 표만 둔다.
+ */
+
+/* KPI 카드 상단 띠 색: sub5 주제색 */
+.kpi-row--sub5 { --kpi-color: var(--color-topic-sub5); }
+
+/* 막대가 적은 비교 차트(방문객 유형 3개, 업종 5개)는 낮게 */
+.chart-box--short { height: 15rem; }
+
+/* 소비자동향과 도민 소비의 상관 표 */
+.corr { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.875rem; }
+.corr__th { padding: 0.5rem 0.75rem; text-align: left; font-size: 0.8125rem; font-weight: 600; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); }
+.corr__td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-grid); }
+.corr__th--num, .corr__td--num { text-align: right; font-variant-numeric: tabular-nums; }
+.corr__td--strong { font-weight: 700; }
+
+/* 패널 안의 작은 안내 문구 목록 */
+.panel__notes { margin-top: 0.75rem; display: grid; gap: 0.25rem; font-size: 0.75rem; color: var(--color-text-muted); }

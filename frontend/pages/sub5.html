@@ -4,37 +4,184 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>물가지수 동향 | 제주 소비 인사이트</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/sub5.css">
 </head>
-<body class="min-h-screen">
+<body>
   <header id="site-header"></header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 md:py-8">
-    <section class="mb-6" aria-labelledby="page-title">
-      <h1 id="page-title" class="text-2xl font-bold">물가지수 동향</h1>
+  <main class="page">
+    <nav aria-label="현재 위치">
+      <p class="page__crumb"><a href="../index.html">전체</a> / sub5 · 물가지수 동향</p>
+    </nav>
+
+    <section aria-labelledby="page-title">
+      <div class="page__title-row">
+        <h1 id="page-title" class="page__title">물가지수 동향</h1>
+        <span class="badge">이상치 제외</span>
+      </div>
+      <p class="page__lead">카드 소비가 늘어난 게 실제로 더 쓴 건지 물가가 올라서인지, 명목 증감을 물가 효과와 실질 증감으로 나눠 봅니다.</p>
     </section>
 
-    <!-- 필터: 기간·지역 등 조건 -->
-    <section class="filter mb-6" aria-label="조회 조건">
-      <form id="filter-form" class="filter__form flex flex-col gap-3 md:flex-row md:items-end"></form>
+    <!-- 조회 조건 -->
+    <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
+      <form id="filter-form" class="filter__form">
+        <div class="filter__field">
+          <label class="filter__label" for="from-select">시작 연도</label>
+          <select id="from-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="to-select">끝 연도</label>
+          <select id="to-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="visitor-select">방문객 유형</label>
+          <select id="visitor-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="industry-select">업종</label>
+          <select id="industry-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <span class="filter__label" id="region-label">시·군</span>
+          <div class="segmented" role="group" aria-labelledby="region-label" id="region-group">
+            <button type="button" class="segmented__btn segmented__btn--active" data-region="전체" aria-pressed="true">제주 전체</button>
+            <button type="button" class="segmented__btn" data-region="제주시" aria-pressed="false">제주시</button>
+            <button type="button" class="segmented__btn" data-region="서귀포시" aria-pressed="false">서귀포시</button>
+          </div>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="dong-select">읍면동</label>
+          <select id="dong-select" class="filter__select"></select>
+        </div>
+        <button type="submit" class="button">조회</button>
+      </form>
     </section>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <!-- 차트: 인사이트 실패와 상관없이 표시 -->
-      <section class="chart insight-card p-5 lg:col-span-2" aria-labelledby="chart-title">
-        <h2 id="chart-title" class="mb-4 font-semibold">데이터</h2>
-        <div id="chart-area" class="chart__area min-h-64"></div>
+    <!-- 조회 실패 시(없는 조건, 서버·DB 연결 실패) -->
+    <div class="state state--error" id="summary-error" role="alert" hidden>
+      <span id="summary-error-text">데이터를 불러오지 못했습니다.</span>
+      <button type="button" class="button button--outline" id="summary-retry">다시 시도</button>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpi-row kpi-row--sub5" aria-label="핵심 지표">
+      <article class="kpi-card" aria-labelledby="kpi1-label">
+        <h2 class="kpi-card__label" id="kpi1-label">명목 증감</h2>
+        <p class="kpi-card__value" id="kpi1-value">-</p>
+        <p class="kpi-card__sub" id="kpi1-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi2-label">
+        <h2 class="kpi-card__label" id="kpi2-label">물가 상승률</h2>
+        <p class="kpi-card__value" id="kpi2-value">-</p>
+        <p class="kpi-card__sub" id="kpi2-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi3-label">
+        <h2 class="kpi-card__label" id="kpi3-label">실질 증감</h2>
+        <p class="kpi-card__value" id="kpi3-value">-</p>
+        <p class="kpi-card__sub" id="kpi3-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi4-label">
+        <h2 class="kpi-card__label" id="kpi4-label">소비자심리지수</h2>
+        <p class="kpi-card__value" id="kpi4-value">-</p>
+        <p class="kpi-card__sub" id="kpi4-sub"></p>
+      </article>
+    </section>
+
+    <!-- 차트 1행: 연도별 분해 + 방문객 유형별 -->
+    <div class="grid grid--2-1">
+      <section class="panel" aria-labelledby="c1-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c1-title">연도별 명목·물가·실질 증감률</h2>
+          <span class="panel__unit">단위: 전년 대비 %</span>
+        </div>
+        <div class="chart-box"><canvas id="chart-year" role="img" aria-label="연도별 명목, 물가, 실질 증감률 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c1-caption">명목 증감 ≈ 물가 상승 + 실질 증감입니다. 실질 = 명목 ÷ 소비자물가지수.</p>
       </section>
 
-      <!-- AI 인사이트 -->
-      <section class="insight-card p-5" aria-labelledby="insight-title">
-        <h2 id="insight-title" class="mb-4 font-semibold">AI 인사이트</h2>
-        <div id="insight-area" aria-live="polite"></div>
+      <section class="panel" aria-labelledby="c2-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c2-title">방문객 유형별 실질 증감</h2>
+          <span class="panel__unit">단위: %</span>
+        </div>
+        <div class="chart-box chart-box--short"><canvas id="chart-visitor" role="img" aria-label="방문객 유형별 실질 증감률 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c2-caption"></p>
       </section>
     </div>
+
+    <!-- 차트 2행: 업종별 + 읍면동별 -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c3-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c3-title">업종별 실질 증감</h2>
+          <span class="panel__unit">단위: %</span>
+        </div>
+        <div class="chart-box chart-box--short"><canvas id="chart-industry" role="img" aria-label="업종별 실질 증감률 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c3-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c4-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c4-title">읍면동별 실질 증감 (상위·하위)</h2>
+          <span class="panel__unit">단위: %</span>
+        </div>
+        <div class="chart-box"><canvas id="chart-dong" role="img" aria-label="읍면동별 실질 증감률 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c4-caption"></p>
+      </section>
+    </div>
+
+    <!-- 소비자동향과 도민 소비 -->
+    <section class="panel" style="margin-top: 1.5rem" aria-labelledby="c5-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="c5-title">소비자동향과 도민 카드 소비</h2>
+        <span class="panel__unit">도민 카드: 전년 동월 대비 % · 소비자동향: 지수</span>
+      </div>
+      <div class="state state--error" id="survey-error" role="alert" hidden>
+        <span id="survey-error-text">소비자동향을 불러오지 못했습니다.</span>
+        <button type="button" class="button button--outline" id="survey-retry">다시 시도</button>
+      </div>
+      <div class="chart-box"><canvas id="chart-survey" role="img" aria-label="월별 도민 카드 소비 증감률과 소비자동향 지수 선 차트"></canvas></div>
+      <table class="corr" aria-label="소비자동향과 도민 카드 소비의 상관">
+        <thead>
+          <tr>
+            <th class="corr__th" scope="col">지표</th>
+            <th class="corr__th" scope="col">범위</th>
+            <th class="corr__th corr__th--num" scope="col">월 수</th>
+            <th class="corr__th corr__th--num" scope="col">상관계수</th>
+            <th class="corr__th" scope="col">해석</th>
+          </tr>
+        </thead>
+        <tbody id="corr-body"></tbody>
+      </table>
+      <ul class="panel__notes" id="survey-notes"></ul>
+    </section>
+
+    <!-- AI 인사이트 + 질문하기 (질문하기는 js/common/chat.js 가 그린다) -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="insight-title">
+        <div class="insight-head">
+          <h2 class="insight-head__title" id="insight-title">AI 인사이트</h2>
+          <button type="button" class="button button--ghost" id="insight-refresh">다시 생성</button>
+        </div>
+        <div id="insight-area" aria-live="polite"></div>
+      </section>
+
+      <section class="panel chat" id="chat-area"></section>
+    </div>
+
+    <!-- 인사이트 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
+    <div class="state state--error" id="insight-error" role="alert" hidden>
+      <span><strong>오류 · 502</strong> AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
+      <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
+    </div>
+
+    <footer class="page__footer">
+      <p id="foot-source">출처: BC카드 개인 소비(제주관광빅데이터플랫폼), 제주지역 물가지수 동향(제주연구원), 소비자동향조사(한국은행)</p>
+      <ul class="note-list" id="foot-notes"></ul>
+    </footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <script type="module" src="../js/sub5/main.js"></script>
 </body>
 </html>
