@@ -22,6 +22,8 @@ from app.models.common import CommonRegion
 VISITOR_TYPES = ('도민', '내국인 관광객', '외국인 관광객')
 INDUSTRIES = ('소매업', '음식점업', '숙박업', '예술스포츠여가업', '기타서비스업')
 QUALITY_OUTLIER = 'outlier'
+# 권역(제공처 구분) 6개의 화면 순서 (sub1.md Q12). common_region.area_name 값과 같다.
+AREA_ORDER = ('제주시 동지역', '제주시 동부지역', '제주시 서부지역', '서귀포시 동지역', '서귀포시 동부지역', '서귀포시 서부지역')
 
 
 class Sub1CardConsumptionMonthly(Base):

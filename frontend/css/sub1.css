@@ -1,37 +1,62 @@
 /*
  * sub1(지역별 도민·내국인 관광객·외국인 관광객 소비 동향) 전용 스타일.
  * 공통 변수·컴포넌트(패널, 버튼, KPI, 인사이트, 질문하기 등)는 style.css 를 쓴다.
- * 여기에는 이 주제에서만 쓰는 방문객 유형 색, 지역 단계 이동, 기준·주석 표시,
- * 업종 구성비 막대, 방문 대비 소비 지수 목록, 표 셀 상태(소표본·이상치·자료 없음)만 둔다.
+ * 여기에는 이 주제에서만 쓰는 방문객 유형 색, 지역 단계 이동, 기준·주석 표시, 소비·방문 흐름 차트(보기 전환,
+ * 읽는 법, 핵심 숫자, 작은 그래프), 구성비 막대, 방문 대비 소비 지수 목록, 표 셀 상태(소표본·이상치·자료 없음)만 둔다.
  * 근거: docs/01_서비스기획_아키텍처설계서/sub1.md 5.4 화면
+ *
+ * 색 원칙 (docs/제주 소비 인사이트 대시보드 — 톤앤매너와 UI.pdf)
+ * - 바다(--color-primary)와 감귤(--color-accent)을 두 축으로, 글자는 현무암(--color-text)
+ * - 방문객 유형 3색은 색 검증 스크립트 통과(채도·색각이상 구분·대비)
+ *     도민 = 깊은 바다 #285ea8 / 내국인 관광객 = 제주 바다 #0f9a8c / 외국인 관광객 = 귤껍질 #cc7a2e
+ * - 감귤색은 한 화면에 강조 1곳: 소비 추이의 「고른 연도 최고 달」 점에만 쓴다
+ * - 이상치 표시는 현무암 테두리 점 (외국인 귤껍질색과 겹치지 않게)
+ * - 코로나 기간은 옅은 빗금
  */
 
-/* 방문객 유형 색: 차트(Chart.js)와 범례가 같은 값을 쓴다. 상승·하락(빨강·파랑)과 감귤색 강조와 겹치지 않게 고른다 */
+/* 방문객 유형 색: 차트(Chart.js)와 범례가 같은 값을 쓴다 */
 :root {
-  --color-visitor-resident: #0f766e;   /* 도민 */
-  --color-visitor-domestic: #6366f1;   /* 내국인 관광객 */
-  --color-visitor-foreign: #db2777;    /* 외국인 관광객 */
-  --color-covid-band: rgba(97, 110, 124, 0.08);   /* 코로나 기간 음영 */
+  --color-visitor-resident: #285ea8;   /* 도민: 깊은 바다 */
+  --color-visitor-domestic: #0f9a8c;   /* 내국인 관광객: 제주 바다 */
+  --color-visitor-foreign: #cc7a2e;    /* 외국인 관광객: 귤껍질 */
 
-  /* 업종 5개 색 (구성비 막대 전용) */
-  --color-industry-retail: #0f766e;     /* 소매업 */
-  --color-industry-food: #5eead4;       /* 음식점업 */
-  --color-industry-lodging: #6366f1;    /* 숙박업 */
-  --color-industry-leisure: #c4b5fd;    /* 예술스포츠여가업 */
-  --color-industry-etc: #cbd5e1;        /* 기타서비스업 */
+  /* 업종 5개 (구성비 막대 전용): 바다 두 톤 + 수국 + 모래 + 현무암 회색(기타) */
+  --color-industry-retail: #0a8291;     /* 소매업 */
+  --color-industry-food: #4fb89a;       /* 음식점업 */
+  --color-industry-lodging: #6b7fd7;    /* 숙박업 */
+  --color-industry-leisure: #d69a4a;    /* 예술스포츠여가업 */
+  --color-industry-etc: #7b8794;        /* 기타서비스업 */
+
+  --color-covid-band: rgba(82, 96, 109, 0.05);    /* 코로나 기간 바탕 */
+  --color-covid-hatch: rgba(82, 96, 109, 0.12);   /* 코로나 기간 빗금 */
+  --color-line-faint: #dfe3e8;      /* 같은 달 비교의 그 밖의 해 */
+  --color-line-prev: #52606d;       /* 같은 달 비교의 전년(현무암 회색 점선) */
+  --color-basalt: #1f2933;          /* 현무암: 강한 글자, 툴팁, 이상치 테두리 */
+  --color-tint: #f8fafb;            /* 핵심 숫자 카드 바탕 */
 }
 
 /* 조회 조건 아래 지역 단계 줄 */
 .sub1-filter__path { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-grid); }
 
-/* 방문객 유형 범례 */
-.visitor-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+/* ───────── 범례 ───────── */
+.visitor-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.125rem; font-size: 0.75rem; color: var(--color-text-muted); }
 .visitor-legend__item { display: inline-flex; align-items: center; gap: 0.375rem; }
-.visitor-legend__dot { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--color-border); }
+.visitor-legend__dot { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--color-border); }
 .visitor-legend__dot--resident { background: var(--color-visitor-resident); }
 .visitor-legend__dot--domestic { background: var(--color-visitor-domestic); }
 .visitor-legend__dot--foreign { background: var(--color-visitor-foreign); }
-.visitor-legend__item--covid .visitor-legend__dot { border-radius: 0.125rem; background: var(--color-covid-band); border: 1px solid var(--color-border); }
+.visitor-legend__item--covid .visitor-legend__dot {
+  border: 1px solid var(--color-border);
+  background: repeating-linear-gradient(135deg, var(--color-covid-hatch) 0 2px, transparent 2px 5px);
+}
+
+/* 이상치 표시 범례 (차트·표의 현무암 테두리 점과 같은 모양) */
+.outlier-legend { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.outlier-legend__dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-surface); border: 2px solid var(--color-basalt); }
+
+/* 고른 연도 최고 달 범례 (감귤색, 한 화면에 한 곳) */
+.peak-legend { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.peak-legend__dot { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-accent); }
 
 /* 지역 단계 이동: 제주 전체 → 시 → 권역 → 읍면동 */
 .region-path { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 0.875rem; }
@@ -47,16 +72,73 @@
 .data-basis__item strong { font-weight: 600; color: var(--color-text); }
 .data-note { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 3px solid var(--color-primary); background: #f0fdfa; font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.7; }
 
-/* 업종 구성비 막대 (권역·읍면동 비교에서 업종 5개 비중) */
+/* ───────── 소비·방문 흐름 패널 머리 ───────── */
+.flow__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.875rem; }
+.flow__eyebrow { margin-bottom: 0.25rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-primary); }
+.flow__tools { display: flex; align-items: center; gap: 0.75rem; }
+.flow__view[hidden] { display: none; }   /* 보기 영역: 고른 보기만 보인다 */
+
+/* 작은 보기 전환: 알약 모양 */
+.segmented--sm { border-radius: 9999px; padding: 0.1875rem; background: #f1f3f5; }
+.segmented--sm .segmented__btn { padding: 0.375rem 0.875rem; border-radius: 9999px; font-size: 0.8125rem; }
+.segmented--sm .segmented__btn--active { color: var(--color-basalt); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+
+/* 읽는 법: 차트를 보기 전에 한 줄로 안내 */
+.how-to { display: flex; gap: 0.625rem; align-items: flex-start; margin-bottom: 1rem; font-size: 0.8125rem; line-height: 1.7; color: var(--color-text-muted); }
+.how-to__tag {
+  flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem;
+  border-radius: 9999px; background: var(--color-primary-soft); color: var(--color-primary);
+  font-size: 0.75rem; font-weight: 800; font-style: italic; font-family: Georgia, serif;
+}
+
+/* 핵심 숫자 3개 */
+.takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+.takeaway { position: relative; padding: 0.875rem 1rem 0.875rem 1.125rem; border-radius: 0.625rem; background: var(--color-tint); }
+.takeaway::before { content: ''; position: absolute; left: 0; top: 0.875rem; bottom: 0.875rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-primary); }
+.takeaway:nth-child(2)::before { background: var(--color-accent); }   /* 최고 달 = 차트의 감귤색 점과 같은 색 */
+.takeaway:nth-child(3)::before { background: var(--color-border); }
+.takeaway__label { font-size: 0.75rem; font-weight: 500; color: var(--color-text-muted); }
+.takeaway__value { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; color: var(--color-basalt); }
+.takeaway__sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.takeaway__sub.tone--up { color: var(--color-danger); }
+.takeaway__sub.tone--down { color: var(--color-down); }
+/* 방문객 패널은 최고 달 표시가 없으므로 감귤 띠 대신 방문객 유형 색 */
+#visitor-takeaways .takeaway:nth-child(1)::before { background: var(--color-visitor-domestic); }
+#visitor-takeaways .takeaway:nth-child(2)::before { background: var(--color-visitor-foreign); }
+
+/* 유형별 따로: 작은 그래프 3개 (그래프마다 눈금이 다름) */
+.multiples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.multiples__item { padding: 0.875rem 0.875rem 0.75rem; border: 1px solid var(--color-grid); border-radius: 0.75rem; }
+.multiples__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.multiples__name { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 700; color: var(--color-basalt); }
+.multiples__value { font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
+.multiples__sub { margin-top: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* 차트 높이 */
+.chart-box--multiple { height: 13rem; }
+.chart-box--half { height: 11rem; }
+
+/* 방문객: 내국인·외국인을 위아래 두 그래프로 */
+.stack-chart + .stack-chart { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grid); }
+.stack-chart__label { display: inline-flex; align-items: center; gap: 0.375rem; margin-bottom: 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--color-basalt); }
+.stack-chart__scale { margin-left: 0.375rem; font-weight: 400; color: var(--color-text-muted); font-size: 0.75rem; }
+
+/* 같은 달 비교의 선 범례 */
+.line-key { display: flex; flex-wrap: wrap; gap: 1.125rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.line-key__item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.line-key__line { width: 1.5rem; height: 0; border-top: 2.5px solid var(--line-color, var(--color-primary)); border-radius: 2px; }
+.line-key__line--prev { border-top: 2px dashed var(--color-line-prev); }
+.line-key__line--other { border-top: 2px solid var(--color-line-faint); }
+
+/* ───────── 구성비 막대 (방문객 유형별 업종, 권역·읍면동별 방문객 유형) ───────── */
 .share-list { display: grid; gap: 0.625rem; }
 .share-list__item { display: grid; grid-template-columns: 8rem 1fr 5.5rem; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
 .share-list__item--active .share-list__label { font-weight: 700; color: var(--color-primary); }
 .share-list__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .share-list__value { text-align: right; font-weight: 700; white-space: nowrap; }
 .share-list__empty { font-size: 0.8125rem; color: var(--color-text-muted); }
-.share-bar { display: flex; height: 1rem; overflow: hidden; border-radius: 0.25rem; background: var(--color-grid); }
-.share-bar__seg { height: 100%; min-width: 1px; }
-.share-bar__seg + .share-bar__seg { border-left: 1px solid var(--color-surface); }
+.share-bar { display: flex; gap: 2px; height: 1rem; overflow: hidden; border-radius: 0.25rem; }   /* 칸 사이 2px 틈 */
+.share-bar__seg { height: 100%; min-width: 1px; border-radius: 2px; }
 .share-bar__seg--resident { background: var(--color-visitor-resident); }
 .share-bar__seg--domestic { background: var(--color-visitor-domestic); }
 .share-bar__seg--foreign { background: var(--color-visitor-foreign); }
@@ -71,24 +153,24 @@
 .share-legend__item { display: inline-flex; align-items: center; gap: 0.375rem; }
 .share-legend__swatch { width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; }
 
-/* 방문 대비 소비 지수 목록 (제주 평균 = 100 기준선) */
+/* ───────── 방문 대비 소비 지수 목록 (제주 평균 = 100 기준선) ───────── */
 .index-rank { display: grid; gap: 0.625rem; }
 .index-rank__item { display: grid; grid-template-columns: 9rem 1fr 3.5rem; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
 .index-rank__track { position: relative; height: 0.75rem; border-radius: 9999px; background: var(--color-grid); }
-.index-rank__fill { display: block; height: 100%; border-radius: 9999px; background: var(--color-primary); }
+.index-rank__fill { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #5fb8ae, var(--color-primary)); }
 .index-rank__item--top .index-rank__fill { background: var(--color-accent); }
 .index-rank__mark { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; background: var(--color-text); opacity: 0.45; }
 .index-rank__value { text-align: right; font-weight: 700; }
 .index-rank__legend { margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
 
-/* 표: 읍면동 × 방문객 유형 금액, 셀 상태 표시 */
+/* ───────── 표: 읍면동 × 방문객 유형 금액, 셀 상태 표시 ───────── */
 .data-table-wrap { overflow-x: auto; }
 .data-table-wrap--scroll { max-height: 26rem; overflow-y: auto; }
 .data-table { width: 100%; font-size: 0.8125rem; }
 .data-table__th { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--color-border); font-weight: 600; color: var(--color-text-muted); text-align: right; white-space: nowrap; }
 .data-table thead .data-table__th { position: sticky; top: 0; z-index: 1; background: var(--color-surface); }
 .data-table__row--active .data-table__th--row,
-.data-table__row--active .data-table__cell { background: #f0fdfa; }
+.data-table__row--active .data-table__cell { background: #f0f7f6; }
 .data-table__dong { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .data-table__dong:hover { color: var(--color-primary); text-decoration: underline; }
 .data-table__dong:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -99,9 +181,6 @@
 .data-table__cell--outlier { position: relative; }                             /* 단발성 고액 결제 의심 */
 .data-table__cell--outlier::after {
   content: ''; position: absolute; top: 0.375rem; right: 0.125rem;
-  width: 0.375rem; height: 0.375rem; border-radius: 9999px; background: var(--color-accent);
+  width: 0.375rem; height: 0.375rem; border-radius: 9999px;
+  background: var(--color-surface); border: 1.5px solid var(--color-basalt);   /* 차트와 같은 현무암 테두리 점 */
 }
-
-/* 이상치 표시 범례 (차트 점 표시와 같은 색) */
-.outlier-legend { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); }
-.outlier-legend__dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-accent); }

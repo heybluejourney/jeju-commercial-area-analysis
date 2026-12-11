@@ -1,9 +1,13 @@
 """sub1 ORM 매핑·repository 검증 (실제 DB 사용).
 
 루트 .env 의 DATABASE_URL 로 접속한다. 값이 없거나 DB 에 연결할 수 없으면 건너뛴다.
-기대값은 load.py 적재 검증 값(sub1_DB_ERD.md)과 같다. 데이터를 다시 받아 값이 바뀌면 여기도 고친다.
+기대값은 적재 원본인 data/processed/sub1/*.csv 에서 계산한다. 데이터를 다시 받아도 테스트를 고칠 필요가 없다.
+CSV 가 없는 PC(data/ 는 git 제외)에서는 2026-12-08 적재 기준 고정값(sub1_DB_ERD.md)을 쓴다.
 실행 (저장소 루트): python -m pytest backend/tests/sub1 -v
 """
+
+import csv
+from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, func, inspect, select
@@ -14,10 +18,23 @@ from app.core.config import settings
 from app.models.sub1 import INDUSTRIES, VISITOR_TYPES, Sub1CardConsumptionMonthly as Card, Sub1VisitorsMonthly as Visitors
 from app.repositories import sub1 as repo
 
-CARD_ROWS = 48_598
-CARD_AMOUNT = 35_796_793_020_889
-VISITOR_ROWS = 3_483
-OUTLIER_CELLS = 16
+PROCESSED = Path(__file__).resolve().parents[3] / 'data' / 'processed' / 'sub1'
+
+
+def _expected() -> tuple[int, int, int, int, str]:
+    """(카드 행 수, 카드 금액 합계, 방문객 행 수, 이상치 셀 수, 마지막 월)."""
+    card_csv, visitor_csv = PROCESSED / 'card_consumption_monthly.csv', PROCESSED / 'visitors_monthly.csv'
+    if not (card_csv.exists() and visitor_csv.exists()):
+        return 48_598, 35_796_793_020_889, 3_483, 16, '202609'
+    with card_csv.open(encoding='utf-8-sig', newline='') as f:
+        cards = list(csv.DictReader(f))
+    with visitor_csv.open(encoding='utf-8-sig', newline='') as f:
+        visitor_rows = sum(1 for _ in csv.DictReader(f))
+    return (len(cards), sum(int(row['amount']) for row in cards), visitor_rows,
+            sum(1 for row in cards if row['quality_flag'] == 'outlier'), max(row['year_month'] for row in cards))
+
+
+CARD_ROWS, CARD_AMOUNT, VISITOR_ROWS, OUTLIER_CELLS, LATEST_MONTH = _expected()
 DONGS = 43
 
 
@@ -126,7 +143,10 @@ def test_outlier_cells_and_latest_month(session):
     cells = repo.list_outlier_cells(session)
     assert len(cells) == OUTLIER_CELLS
     assert all(cell.is_outlier for cell in cells)
-    assert repo.latest_year_month(session) == '202609'
+    assert repo.latest_year_month(session) == LATEST_MONTH
+    assert repo.count_outlier_cells(session) == OUTLIER_CELLS
+    months = repo.list_year_months(session)
+    assert months == sorted(months) and months[-1] == LATEST_MONTH
 
 
 def test_sum_visitors(session):

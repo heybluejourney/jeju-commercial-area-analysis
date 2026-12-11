@@ -157,6 +157,16 @@ def list_outlier_cells(session: Session, *, year_months=None, dong_codes=None) -
     return list(session.scalars(stmt))
 
 
+def list_year_months(session: Session) -> list[str]:
+    """카드 자료가 있는 월(YYYYMM) 목록, 오래된 순. 화면 월별 배열의 순서·길이 기준이 된다."""
+    return list(session.scalars(select(Card.year_month).distinct().order_by(Card.year_month)))
+
+
+def count_outlier_cells(session: Session) -> int:
+    """이상치(quality_flag = 'outlier') 표시 셀 수, 전체 기간. 화면 각주에 쓴다."""
+    return session.scalar(select(func.count()).select_from(Card).where(Card.quality_flag == QUALITY_OUTLIER)) or 0
+
+
 def latest_year_month(session: Session) -> str | None:
     """데이터 기준월(가장 최근 월). 화면의 "데이터 기준월 2026-09" 표시에 쓴다."""
     return session.scalar(select(func.max(Card.year_month)))
