@@ -184,3 +184,34 @@
   width: 0.375rem; height: 0.375rem; border-radius: 9999px;
   background: var(--color-surface); border: 1.5px solid var(--color-basalt);   /* 차트와 같은 현무암 테두리 점 */
 }
+
+/* ───────── 제주 구역 지도 (읍면동 표와 전환) ───────── */
+.jeju-map { position: relative; }
+.jeju-map[hidden] { display: none; }
+.jeju-map__svg { display: block; width: 100%; height: auto; }
+.jeju-map__sea { fill: #f3f8fa; }
+.jeju-map__dong { stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.6; cursor: pointer; transition: opacity 0.15s; }
+.jeju-map__dong:focus { outline: none; }
+.jeju-map.is-hovering .jeju-map__dong:not(.is-hot) { opacity: 0.32; }
+.jeju-map__scope { fill: none; stroke: var(--color-basalt); stroke-width: 1.4; pointer-events: none; }
+.jeju-map__scope--active { stroke-width: 2.4; }
+.jeju-map__inset { fill: #f3f8fa; stroke: #c9d2da; stroke-dasharray: 4 3; }
+.jeju-map__note { font-size: 10px; fill: var(--color-text-muted); }
+.jeju-map__peak { fill: #52606d; }
+.jeju-map__leader { stroke: var(--color-basalt); stroke-width: 0.8; opacity: 0.55; }
+.jeju-map__anchor { fill: var(--color-basalt); }
+.jeju-map__label { cursor: default; }
+.jeju-map__label-box { fill: #ffffff; stroke: var(--color-border); }
+.jeju-map__label.is-hot .jeju-map__label-box { stroke: var(--color-basalt); stroke-width: 1.4; }
+.jeju-map__label-name { font-size: 11px; fill: var(--color-text-muted); }
+.jeju-map__label-kind { font-size: 9.5px; fill: var(--color-text-muted); }
+.jeju-map__label-value { font-size: 13.5px; font-weight: 700; fill: var(--color-basalt); }
+.jeju-map__tip { position: absolute; z-index: 2; min-width: 12rem; padding: 0.625rem 0.75rem; border-radius: 8px; background: var(--color-basalt); color: #e4e7eb; font-size: 0.75rem; line-height: 1.55; pointer-events: none; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+.jeju-map__tip[hidden] { display: none; }
+.jeju-map__tip strong { color: #ffffff; }
+.jeju-map__tip-row { display: flex; justify-content: space-between; gap: 1rem; }
+.jeju-map__tip-swatch { display: inline-block; width: 8px; height: 8px; margin-right: 0.375rem; border-radius: 2px; }
+.jeju-map__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.jeju-map__ramp { display: inline-block; width: 7.5rem; height: 0.5rem; border-radius: 9999px; vertical-align: middle; }
+.jeju-map__nodata { display: inline-block; width: 0.75rem; height: 0.5rem; border-radius: 2px; background: #e4e7eb; vertical-align: middle; }
+.jeju-map__scope-key { display: inline-block; width: 0.875rem; height: 0.5rem; border: 1.5px solid var(--color-basalt); border-radius: 2px; vertical-align: middle; }

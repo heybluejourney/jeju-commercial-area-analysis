@@ -47,6 +47,12 @@ class DongOption(CamelModel):
     area: str = Field(description='권역(제공처 구분)')
 
 
+class ZoneOption(CamelModel):
+    name: str = Field(description='지도 구역 이름. 예) 제주 시내, 제주 중산간')
+    kind: Literal['coast', 'mountain', 'island'] = Field(description='구역 종류: coast(해안) / mountain(중산간) / island(부속 섬)')
+    dongs: list[str] = Field(description='구역에 속한 읍면동 이름')
+
+
 class OptionsResult(CamelModel):
     base_ym: str = Field(description='데이터 기준월(YYYYMM). 카드 자료의 마지막 월')
     downloaded_at: str = Field(description='원본을 내려받은 날(YYYY-MM-DD)')
@@ -56,6 +62,7 @@ class OptionsResult(CamelModel):
     industries: list[str] = Field(description='업종 5개')
     areas: list[str] = Field(description='권역(제공처 구분) 6개, 화면 순서')
     dongs: list[DongOption] = Field(description='읍면동 43개, 권역 → 행정동 코드 순서')
+    zones: list[ZoneOption] = Field(description='지도 구역 8개(해안 6, 중산간 1, 부속 섬 1). 읍면동을 생활권 위치로 묶은 것(Q16)')
     outlier_cells: int = Field(description='단발성 고액 결제 의심(quality_flag = outlier) 셀 수, 전체 기간')
     covid_from: str = Field(description='코로나 기간 시작 월(YYYYMM)')
     covid_to: str = Field(description='코로나 기간 끝 월(YYYYMM)')
@@ -170,6 +177,27 @@ class TableRow(CamelModel):
     cells: list[TableCell] = Field(description='도민, 내국인 관광객, 외국인 관광객, 합계 순서')
 
 
+class MapZone(CamelModel):
+    name: str = Field(description='구역 이름(options.zones 순서)')
+    parts: list[int | None] = Field(description='방문객 유형 3개 순서의 소비금액(원)')
+    total: int | None = Field(description='parts 합계(원). 자료가 없으면 null')
+    use_count: int = Field(description='이용건수')
+    outlier: bool = Field(description='단발성 고액 결제 의심 셀 포함 여부')
+
+
+class MapDong(CamelModel):
+    name: str = Field(description='읍면동 이름')
+    zone: str = Field(description='속한 구역 이름')
+    parts: list[int | None] = Field(description='방문객 유형 3개 순서의 소비금액(원)')
+    total: int | None = Field(description='parts 합계(원). 자료가 없으면 null')
+    in_scope: bool = Field(description='지금 고른 지역(시·권역·읍면동)에 들어가면 true')
+
+
+class MapResult(CamelModel):
+    zones: list[MapZone] = Field(description='구역 8개. 지역 조건과 상관없이 제주 전체(연도·업종 조건은 적용)')
+    dongs: list[MapDong] = Field(description='읍면동 43개(options.dongs 순서)')
+
+
 class VisitorTakeaways(CamelModel):
     year_month: str | None = Field(description='두 방문객 자료가 모두 있는 마지막 달')
     domestic: MonthValue | None = Field(description='내국인 방문객(명)과 전년 같은 달 대비 증감률')
@@ -194,5 +222,6 @@ class SummaryResult(CamelModel):
     region_share: RegionShare = Field(description='하위 지역 비교(합계 + 방문객 유형 구성)')
     index: IndexPair = Field(description='방문 대비 소비 지수(제주 평균 = 100)')
     table: list[TableRow] = Field(description='읍면동 × 방문객 유형 소비금액 표, 합계가 큰 순서')
+    map: MapResult = Field(description='제주 지도: 해안·중산간·부속 섬 구역별 소비금액(지역 조건 무시, 고른 지역은 inScope 로 표시)')
     visitors: Visitors = Field(description='월별 방문객 추이(SKT 방문 추정치)')
     outlier_in_scope: int = Field(description='조건(지역·연도·업종) 안의 이상치 의심 셀 수')

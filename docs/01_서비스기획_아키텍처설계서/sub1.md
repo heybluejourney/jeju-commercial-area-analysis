@@ -172,6 +172,7 @@
 | Q13 | 읍면동 기준 코드를 행정동 10자리로 통일 (sub3 연계, CLAUDE.md 확인 필요 18번) | P7 | ✅ | 기준 코드 `adm_dong_code`(행정동 10자리) + 원본 추적용 `bc_emd_code`, sub3는 앞 8자리·sub2는 BC 코드+`0`으로 연결(sub2가 43개 일치 확인), 팀 공통 읍면동 코드표 `common_region`으로 구현 (2026-12-10) |
 | Q14 | 합계 단위의 전년 대비 증감률에 Q7(한쪽이 빈 셀이면 null)을 어떻게 적용하는가 | Q7, Q8 | ✅ | 셀 하나(월 × 읍면동 × 유형 × 업종)는 한쪽이 비면 null, 여러 셀의 합계는 있는 셀끼리 더해 비교(빈 셀을 0으로 보든 비워 두든 합계가 같음, Q7 검토), 비교하는 두 기간 중 한쪽의 합산 이용건수가 10건 미만이면 null (2026-12-11) |
 | Q15 | 30건 미만 제외(Q8)를 셀 단위로 할지, 순위를 매기는 단위로 할지 | Q8 | ✅ | 순위를 매기는 단위의 합산 이용건수로 거름(읍면동 순위는 그 읍면동의 기간 합계, 업종 순위는 그 업종의 기간 합계, 최고/최저 달은 그 달의 합계). 30건 미만 셀 전체 금액이 0.02%라 결과 차이가 거의 없고 화면에서 설명하기 쉬움 (2026-12-11) |
+| Q16 | 지도에서 해안·산간을 어떻게 구역화할지 (데이터는 읍면동 단위) | Q12 | ✅ | 읍면동 43곳을 마을·시가지가 있는 위치로 8구역에 묶음: 해안 6(제주 시내 16곳, 북동부 조천·구좌, 북서부 애월·한림·한경, 남동부 성산·표선·남원, 서귀포 시내 12곳, 남서부 대정·안덕), 중산간 1(아라·오라·봉개), 부속 섬 1(우도·추자). 한 읍면동 안의 해안·산간은 나누지 않음(경계가 한라산까지 이어짐). 정의는 `models/sub1.py`의 `ZONES` 한 곳. 지도 경계는 vuski/admdongkor ver20261001(CC BY 4.0) (2026-12-11) |
 
 ### Q1 검토: 외국인 관광객의 범위
 
@@ -611,6 +612,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | 쌓은 영역에서 아래쪽 유형이 빈 달은 세 띠를 모두 비움(맨 위 외국인만 빈 달은 그대로), 캡션에 유형별 빈 달 수 표시 | Q7 |
 | 읍면동 + 업종을 고르면 KPI 4번은 "권역 내 N위 / M곳" | Q15 |
 | 인사이트 실패는 상태 코드별 안내(502·연결 실패 등), 차트는 그대로 표시 | 팀 공통 |
+| 읍면동 표 자리에 제주 구역 지도(기본) + 표 전환. 구역 색은 로그 눈금 한 가지 색, 이름표에 금액·비중·유형 구성 막대, 마우스를 올리면 구역 강조·툴팁, 누르면 그 읍면동으로 이동, 고른 지역은 진한 테두리, 추자도는 인셋 | Q16 |
 
 ### 5.5 제공처(제주관광공사) 문의
 
@@ -634,7 +636,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 
 ### 5.7 API 계약 (`routers/sub1.py`, `schemas/sub1.py`)
 
-화면은 이 계약만 보고 그린다. 백엔드가 꺼져 있을 때는 `frontend/js/sub1/sampleAdapter.js`가 `sampleData.js`로 **같은 모양·같은 값**을 만든다(2026-12-11 연도 7 × 지역 52 × 업종 6 = 2,184개 조건에서 API 응답과 값이 모두 같음을 확인). 계산 규칙을 바꾸면 `services/sub1.py`와 `sampleAdapter.js`를 함께 고치고, 샘플은 `python backend/collectors/sub1/build_sample.py`로 다시 만든다.
+화면은 이 계약만 보고 그린다. 백엔드가 꺼져 있을 때는 `frontend/js/sub1/sampleAdapter.js`가 `sampleData.js`로 **같은 모양·같은 값**을 만든다(2026-12-11 연도 7 × 지역 52 × 업종 6 = 2,184개 조건에서 API 응답과 값이 모두 같음을 확인). 계산 규칙을 바꾸면 `services/sub1.py`와 `sampleAdapter.js`를 함께 고치고, 샘플은 `python backend/collectors/sub1/build_sample.py`로, 지도 모양(`jejuMap.js`)은 경계 파일을 `data/raw/sub1/`에 두고 `python backend/collectors/sub1/build_map.py`로 다시 만든다.
 
 **공통 규칙**
 
@@ -644,7 +646,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 
 | 메서드·경로 | 요청 | 응답 | 오류 |
 | --- | --- | --- | --- |
-| `GET /api/sub1/options` | 없음 | `OptionsResult`: `baseYm`, `downloadedAt`, `months`, `years`, `visitorTypes`, `industries`, `areas`(6), `dongs`(43: `code`·`name`·`sigungu`·`area`), `outlierCells`, `covidFrom`·`covidTo`, `minCount`(30), `verySmallCount`(10), `indexForeignFrom`(2023) | 503 DB |
+| `GET /api/sub1/options` | 없음 | `OptionsResult`: `baseYm`, `downloadedAt`, `months`, `years`, `visitorTypes`, `industries`, `areas`(6), `dongs`(43: `code`·`name`·`sigungu`·`area`), `zones`(8: `name`·`kind`·`dongs`), `outlierCells`, `covidFrom`·`covidTo`, `minCount`(30), `verySmallCount`(10), `indexForeignFrom`(2023) | 503 DB |
 | `GET /api/sub1/summary` | 쿼리 `sigungu`, `area`, `dong`(기본 `전체`), `year`(YYYY, 비우면 최근), `industry`(기본 `전체`) | `SummaryResult`(아래) | 404 없는 지역·업종·연도, 422 연도 형식 |
 | `GET /api/sub1/insight` | summary 와 같음 | 공통 `InsightResult`(`summary`, `risks`, `actions`, `parsed`) | 404, 502 AI 서버 |
 | `POST /api/sub1/chat` | 본문 `messages`(공통 `ChatRequest`) + summary 조건 | 공통 `ChatResult`(`answer`) | 404, 422, 502 |
@@ -663,6 +665,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | `regionShare` | 하위 지역 비교: 제주 전체·시는 권역, 권역·읍면동은 읍면동(합계 큰 순). `path`를 누르면 그 지역으로 이동 | Q12 |
 | `index` | `domestic`·`foreign` 각각 `blocked`, `items`(상위 10 + 고른 읍면동), `count` | Q4 |
 | `table` | 비교 읍면동 × (도민, 내국인, 외국인, 합계) 셀: `amount`, `useCount`, `sample`(ok/small/very_small), `outlier` | Q6, Q8 |
+| `map` | 제주 지도: `zones`(8구역 `parts`·`total`·`useCount`·`outlier`), `dongs`(43곳 `zone`·`parts`·`total`·`inScope`). 지역 조건과 상관없이 제주 전체(연도·업종은 적용) | Q16 |
 | `visitors` | 월별 내국인·외국인 방문객과 외국인 비중, 핵심 숫자 `takeaways` | Q4 |
 | `outlierInScope` | 조건 안 이상치 의심 셀 수 | Q6 |
 

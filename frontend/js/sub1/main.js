@@ -21,6 +21,7 @@ import { initLayout } from '../common/layout.js';
 import { initChat } from '../common/chat.js';
 import { renderInsight, formatNumber, formatWon, formatPercent, debounce } from '../common/utils.js';
 import { createSource } from './data.js';
+import { JEJU_MAP } from './jejuMap.js';
 
 const ALL = '전체';
 const T_DOMESTIC = 1;
@@ -145,6 +146,7 @@ const state = {
   trendView: 'stack',     // stack 합계와 구성 / split 유형별 따로 / season 같은 달끼리 비교
   seasonType: 'all',      // 같은 달 비교에서 볼 유형: all 또는 0·1·2
   visitorView: 'split',   // split 인원 나눠 보기 / share 외국인 비중
+  dongView: 'map',        // map 제주 구역 지도 / table 읍면동 표
 };
 const charts = {};
 let S = null;   // 지금 화면의 summary 응답
@@ -795,8 +797,154 @@ const renderTable = () => {
         <button type="button" class="data-table__dong" data-path='${esc(JSON.stringify({ dong: row.dong }))}'>${esc(row.dong)}</button>
       </th>${row.cells.map(cellHtml).join('')}</tr>`).join('');
   $('dong-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
-  const where = S.scope.compareArea || S.scope.label;
-  $('c5-title').textContent = `${where} 읍면동별 소비금액 (${S.scope.yearLabel}, ${S.scope.industryLabel})`;
+};
+
+/* ───────── 5-1. 제주 구역 지도 (해안·중산간·부속 섬, Q16) ───────── */
+
+const ZONE_KIND = { coast: '해안', mountain: '중산간', island: '부속 섬' };
+const MAP_LIGHT = [200, 230, 224];   // 구역 소비가 가장 적을 때 (#c8e6e0, 바다색 바탕에서도 보이게)
+const MAP_DARK = [11, 93, 85];       // 가장 많을 때 (#0b5d55, 제주 바다를 진하게)
+const MAP_NODATA = '#e4e7eb';
+const rgb = ([r, g, b]) => `rgb(${r}, ${g}, ${b})`;
+const mapColor = (t) => rgb(MAP_LIGHT.map((v, k) => Math.round(v + (MAP_DARK[k] - v) * t)));
+const svgEl = (tag, attrs) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(' ')}/>`;
+const ZONE_OF = new Map(O.zones.flatMap((zone) => zone.dongs.map((dong) => [dong, zone])));
+
+// 지도 뼈대(바다·읍면동 경계·추자도 상자·한라산 표시)는 처음 한 번만 그린다. 값이 바뀌면 색과 이름표만 바꾼다.
+const buildMapBase = () => {
+  const [w, h] = JEJU_MAP.viewBox;
+  const svg = $('jeju-map');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const { inset } = JEJU_MAP;
+  const [px, py] = JEJU_MAP.hallasan;
+  svg.innerHTML = [
+    svgEl('rect', { class: 'jeju-map__sea', x: 0, y: 0, width: w, height: h, rx: 10 }),
+    svgEl('rect', { class: 'jeju-map__inset', x: inset.x, y: inset.y, width: inset.w, height: inset.h, rx: 6 }),
+    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + 14}">${esc(inset.label)}</text>`,
+    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + inset.h - 7}">실제는 북쪽 약 45km</text>`,
+    '<g id="map-dongs">',
+    ...O.dongs.map((dong) => svgEl('path', { class: 'jeju-map__dong', d: JEJU_MAP.dongs[dong.name], 'data-dong': dong.name, 'data-zone': ZONE_OF.get(dong.name).name })),
+    '</g>',
+    '<g id="map-scope"></g>',
+    svgEl('path', { class: 'jeju-map__peak', d: `M${px - 6},${py + 5}L${px},${py - 6}L${px + 6},${py + 5}Z` }),
+    `<text class="jeju-map__note" x="${px + 9}" y="${py + 4}">한라산</text>`,
+    '<g id="map-labels"></g>',
+  ].join('');
+};
+
+const zoneLabelHtml = (zone, info, max) => {
+  const { anchor: [ax, ay], label: [lx, ly] } = JEJU_MAP.zones[zone.name];
+  const bw = 120;
+  const bh = 54;
+  const x0 = lx - bw / 2;
+  const y0 = ly - bh / 2;
+  // 이름표 상자 가장자리에서 선을 시작한다(상자 안을 가로지르지 않게)
+  const ex = Math.max(x0, Math.min(ax, x0 + bw));
+  const ey = Math.max(y0, Math.min(ay, y0 + bh));
+  const total = zone.total || 0;
+  let cursor = x0 + 12;
+  const bar = zone.parts.map((value, t) => {
+    const width = total && value ? ((bw - 24) * value) / total : 0;
+    const seg = width ? svgEl('rect', { x: cursor.toFixed(1), y: y0 + 41, width: Math.max(width - 1, 0.5).toFixed(1), height: 5, rx: 1.5, fill: COLOR.types[t] }) : '';
+    cursor += width;
+    return seg;
+  }).join('');
+  const share = max && zone.total ? ` · ${sharePct(zone.total, info.jejuTotal, 0)}` : '';
+  return `<g class="jeju-map__label" data-zone="${esc(zone.name)}">
+    ${svgEl('line', { class: 'jeju-map__leader', x1: ax, y1: ay, x2: ex, y2: ey })}
+    ${svgEl('circle', { class: 'jeju-map__anchor', cx: ax, cy: ay, r: 2.6 })}
+    ${svgEl('rect', { class: 'jeju-map__label-box', x: x0, y: y0, width: bw, height: bh, rx: 8 })}
+    <text class="jeju-map__label-name" x="${x0 + 12}" y="${y0 + 16}">${esc(zone.name)}<tspan class="jeju-map__label-kind" dx="4">${esc(ZONE_KIND[info.kind])}${esc(share)}</tspan></text>
+    <text class="jeju-map__label-value" x="${x0 + 12}" y="${y0 + 34}">${zone.total === null ? '자료 없음' : `${eok(zone.total)}억`}</text>
+    ${bar}
+  </g>`;
+};
+
+const renderDongMap = () => {
+  if (!$('map-dongs')) buildMapBase();
+  const { zones, dongs } = S.map;
+  const totals = zones.map((zone) => zone.total).filter((v) => v !== null);
+  const max = totals.length ? Math.max(...totals) : 0;
+  const min = totals.length ? Math.min(...totals) : 0;
+  const jejuTotal = totals.reduce((acc, v) => acc + v, 0);
+  // 색은 로그 눈금: 제주 시내가 다른 구역보다 몇 배 커서 금액 그대로 칠하면 나머지가 모두 옅게 뭉친다.
+  const logT = (v) => (max === min || min <= 0 ? 1 : (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min)));
+  const zoneColor = new Map(zones.map((zone) => [zone.name,
+    zone.total === null || !max ? MAP_NODATA : mapColor(logT(zone.total))]));
+
+  $('map-dongs').querySelectorAll('[data-dong]').forEach((path) => { path.setAttribute('fill', zoneColor.get(path.dataset.zone)); });
+
+  // 고른 지역(시·권역·읍면동)은 진한 테두리. 제주 전체면 표시하지 않는다.
+  $('map-scope').innerHTML = S.scope.level === 'jeju' ? '' : dongs.filter((dong) => dong.inScope)
+    .map((dong) => svgEl('path', { class: `jeju-map__scope${dong.name === S.scope.dong ? ' jeju-map__scope--active' : ''}`, d: JEJU_MAP.dongs[dong.name] })).join('');
+
+  const kindOf = new Map(O.zones.map((zone) => [zone.name, zone.kind]));
+  $('map-labels').innerHTML = zones.map((zone) => zoneLabelHtml(zone, { kind: kindOf.get(zone.name), jejuTotal }, max)).join('');
+
+  const ranked = zones.filter((zone) => zone.total !== null).sort((a, b) => b.total - a.total);
+  $('jeju-map').setAttribute('aria-label', `제주 구역별 소비금액 지도 (${S.scope.yearLabel}, ${S.scope.industryLabel}): `
+    + ranked.map((zone) => `${zone.name} ${eok(zone.total)}억 원`).join(', '));
+  $('map-legend').innerHTML = [
+    `<span>구역 소비 적음 <span class="jeju-map__ramp" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(1)})"></span> 많음`
+      + ` (${totals.length ? `${eok(min)}억 ~ ${eok(max)}억, 로그 눈금` : '-'})</span>`,
+    `<span><span class="jeju-map__nodata"></span> 자료 없음</span>`,
+    S.scope.level === 'jeju' ? '' : `<span><span class="jeju-map__scope-key"></span> 고른 지역(${esc(S.scope.label)})</span>`,
+    '<span>막대: 도민 · 내국인 · 외국인 관광객 구성</span>',
+  ].join('');
+};
+
+// 읍면동에 마우스를 올리면 그 구역을 강조하고 구역·읍면동 값을 툴팁으로 보여 준다.
+const mapTipHtml = (dongName) => {
+  const dong = S.map.dongs.find((item) => item.name === dongName);
+  const zone = S.map.zones.find((item) => item.name === dong.zone);
+  const rows = zone.parts.map((value, t) => `<div class="jeju-map__tip-row"><span><span class="jeju-map__tip-swatch" style="background: ${COLOR.types[t]}"></span>${esc(VISITOR_TYPES[t])}</span>`
+    + `<span>${value === null ? '-' : `${eok(value)}억 (${sharePct(value, zone.total, 0)})`}</span></div>`).join('');
+  return `<strong>${esc(zone.name)}</strong> · ${esc(ZONE_KIND[ZONE_OF.get(dongName).kind])} · 읍면동 ${ZONE_OF.get(dongName).dongs.length}곳<br>`
+    + `<div class="jeju-map__tip-row"><span>구역 합계</span><strong>${zone.total === null ? '자료 없음' : `${eok(zone.total)}억 원`}</strong></div>${rows}`
+    + `${zone.outlier ? '<div>단발성 고액 결제 의심 셀 포함</div>' : ''}`
+    + `<hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 0.375rem 0">`
+    + `<div class="jeju-map__tip-row"><span>${esc(dong.name)}</span><strong>${dong.total === null ? '자료 없음' : `${eok(dong.total)}억 원`}</strong></div>`
+    + '<div style="opacity: 0.75">누르면 이 읍면동으로 이동</div>';
+};
+
+const setMapHover = (dongName, event) => {
+  const box = $('dong-view-map');
+  const tip = $('map-tip');
+  if (!dongName || !S) {
+    box.classList.remove('is-hovering');
+    box.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
+    tip.hidden = true;
+    return;
+  }
+  const zoneName = ZONE_OF.get(dongName).name;
+  box.classList.add('is-hovering');
+  box.querySelectorAll('[data-zone]').forEach((el) => el.classList.toggle('is-hot', el.dataset.zone === zoneName));
+  tip.innerHTML = mapTipHtml(dongName);
+  tip.hidden = false;
+  const rect = box.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  const left = x + 16 + tip.offsetWidth > rect.width ? x - 16 - tip.offsetWidth : x + 16;
+  tip.style.left = `${Math.max(0, left)}px`;
+  tip.style.top = `${Math.max(0, Math.min(y - 20, rect.height - tip.offsetHeight))}px`;
+};
+
+const renderDongs = () => {
+  ['map', 'table'].forEach((view) => { $(`dong-view-${view}`).hidden = view !== state.dongView; });
+  const { scope } = S;
+  if (state.dongView === 'map') {
+    renderDongMap();
+    $('c5-title').textContent = `제주 구역별 소비금액 (${scope.yearLabel}, ${scope.industryLabel})`;
+    $('c5-caption').textContent = '구역은 읍면동을 마을·시가지가 있는 위치로 묶은 것입니다(해안 6 · 중산간 1 · 부속 섬 1). '
+      + '읍면동 경계가 한라산까지 이어져 있어 산 쪽까지 같은 색으로 칠해지며, 한 읍면동 안의 해안·산간 소비는 나누지 않습니다. '
+      + '지역 조건과 상관없이 제주 전체를 보여 주고, 고른 지역은 진한 테두리로 표시합니다. 정확한 숫자는 「표」에서 볼 수 있습니다. '
+      + `${JEJU_MAP.source}`;
+  } else {
+    setMapHover(null);
+    renderTable();
+    $('c5-title').textContent = `${scope.compareArea || scope.label} 읍면동별 소비금액 (${scope.yearLabel}, ${scope.industryLabel})`;
+    $('c5-caption').textContent = '`-` 원본 미제공(거래 없음 또는 비공개) · 흐린 값은 이용건수 30건 미만(표본 적음) · 테두리 점은 단발성 고액 결제 의심 셀 포함';
+  }
 };
 
 /* ───────── 6. 방문객 추이 (내국인·외국인 나눠 보기 / 외국인 비중) ───────── */
@@ -956,7 +1104,7 @@ const drawAll = () => {
   renderTypeShare();
   renderRegionShare();
   renderIndex();
-  renderTable();
+  renderDongs();
   renderVisitors();
   $('foot-source').textContent = `출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객) · ${S.scope.label} · ${S.scope.yearLabel} · ${S.scope.industryLabel}`;
 };
@@ -1032,6 +1180,34 @@ const bindEvents = () => {
     renderVisitors();
   });
 
+  $('dong-view-group').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-view]');
+    if (!button || !S) return;
+    state.dongView = button.dataset.view;
+    pressOnly($('dong-view-group'), 'data-view', state.dongView);
+    renderDongs();
+  });
+  // 지도: 마우스를 올리면 구역 강조·툴팁, 누르면 그 읍면동으로 이동 (이벤트 위임)
+  // 공통 throttle 은 대기 중 마지막 이벤트를 버려 툴팁이 옛 위치에 남을 수 있다. 화면 갱신마다 "가장 최근" 위치 하나만 처리한다.
+  const mapSvg = $('jeju-map');
+  let pendingMove = null;
+  mapSvg.addEventListener('mousemove', (event) => {
+    if (!pendingMove) {
+      requestAnimationFrame(() => {
+        const latest = pendingMove;
+        pendingMove = null;
+        const path = latest.target.closest('[data-dong]');
+        setMapHover(path ? path.dataset.dong : null, latest);
+      });
+    }
+    pendingMove = event;
+  });
+  mapSvg.addEventListener('mouseleave', () => { pendingMove = null; setMapHover(null); });
+  mapSvg.addEventListener('click', (event) => {
+    const path = event.target.closest('[data-dong]');
+    if (path) setRegion({ dong: path.dataset.dong });
+  });
+
   $('insight-refresh').addEventListener('click', loadInsight);
   $('insight-retry').addEventListener('click', loadInsight);
 };
@@ -1040,6 +1216,8 @@ const bindEvents = () => {
 const query = new URLSearchParams(location.search);
 if (['stack', 'split', 'season'].includes(query.get('trend'))) state.trendView = query.get('trend');
 if (['split', 'share'].includes(query.get('visitor'))) state.visitorView = query.get('visitor');
+if (['map', 'table'].includes(query.get('dongs'))) state.dongView = query.get('dongs');
+pressOnly($('dong-view-group'), 'data-view', state.dongView);
 pressOnly($('trend-view-group'), 'data-view', state.trendView);
 pressOnly($('visitor-view-group'), 'data-view', state.visitorView);
 

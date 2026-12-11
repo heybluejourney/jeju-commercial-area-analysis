@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.common.chat import create_chat_answer
 from app.common.insight import create_insight
-from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES
+from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
 from app.repositories import sub1 as repo
 from app.schemas.common import ChatMessage
 from app.schemas.sub1 import (
@@ -31,6 +31,9 @@ from app.schemas.sub1 import (
     IndexPair,
     IndexResult,
     Kpi,
+    MapDong,
+    MapResult,
+    MapZone,
     MonthValue,
     OptionsResult,
     RankedName,
@@ -46,6 +49,7 @@ from app.schemas.sub1 import (
     TypeValue,
     Visitors,
     VisitorTakeaways,
+    ZoneOption,
 )
 
 DOWNLOADED_AT = '2026-12-08'   # 원본(제주관광빅데이터플랫폼 CSV)을 내려받은 날. 원본을 다시 받으면 바꾼다
@@ -62,6 +66,7 @@ TOPIC = '제주 지역별(읍/면/동) 도민·내국인 관광객·외국인 �
 FOCUS = [
     '방문객 유형별 소비 규모와 전년 대비 증감',
     '소비가 많은 읍면동과 방문 대비 소비 지수가 높은 읍면동',
+    '해안·중산간·부속 섬 구역별 소비 차이(구역은 읍면동을 생활권 위치로 묶은 것이라 한 읍면동 안의 해안·산간은 나누지 않는다)',
     '해석 주의: 외국인 숙박업에는 카지노·리조트 결제가 섞일 수 있다',
     '해석 주의: 2020-02~2022-12 는 코로나 기간이라 외국인 증감률이 크게 흔들린다',
     '해석 주의: 방문객 수는 SKT 방문 추정치(연인원)라 1인당 소비가 아니다. 상관을 원인으로 단정하지 않는다',
@@ -228,6 +233,7 @@ def get_options(session: Session) -> OptionsResult:
         industries=list(INDUSTRIES),
         areas=list(AREA_ORDER),
         dongs=[DongOption(code=r.adm_dong_code, name=r.emd_name, sigungu=r.sigungu_name, area=r.area_name) for r in ctx.regions],
+        zones=[ZoneOption(name=name, kind=kind, dongs=list(dongs)) for name, kind, dongs in ZONES],
         outlier_cells=repo.count_outlier_cells(session),
         covid_from=COVID_FROM,
         covid_to=COVID_TO,
@@ -296,10 +302,9 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
             top_industry = RankedName(name=name, amount=amount, share=amount / ex_total * 100 if ex_total else None,
                                       rank=1, rank_of=len(ranked))
 
-    # 4) 읍면동 × 유형 (표·지역 비교·읍면동 순위에 함께 쓴다)
-    pool = list(dict.fromkeys(r.scope_codes + r.compare_codes))
+    # 4) 읍면동 × 유형 (표·지역 비교·읍면동 순위·지도에 함께 쓴다). 지도는 지역 조건과 상관없이 43곳 전체가 필요하다.
     dt = {(row['adm_dong_code'], row['visitor_type']): row for row in repo.sum_card(
-        session, by=('adm_dong_code', 'visitor_type'), year_months=ym, dong_codes=pool, industries=r.industries)}
+        session, by=('adm_dong_code', 'visitor_type'), year_months=ym, industries=r.industries)}
     dong_count = defaultdict(int)
     for (code, _), row in dt.items():
         dong_count[code] += row['use_count']
@@ -386,6 +391,28 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
         table.append(TableRow(dong=name, active=name == cond.dong, cells=cells))
     table.sort(key=lambda row: row.cells[-1].amount or 0, reverse=True)
 
+    # 8-1) 지도: 해안·중산간·부속 섬 구역(지역 조건 무시, 고른 지역은 in_scope)
+    in_scope = set(r.scope_codes)
+    code_of = {x.emd_name: x.adm_dong_code for x in ctx.regions}
+    zone_of = {dong: name for name, _, dongs in ZONES for dong in dongs}
+
+    def dong_parts(code):
+        return [dt[(code, t)]['amount'] if (code, t) in dt else None for t in VISITOR_TYPES]
+
+    map_dongs = []
+    for x in ctx.regions:
+        parts = dong_parts(x.adm_dong_code)
+        map_dongs.append(MapDong(name=x.emd_name, zone=zone_of[x.emd_name], parts=parts, total=sum_present(parts),
+                                 in_scope=x.adm_dong_code in in_scope))
+    map_zones = []
+    for name, _, dongs in ZONES:
+        codes = [code_of[dong] for dong in dongs]
+        rows = [dt[(c, t)] for c in codes for t in VISITOR_TYPES if (c, t) in dt]
+        parts = [sum_present(dt[(c, t)]['amount'] if (c, t) in dt else None for c in codes) for t in VISITOR_TYPES]
+        map_zones.append(MapZone(name=name, parts=parts, total=sum_present(parts),
+                                 use_count=sum(row['use_count'] for row in rows),
+                                 outlier=any(row['outlier_count'] > 0 for row in rows)))
+
     # 9) 방문 대비 소비 지수
     index = _calc_index_pair(session, ctx, r)
 
@@ -394,7 +421,8 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
 
     outlier_in_scope = sum(cell[(m, t)]['outlier_count'] for m in ym for t in VISITOR_TYPES if (m, t) in cell)
     return SummaryResult(scope=r.scope, kpi=kpi, trend=trend, takeaways=takeaways, type_share=type_share,
-                         region_share=region_share, index=index, table=table, visitors=visitors,
+                         region_share=region_share, index=index, table=table,
+                         map=MapResult(zones=map_zones, dongs=map_dongs), visitors=visitors,
                          outlier_in_scope=outlier_in_scope)
 
 
@@ -478,6 +506,7 @@ def build_insight_summary(s: SummaryResult) -> dict:
         '가장_많이_쓴_달': s.takeaways.peak and {'월': s.takeaways.peak.year_month, '억원': _eok(s.takeaways.peak.amount)},
         '가장_적게_쓴_달': s.takeaways.low and {'월': s.takeaways.low.year_month, '억원': _eok(s.takeaways.low.amount)},
         '소비_상위_읍면동': [{'읍면동': row.dong, '억원': _eok(row.cells[-1].amount)} for row in s.table[:5]],
+        '제주_구역별_소비_억원': [{'구역': zone.name, '억원': _eok(zone.total)} for zone in s.map.zones],
         '방문_대비_소비_지수_상위_내국인': [{'읍면동': item.name, '지수': round(item.value)} for item in s.index.domestic.items[:3]],
         '단발성_고액_결제_의심_셀_수': s.outlier_in_scope,
     }

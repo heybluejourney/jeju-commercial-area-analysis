@@ -15,6 +15,19 @@ const VERY_SMALL_COUNT = 10;
 const INDEX_FOREIGN_FROM = '2023';
 const TOP_N = 10;
 const LODGING = '숙박업';
+// 지도 구역: backend/app/models/sub1.py 의 ZONES 와 같다 (Q16)
+const ZONES = [
+  ['제주 시내', 'coast', ['일도1동', '일도2동', '이도1동', '이도2동', '삼도1동', '삼도2동', '용담1동', '용담2동',
+    '건입동', '화북동', '삼양동', '연동', '노형동', '외도동', '이호동', '도두동']],
+  ['제주 중산간', 'mountain', ['아라동', '오라동', '봉개동']],
+  ['북동부 해안', 'coast', ['조천읍', '구좌읍']],
+  ['북서부 해안', 'coast', ['애월읍', '한림읍', '한경면']],
+  ['남동부 해안', 'coast', ['성산읍', '표선면', '남원읍']],
+  ['서귀포 시내', 'coast', ['송산동', '정방동', '중앙동', '천지동', '효돈동', '영천동', '동홍동', '서홍동',
+    '대륜동', '대천동', '중문동', '예래동']],
+  ['남서부 해안', 'coast', ['대정읍', '안덕면']],
+  ['부속 섬', 'island', ['우도면', '추자면']],
+];
 
 /* ───────── 계산 규칙 (services/sub1.py 와 같음) ───────── */
 
@@ -115,6 +128,7 @@ export const createSampleSource = (SAMPLE) => {
     industries: [...industries],
     areas: [...areas],
     dongs: dongs.map(({ code, name, sigungu, area }) => ({ code, name, sigungu, area })),
+    zones: ZONES.map(([name, kind, members]) => ({ name, kind, dongs: [...members] })),
     outlierCells: SAMPLE.outliers.length,
     covidFrom: COVID_FROM,
     covidTo: COVID_TO,
@@ -221,9 +235,8 @@ export const createSampleSource = (SAMPLE) => {
       }
     }
 
-    // 4) 읍면동 × 유형
-    const pool = [...new Set([...r.scopeIdx, ...r.compareIdx])];
-    const dt = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: ym, dongIdx: pool, indIdx: r.indIdx });
+    // 4) 읍면동 × 유형 (지도에 43곳 전체가 필요하다)
+    const dt = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: ym, dongIdx: dongs.map((_, d) => d), indIdx: r.indIdx });
     const dongCount = new Map();
     dt.forEach((row, k) => {
       const d = Number(k.split('|')[0]);
@@ -318,6 +331,27 @@ export const createSampleSource = (SAMPLE) => {
     }));
     table.sort((a, b) => (b.cells[3].amount || 0) - (a.cells[3].amount || 0));
 
+    // 8-1) 지도: 구역(지역 조건 무시, 고른 지역은 inScope)
+    const inScope = new Set(r.scopeIdx);
+    const zoneOf = new Map(ZONES.flatMap(([name, , members]) => members.map((dong) => [dong, name])));
+    const dongParts = (d) => ALL_T.map((t) => dt.get(`${d}|${t}`)?.amount ?? null);
+    const map = {
+      zones: ZONES.map(([name, , members]) => {
+        const idx = members.map((dong) => dongByName.get(dong));
+        const rows = idx.flatMap((d) => ALL_T.map((t) => dt.get(`${d}|${t}`)).filter(Boolean));
+        const parts = ALL_T.map((t) => sumPresent(idx.map((d) => dt.get(`${d}|${t}`)?.amount ?? null)));
+        return {
+          name, parts, total: sumPresent(parts),
+          useCount: rows.reduce((acc, row) => acc + row.useCount, 0),
+          outlier: rows.some((row) => row.outlierCount > 0),
+        };
+      }),
+      dongs: dongs.map((x, d) => {
+        const parts = dongParts(d);
+        return { name: x.name, zone: zoneOf.get(x.name), parts, total: sumPresent(parts), inScope: inScope.has(d) };
+      }),
+    };
+
     // 9) 방문 대비 소비 지수
     const index = calcIndexPair(r);
 
@@ -329,7 +363,7 @@ export const createSampleSource = (SAMPLE) => {
 
     return {
       scope: r.scope, kpi, trend, takeaways, typeShare,
-      regionShare: { title, rows }, index, table, visitors, outlierInScope,
+      regionShare: { title, rows }, index, table, map, visitors, outlierInScope,
     };
   };
 

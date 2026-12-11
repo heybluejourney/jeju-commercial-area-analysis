@@ -156,3 +156,24 @@ def test_summary_bad_year_format_422(client):
 def test_chat_requires_user_last(client):
     body = {'messages': [{'role': 'assistant', 'content': '안녕하세요'}]}
     assert client.post('/api/sub1/chat', json=body).status_code == 422
+
+
+def test_zones_cover_every_dong_once():
+    """Q16: 지도 구역 8개가 읍면동 43곳을 빠짐없이, 겹치지 않게 나눈다."""
+    from app.models.sub1 import ZONES
+    names = [dong for _, _, dongs in ZONES for dong in dongs]
+    assert len(ZONES) == 8 and len(names) == 43 and len(set(names)) == 43
+    assert {kind for _, kind, _ in ZONES} == {'coast', 'mountain', 'island'}
+
+
+def test_summary_map_adds_up(client, options):
+    """지도는 지역 조건과 상관없이 제주 전체: 구역 합 = 읍면동 합 = 제주 전체 금액, 고른 지역만 inScope."""
+    jeju = client.get('/api/sub1/summary', params={'year': '2025'}).json()
+    area = client.get('/api/sub1/summary', params={'year': '2025', 'area': '서귀포시 서부지역'}).json()
+    assert [zone['name'] for zone in jeju['map']['zones']] == [zone['name'] for zone in options['zones']]
+    assert len(jeju['map']['dongs']) == 43
+    zone_sum = sum(zone['total'] or 0 for zone in jeju['map']['zones'])
+    assert zone_sum == sum(dong['total'] or 0 for dong in jeju['map']['dongs']) == jeju['kpi']['total']
+    assert area['map'] == {**jeju['map'], 'dongs': area['map']['dongs']}   # 구역 값은 지역 조건과 무관
+    assert {dong['name'] for dong in area['map']['dongs'] if dong['inScope']} == {'대정읍', '안덕면'}
+    assert all(dong['inScope'] for dong in jeju['map']['dongs'])   # 제주 전체면 모두 inScope
