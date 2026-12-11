@@ -3,37 +3,196 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>도민 외식·유입 소비 | 제주 소비 인사이트</title>
+  <title>도민 외식·유입 패턴 | 제주 소비 인사이트</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/sub2.css">
 </head>
 <body>
   <header id="site-header"></header>
 
   <main class="page">
-    <section class="page__header" aria-labelledby="page-title">
-      <h1 id="page-title" class="page__title">도민 외식·유입 소비</h1>
+    <nav aria-label="현재 위치">
+      <p class="page__crumb"><a href="../index.html">전체</a> / sub2 · 도민 외식·유입 패턴</p>
+    </nav>
+
+    <section aria-labelledby="page-title">
+      <div class="page__title-row">
+        <h1 id="page-title" class="page__title">도민 외식·유입 패턴</h1>
+      </div>
+      <p class="page__lead">관광객과 도민이 어느 읍면동으로 언제 들어오는지(내비 도착), 도민이 외식에 무엇을 쓰는지,
+        제주 외식물가가 다른 시도와 비교해 어떤지 살펴봅니다.</p>
     </section>
 
-    <!-- 필터: 기간·지역 등 조건 -->
-    <section class="filter panel" aria-label="조회 조건">
-      <form id="filter-form" class="filter__form"></form>
+    <!-- 조회 조건: 시·읍면동은 유입 패턴(내비)에만 적용된다 -->
+    <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
+      <form id="filter-form" class="filter__form">
+        <div class="filter__field">
+          <label class="filter__label" for="from-select">시작 월</label>
+          <select id="from-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="to-select">끝 월</label>
+          <select id="to-select" class="filter__select"></select>
+        </div>
+        <div class="filter__field">
+          <span class="filter__label" id="sigungu-label">시 <small>(유입 패턴에만 적용)</small></span>
+          <div class="segmented" role="group" aria-labelledby="sigungu-label" id="sigungu-group"></div>
+        </div>
+        <div class="filter__field">
+          <label class="filter__label" for="dong-select">읍면동 <small>(유입 패턴에만 적용)</small></label>
+          <select id="dong-select" class="filter__select"></select>
+        </div>
+        <button type="submit" class="button">조회</button>
+      </form>
     </section>
 
-    <div class="grid grid--2-1">
-      <!-- 차트: 인사이트 실패와 상관없이 표시 -->
-      <section class="panel" aria-labelledby="chart-title">
-        <h2 id="chart-title" class="panel__title">데이터</h2>
-        <div id="chart-area" class="chart__area"></div>
+    <!-- 조회 실패 시(없는 조건, 서버·DB 연결 실패) -->
+    <div class="state state--error" id="summary-error" role="alert" hidden>
+      <span id="summary-error-text">데이터를 불러오지 못했습니다.</span>
+      <button type="button" class="button button--outline" id="summary-retry">다시 시도</button>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub2)">
+      <article class="kpi-card" aria-labelledby="kpi1-label">
+        <h2 class="kpi-card__label" id="kpi1-label">관광객 도착 수</h2>
+        <p class="kpi-card__value" id="kpi1-value">-</p>
+        <p class="kpi-card__sub" id="kpi1-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi2-label">
+        <h2 class="kpi-card__label" id="kpi2-label">관광객 비중 1위 읍면동</h2>
+        <p class="kpi-card__value kpi-card__value--compact" id="kpi2-value">-</p>
+        <p class="kpi-card__sub" id="kpi2-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi3-label">
+        <h2 class="kpi-card__label" id="kpi3-label">도민 외식 소비</h2>
+        <p class="kpi-card__value" id="kpi3-value">-</p>
+        <p class="kpi-card__sub" id="kpi3-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi4-label">
+        <h2 class="kpi-card__label" id="kpi4-label">다른 시도보다 가장 비싼 메뉴</h2>
+        <p class="kpi-card__value kpi-card__value--compact" id="kpi4-value">-</p>
+        <p class="kpi-card__sub" id="kpi4-sub"></p>
+      </article>
+    </section>
+
+    <!-- 1. 유입 패턴 (내비 도착) -->
+    <h2 class="section-title">유입 패턴 <span class="section-title__scope" id="inflow-scope"></span></h2>
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c1-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c1-title">관광객·도민 도착 월별 추이</h3>
+          <span class="panel__unit">단위: 건</span>
+        </div>
+        <div class="chart-box"><canvas id="chart-nav-month" role="img" aria-label="관광객·도민 도착 월별 꺾은선 차트"></canvas></div>
+        <p class="panel__caption" id="c1-caption"></p>
       </section>
 
-      <!-- AI 인사이트 -->
-      <section class="panel" aria-labelledby="insight-title">
-        <h2 id="insight-title" class="panel__title">AI 인사이트</h2>
-        <div id="insight-area" aria-live="polite"></div>
+      <section class="panel" aria-labelledby="c2-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c2-title">읍면동별 관광객 비중</h3>
+          <div class="segmented segmented--small" role="group" aria-label="정렬" id="share-order">
+            <button type="button" class="segmented__btn segmented__btn--active" data-order="high" aria-pressed="true">높은 곳</button>
+            <button type="button" class="segmented__btn" data-order="low" aria-pressed="false">낮은 곳</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-share" role="img" aria-label="읍면동별 관광객 비중 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c2-caption"></p>
       </section>
     </div>
+
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c3-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c3-title">계절 변동폭 상위</h3>
+          <span class="panel__unit">최대 월 ÷ 최소 월</span>
+        </div>
+        <ol class="bar-list" id="season-list"></ol>
+        <p class="panel__caption" id="c3-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c4-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c4-title">월 도민 외식 소비</h3>
+          <span class="panel__unit">단위: 억 원</span>
+        </div>
+        <div class="chart-box chart-box--short"><canvas id="chart-spend-month" role="img" aria-label="월 도민 외식 소비 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c4-caption"></p>
+      </section>
+    </div>
+
+    <!-- 2. 도민 외식 구성 (제주 전체) -->
+    <h2 class="section-title">도민 외식 구성 <span class="section-title__scope" id="dining-scope"></span></h2>
+    <div class="grid grid--3-2">
+      <section class="panel" aria-labelledby="c5-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c5-title">세부업종 구성비</h3>
+          <span class="panel__unit">단위: %</span>
+        </div>
+        <div class="chart-box chart-box--tall"><canvas id="chart-composition" role="img" aria-label="음식점 세부업종 구성비 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c5-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c6-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c6-title">업종별 소비 증감</h3>
+          <span class="panel__unit" id="c6-unit"></span>
+        </div>
+        <div id="change-tables"></div>
+        <p class="panel__caption" id="c6-caption"></p>
+      </section>
+    </div>
+
+    <!-- 3. 외식물가 대비 소비 (제주 전체) -->
+    <h2 class="section-title">외식물가 대비 외식 소비 <span class="section-title__scope" id="price-scope"></span></h2>
+    <div class="notice" id="excluded-menu-notice" role="note" hidden></div>
+    <div class="grid grid--3-2">
+      <section class="panel" aria-labelledby="c7-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c7-title">메뉴 가격 지수와 연결 업종 소비 지수</h3>
+          <label class="visually-hidden" for="menu-select">메뉴 선택</label>
+          <select id="menu-select" class="filter__select filter__select--small"></select>
+        </div>
+        <div class="chart-box"><canvas id="chart-price" role="img" aria-label="메뉴 가격 지수와 업종 소비 지수 꺾은선 차트"></canvas></div>
+        <p class="panel__caption" id="c7-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c8-title">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c8-title">제주 vs 다른 시도 평균</h3>
+          <span class="panel__unit" id="c8-unit"></span>
+        </div>
+        <ol class="bar-list bar-list--ratio" id="compare-list"></ol>
+        <p class="panel__caption" id="c8-caption"></p>
+      </section>
+    </div>
+
+    <!-- AI 인사이트 + 질문하기 (질문하기는 js/common/chat.js 가 그린다) -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="insight-title">
+        <div class="insight-head">
+          <h2 class="insight-head__title" id="insight-title">AI 인사이트</h2>
+          <button type="button" class="button button--ghost" id="insight-refresh">다시 생성</button>
+        </div>
+        <div id="insight-area" aria-live="polite"></div>
+      </section>
+
+      <section class="panel chat" id="chat-area"></section>
+    </div>
+
+    <!-- 인사이트 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
+    <div class="state state--error" id="insight-error" role="alert" hidden>
+      <span><strong>오류 · 502</strong> <span id="insight-error-text">AI 인사이트를 불러오지 못했습니다.</span> 차트는 그대로 표시됩니다.</span>
+      <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
+    </div>
+
+    <footer class="page__footer">
+      <p id="foot-source">출처: 제주관광빅데이터플랫폼(내비게이션 도착, 제주 소비 음식점 세부·BC카드), 행정안전부 지방물가정보(외식비, 원출처 국가데이터처)</p>
+      <ul class="note-list" id="foot-notes"></ul>
+    </footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <script type="module" src="../js/sub2/main.js"></script>
 </body>
 </html>
