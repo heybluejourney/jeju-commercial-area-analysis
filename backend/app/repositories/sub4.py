@@ -35,8 +35,8 @@ def sum_by_user_age(session: Session, months: list[str] | None = None) -> list[d
     return [dict(row) for row in session.execute(stmt).mappings()]
 
 
-def monthly_trend_with_holiday(session: Session) -> list[dict]:
-    """월별 금액 합계 + 그 달 공휴일 수 (year_month 로 조인)."""
+def monthly_trend_with_holiday(session: Session, months: list[str] | None = None) -> list[dict]:
+    """월별 금액 합계 + 그 달 공휴일 수 (year_month 로 조인). months 를 주면 그 달만."""
     stmt = (
         select(
             Card.year_month,
@@ -48,4 +48,6 @@ def monthly_trend_with_holiday(session: Session) -> list[dict]:
         .group_by(Card.year_month, Holiday.holiday_count, Holiday.weekday_holiday_count)
         .order_by(Card.year_month)
     )
+    if months:
+        stmt = stmt.where(Card.year_month.in_(months))
     return [dict(row) for row in session.execute(stmt).mappings()]

@@ -92,7 +92,8 @@
           <h2 class="panel__title" id="c3-title">연령대별 소비 비율</h2>
           <span class="panel__unit">전체 이용금액 대비 %</span>
         </div>
-        <div class="chart-box chart-box--short"><canvas id="chart-age" role="img" aria-label="연령대별 소비 비율 막대 차트"></canvas></div>
+        <div class="chart-box chart-box--short"><canvas id="chart-age" role="img" aria-label="연령대별 소비 비율 막대 차트" aria-describedby="age-note"></canvas></div>
+        <p class="age-note" id="age-note">외국인·법인은 연령 정보가 없어 모두 "알수없음"에 들어갑니다. 연령대 분석(10대~70대 이상)은 제주도민·내국인 기준입니다.</p>
         <p class="panel__caption" id="c3-caption"></p>
       </section>
 
@@ -157,7 +158,7 @@
       <p class="data-note">제주에서 결제된 카드 이용금액 기준입니다(현금·계좌이체 제외). 이용자 유형은 원본 7개(제주도민·내국인·법인·중국·일본·동남아·기타외국)를 그대로 보여 줍니다.</p>
       <ul class="note-list" style="margin-top: 0.75rem">
         <li>시간대: 오전·점심·오후·저녁·밤 5구간입니다. 원본에 요일 구분은 없습니다.</li>
-        <li>법인과 외국인은 연령 정보가 거의 없어 대부분 "알수없음"으로 집계됩니다.</li>
+        <li>법인과 외국인(중국·일본·동남아·기타외국)은 원본에 연령 정보가 없어 모두 "알수없음"으로 집계됩니다. 원본에 없는 (이용자 유형 × 연령대) 조합은 0이 아니라 "자료 없음"이라 막대에 나타나지 않습니다.</li>
         <li>공휴일 수별 소비 지수는 각 달 금액을 그 해 월평균(=100)으로 나눈 값입니다. 명절·휴가철 같은 계절 영향이 섞여 있어 공휴일만의 효과로 단정할 수 없습니다.</li>
         <li>2026년은 1~9월 자료입니다.</li>
       </ul>

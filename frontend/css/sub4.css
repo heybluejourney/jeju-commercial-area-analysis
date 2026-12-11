@@ -23,6 +23,9 @@
 /* 막대 차트용 낮은 차트 영역 */
 .chart-box--short { height: 17rem; }
 
+/* 연령대 그래프 아래 안내: 외국인·법인은 연령 정보가 없다 */
+.age-note { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--color-topic-sub4); background: #fefce8; font-size: 0.8125rem; color: var(--color-text); line-height: 1.6; }
+
 /* 데이터 기준 표시와 공통 주석 */
 .data-basis { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
 .data-basis__item strong { font-weight: 600; color: var(--color-text); }
