@@ -79,36 +79,15 @@
       </article>
     </section>
 
-    <!-- 차트 1행: 업종 구성 + 지역 순위 -->
-    <div class="grid grid--2">
+    <!-- 차트 1행: 업종 구성 + 경쟁 쏠림 지수 -->
+    <div class="grid grid--3-2">
       <section class="panel" aria-labelledby="c1-title">
         <div class="panel__head">
           <h2 class="panel__title" id="c1-title">업종별 점포 수</h2>
           <span class="panel__unit">단위: 개</span>
         </div>
-        <div class="chart-box"><canvas id="chart-industry" role="img" aria-label="업종별 점포 수 막대 차트"></canvas></div>
+        <div class="chart-box"><canvas id="chart-industry" role="img" aria-label="업종별 점포 수 세로 막대 차트"></canvas></div>
         <p class="panel__caption" id="c1-caption"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="c2-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c2-title">읍면동별 점포 수 상위 10</h2>
-          <span class="panel__unit">단위: 개</span>
-        </div>
-        <div class="chart-box"><canvas id="chart-dong" role="img" aria-label="읍면동별 점포 수 막대 차트"></canvas></div>
-        <p class="panel__caption" id="c2-caption"></p>
-      </section>
-    </div>
-
-    <!-- 차트 2행: 히트맵 + 경쟁 쏠림 지수 -->
-    <div class="grid grid--3-2">
-      <section class="panel" aria-labelledby="c3-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c3-title">업종 지역별 비중</h2>
-          <div class="legend" aria-hidden="true"><span>낮음</span><span class="legend__bar"></span><span>높음</span></div>
-        </div>
-        <div class="heatmap-wrap"><table class="heatmap" id="heatmap" aria-describedby="c3-caption"></table></div>
-        <p class="panel__caption" id="c3-caption">각 칸은 그 동네 점포 중 해당 업종의 비중(%)입니다. 진할수록 한 업종에 몰려 있습니다.</p>
       </section>
 
       <section class="panel" aria-labelledby="c4-title">
@@ -118,6 +97,18 @@
         </div>
         <ol class="rank" id="rank-list"></ol>
         <p class="rank__legend" id="c4-caption"></p>
+      </section>
+    </div>
+
+    <!-- 차트 2행: 업종 지역별 비중 히트맵 (전체 너비) -->
+    <div class="grid">
+      <section class="panel" aria-labelledby="c3-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c3-title">업종 지역별 비중</h2>
+          <div class="legend" aria-hidden="true"><span>평균보다 적음</span><span class="legend__bar"></span><span>평균보다 몰림</span></div>
+        </div>
+        <div class="heatmap-wrap"><table class="heatmap" id="heatmap" aria-describedby="c3-caption"></table></div>
+        <p class="panel__caption" id="c3-caption">칸의 숫자는 그 동네 점포 중 해당 업종의 비중(%)이고, 색은 제주 평균과 비교한 쏠림입니다. 주황은 평균보다 몰려 있고, 청록은 평균보다 적으며, 색이 옅으면 평균 수준입니다. 빗금 칸은 점포가 적어 비교에서 뺐습니다.</p>
       </section>
     </div>
 

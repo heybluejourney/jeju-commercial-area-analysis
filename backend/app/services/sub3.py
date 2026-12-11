@@ -117,7 +117,10 @@ def calc_summary(session: Session, cond: Sub3Condition) -> SummaryResult:
     heat_dongs = sorted(in_region, key=lambda n: (-dong_total[n], n))[:HEATMAP_TOP]
     heat_industries = [name for name, _ in sorted(view_total.items(), key=lambda kv: (-kv[1], kv[0]))]
     cells = [
-        HeatmapCell(dong=name, industry=view, count=count, share=count / dong_total[name])
+        HeatmapCell(
+            dong=name, industry=view, count=count, share=count / dong_total[name],
+            index=(count / dong_total[name]) / (view_total[view] / seg_total),
+            reliable=count >= min_stores.applied)
         for name in heat_dongs for view, count in counts[name].items()
     ]
 

@@ -77,6 +77,8 @@ class HeatmapCell(CamelModel):
     industry: str = Field(description='업종 묶음 이름')
     count: int = Field(description='점포 수')
     share: float = Field(description='동네 전체 점포 중 이 업종의 비중(0~1). 선택한 구분 안에서 계산')
+    index: float = Field(description='쏠림 지수: 이 비중 ÷ 제주 전체에서 이 업종의 비중. 1.0이 제주 평균')
+    reliable: bool = Field(description='점포 수가 최소 기준(minStores.applied) 이상이라 쏠림 지수를 믿고 볼 수 있으면 true')
 
 
 class Heatmap(CamelModel):

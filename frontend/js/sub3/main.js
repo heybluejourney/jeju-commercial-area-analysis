@@ -9,7 +9,6 @@ import { api } from '../common/api.js';
 import { initChat } from '../common/chat.js';
 import { renderInsight, formatNumber, debounce } from '../common/utils.js';
 
-const TOP_N = 10;
 const RANK_N = 8;
 
 const COLOR = {
@@ -87,20 +86,19 @@ const baseBar = (labels, values, highlightIndex) => ({
       data: values,
       backgroundColor: values.map((_, i) => (i === highlightIndex ? COLOR.accent : COLOR.primary)),
       borderRadius: 4,
-      maxBarThickness: 22,
+      maxBarThickness: 36,
     }],
   },
   options: {
-    indexAxis: 'y',
     maintainAspectRatio: false,
     animation: { duration: 250 },
     plugins: {
       legend: { display: false },
-      tooltip: { callbacks: { label: (ctx) => `${formatNumber(ctx.parsed.x)}개` } },
+      tooltip: { callbacks: { label: (ctx) => `${formatNumber(ctx.parsed.y)}개` } },
     },
     scales: {
-      x: { grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (v) => formatNumber(v) } },
-      y: { grid: { display: false }, ticks: { color: COLOR.text } },
+      x: { grid: { display: false }, ticks: { color: COLOR.text, autoSkip: false } },
+      y: { grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (v) => formatNumber(v) } },
     },
   },
 });
@@ -116,12 +114,6 @@ const renderCharts = (data) => {
   $('c1-caption').textContent = data.industryChart.length
     ? `${scopeLabel()} 기준 · 점포 수가 가장 많은 항목만 감귤색으로 강조`
     : '표시할 데이터가 없습니다.';
-
-  const top = data.dongChart.slice(0, TOP_N);
-  const hi = state.dong === '전체' ? 0 : top.findIndex((item) => item.name === state.dong);
-  $('c2-title').textContent = `읍면동별 점포 수 상위 ${TOP_N}`;
-  drawBar('dong', 'chart-dong', top, hi);
-  $('c2-caption').textContent = `${state.region === '전체' ? '제주 전체' : state.region} · ${industryLabel()} 기준${state.dong !== '전체' ? ` · 선택한 ${state.dong} 강조` : ''}`;
 };
 
 /* ───────── 히트맵 ───────── */
@@ -134,11 +126,18 @@ const renderHeatmap = (data) => {
     .join('');
   const rows = dongs.map((dong) => {
     const tds = industries.map((industry) => {
-      const cell = cellMap.get(`${dong}|${industry}`) || { share: 0, count: 0 };
-      const alpha = 0.06 + 0.89 * Math.min(cell.share / 0.5, 1);
+      const cell = cellMap.get(`${dong}|${industry}`) || { share: 0, count: 0, index: 0, reliable: false };
+      const text = `${(cell.share * 100).toFixed(0)}%`;
+      const tip = `${dong} ${industry}: ${formatNumber(cell.count)}개 · 비중 ${pct(cell.share)}${cell.reliable ? ` · 제주 평균의 ${cell.index.toFixed(2)}배` : ' · 점포가 적어 쏠림 비교에서 제외'}`;
+      if (!cell.reliable) {
+        return `<td class="heatmap__cell heatmap__cell--na" title="${esc(tip)}">${cell.count ? text : ''}</td>`;
+      }
+      // 1.0(평균)을 가운데로 둔 색: 2배·절반이면 가장 진하다 (log2 대칭)
+      const level = Math.min(Math.abs(Math.log2(cell.index)) / 2, 1);
+      const alpha = 0.08 + 0.87 * level;
+      const rgb = cell.index >= 1 ? '249, 115, 22' : '15, 118, 110';
       const strong = alpha > 0.55 ? ' heatmap__cell--strong' : '';
-      return `<td class="heatmap__cell${strong}" style="background: rgba(77, 124, 15, ${alpha.toFixed(2)})"
-        title="${esc(dong)} ${esc(industry)} ${formatNumber(cell.count)}개">${(cell.share * 100).toFixed(0)}</td>`;
+      return `<td class="heatmap__cell${strong}" style="background: rgba(${rgb}, ${alpha.toFixed(2)})" title="${esc(tip)}">${text}</td>`;
     }).join('');
     return `<tr><th class="heatmap__th heatmap__th--row" scope="row">${esc(dong)}</th>${tds}</tr>`;
   }).join('');
