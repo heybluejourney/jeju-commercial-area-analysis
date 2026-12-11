@@ -25,7 +25,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | --- | --- | --- | --- | --- |
 | `sub1` | 지역별(읍/면/동 기준) 도민·내국인 관광객·외국인 관광객 소비 동향 | 지역별(읍/면/동 기준), 방문객 유형별, 월별, 업종(테마)별 이용금액 추이 |
 | `sub2` | 제주음식점 외식물가를 반영한 도민외식 업종분석, 유입대비 소비 지역패턴 | 읍면동별 유입(내비게이션 도착) 규모와 월별 추이, 도민 외식 세부업종(19개)별 소비 구성과 월별 추이, 외식물가(9개 메뉴, 제주·다른 시도) 변동과 비교 | 내비게이션 도착, 제주 소비 음식점 세부, 행정안전부 외식물가 |  |
-| `sub3` | 점포·경쟁 강도 | 지역·업종별 점포 수, 경쟁 강도(업종 쏠림 지수) | 상가(상권)정보 | 수집 완료. 화면 시안 작성(`frontend/pages/sub3.html`, 예시 데이터, API 연동 전). DB·API 미구현. 설계는 `docs/01_서비스기획_아키텍처설계서/sub3.md` |
+| `sub3` | 점포·경쟁 강도 | 지역·업종별 점포 수, 경쟁 강도(업종 쏠림 지수) | 상가(상권)정보 | 수집·가공 완료. DB 테이블 생성 완료(`202612110926__sub3__create_tables.sql`: `sub3_snapshot`, `sub3_industry`, `sub3_store_count`, 읍면동은 `common_region` 참조), 적재(`backend/collectors/sub3/load.py`) 완료(2026-12-11, 점포 수 합계 58,688 + 중복 412 = 원본 59,100 검증 통과), API 미구현. 화면 시안 작성(`frontend/pages/sub3.html`, 예시 데이터, API 연동 전). 설계는 `docs/01_서비스기획_아키텍처설계서/sub3.md` |
 | `sub4` | 시간대·연령대별 소비 패턴 | 월별 시간대(오전·점심·오후·저녁·밤)·연령대별 이용금액 분포, 공휴일 수와 비교 | 제주데이터허브 「시간대별 카드 이용금액 현황」(CSV), 한국천문연구원 특일 정보 API | ✅ 확인 완료 (2017.01~2026.09 월별, 요일 데이터 없음 → 제외) |
 | `sub5` | 제주지역 물가지수 동향 | 카드 소비(매출 대용) 증감과 물가의 관계: 명목 증감을 물가 효과와 실질 증감으로 분해, 이용자·연령·시간대별 비교, 소비자심리와의 관계 | 제주특별자치도_제주지역물가지수동향(API), 소비자동향조사(한국은행, 지역별)(월), 제주데이터허브 「시간대별 카드 이용금액 현황」(sub4 적재분을 조회해 사용, sub5에서는 적재하지 않음) | 수집·가공 완료, DB 적재 전. 월별 제주 물가는 없어 연 단위(2020~2024)까지 분석 가능 (아래 "sub5 데이터 기준" 참고) |
 
@@ -174,7 +174,7 @@ AI_TEAM_TOKEN=                # 팀 토큰 (team1~team6 중 지급받은 값)
 AI_TIMEOUT_SECONDS=30
 
 # 데이터베이스
-DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<db_name>   # SQLAlchemy 2.1 + psycopg 3 형식
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<공용_DB_호스트>:5432/<db_name>   # 팀 공용 DB 서버, 값은 담당자에게 받기. SQLAlchemy 2.1 + psycopg 3 형식
 
 # 공공데이터 API 키
 DATA_GO_KR_API_KEY=           # 공공데이터포털 인증키, Encoding 키 (sub1, sub3, sub4)
@@ -186,7 +186,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 ```
 
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
-- **DB 운영 방식**: 개발 중에는 각자 로컬 PostgreSQL을 사용하고, 개발이 끝난 뒤 서버 1대에서 통합 운영합니다. 그래서 `DATABASE_URL`만 바꾸면 되도록 접속 정보는 코드에 넣지 않고 루트 `.env`로만 관리합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 자기 주제 테이블을 비운 뒤 다시 채우며, 누구나 로컬 DB를 처음부터 다시 만들 수 있어야 합니다. 서버 이전 시 `DATABASE_URL`만 바꿔 `migrate.py up`과 적재 스크립트를 다시 실행합니다.
+- **DB 운영 방식**: 개발 중에도 팀이 **공용 PostgreSQL 서버 1대**를 함께 사용합니다. 접속 정보(`DATABASE_URL`)는 팀 공통 값을 담당자에게 받아 각자 루트 `.env`에만 넣고, 코드와 커밋에는 넣지 않습니다. 서버를 옮길 때도 `DATABASE_URL`만 바꾸면 되게 합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 **자기 주제 테이블만** 비운 뒤 다시 채웁니다. 공용 DB이므로 다른 주제와 `common_` 테이블은 건드리지 않고, 마이그레이션은 `git pull` 뒤 `migrate.py up`으로 먼저 적용하며, 같은 파일이 이미 적용돼 있으면 다시 만들지 않습니다. 공용 DB가 망가져도 마이그레이션과 적재 스크립트로 처음부터 다시 만들 수 있어야 합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
