@@ -34,6 +34,12 @@ class Settings:
     kosis_api_key: str = os.getenv('KOSIS_API_KEY', '')
     jeju_datahub_api_key: str = os.getenv('JEJU_DATAHUB_API_KEY', '')
 
+    # sub3: 쏠림 지수에서 점포가 너무 적은 읍면동 × 업종 칸을 뺄 기준(미만 제외). 값을 바꾸려면 .env 에 적는다.
+    sub3_min_stores_all_general: int = int(os.getenv('SUB3_MIN_STORES_ALL_GENERAL') or 100)
+    sub3_min_stores_industry_general: int = int(os.getenv('SUB3_MIN_STORES_INDUSTRY_GENERAL') or 30)
+    sub3_min_stores_all_specialized: int = int(os.getenv('SUB3_MIN_STORES_ALL_SPECIALIZED') or 30)
+    sub3_min_stores_industry_specialized: int = int(os.getenv('SUB3_MIN_STORES_INDUSTRY_SPECIALIZED') or 10)
+
     cors_origins: list[str] = field(
         default_factory=lambda: _get_list('CORS_ORIGINS', 'http://localhost:5500,http://127.0.0.1:5500')
     )
