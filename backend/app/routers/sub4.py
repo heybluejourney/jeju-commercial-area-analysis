@@ -1,22 +1,40 @@
-"""sub4 시간대·연령대별 소비 패턴 API (담당자가 채운다).
+"""sub4 시간대·연령대별 소비 패턴 API.
 
-흐름: router(요청·응답) → services/sub4.py(calc_summary, 인사이트) → repositories/sub4.py(SQL)
-
-예시:
-    from fastapi import Depends
-    from app.core.database import get_conn
-    from app.schemas.common import InsightResult
-    from app.services import sub4 as service
-
-    @router.get('/summary', summary='요약 조회', description='기간별 집계 데이터를 조회합니다.')
-    def get_summary(ym_from: str, ym_to: str, conn=Depends(get_conn)):
-        return service.get_summary(conn, ym_from, ym_to)
-
-    @router.get('/insight', response_model=InsightResult, summary='AI 인사이트 생성')
-    async def get_insight(ym_from: str, ym_to: str, conn=Depends(get_conn)):
-        return await service.get_insight(conn, ym_from, ym_to)
+흐름: 이 파일(요청·응답) → services/sub4.py(계산) → repositories/sub4.py(SQL) → models/sub4.py
+라우터는 요청 값을 검사하고 service 를 부르기만 한다. 계산은 하지 않는다.
 """
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.core.database import get_session
+from app.schemas.sub4 import Sub4Summary
+from app.services import sub4 as service
 
 router = APIRouter(prefix='/api/sub4', tags=['sub4 시간대·연령대별 소비 패턴'])
+
+
+@router.get(
+    '/summary',
+    response_model=Sub4Summary,
+    summary='시간대·연령대 소비 요약 조회',
+    description=(
+        '제주 카드 이용금액(백만원)을 시간대별, 이용자 유형 × 연령대별, 월별(공휴일 수 포함)로 집계하고 '
+        '핵심 지표(KPI)를 함께 돌려줍니다. 비율(ratio)은 선택한 기간 전체 이용금액 대비 0~100(%)입니다.\n\n'
+        '- year 를 비우면 전체 기간(2017-01~최근 월)입니다.\n'
+        '- 이용자 유형은 원본 7개 그대로이며, 원본에 없는 (이용자 유형 × 연령대) 조합은 행을 빼고 보냅니다 '
+        "(법인·외국인은 연령 정보가 없어 '알수없음' 한 행뿐입니다).\n"
+        '- 해당 연도 데이터가 없으면 404 를 돌려줍니다.'
+    ),
+    responses={404: {'description': '해당 연도 데이터가 없음'}, 503: {'description': 'DB 연결 실패'}},
+)
+def get_summary(
+    year: Annotated[str | None, Query(pattern=r'^(\d{4})?$', description='조회 연도 (예: 2025). 비우면 전체 기간')] = None,
+    session: Session = Depends(get_session),
+) -> Sub4Summary:
+    try:
+        return service.get_summary(session, year or None)
+    except service.NoDataError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -1,0 +1,67 @@
+"""sub4 시간대·연령대별 소비 패턴 API 응답 모델.
+
+CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 camelCase 로 내보낸다.
+응답 모양은 frontend/js/sub4/sampleData.js 의 한 응답({hourly, userAge, trend, kpi})과 같다.
+금액은 백만원(원본 단위 그대로), ratio 는 0~100(%).
+"""
+
+from pydantic import Field
+
+from app.schemas.common import CamelModel
+
+
+class HourlyItem(CamelModel):
+    time_type: str = Field(description='시간대: 오전·점심·오후·저녁·밤')
+    amount_million: int = Field(description='이용금액 합계 (백만원)')
+    ratio: float | None = Field(description='전체 이용금액 대비 비율 (0~100, %). 전체가 0 이면 null')
+
+
+class UserAgeItem(CamelModel):
+    user_type: str = Field(description='이용자 유형 (원본 7개): 제주도민·내국인·법인·중국·일본·동남아·기타외국')
+    age_range: str = Field(description='연령대: 10대~70대 이상, 알수없음')
+    amount_million: int = Field(description='이용금액 합계 (백만원)')
+    ratio: float | None = Field(description='전체 이용금액 대비 비율 (0~100, %)')
+
+
+class TrendItem(CamelModel):
+    year_month: str = Field(description='연월 (YYYYMM)')
+    amount_million: int = Field(description='그 달 이용금액 합계 (백만원)')
+    holiday_count: int = Field(description='그 달 공휴일 수 (주말과 겹친 날 포함)')
+    weekday_holiday_count: int = Field(description='그 달 평일 공휴일 수')
+
+
+class TopTime(CamelModel):
+    time_type: str = Field(description='가장 많이 쓰는 시간대')
+    ratio: float | None = Field(description='그 시간대 비율 (0~100, %)')
+
+
+class TopAge(CamelModel):
+    age_range: str = Field(description="가장 많이 쓰는 연령대 ('알수없음' 제외)")
+    ratio: float | None = Field(description='그 연령대 비율 (0~100, %)')
+
+
+class HolidayGap(CamelModel):
+    """각 달 금액을 그 해 월평균 = 100 인 지수로 바꿔, 공휴일 많은 달과 적은 달을 비교한다."""
+
+    many_index: float | None = Field(description='평일 공휴일 2일 이상인 달의 소비 지수 평균 (그 해 월평균 = 100)')
+    few_index: float | None = Field(description='평일 공휴일 0일인 달의 소비 지수 평균 (그 해 월평균 = 100)')
+    gap: float | None = Field(description='manyIndex - fewIndex (%p). 한쪽이라도 달이 없으면 null')
+    many_months: int = Field(description='평일 공휴일 2일 이상인 달 수')
+    few_months: int = Field(description='평일 공휴일 0일인 달 수')
+
+
+class Sub4Kpi(CamelModel):
+    top_time: TopTime | None = Field(description='최다 시간대')
+    top_age: TopAge | None = Field(description="최다 연령대 ('알수없음' 제외)")
+    unknown_age_ratio: float | None = Field(description="연령 '알수없음' 비율 (0~100, %). 법인·외국인은 연령 정보가 없어 모두 여기에 들어간다")
+    resident_ratio: float | None = Field(description='제주도민 결제 비율 (0~100, %)')
+    holiday_gap: HolidayGap = Field(description='공휴일 많은 달과 적은 달의 소비 지수 차이')
+
+
+class Sub4Summary(CamelModel):
+    hourly: list[HourlyItem] = Field(description='시간대별 이용금액과 비율 (오전 → 밤 순서)')
+    user_age: list[UserAgeItem] = Field(
+        description='이용자 유형 × 연령대별 이용금액과 비율. 원본에 없는 조합(연령 미제공)은 행을 빼고 보낸다',
+    )
+    trend: list[TrendItem] = Field(description='월별 이용금액과 공휴일 수 (연월 순서)')
+    kpi: Sub4Kpi = Field(description='핵심 지표')

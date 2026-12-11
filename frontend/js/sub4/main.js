@@ -2,10 +2,12 @@
  * sub4 상세 대시보드 (시간대·연령대별 소비 패턴) — MVP 의 Presenter.
  * - View(pages/sub4.html, css/sub4.css)는 모양만 갖고, 이 파일이 데이터를 받아 화면에 채운다.
  * - 데이터는 fetchData() 하나로만 받는다. 샘플(sampleData.js)도 그 함수 안에서만 쓴다.
- *     GET /api/sub4/hourly?year=   → [{timeType, amountMillion, ratio}]
- *     GET /api/sub4/user-age?year= → [{userType, ageRange, amountMillion, ratio}]
- *     GET /api/sub4/trend?year=    → [{yearMonth, amountMillion, holidayCount, weekdayHolidayCount}]
- *     GET /api/sub4/kpi?year=      → {topTime, topAge, unknownAgeRatio, residentRatio, holidayGap}
+ *     GET /api/sub4/summary?year= → {
+ *       hourly:  [{timeType, amountMillion, ratio}],
+ *       userAge: [{userType, ageRange, amountMillion, ratio}],   (원본에 없는 조합은 행이 없다)
+ *       trend:   [{yearMonth, amountMillion, holidayCount, weekdayHolidayCount}],
+ *       kpi:     {topTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
+ *     }
  *   year 를 비우면 전체 기간. 금액은 백만원(amountMillion), ratio 는 0~100(%).
  * - KPI 는 화면에서 계산하지 않고 응답의 kpi 를 그대로 그린다.
  * - 금액 표시는 formatAmount() 한 곳에서만 한다 (단위가 바뀌면 그 함수만 고친다).
@@ -64,14 +66,8 @@ const fetchData = async (year) => {
     if (!sample) throw new Error(`${year}년 샘플 데이터가 없습니다.`);
     return sample;
   }
-  const params = year ? { year } : {};
-  const [hourly, userAge, trend, kpi] = await Promise.all([
-    api.get('/api/sub4/hourly', params),
-    api.get('/api/sub4/user-age', params),
-    api.get('/api/sub4/trend', params),
-    api.get('/api/sub4/kpi', params),
-  ]);
-  return { hourly, userAge, trend, kpi };
+  // 백엔드가 네 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
+  return api.get('/api/sub4/summary', year ? { year } : {});
 };
 
 /* ───────── 표시 형식 (금액·비율 변환은 여기서만) ───────── */
@@ -279,7 +275,7 @@ const renderAges = (v) => {
   // 막대는 주제색 하나로 그리고, 알수없음만 회색으로 구분한다 (연령대 색 8개는 오른쪽 구성비 막대에서 쓴다)
   const colors = v.ages.map((item) => (item.name === UNKNOWN_AGE ? COLOR.unknown : COLOR.topic));
   draw('age', 'chart-age', ratioBarConfig(v.ages.map((item) => item.name), v.ages.map((item) => item.ratio), colors, v.ages.map((item) => item.amount)));
-  $('c3-caption').textContent = `${periodLabel()} · "알수없음"(${formatRatio(v.kpi && v.kpi.unknownAgeRatio)})은 주로 법인·외국인 결제로, 연령 정보가 없는 금액입니다.`;
+  $('c3-caption').textContent = `${periodLabel()} · 전체 이용금액 대비 비율 · "알수없음" ${formatRatio(v.kpi && v.kpi.unknownAgeRatio)} (회색 막대)`;
 };
 
 /* ───────── 4. 이용자 유형별 연령대 구성 ───────── */
