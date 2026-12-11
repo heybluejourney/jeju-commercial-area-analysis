@@ -56,6 +56,14 @@ GENERAL_SMALL_EXCEPTIONS = {'N10501': '여행사', 'N10901': '자동차 대여�
 EXCEPTION_VIEW_CODE = 'N1G'                # 위 예외 소분류를 화면에서 묶는 업종 묶음 (시설관리·임대에서 따로 뺌)
 EXCEPTION_VIEW_NAME = '여행·렌터카'
 
+# 상가정보 API 가 중분류 이름을 잘라서 보내는 경우의 보정 (중분류 코드 → 표시 이름). 소분류 이름은 정상이다.
+# 이름 끝 공백만 있는 것이 아니라 단어가 잘려 있어 코드로 지정한다. API 가 고쳐지면 이 표는 비워도 된다.
+MIDDLE_NAME_FIXES = {
+    'I212': '비알코올 음료점업',            # 원본 '비알코올 ' (카페)
+    'M103': '법무관련 서비스업',            # 원본 '법무관련 ' (변호사·법무사 등)
+    'S210': '장례식장 및 장의관련 서비스업',  # 원본 '장례식장 ' (장례식장·화장터 등)
+}
+
 STORE_COUNT_COLUMNS = ['year_month', 'adm_dong_code', 'industry_code', 'store_count']
 INDUSTRY_COLUMNS = ['industry_code', 'industry_name', 'middle_code', 'middle_name', 'large_code', 'large_name',
                     'view_code', 'view_name', 'segment']
@@ -195,7 +203,8 @@ def main():
             view_code, view_name = EXCEPTION_VIEW_CODE, EXCEPTION_VIEW_NAME
         else:
             view_code, view_name = i['indsLclsCd'], i['indsLclsNm']
-        industry_rows.append([code, i['indsSclsNm'], i['indsMclsCd'], i['indsMclsNm'], i['indsLclsCd'], i['indsLclsNm'],
+        industry_rows.append([code, i['indsSclsNm'], i['indsMclsCd'],
+                              MIDDLE_NAME_FIXES.get(i['indsMclsCd'], i['indsMclsNm'].strip()), i['indsLclsCd'], i['indsLclsNm'],
                               view_code, view_name, segment_of(code, i['indsLclsCd'])])
 
     quality_rows, flag_counter = [], Counter()

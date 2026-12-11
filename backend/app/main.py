@@ -8,9 +8,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.common import ai_client
-from app.core.config import settings
+from app.core.config import ROOT_DIR, settings
 from app.core.database import check_db, close_pool, open_pool
 from app.schemas.common import HealthResult
 
@@ -55,3 +56,9 @@ for router in TOPIC_ROUTERS:
          description='백엔드, DB, AI 서버 연결 상태를 확인합니다. DB·AI 서버가 실패해도 200 으로 응답합니다.')
 async def health():
     return HealthResult(status='ok', database=check_db(), ai_server=await ai_client.health())
+
+
+# 프론트엔드(정적 파일)를 같은 서버에서 서빙한다. 화면과 API 가 같은 출처라 CORS 설정이 필요 없다.
+# API 라우트가 모두 등록된 뒤 맨 끝에 마운트해야 /api/... 요청을 가리지 않는다.
+# 접속: http://localhost:8000/ (메인), http://localhost:8000/pages/sub3.html (주제별)
+app.mount('/', StaticFiles(directory=ROOT_DIR / 'frontend', html=True), name='frontend')

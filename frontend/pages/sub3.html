@@ -18,7 +18,6 @@
     <section aria-labelledby="page-title">
       <div class="page__title-row">
         <h1 id="page-title" class="page__title">점포·경쟁 강도</h1>
-        <span id="data-badge" class="badge">예시 데이터 · API 연동 전</span>
       </div>
       <p class="page__lead">제주 상가(상권)정보로 지역·업종별 점포 수를 보고, 어느 업종이 어느 동네에 몰려 있는지 살펴봅니다.</p>
     </section>
@@ -26,6 +25,10 @@
     <!-- 조회 조건 -->
     <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
       <form id="filter-form" class="filter__form">
+        <div class="filter__field">
+          <span class="filter__label" id="segment-label">분석 구분</span>
+          <div class="segmented" role="group" aria-labelledby="segment-label" id="segment-group"></div>
+        </div>
         <div class="filter__field">
           <span class="filter__label" id="region-label">시·군</span>
           <div class="segmented" role="group" aria-labelledby="region-label" id="region-group">
@@ -45,6 +48,12 @@
         <button type="submit" class="button">조회</button>
       </form>
     </section>
+
+    <!-- 조회 실패 시(없는 조건, 서버·DB 연결 실패) -->
+    <div class="state state--error" id="summary-error" role="alert" hidden>
+      <span id="summary-error-text">데이터를 불러오지 못했습니다.</span>
+      <button type="button" class="button button--outline" id="summary-retry">다시 시도</button>
+    </div>
 
     <!-- KPI -->
     <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub3)">
