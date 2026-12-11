@@ -4,37 +4,167 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>시간대·연령대 소비 | 제주 소비 인사이트</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/sub4.css">
 </head>
-<body class="min-h-screen">
+<body>
   <header id="site-header"></header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 md:py-8">
-    <section class="mb-6" aria-labelledby="page-title">
-      <h1 id="page-title" class="text-2xl font-bold">시간대·연령대 소비</h1>
+  <main class="page">
+    <nav aria-label="현재 위치">
+      <p class="page__crumb"><a href="../index.html">전체</a> / sub4 · 시간대·연령대 소비</p>
+    </nav>
+
+    <section aria-labelledby="page-title">
+      <div class="page__title-row">
+        <h1 id="page-title" class="page__title">시간대·연령대 소비</h1>
+        <span id="data-badge" class="badge">예시 데이터 · API 연동 전</span>
+      </div>
+      <p class="page__lead">제주에서 결제된 카드 이용금액으로 <strong>누가, 언제</strong> 쓰는지 살펴보고, 공휴일이 많은 달에 소비가 어떻게 달라지는지 비교합니다.</p>
+      <p class="data-basis" id="data-basis"></p>
     </section>
 
-    <!-- 필터: 기간·지역 등 조건 -->
-    <section class="filter mb-6" aria-label="조회 조건">
-      <form id="filter-form" class="filter__form flex flex-col gap-3 md:flex-row md:items-end"></form>
+    <!-- 조회 조건 -->
+    <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
+      <form id="filter-form" class="filter__form">
+        <div class="filter__field">
+          <label class="filter__label" for="year-select">기간</label>
+          <select id="year-select" class="filter__select"></select>
+        </div>
+      </form>
     </section>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <!-- 차트: 인사이트 실패와 상관없이 표시 -->
-      <section class="chart insight-card p-5 lg:col-span-2" aria-labelledby="chart-title">
-        <h2 id="chart-title" class="mb-4 font-semibold">데이터</h2>
-        <div id="chart-area" class="chart__area min-h-64"></div>
+    <!-- 데이터 조회 실패 안내 (API 연결 후에만 보일 수 있다) -->
+    <div class="state state--error" id="data-error" role="alert" hidden>
+      <span><strong>오류</strong> <span id="data-error-message">데이터를 불러오지 못했습니다.</span></span>
+      <button type="button" class="button button--outline" id="data-retry">다시 시도</button>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub4)">
+      <article class="kpi-card" aria-labelledby="kpi1-label">
+        <h2 class="kpi-card__label" id="kpi1-label">가장 많이 쓰는 시간대</h2>
+        <p class="kpi-card__value" id="kpi1-value">-</p>
+        <p class="kpi-card__sub" id="kpi1-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi2-label">
+        <h2 class="kpi-card__label" id="kpi2-label">가장 많이 쓰는 연령대</h2>
+        <p class="kpi-card__value" id="kpi2-value">-</p>
+        <p class="kpi-card__sub" id="kpi2-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi3-label">
+        <h2 class="kpi-card__label" id="kpi3-label">제주도민 소비 비중</h2>
+        <p class="kpi-card__value" id="kpi3-value">-</p>
+        <p class="kpi-card__sub" id="kpi3-sub"></p>
+      </article>
+      <article class="kpi-card" aria-labelledby="kpi4-label">
+        <h2 class="kpi-card__label" id="kpi4-label">공휴일 많은 달 − 적은 달 소비 지수</h2>
+        <p class="kpi-card__value" id="kpi4-value">-</p>
+        <p class="kpi-card__sub" id="kpi4-sub"></p>
+      </article>
+    </section>
+
+    <!-- 1행: 언제 쓰나 (시간대) + 누가 쓰나 (이용자 유형) -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c1-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c1-title">시간대별 소비 비율</h2>
+          <span class="panel__unit">전체 이용금액 대비 %</span>
+        </div>
+        <div class="chart-box chart-box--short"><canvas id="chart-hourly" role="img" aria-label="시간대별 소비 비율 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c1-caption"></p>
       </section>
 
-      <!-- AI 인사이트 -->
-      <section class="insight-card p-5" aria-labelledby="insight-title">
-        <h2 id="insight-title" class="mb-4 font-semibold">AI 인사이트</h2>
-        <div id="insight-area" aria-live="polite"></div>
+      <section class="panel" aria-labelledby="c2-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c2-title">이용자 유형별 소비 비율</h2>
+          <span class="panel__unit">전체 이용금액 대비 %</span>
+        </div>
+        <ol class="ratio-list" id="user-ratio"></ol>
+        <p class="panel__caption" id="c2-caption"></p>
       </section>
     </div>
+
+    <!-- 2행: 연령대 + 이용자 유형별 연령 구성 -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c3-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c3-title">연령대별 소비 비율</h2>
+          <span class="panel__unit">전체 이용금액 대비 %</span>
+        </div>
+        <div class="chart-box chart-box--short"><canvas id="chart-age" role="img" aria-label="연령대별 소비 비율 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c3-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c4-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c4-title">이용자 유형별 연령대 구성</h2>
+          <span class="panel__unit">유형 안에서의 구성비</span>
+        </div>
+        <ul class="share-list" id="user-age-share"></ul>
+        <ul class="share-legend" id="age-legend" aria-hidden="true"></ul>
+        <p class="panel__caption" id="c4-caption"></p>
+      </section>
+    </div>
+
+    <!-- 3행: 월별 추이 + 공휴일 수 -->
+    <div class="grid grid--2-1">
+      <section class="panel" aria-labelledby="c5-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c5-title">월별 소비 추이와 공휴일 수</h2>
+          <span class="panel__unit" id="c5-unit"></span>
+        </div>
+        <div class="trend-legend" aria-hidden="true">
+          <span class="trend-legend__item"><span class="trend-legend__line"></span>카드 이용금액 (왼쪽 축)</span>
+          <span class="trend-legend__item"><span class="trend-legend__box trend-legend__box--weekday"></span>평일 공휴일</span>
+          <span class="trend-legend__item"><span class="trend-legend__box trend-legend__box--weekend"></span>주말과 겹친 공휴일 (오른쪽 축)</span>
+        </div>
+        <div class="chart-box" style="margin-top: 0.75rem"><canvas id="chart-trend" role="img" aria-label="월별 카드 이용금액 선 차트와 월별 공휴일 수 막대 차트"></canvas></div>
+        <p class="panel__caption" id="c5-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c6-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c6-title">평일 공휴일 수별 소비 지수</h2>
+          <span class="panel__unit">그 해 월평균 = 100</span>
+        </div>
+        <ol class="index-list" id="holiday-index"></ol>
+        <p class="panel__caption" id="c6-caption"></p>
+      </section>
+    </div>
+
+    <!-- AI 인사이트 + 질문하기 (질문하기는 js/common/chat.js 가 그린다) -->
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="insight-title">
+        <div class="insight-head">
+          <h2 class="insight-head__title" id="insight-title">AI 인사이트</h2>
+          <button type="button" class="button button--ghost" id="insight-refresh">다시 생성</button>
+        </div>
+        <div id="insight-area" aria-live="polite"></div>
+      </section>
+
+      <section class="panel chat" id="chat-area"></section>
+    </div>
+
+    <!-- 인사이트 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
+    <div class="state state--error" id="insight-error" role="alert" hidden>
+      <span><strong>오류 · 502</strong> AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
+      <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
+    </div>
+
+    <footer class="page__footer">
+      <p>출처: 제주데이터허브 「시간대별 카드 이용금액 현황」(월별, 단위 백만원), 한국천문연구원 특일 정보</p>
+      <p class="data-note">제주에서 결제된 카드 이용금액 기준입니다(현금·계좌이체 제외). 이용자 유형은 원본 7개(제주도민·내국인·법인·중국·일본·동남아·기타외국)를 그대로 보여 줍니다.</p>
+      <ul class="note-list" style="margin-top: 0.75rem">
+        <li>시간대: 오전·점심·오후·저녁·밤 5구간입니다. 원본에 요일 구분은 없습니다.</li>
+        <li>법인과 외국인은 연령 정보가 거의 없어 대부분 "알수없음"으로 집계됩니다.</li>
+        <li>공휴일 수별 소비 지수는 각 달 금액을 그 해 월평균(=100)으로 나눈 값입니다. 명절·휴가철 같은 계절 영향이 섞여 있어 공휴일만의 효과로 단정할 수 없습니다.</li>
+        <li>2026년은 1~9월 자료입니다.</li>
+      </ul>
+    </footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <script type="module" src="../js/sub4/main.js"></script>
 </body>
 </html>
