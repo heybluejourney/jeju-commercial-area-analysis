@@ -54,6 +54,37 @@ const industryLabel = () => (state.industry === '전체' ? '모든 업종' : sta
 const periodLabel = () => (state.fromYear === state.toYear ? `${state.toYear}년` : `${state.fromYear}~${state.toYear}년`);
 const conditionParams = () => ({ ...state });
 
+/* ───────── 한 줄 결론 ───────── */
+
+/** 끝 연도의 명목·실질 증감으로 "물가를 빼면 결론이 어떻게 달라지는지" 한 문장을 만든다. */
+const verdictOf = (nominal, real) => {
+  if (nominal > 0 && real < 0) return '명목으로는 늘었지만 물가를 빼면 실제 소비는 줄었습니다.';
+  if (nominal < 0 && real < nominal) return '명목 감소보다 실제 소비 감소가 더 큽니다.';
+  if (nominal < 0 && real >= nominal) return '물가 하락 효과로 실제 소비 감소폭은 더 작습니다.';
+  if (nominal > 0 && real >= 0) return `물가 효과를 빼면 증가폭이 ${(nominal - real).toFixed(1)}%p 작아집니다.`;
+  return '명목과 실질 증감이 거의 같습니다.';
+};
+
+const renderHeadline = (data) => {
+  const last = data.years[data.years.length - 1];
+  const box = $('headline');
+  if (!last || !isNum(last.nominalPct)) {
+    box.hidden = true;
+    return;
+  }
+  if (!isNum(last.realPct)) {
+    $('headline-title').textContent = `${last.year}년 명목 ${signed(last.nominalPct)}`;
+    $('headline-text').textContent = '물가지수가 없어 실질 증감은 계산하지 못했습니다.';
+    box.hidden = false;
+    return;
+  }
+  const flipped = data.years.filter((row) => isNum(row.realPct) && isNum(row.nominalPct) && row.nominalPct > 0 && row.realPct < 0 && row.year !== last.year).map((row) => row.year);
+  $('headline-title').textContent = `${last.year}년 명목 ${signed(last.nominalPct)} → 물가를 빼면 실질 ${signed(last.realPct)}`;
+  $('headline-text').textContent = `${verdictOf(last.nominalPct, last.realPct)} (물가 ${signed(last.pricePct)}).`
+    + (flipped.length ? ` 같은 기간 명목은 늘었는데 실질은 줄어든 해: ${flipped.join(', ')}년.` : '');
+  box.hidden = false;
+};
+
 /* ───────── KPI ───────── */
 
 const setKpi = (n, value, sub, className = '') => {
@@ -244,6 +275,12 @@ const renderSurvey = (data) => {
     },
   });
 
+  const rs = data.correlations.filter((item) => isNum(item.r)).map((item) => Math.abs(item.r));
+  $('survey-lead').textContent = !rs.length
+    ? '짝이 맞는 달이 적어 상관을 계산하지 못했습니다.'
+    : Math.max(...rs) < 0.4
+      ? '도민 소비와 소비자심리 사이에 뚜렷한 관계는 보이지 않았습니다. 아래 상관은 참고값이며 원인이 아닙니다.'
+      : '도민 소비와 소비자심리가 어느 정도 함께 움직이지만, 표본이 작고 코로나 영향이 섞여 있어 참고용입니다. 원인으로 해석하지 않습니다.';
   $('corr-body').innerHTML = data.correlations.map((item) => `<tr>
     <td class="corr__td">${esc(item.indicator)}</td>
     <td class="corr__td">${esc(item.scope)}</td>
@@ -331,6 +368,7 @@ const render = async () => {
   try {
     const data = await api.get('/api/sub5/summary', conditionParams());
     if (seq !== summarySeq) return;   // 더 새로운 조회가 있으면 버린다
+    renderHeadline(data);
     renderKpis(data);
     renderYearChart(data);
     renderGroups(data);
