@@ -240,15 +240,16 @@ const chipHtml = (key, label, value, isSet, popClass, popHtml) => `<div class="f
     <div class="filter-pop ${popClass}" id="pop-${key}" role="dialog" aria-label="${label} 고르기" hidden>${popHtml}</div>
   </div>`;
 
+// 칩은 맨 위(지역·기간·업종)와 지도 위(기간) 두 곳에 있다. 한 번에 하나만 열린다.
 const closeChips = () => {
-  $('filter-chips').querySelectorAll('.filter-pop').forEach((pop) => { pop.hidden = true; });
-  $('filter-chips').querySelectorAll('[data-chip]').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('.filter-pop').forEach((pop) => { pop.hidden = true; });
+  document.querySelectorAll('[data-chip]').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
 };
 const openChip = (key) => {
   closeChips();
   const pop = $(`pop-${key}`);
   pop.hidden = false;
-  $('filter-chips').querySelector(`[data-chip="${key}"]`).setAttribute('aria-expanded', 'true');
+  document.querySelector(`[data-chip="${key}"]`).setAttribute('aria-expanded', 'true');
   (pop.querySelector('input') || pop.querySelector('[aria-pressed="true"]'))?.focus();
 };
 
@@ -258,6 +259,7 @@ const syncRegionUi = () => {
     chipHtml('period', '기간', periodLabel(), state.period !== ALL, 'filter-pop--period', periodPopHtml()),
     chipHtml('industry', '업종', industryLabel(), state.industry !== ALL, 'filter-pop--industry', industryPopHtml()),
   ].join('');
+  $('map-period-chip').innerHTML = chipHtml('mapPeriod', '기간', periodLabel(), state.period !== ALL, 'filter-pop--period', periodPopHtml());
   renderRegionPath();
 };
 
@@ -1484,8 +1486,8 @@ const render = async () => {
 };
 
 const bindEvents = () => {
-  // 칩 필터: 칩을 누르면 판이 열리고, 판 안에서 고르면 닫히며 다시 불러온다 (이벤트 위임)
-  $('filter-chips').addEventListener('click', (event) => {
+  // 칩 필터: 칩을 누르면 판이 열리고, 판 안에서 고르면 닫히며 다시 불러온다 (이벤트 위임, 맨 위·지도 위 공통)
+  const onChipClick = (event) => {
     const chip = event.target.closest('[data-chip]');
     if (chip) {
       if (chip.getAttribute('aria-expanded') === 'true') closeChips();
@@ -1504,7 +1506,9 @@ const bindEvents = () => {
       setRegion({});
     }
     // data-path(지역)는 아래 main 의 위임에서 처리한다
-  });
+  };
+  $('filter-chips').addEventListener('click', onChipClick);
+  $('map-period-chip').addEventListener('click', onChipClick);
   $('filter-chips').addEventListener('input', (event) => {
     if (event.target.id !== 'filter-search') return;
     const word = event.target.value.trim();
@@ -1515,7 +1519,7 @@ const bindEvents = () => {
   document.addEventListener('click', (event) => { if (!event.target.closest('.filter-chip')) closeChips(); });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    const open = $('filter-chips').querySelector('[aria-expanded="true"]');
+    const open = document.querySelector('[data-chip][aria-expanded="true"]');
     closeChips();
     open?.focus();
   });
@@ -1601,4 +1605,4 @@ syncRegionUi();
 bindEvents();
 render();
 // 미리보기용: ?open=region|period|industry 로 칩 판을 연 채 시작한다
-if (['region', 'period', 'industry'].includes(query.get('open'))) openChip(query.get('open'));
+if (['region', 'period', 'industry', 'mapPeriod'].includes(query.get('open'))) openChip(query.get('open'));

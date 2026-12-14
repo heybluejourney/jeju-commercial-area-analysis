@@ -283,7 +283,9 @@ button.hbar__label:hover { text-decoration: underline; }
 .partial__legend { grid-column: 1 / -1; margin-top: 0; }
 
 /* 지도 위 작은 제목 */
-.jeju-map__title { margin-top: 0.75rem; font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
+.jeju-map__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; margin-bottom: 0.5rem; }
+.jeju-map__head .jeju-map__subtitle { margin-bottom: 0; }
+.jeju-map__title { font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
 .jeju-map__subtitle { margin: 0.125rem 0 0.5rem; font-size: 0.75rem; color: var(--color-text-muted); }
 
 /* ───────── 연도별 자세히 보기 (접기) ───────── */
