@@ -95,3 +95,15 @@
 .user-swatch--resident { background: var(--color-user-resident); }
 .user-swatch--domestic { background: var(--color-user-domestic); }
 .user-swatch--foreign { background: var(--color-user-foreign); }
+
+/* 제목 밑 핵심 한 줄 (KPI 보다 위) */
+.key-line { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 4px solid var(--color-topic-sub4); background: #fefce8; font-size: 1.0625rem; font-weight: 600; color: var(--color-text); line-height: 1.6; }
+.key-line__period { margin-left: 0.5rem; font-size: 0.8125rem; font-weight: 400; color: var(--color-text-muted); }
+
+/* "거의 비슷": 차이가 기준(main.js SIMILAR_THRESHOLD_P)보다 작을 때. 화살표 강조 대신 회색 */
+.tone--similar { color: var(--color-text-muted); }
+.kpi-badge { margin-left: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-text-muted); vertical-align: middle; }
+
+/* 이용자 구분 × 시간대 차트 범례 (그래프 위) */
+.user-time-legend { margin-top: 0; margin-bottom: 0.75rem; }
+.user-time-legend .user-swatch { margin-right: 0; }
