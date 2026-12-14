@@ -3,7 +3,8 @@
  *
  *   const source = await createSource();
  *   source.options                     // GET /api/sub1/options 와 같은 모양
- *   await source.getSummary(cond)      // GET /api/sub1/summary
+ *   await source.getOverview(cond)     // GET /api/sub1/overview (year 를 비우면 분석 기간 전체, 주면 그 해)
+ *   await source.getSummary(cond)      // GET /api/sub1/summary (고른 연도 상세)
  *   await source.getInsight(cond)      // GET /api/sub1/insight (샘플은 집계값으로 문장 조립)
  *   source.sampleAnswer                // 샘플일 때만 함수. initChat 의 sampleAnswer 로 넘긴다
  *
@@ -23,10 +24,17 @@ const toParams = (cond) => ({
   sigungu: cond.sigungu, area: cond.area, dong: cond.dong, year: cond.year, industry: cond.industry,
 });
 
+const toOverviewParams = (cond) => ({
+  sigungu: cond.sigungu, area: cond.area, dong: cond.dong, industry: cond.industry, ...(cond.year ? { year: cond.year } : {}),
+});
+// 인사이트·질문하기의 근거는 늘 분석 기간 전체(연도 없음) overview + 고른 연도 summary 다(백엔드 _prompt_data 와 같음).
+const allPeriod = (cond) => ({ ...cond, year: undefined });
+
 const apiSource = (options) => ({
   kind: 'api',
   fallback: null,
   options,
+  getOverview: (cond) => api.get(`${BASE}/overview`, toOverviewParams(cond)),
   getSummary: (cond) => api.get(`${BASE}/summary`, toParams(cond)),
   getInsight: (cond) => api.getInsight(`${BASE}/insight`, toParams(cond)),
   sampleAnswer: null,
@@ -36,10 +44,14 @@ const apiSource = (options) => ({
 
 const growthText = (g) => (g === null ? '비교 불가' : `${g > 0 ? '▲' : '▼'} ${formatPercent(g)}`);
 
-const buildSampleInsight = (s) => {
+// o: overview(분석 기간 전체), s: summary(고른 연도 상세). 실제 AI 프롬프트도 두 가지를 함께 보낸다.
+const buildSampleInsight = (s, o) => {
   const where = `${s.scope.label}의 ${s.scope.yearLabel} ${s.scope.industryLabel}`;
   const top = s.table[0];
-  const summary = `${where} 카드 소비는 ${formatWon(s.kpi.total)}이며, 전년 같은 기간 대비 ${growthText(s.kpi.growth)}입니다. `
+  const peak = o.full ? o.years.filter((row) => o.full.years.includes(row.year)).reduce((a, b) => ((b.total || 0) > (a.total || 0) ? b : a)) : null;
+  const period = `${o.scope.periodLabel} ${s.scope.label} ${s.scope.industryLabel} 카드 소비는 모두 ${formatWon(o.total)}입니다.`
+    + `${peak ? ` 한 해 소비는 ${peak.label}(${formatWon(peak.total)})이 가장 많았습니다.` : ''} `;
+  const summary = `${period}${where} 카드 소비는 ${formatWon(s.kpi.total)}이며, 전년 같은 기간 대비 ${growthText(s.kpi.growth)}입니다. `
     + `방문객 유형별로는 ${s.kpi.byType.map((item) => `${item.visitorType} ${growthText(item.growth)}`).join(', ')}입니다.`
     + `${top && s.scope.dong === '전체' && top.cells[3].amount ? ` 소비가 가장 많은 읍면동은 ${top.dong}(${formatWon(top.cells[3].amount)})입니다.` : ''}`;
   const risks = s.kpi.byType
@@ -82,8 +94,9 @@ const sampleSource = (adapter, fallback) => {
         ? `${scope.label} ${scope.yearLabel} ${scope.industryLabel} 기준 소비가 많은 읍면동은 ${list}입니다. 이용건수 ${adapter.options.minCount}건 미만은 뺐습니다.`
         : '조건에 맞는 읍면동이 없습니다.';
     }
-    if (/위험|주의|리스크/.test(question)) return buildSampleInsight(s).risks.join('\n') || '특별히 눈에 띄는 위험 요인이 없습니다.';
-    if (/추이|흐름|요약|늘|줄/.test(question)) return buildSampleInsight(s).summary;
+    const o = adapter.getOverviewNow(allPeriod(lastCond));
+    if (/위험|주의|리스크/.test(question)) return buildSampleInsight(s, o).risks.join('\n') || '특별히 눈에 띄는 위험 요인이 없습니다.';
+    if (/추이|흐름|요약|늘|줄/.test(question)) return buildSampleInsight(s, o).summary;
     return '이 질문은 AI 서버가 연결된 뒤에 답할 수 있습니다. 지금은 소비 흐름, 소비가 많은 곳, 외국인 소비, 위험 요인, 특정 읍면동 이름을 물어보세요.';
   };
 
@@ -92,11 +105,18 @@ const sampleSource = (adapter, fallback) => {
     fallback,
     options: adapter.options,
     getSummary: async (cond) => {
-      lastCond = { ...cond };
-      return summaryOf(cond);
+      const result = summaryOf(cond);
+      lastCond = { ...lastCond, ...cond };
+      return result;
+    },
+    getOverview: async (cond) => {
+      // 상세(연도)를 펼치지 않아도 질문 답변이 지금 조건을 쓰게 한다. 기간이 분석 기간 전체면 상세 연도는 가장 최근 해다.
+      const result = adapter.getOverviewNow(cond);   // 없는 조건이면 여기서 오류가 나고 lastCond 는 그대로 둔다
+      lastCond = { ...lastCond, ...cond, year: cond.year || adapter.options.years[adapter.options.years.length - 1] };
+      return result;
     },
     getInsight: (cond) => new Promise((resolve) => {
-      setTimeout(() => resolve(buildSampleInsight(summaryOf(cond))), 500);   // 로딩 표시가 보이도록 약간 늦춘다
+      setTimeout(() => resolve(buildSampleInsight(summaryOf(cond), adapter.getOverviewNow(allPeriod(cond)))), 500);   // 로딩 표시가 보이도록 약간 늦춘다
     }),
     sampleAnswer,
   };

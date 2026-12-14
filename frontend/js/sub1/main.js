@@ -2,19 +2,23 @@
  * sub1 상세 대시보드 (지역별 방문객 소비). 화면은 pages/sub1.html, 스타일은 css/sub1.css.
  *
  * 이 파일은 "그리기만" 한다. 집계는 하지 않는다.
- * - 데이터는 data.js 의 source 에서 받는다: 백엔드 API(/api/sub1/options, /summary, /insight) 또는
+ * - 데이터는 data.js 의 source 에서 받는다: 백엔드 API(/api/sub1/options, /overview, /summary, /insight) 또는
  *   백엔드가 꺼져 있을 때 같은 모양을 만드는 샘플 어댑터(sampleAdapter.js). 화면은 둘을 구분하지 않는다.
  * - 받는 값의 단위는 원·명이다. 억 원·만 명으로 바꾸는 일은 아래 "표시 변환" 함수에서만 한다.
  * - 계산 규칙(자료 없음 null, 이상치, 30건·10건, 같은 달 비교, 지수)은 백엔드 services/sub1.py 에 있다. sub1.md Q1~Q15.
  *
- * 화면 구성
+ * 화면 구성 (위 → 아래)
+ * - 분석 기간 전체(overview, 연도 조건 없음): 전체 기간 유형 비중 띠 → 완결된 해(1~12월) 유형별 세 칸 → 진행 중인 해(전년 같은 달 비교)
+ *   → 제주도 소비 지도(기간 전체 합계) → AI 인사이트·질문하기
+ * - 연도별 자세히 보기(<details>, summary): 펼칠 때만 불러온다. 연도 선택은 이 영역 안에만 있다.
  * - 소비 추이: 보기 3가지 (합계와 구성 = 쌓은 영역 / 유형별 따로 = 작은 그래프 3개 / 같은 달끼리 비교 = 1~12월 × 연도)
  * - 방문객 추이: 이중 축 대신 내국인·외국인을 위아래 두 그래프로 나눔, 외국인 비중 보기
  * - 두 차트의 가로축(월)을 맞추고 마우스를 올리면 같은 달에 점선을 함께 그린다(syncHover)
  * - 톤앤매너 차트 규칙: 선 2.5px·tension 0.3·점은 마지막 값에만, 감귤색은 「고른 연도 최고 달」 한 곳에만,
  *   이상치는 현무암 테두리 점, 코로나 기간은 빗금
  * - 차트와 인사이트는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
- * - 미리보기: ?trend=split|season&visitor=share 로 처음 보기를, ?insight=error 로 오류 상태를, ?data=sample|api 로 데이터 출처를 고른다.
+ * - 미리보기: ?trend=split|season&visitor=share 로 처음 보기를, ?insight=error 로 오류 상태를, ?data=sample|api 로 데이터 출처를,
+ *   ?detail=open 으로 「연도별 자세히 보기」를 펼친 채 시작한다.
  */
 
 import { initLayout } from '../common/layout.js';
@@ -33,6 +37,7 @@ const INDUSTRY_KEYS = ['retail', 'food', 'lodging', 'leisure', 'etc'];
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const COLOR = {
   types: ['--color-visitor-resident', '--color-visitor-domestic', '--color-visitor-foreign'].map(cssVar),
+  industries: INDUSTRY_KEYS.map((key) => cssVar(`--color-industry-${key}`)),
   accent: cssVar('--color-accent'),
   grid: cssVar('--color-grid'),
   text: cssVar('--color-text'),
@@ -108,6 +113,15 @@ const pctText = (value, digits = 1) => (value === null ? '-' : `${formatNumber(v
 const won = (value) => (value === null ? '-' : formatWon(value));                                   // 원 → '3.9조 원'
 const eok = (value) => (value === null ? '-' : (value / 1e8).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));   // 원 → '39,836.0'
 const toEok = (value) => (value === null ? null : value / 1e8);   // 차트 눈금용: 원 → 억 원
+const eokInt = (value) => (value === null ? '-' : Math.round(value / 1e8).toLocaleString('ko-KR'));   // 원 → '39,836' (억 원, 정수)
+// 원 → '35조 7,968억 원' (1조 미만은 '5,201억 원'). 분석 기간 전체처럼 큰 금액에 쓴다
+const joEok = (value) => {
+  if (value === null) return '-';
+  const e = Math.round(value / 1e8);
+  const jo = Math.floor(e / 10000);
+  const rest = e % 10000;
+  return jo ? `${jo}조${rest ? ` ${rest.toLocaleString('ko-KR')}억` : ''} 원` : `${e.toLocaleString('ko-KR')}억 원`;
+};
 const toMan = (value) => (value === null ? null : value / 1e4);   // 차트 눈금용: 명 → 만 명
 const ymLabel = (ym) => `${ym.slice(0, 4)}-${ym.slice(4)}`;
 const monthName = (ym) => `${Number(ym.slice(4))}월`;
@@ -140,20 +154,24 @@ const state = {
   sigungu: ALL,
   area: ALL,
   dong: ALL,
-  year: YEARS[YEARS.length - 1],
+  period: ALL,                    // 기간 칩: ALL 이면 분석 기간 전체, 아니면 연도(YYYY)
+  year: YEARS[YEARS.length - 1],  // 「자세히 보기」·인사이트의 상세 연도: 기간 칩의 연도, 전체 기간이면 가장 최근 해
   industry: ALL,
   indexType: 'domestic',
   trendView: 'stack',     // stack 합계와 구성 / split 유형별 따로 / season 같은 달끼리 비교
   seasonType: 'all',      // 같은 달 비교에서 볼 유형: all 또는 0·1·2
   visitorView: 'split',   // split 인원 나눠 보기 / share 외국인 비중
-  dongView: 'map',        // map 제주 구역 지도 / table 읍면동 표
 };
 const charts = {};
-let S = null;   // 지금 화면의 summary 응답
+let OV = null;   // 지금 화면의 overview 응답 (기간 칩이 전체면 분석 기간 전체, 연도면 그 해)
+let S = null;    // 「연도별 자세히 보기」의 summary 응답 (펼쳤을 때만 불러온다)
+let detailStale = true;   // 조건이 바뀌었는데 자세히 보기를 아직 다시 불러오지 않았으면 true
 
+// summary·인사이트·질문하기: 상세 연도(state.year). overview: 기간 칩(전체면 year 없음).
 const requestParams = () => ({
   sigungu: state.sigungu, area: state.area, dong: state.dong, year: state.year, industry: state.industry,
 });
+const overviewParams = () => ({ ...requestParams(), year: state.period === ALL ? '' : state.period });
 const yearLabelOf = (year) => {
   const count = MONTHS.filter((ym) => ym.startsWith(year)).length;
   return count === 12 ? `${year}년` : `${year}년 1~${count}월`;
@@ -175,24 +193,71 @@ const setRegion = ({ sigungu = ALL, area = ALL, dong = ALL }) => {
   render();
 };
 
+const LATEST_YEAR = YEARS[YEARS.length - 1];
+const monthsOfYear = (year) => MONTHS.filter((ym) => ym.startsWith(year));
+const periodAllText = `${ymLabel(MONTHS[0]).replace('-', '.')}~${ymLabel(MONTHS[MONTHS.length - 1]).replace('-', '.')}`;
+// 2023 → '2023.01~12', 2026(9개월) → '2026.01~09'
+const periodYearText = (year) => {
+  const list = monthsOfYear(year);
+  return `${year}.${list[0].slice(4)}~${list[list.length - 1].slice(4)}`;
+};
+const regionLabel = () => (state.dong !== ALL ? state.dong : state.area !== ALL ? state.area : state.sigungu !== ALL ? state.sigungu : '제주 전체');
+const industryLabel = () => (state.industry === ALL ? '모든 업종' : state.industry);
+const periodLabel = () => (state.period === ALL ? periodAllText : periodYearText(state.period));
+const pressedAttr = (on) => `aria-pressed="${on}"`;
+
+const regionPopHtml = () => {
+  const sigungus = [...new Set(O.dongs.map((dong) => dong.sigungu))];
+  return `<div class="filter-pop__top">
+      <button type="button" class="filter-opt filter-opt--all" data-path='{}' ${pressedAttr(regionLabel() === '제주 전체')}>제주 전체</button>
+      <input class="filter-pop__search" id="filter-search" type="search" placeholder="읍면동 찾기 (예: 애월)" aria-label="읍면동 찾기" autocomplete="off">
+    </div>
+    <div class="filter-pop__cols">${sigungus.map((si) => `<div>
+      <button type="button" class="filter-opt filter-opt--si" data-path='${esc(JSON.stringify({ sigungu: si }))}' ${pressedAttr(state.sigungu === si && state.area === ALL)}>${esc(si)} 전체</button>
+      ${O.areas.filter((area) => area.startsWith(`${si} `)).map((area) => `<div class="filter-pop__group">
+        <button type="button" class="filter-opt filter-opt--area" data-path='${esc(JSON.stringify({ area }))}' ${pressedAttr(state.area === area && state.dong === ALL)}>${esc(area.replace(`${si} `, ''))} 전체</button>
+        <div class="filter-pop__dongs">${O.dongs.filter((dong) => dong.area === area).map((dong) => `<button type="button" class="filter-opt filter-opt--dong" data-name="${esc(dong.name)}" data-path='${esc(JSON.stringify({ dong: dong.name }))}' ${pressedAttr(state.dong === dong.name)}>${esc(dong.name)}</button>`).join('')}</div>
+      </div>`).join('')}
+    </div>`).join('')}</div>
+    <p class="filter-pop__foot">권역은 제공처(제주관광공사) 구분입니다 · 읍면동을 고르면 시·권역은 저절로 맞춰집니다 · 지도에서 읍면동을 눌러도 바뀝니다</p>`;
+};
+
+const periodPopHtml = () => `<div class="filter-list">
+    <button type="button" class="filter-opt" data-period="${ALL}" ${pressedAttr(state.period === ALL)}><span>전체 기간</span><small>${periodAllText} · ${MONTHS.length}개월</small></button>
+    <p class="filter-list__divider">연간</p>
+    ${YEARS.map((year) => {
+    const n = monthsOfYear(year).length;
+    return `<button type="button" class="filter-opt" data-period="${year}" ${pressedAttr(state.period === year)}><span>${periodYearText(year)}</span><small>${n === 12 ? '12개월' : `${n}개월 · 진행 중`}</small></button>`;
+  }).join('')}
+  </div>`;
+
+const industryPopHtml = () => `<div class="filter-list">${[ALL, ...INDUSTRIES].map((name) => `<button type="button" class="filter-opt" data-industry="${esc(name)}" ${pressedAttr(state.industry === name)}><span>${name === ALL ? '모든 업종' : esc(name)}</span></button>`).join('')}</div>`;
+
+const chipHtml = (key, label, value, isSet, popClass, popHtml) => `<div class="filter-chip">
+    <button type="button" class="filter-chip__btn${isSet ? ' filter-chip__btn--set' : ''}" data-chip="${key}" aria-haspopup="true" aria-expanded="false" aria-controls="pop-${key}">
+      <span class="filter-chip__key">${label}</span><span class="filter-chip__val">${esc(value)}</span><span class="filter-chip__caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="filter-pop ${popClass}" id="pop-${key}" role="dialog" aria-label="${label} 고르기" hidden>${popHtml}</div>
+  </div>`;
+
+const closeChips = () => {
+  $('filter-chips').querySelectorAll('.filter-pop').forEach((pop) => { pop.hidden = true; });
+  $('filter-chips').querySelectorAll('[data-chip]').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+};
+const openChip = (key) => {
+  closeChips();
+  const pop = $(`pop-${key}`);
+  pop.hidden = false;
+  $('filter-chips').querySelector(`[data-chip="${key}"]`).setAttribute('aria-expanded', 'true');
+  (pop.querySelector('input') || pop.querySelector('[aria-pressed="true"]'))?.focus();
+};
+
 const syncRegionUi = () => {
-  $('sigungu-group').querySelectorAll('[data-sigungu]').forEach((el) => {
-    const on = el.dataset.sigungu === state.sigungu;
-    el.classList.toggle('segmented__btn--active', on);
-    el.setAttribute('aria-pressed', String(on));
-  });
-
-  const areas = O.areas.filter((area) => state.sigungu === ALL || area.startsWith(state.sigungu));
-  $('area-select').innerHTML = [ALL, ...areas]
-    .map((area) => `<option value="${esc(area)}">${area === ALL ? '권역 전체' : esc(area)}</option>`).join('');
-  $('area-select').value = state.area;
-
-  const dongs = O.dongs.filter((dong) => (state.sigungu === ALL || dong.sigungu === state.sigungu)
-    && (state.area === ALL || dong.area === state.area));
-  $('dong-select').innerHTML = [ALL, ...dongs.map((dong) => dong.name)]
-    .map((name) => `<option value="${esc(name)}">${name === ALL ? '읍면동 전체' : esc(name)}</option>`).join('');
-  $('dong-select').value = state.dong;
-
+  $('filter-chips-row').innerHTML = [
+    chipHtml('region', '지역', regionLabel(), regionLabel() !== '제주 전체', 'filter-pop--region', regionPopHtml()),
+    chipHtml('period', '기간', periodLabel(), state.period !== ALL, 'filter-pop--period', periodPopHtml()),
+    chipHtml('industry', '업종', industryLabel(), state.industry !== ALL, 'filter-pop--industry', industryPopHtml()),
+  ].join('');
   renderRegionPath();
 };
 
@@ -201,21 +266,21 @@ const renderRegionPath = () => {
   if (state.sigungu !== ALL) steps.push({ label: state.sigungu, region: { sigungu: state.sigungu } });
   if (state.area !== ALL) steps.push({ label: state.area, region: { area: state.area } });
   if (state.dong !== ALL) steps.push({ label: state.dong, region: { dong: state.dong } });
+  const isDefault = steps.length === 1 && state.period === ALL && state.industry === ALL;
   $('region-path').innerHTML = steps.map((step, index) => {
     const last = index === steps.length - 1;
     const body = last
       ? `<span class="region-path__current" aria-current="location">${esc(step.label)}</span>`
       : `<button type="button" class="region-path__link" data-path='${esc(JSON.stringify(step.region))}'>${esc(step.label)}</button>`;
     return `<span class="region-path__item">${body}</span>`;
-  }).join('');
+  }).join('') + (isDefault ? '' : '<button type="button" class="region-path__reset" data-reset>처음 조건으로</button>');
 };
 
-const fillStaticSelects = () => {
-  $('year-select').innerHTML = YEARS.slice().reverse()
-    .map((year) => `<option value="${year}">${yearLabelOf(year)}</option>`).join('');
-  $('year-select').value = state.year;
-  $('industry-select').innerHTML = [ALL, ...INDUSTRIES]
-    .map((name) => `<option value="${esc(name)}">${name === ALL ? '전체 업종' : esc(name)}</option>`).join('');
+const setPeriod = (period) => {
+  state.period = period;
+  state.year = period === ALL ? LATEST_YEAR : period;
+  syncRegionUi();
+  render();
 };
 
 /* ───────── 기준 표시·각주 ───────── */
@@ -662,7 +727,7 @@ const renderTrendSeason = () => {
     '<span class="line-key__item"><span class="line-key__line line-key__line--other"></span>그 밖의 해</span>',
   ].join('');
   TREND_HOWTO.season = `가로축이 1~12월이라 해마다 같은 달끼리 겹쳐 봅니다. 굵은 선(${sel}년)이 점선(${hasPrev ? `${prev}년` : '전년 없음'})보다 위에 있으면 작년 같은 달보다 많이 쓴 것입니다. `
-    + `지금은 ${typeName}을 보고 있습니다. 연도는 위 조회 조건에서 바꿉니다.`;
+    + `지금은 ${typeName}을 보고 있습니다. 연도는 이 영역 맨 위 연도 선택에서 바꿉니다.`;
 };
 
 const renderTrendTakeaways = () => {
@@ -799,9 +864,11 @@ const renderTable = () => {
   $('dong-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
 };
 
-/* ───────── 5-1. 제주 구역 지도 (해안·중산간·부속 섬, Q16) ───────── */
+/* ───────── 5-1. 제주도 소비 지도 (해안·중산간·부속 섬, Q16). 분석 기간 전체(overview) 합계 ───────── */
 
 const ZONE_KIND = { coast: '해안', mountain: '중산간', island: '부속 섬' };
+const ZONE_DISPLAY = { '부속 섬': '우도면·추자면' };   // 부속 섬은 실제 지명으로 보여 준다
+const zoneName = (name) => ZONE_DISPLAY[name] || name;
 const MAP_LIGHT = [200, 230, 224];   // 구역 소비가 가장 적을 때 (#c8e6e0, 바다색 바탕에서도 보이게)
 const MAP_DARK = [11, 93, 85];       // 가장 많을 때 (#0b5d55, 제주 바다를 진하게)
 const MAP_NODATA = '#e4e7eb';
@@ -820,7 +887,7 @@ const buildMapBase = () => {
   svg.innerHTML = [
     svgEl('rect', { class: 'jeju-map__sea', x: 0, y: 0, width: w, height: h, rx: 10 }),
     svgEl('rect', { class: 'jeju-map__inset', x: inset.x, y: inset.y, width: inset.w, height: inset.h, rx: 6 }),
-    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + 14}">${esc(inset.label)}</text>`,
+    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + 14}">추자면(${esc(inset.label)})</text>`,
     `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + inset.h - 7}">실제는 북쪽 약 45km</text>`,
     '<g id="map-dongs">',
     ...O.dongs.map((dong) => svgEl('path', { class: 'jeju-map__dong', d: JEJU_MAP.dongs[dong.name], 'data-dong': dong.name, 'data-zone': ZONE_OF.get(dong.name).name })),
@@ -834,9 +901,10 @@ const buildMapBase = () => {
 
 const zoneLabelHtml = (zone, info, max) => {
   const { anchor: [ax, ay], label: [lx, ly] } = JEJU_MAP.zones[zone.name];
-  const bw = 120;
+  // 부속 섬은 지명(우도면·추자면)이 길어 상자를 넓히고, 지도 오른쪽 밖으로 나가지 않게 한다
+  const bw = info.kind === 'island' ? 152 : 120;
   const bh = 54;
-  const x0 = lx - bw / 2;
+  const x0 = Math.min(lx - bw / 2, JEJU_MAP.viewBox[0] - bw - 4);
   const y0 = ly - bh / 2;
   // 이름표 상자 가장자리에서 선을 시작한다(상자 안을 가로지르지 않게)
   const ex = Math.max(x0, Math.min(ax, x0 + bw));
@@ -854,15 +922,15 @@ const zoneLabelHtml = (zone, info, max) => {
     ${svgEl('line', { class: 'jeju-map__leader', x1: ax, y1: ay, x2: ex, y2: ey })}
     ${svgEl('circle', { class: 'jeju-map__anchor', cx: ax, cy: ay, r: 2.6 })}
     ${svgEl('rect', { class: 'jeju-map__label-box', x: x0, y: y0, width: bw, height: bh, rx: 8 })}
-    <text class="jeju-map__label-name" x="${x0 + 12}" y="${y0 + 16}">${esc(zone.name)}<tspan class="jeju-map__label-kind" dx="4">${esc(ZONE_KIND[info.kind])}${esc(share)}</tspan></text>
-    <text class="jeju-map__label-value" x="${x0 + 12}" y="${y0 + 34}">${zone.total === null ? '자료 없음' : `${eok(zone.total)}억`}</text>
+    <text class="jeju-map__label-name" x="${x0 + 12}" y="${y0 + 16}">${esc(zoneName(zone.name))}<tspan class="jeju-map__label-kind" dx="4">${esc(ZONE_KIND[info.kind])}${esc(share)}</tspan></text>
+    <text class="jeju-map__label-value" x="${x0 + 12}" y="${y0 + 34}">${zone.total === null ? '자료 없음' : `${eokInt(zone.total)}억`}</text>
     ${bar}
   </g>`;
 };
 
 const renderDongMap = () => {
   if (!$('map-dongs')) buildMapBase();
-  const { zones, dongs } = S.map;
+  const { scope, map: { zones, dongs } } = OV;
   const totals = zones.map((zone) => zone.total).filter((v) => v !== null);
   const max = totals.length ? Math.max(...totals) : 0;
   const min = totals.length ? Math.min(...totals) : 0;
@@ -875,50 +943,55 @@ const renderDongMap = () => {
   $('map-dongs').querySelectorAll('[data-dong]').forEach((path) => { path.setAttribute('fill', zoneColor.get(path.dataset.zone)); });
 
   // 고른 지역(시·권역·읍면동)은 진한 테두리. 제주 전체면 표시하지 않는다.
-  $('map-scope').innerHTML = S.scope.level === 'jeju' ? '' : dongs.filter((dong) => dong.inScope)
-    .map((dong) => svgEl('path', { class: `jeju-map__scope${dong.name === S.scope.dong ? ' jeju-map__scope--active' : ''}`, d: JEJU_MAP.dongs[dong.name] })).join('');
+  $('map-scope').innerHTML = scope.level === 'jeju' ? '' : dongs.filter((dong) => dong.inScope)
+    .map((dong) => svgEl('path', { class: `jeju-map__scope${dong.name === scope.dong ? ' jeju-map__scope--active' : ''}`, d: JEJU_MAP.dongs[dong.name] })).join('');
 
   const kindOf = new Map(O.zones.map((zone) => [zone.name, zone.kind]));
   $('map-labels').innerHTML = zones.map((zone) => zoneLabelHtml(zone, { kind: kindOf.get(zone.name), jejuTotal }, max)).join('');
 
   const ranked = zones.filter((zone) => zone.total !== null).sort((a, b) => b.total - a.total);
-  $('jeju-map').setAttribute('aria-label', `제주 구역별 소비금액 지도 (${S.scope.yearLabel}, ${S.scope.industryLabel}): `
-    + ranked.map((zone) => `${zone.name} ${eok(zone.total)}억 원`).join(', '));
+  $('jeju-map').setAttribute('aria-label', `제주도 지역별 소비금액 지도 (${scope.periodLabel}, ${scope.industryLabel}): `
+    + ranked.map((zone) => `${zoneName(zone.name)} ${eokInt(zone.total)}억 원`).join(', '));
+  $('map-subtitle').textContent = `${scope.periodLabel} / ${scope.industryLabel}`;
   $('map-legend').innerHTML = [
     `<span>구역 소비 적음 <span class="jeju-map__ramp" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(1)})"></span> 많음`
-      + ` (${totals.length ? `${eok(min)}억 ~ ${eok(max)}억, 로그 눈금` : '-'})</span>`,
+      + ` (${totals.length ? `${eokInt(min)}억 ~ ${eokInt(max)}억, 로그 눈금` : '-'})</span>`,
     `<span><span class="jeju-map__nodata"></span> 자료 없음</span>`,
-    S.scope.level === 'jeju' ? '' : `<span><span class="jeju-map__scope-key"></span> 고른 지역(${esc(S.scope.label)})</span>`,
+    scope.level === 'jeju' ? '' : `<span><span class="jeju-map__scope-key"></span> 고른 지역(${esc(scope.label)})</span>`,
     '<span>막대: 도민 · 내국인 · 외국인 관광객 구성</span>',
   ].join('');
+  $('map-caption').textContent = '구역은 읍면동을 마을·시가지가 있는 위치로 묶은 것입니다(해안 6 · 중산간 1 · 부속 섬 1). '
+    + '읍면동 경계가 한라산까지 이어져 있어 산 쪽까지 같은 색으로 칠해지며, 한 읍면동 안의 해안·산간 소비는 나누지 않습니다. '
+    + `금액은 ${scope.year ? `${scope.periodLabel}` : `분석 기간 전체(${scope.periodLabel})`} 합계입니다. 부속 섬은 우도면(우도)과 추자면(추자도)입니다. `
+    + `지역 조건과 상관없이 제주 전체를 보여 주고, 고른 지역은 진한 테두리로 표시합니다. ${JEJU_MAP.source}`;
 };
 
 // 읍면동에 마우스를 올리면 그 구역을 강조하고 구역·읍면동 값을 툴팁으로 보여 준다.
 const mapTipHtml = (dongName) => {
-  const dong = S.map.dongs.find((item) => item.name === dongName);
-  const zone = S.map.zones.find((item) => item.name === dong.zone);
+  const dong = OV.map.dongs.find((item) => item.name === dongName);
+  const zone = OV.map.zones.find((item) => item.name === dong.zone);
   const rows = zone.parts.map((value, t) => `<div class="jeju-map__tip-row"><span><span class="jeju-map__tip-swatch" style="background: ${COLOR.types[t]}"></span>${esc(VISITOR_TYPES[t])}</span>`
-    + `<span>${value === null ? '-' : `${eok(value)}억 (${sharePct(value, zone.total, 0)})`}</span></div>`).join('');
-  return `<strong>${esc(zone.name)}</strong> · ${esc(ZONE_KIND[ZONE_OF.get(dongName).kind])} · 읍면동 ${ZONE_OF.get(dongName).dongs.length}곳<br>`
-    + `<div class="jeju-map__tip-row"><span>구역 합계</span><strong>${zone.total === null ? '자료 없음' : `${eok(zone.total)}억 원`}</strong></div>${rows}`
+    + `<span>${value === null ? '-' : `${eokInt(value)}억 (${sharePct(value, zone.total, 0)})`}</span></div>`).join('');
+  return `<strong>${esc(zoneName(zone.name))}</strong> · ${esc(ZONE_KIND[ZONE_OF.get(dongName).kind])} · 읍면동 ${ZONE_OF.get(dongName).dongs.length}곳<br>`
+    + `<div class="jeju-map__tip-row"><span>구역 합계</span><strong>${zone.total === null ? '자료 없음' : `${eokInt(zone.total)}억 원`}</strong></div>${rows}`
     + `${zone.outlier ? '<div>단발성 고액 결제 의심 셀 포함</div>' : ''}`
     + `<hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 0.375rem 0">`
-    + `<div class="jeju-map__tip-row"><span>${esc(dong.name)}</span><strong>${dong.total === null ? '자료 없음' : `${eok(dong.total)}억 원`}</strong></div>`
+    + `<div class="jeju-map__tip-row"><span>${esc(dong.name)}</span><strong>${dong.total === null ? '자료 없음' : `${eokInt(dong.total)}억 원`}</strong></div>`
     + '<div style="opacity: 0.75">누르면 이 읍면동으로 이동</div>';
 };
 
 const setMapHover = (dongName, event) => {
   const box = $('dong-view-map');
   const tip = $('map-tip');
-  if (!dongName || !S) {
+  if (!dongName || !OV) {
     box.classList.remove('is-hovering');
     box.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
     tip.hidden = true;
     return;
   }
-  const zoneName = ZONE_OF.get(dongName).name;
+  const hotZone = ZONE_OF.get(dongName).name;
   box.classList.add('is-hovering');
-  box.querySelectorAll('[data-zone]').forEach((el) => el.classList.toggle('is-hot', el.dataset.zone === zoneName));
+  box.querySelectorAll('[data-zone]').forEach((el) => el.classList.toggle('is-hot', el.dataset.zone === hotZone));
   tip.innerHTML = mapTipHtml(dongName);
   tip.hidden = false;
   const rect = box.getBoundingClientRect();
@@ -929,22 +1002,12 @@ const setMapHover = (dongName, event) => {
   tip.style.top = `${Math.max(0, Math.min(y - 20, rect.height - tip.offsetHeight))}px`;
 };
 
+// 자세히 보기의 읍면동 표 (고른 연도)
 const renderDongs = () => {
-  ['map', 'table'].forEach((view) => { $(`dong-view-${view}`).hidden = view !== state.dongView; });
   const { scope } = S;
-  if (state.dongView === 'map') {
-    renderDongMap();
-    $('c5-title').textContent = `제주 구역별 소비금액 (${scope.yearLabel}, ${scope.industryLabel})`;
-    $('c5-caption').textContent = '구역은 읍면동을 마을·시가지가 있는 위치로 묶은 것입니다(해안 6 · 중산간 1 · 부속 섬 1). '
-      + '읍면동 경계가 한라산까지 이어져 있어 산 쪽까지 같은 색으로 칠해지며, 한 읍면동 안의 해안·산간 소비는 나누지 않습니다. '
-      + '지역 조건과 상관없이 제주 전체를 보여 주고, 고른 지역은 진한 테두리로 표시합니다. 정확한 숫자는 「표」에서 볼 수 있습니다. '
-      + `${JEJU_MAP.source}`;
-  } else {
-    setMapHover(null);
-    renderTable();
-    $('c5-title').textContent = `${scope.compareArea || scope.label} 읍면동별 소비금액 (${scope.yearLabel}, ${scope.industryLabel})`;
-    $('c5-caption').textContent = '`-` 원본 미제공(거래 없음 또는 비공개) · 흐린 값은 이용건수 30건 미만(표본 적음) · 테두리 점은 단발성 고액 결제 의심 셀 포함';
-  }
+  renderTable();
+  $('c5-title').textContent = `${scope.compareArea || scope.label} 읍면동별 소비금액 (${scope.yearLabel}, ${scope.industryLabel})`;
+  $('c5-caption').textContent = '`-` 원본 미제공(거래 없음 또는 비공개) · 흐린 값은 이용건수 30건 미만(표본 적음) · 테두리 점은 단발성 고액 결제 의심 셀 포함 · 이름을 누르면 그 읍면동으로 이동';
 };
 
 /* ───────── 6. 방문객 추이 (내국인·외국인 나눠 보기 / 외국인 비중) ───────── */
@@ -1058,6 +1121,254 @@ const renderVisitors = () => {
   $('c6-title').textContent = `${S.scope.label} 월별 방문객 추이`;
 };
 
+/* ───────── 0. 분석 기간 전체 (overview): 전체 기간 띠 → 완결된 해 세 칸 → 진행 중인 해 ───────── */
+
+const SHORT_INDUSTRY = { 예술스포츠여가업: '여가·스포츠' };
+const growthHtml = (g) => (g === null
+  ? '<span>비교 불가</span>'
+  : `<span class="${toneOf(g)}">${arrow(g)} ${esc(formatPercent(g))}</span>`);
+
+// 가로 막대 목록: 이름 | 막대 | 값. path 가 있으면 이름을 눌러 그 지역으로 이동한다.
+const hbarHtml = (rows, max) => `<ul class="hbar">${rows.map((row) => `<li class="hbar__row${row.active ? ' hbar__row--active' : ''}">
+    ${row.path
+    ? `<button type="button" class="hbar__label data-table__dong" data-path='${esc(JSON.stringify(row.path))}'>${esc(row.label)}</button>`
+    : `<span class="hbar__label">${esc(row.label)}</span>`}
+    <span class="hbar__track"><span class="hbar__fill" style="width: ${max && row.value ? Math.max(1, (row.value / max) * 100).toFixed(1) : 0}%; background: ${row.color}"></span></span>
+    <span class="hbar__value">${esc(row.text)}</span>
+  </li>`).join('')}</ul>`;
+
+// 구성 막대: 칸 안에 비중(%)을 직접 쓴다(8% 이상 칸만). 범례를 오가지 않고 읽게 한다.
+const pbarHtml = (parts, colors, names) => {
+  const total = parts.reduce((acc, v) => acc + (v || 0), 0);
+  if (!total) return '<p class="share-list__empty">자료 없음</p>';
+  const label = names.map((name, k) => `${name} ${parts[k] ? sharePct(parts[k], total, 0) : '-'}`).join(', ');
+  return `<div class="pbar" role="img" aria-label="${esc(label)}">${parts.map((v, k) => {
+    if (!v) return '';
+    const w = (v / total) * 100;
+    return `<span class="pbar__seg" style="width: ${w.toFixed(2)}%; background: ${colors[k]}" title="${esc(names[k])} ${w.toFixed(1)}%">${w >= 8 ? `${Math.round(w)}%` : ''}</span>`;
+  }).join('')}</div>`;
+};
+const typeLegendHtml = () => `<div class="visitor-legend" style="margin-top: 0.5rem">${VISITOR_TYPES.map((name, t) => `<span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--${TYPE_KEYS[t]}"></span>${esc(name)}</span>`).join('')}</div>`;
+
+const topDongRows = (items, t) => items.map((item) => ({
+  label: item.rank > 5 ? `${item.rank}위 ${item.name}` : item.name,
+  value: item.amount, color: COLOR.types[t], text: `${eokInt(item.amount)}억`,
+  path: { dong: item.name }, active: item.name === OV.scope.dong,
+}));
+
+// 막대 위에 값 쓰기: options.plugins.barValues = { indices: [첫 해, 최고 해, 마지막 해] }
+const barValues = {
+  id: 'barValues',
+  afterDatasetsDraw(chart, args, opts) {
+    if (!opts || !opts.indices) return;
+    const { ctx } = chart;
+    const data = chart.data.datasets[0].data;
+    ctx.save();
+    ctx.font = `600 10px ${FONT}`;
+    ctx.fillStyle = COLOR.basalt;
+    ctx.textAlign = 'center';
+    chart.getDatasetMeta(0).data.forEach((bar, k) => {
+      if (opts.indices.includes(k) && data[k] !== null) ctx.fillText(formatNumber(data[k], 0), bar.x, bar.y - 5);
+    });
+    ctx.restore();
+  },
+};
+
+const renderOverviewStrip = () => {
+  const { scope, total, byType, years, full, partial, selected } = OV;
+  const nMonths = selected ? OV.monthly.length : MONTHS.length;
+  $('ov-head').textContent = selected ? '고른 기간' : '전체 기간';
+  $('ov-badge').textContent = selected ? `${periodYearText(scope.year)} · ${nMonths}개월` : `${scope.periodLabel} · ${nMonths}개월`;
+  $('ov-lead').textContent = selected ? `${scope.periodLabel} 합계 · 전체 기간은 「기간」 칩에서 고릅니다` : '분석 기간 전체 합계';
+  $('ov-caption').textContent = selected
+    ? '길이가 곧 금액 비중입니다. 아래는 방문객 유형별로 달마다 나눠 봅니다.'
+    : '길이가 곧 금액 비중입니다. 아래는 완결된 해와 진행 중인 해로 나눠 봅니다.';
+  $('ov-title').textContent = `${scope.periodLabel} ${scope.label} 카드 소비 ${joEok(total)}은 누가 썼나 (${scope.industryLabel})`;
+  $('ov-strip').setAttribute('aria-label', VISITOR_TYPES.map((name, t) => `${name} ${byType[t] === null ? '자료 없음' : `${sharePct(byType[t], total, 0)}, ${joEok(byType[t])}`}`).join(' / '));
+  $('ov-strip').innerHTML = total ? byType.map((v, t) => {
+    if (!v) return '';
+    const w = (v / total) * 100;
+    const text = w >= 12 ? `${VISITOR_TYPES[t]} ${Math.round(w)}% · ${joEok(v)}` : w >= 4 ? `${Math.round(w)}%` : '';
+    return `<span class="type-strip__seg type-strip__seg--${TYPE_KEYS[t]}" style="flex: ${v}" title="${esc(VISITOR_TYPES[t])} ${w.toFixed(1)}% · ${esc(joEok(v))}">${esc(text)}</span>`;
+  }).join('') : '<span class="share-list__empty">자료 없음</span>';
+
+  const shareLine = (row) => VISITOR_TYPES.map((name, t) => `${name} ${row.total && row.byType[t] !== null ? sharePct(row.byType[t], row.total, 0) : '-'}`).join(' · ');
+  if (selected) {
+    // 고른 해: 전년 같은 기간 대비, 전년 비중 → 올해 비중
+    const prevRow = years.find((row) => row.year === String(Number(scope.year) - 1));
+    const growthText = selected.growth === null ? '비교 불가' : `${arrow(selected.growth)} ${formatPercent(selected.growth)}`;
+    $('ov-strip-note').textContent = selected.prevLabel
+      ? `${selected.prevLabel} ${joEok(selected.prevTotal)} 대비 ${growthText} · 비중은 ${prevRow && prevRow.months === nMonths ? `${prevRow.label} ${shareLine(prevRow)} → ` : ''}${selected.label} ${shareLine({ total, byType })}`
+      : `${selected.label}은 자료의 첫 해라 전년과 비교하지 않습니다 · ${shareLine({ total, byType })}`;
+    return;
+  }
+  // 기간별 비중 변화: 첫 완결 해 → 마지막 완결 해 → 진행 중인 해
+  const steps = [];
+  if (full) {
+    const fullRows = years.filter((row) => full.years.includes(row.year));
+    steps.push(`${fullRows[0].label}(1~12월) ${shareLine(fullRows[0])}`);
+    if (fullRows.length > 1) steps.push(`${fullRows[fullRows.length - 1].label}(1~12월) ${shareLine(fullRows[fullRows.length - 1])}`);
+  }
+  if (partial) steps.push(`${partial.label} ${shareLine(years[years.length - 1])}`);
+  $('ov-strip-note').textContent = steps.length ? `기간별로 보면: ${steps.join(' → ')}` : '';
+};
+
+const renderFullCols = () => {
+  // 전체 기간: 완결된 해 묶음(full)을 연도별 막대로 / 연도를 고르면: 그 해(selected)를 월별 막대로
+  const isYear = Boolean(OV.selected);
+  const block = isYear ? OV.selected : OV.full;
+  $('full-title').closest('section').hidden = !block;
+  VISITOR_TYPES.forEach((_, t) => dropChart(`full${t}`));
+  if (!block) return;
+  const rows = isYear ? OV.monthly : OV.years.filter((row) => block.years.includes(row.year));
+  const n = rows.length;
+  const unit = isYear ? '달' : '해';
+  const rowText = (row) => (isYear ? row.label : `${row.year}년`);
+  $('full-head').textContent = isYear ? `${block.label} 달마다` : '완결된 해';
+  $('full-badge').textContent = isYear ? `${n}개월${n < 12 ? ' · 진행 중' : ''}` : `${block.label} · 1~12월 전체 · ${n}년`;
+  $('full-lead').textContent = isYear
+    ? (block.prevLabel ? `증감은 ${block.prevLabel}(같은 달)과 비교합니다` : '자료의 첫 해라 전년과 비교하지 않습니다')
+    : '연도끼리 같은 길이(12개월)로 비교합니다';
+  const scopeNote = OV.scope.dong !== ALL ? ` · ${OV.scope.compareArea} 안` : '';
+
+  $('full-cols').innerHTML = VISITOR_TYPES.map((name, t) => {
+    const amount = block.byType[t].amount;
+    const vals = rows.map((row) => row.byType[t]);
+    const first = vals[0];
+    const last = vals[n - 1];
+    let change = '-';
+    let tone = '';
+    if (isYear) {
+      const g = block.byType[t].growth;
+      change = g === null ? '비교 불가' : `${arrow(g)} ${formatPercent(g)}`;
+      tone = toneOf(g);
+    } else if (first && last !== null) {
+      const ratio = last / first;
+      change = ratio >= 3 ? `${ratio.toFixed(1)}배` : `${arrow(ratio - 1)} ${formatPercent((ratio - 1) * 100)}`;
+      tone = toneOf(ratio - 1);
+    }
+    const peak = vals.reduce((best, v, k) => (v !== null && (best < 0 || v > vals[best]) ? k : best), -1);
+    const parts = block.typeShare[t].parts;
+    const partsTotal = block.typeShare[t].total;
+    const tops = block.topDongs[t];
+    return `<article class="type-col type-col--${TYPE_KEYS[t]}" aria-labelledby="full-${t}-name">
+      <h3 class="type-col__name" id="full-${t}-name"><span class="visitor-legend__dot visitor-legend__dot--${TYPE_KEYS[t]}"></span>${esc(name)}</h3>
+      <p class="type-col__value">${amount === null ? '자료 없음' : esc(joEok(amount))}</p>
+      <p class="type-col__sub">${esc(block.label)} 전체의 ${amount === null ? '-' : sharePct(amount, block.total)} · 한 ${unit} 평균 ${amount === null ? '-' : `${eokInt(amount / n)}억 원`}</p>
+      <dl class="type-col__facts">
+        <div><dt>${isYear ? (block.prevLabel ? `${esc(block.prevLabel)} 대비` : '전년 대비') : `${rows[0].year}년 → ${rows[n - 1].year}년`}</dt><dd class="${tone}">${esc(change)}</dd></div>
+        <div><dt>가장 많았던 ${unit}</dt><dd>${peak < 0 ? '-' : `${rowText(rows[peak])} · ${eokInt(vals[peak])}억 원`}</dd></div>
+      </dl>
+      <h4 class="type-col__heading">${isYear ? '달마다 소비 (억 원)' : '해마다 소비 (1~12월, 억 원)'}</h4>
+      <div class="chart-box type-col__chart"><canvas id="chart-full-${t}" role="img" aria-label="${esc(name)} ${isYear ? '월별' : '연도별'} 소비: ${rows.map((row, k) => `${rowText(row)} ${eokInt(vals[k])}억 원`).join(', ')}"></canvas></div>
+      <h4 class="type-col__heading">무엇에 썼나 (업종 비중)</h4>
+      ${partsTotal ? hbarHtml(INDUSTRIES.map((ind, k) => ({ label: SHORT_INDUSTRY[ind] || ind, value: parts[k], color: COLOR.industries[k], text: parts[k] ? sharePct(parts[k], partsTotal, 0) : '-' })), partsTotal) : '<p class="share-list__empty">자료 없음</p>'}
+      <h4 class="type-col__heading">어디서 많이 썼나 (상위 5곳${esc(scopeNote)})</h4>
+      ${tops.length ? hbarHtml(topDongRows(tops, t), tops[0].amount) : `<p class="share-list__empty">이용건수 ${O.minCount}건 이상인 읍면동이 없습니다</p>`}
+    </article>`;
+  }).join('');
+
+  VISITOR_TYPES.forEach((name, t) => {
+    const data = rows.map((row) => toEok(row.byType[t]));
+    const peak = data.reduce((best, v, k) => (v !== null && (best < 0 || v > data[best]) ? k : best), -1);
+    draw(`full${t}`, `chart-full-${t}`, {
+      type: 'bar',
+      data: {
+        labels: rows.map((row) => (isYear ? row.label : row.year)),
+        datasets: [{
+          label: name,
+          data,
+          backgroundColor: data.map((_, k) => (k === peak || (!isYear && k === n - 1) ? COLOR.types[t] : alpha(COLOR.types[t], 0.45))),
+          borderRadius: 4,
+          borderSkipped: 'bottom',
+          barPercentage: 0.7,
+        }],
+      },
+      options: {
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        layout: { padding: { top: 16 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { title: (items) => (isYear ? `${block.label.slice(0, 5)} ${rows[items[0].dataIndex].label}` : `${rows[items[0].dataIndex].year}년 1~12월`), label: (ctx) => `${name}: ${formatNumber(ctx.parsed.y, 0)}억 원` } },
+          barValues: { indices: isYear ? [peak] : [0, peak, n - 1] },
+        },
+        scales: {
+          x: { grid: { display: false }, border: { color: cssVar('--color-border') }, ticks: { color: COLOR.muted } },
+          y: { beginAtZero: true, grid: { color: COLOR.grid, drawTicks: false }, border: { display: false }, ticks: { color: COLOR.muted, padding: 6, maxTicksLimit: 4, callback: tickLabel } },
+        },
+      },
+      plugins: [barValues],
+    });
+  });
+};
+
+const renderPartial = () => {
+  const block = OV.partial;
+  $('partial-section').hidden = !block;
+  if (!block) return;
+  $('partial-badge').textContent = `${block.label} · 진행 중`;
+  $('partial-lead').textContent = block.prevLabel
+    ? `1년이 다 차지 않아 위 연도 비교에 넣지 않고, ${block.prevLabel}(같은 달)과만 비교합니다`
+    : '1년이 다 차지 않아 위 연도 비교에 넣지 않습니다';
+  const vs = block.prevLabel ? `${block.prevLabel} 대비` : '전년 대비';
+  const totalCell = `<div class="partial__cell">
+      <p class="partial__label">전체</p>
+      <p class="partial__value">${esc(joEok(block.total))}</p>
+      <p class="partial__sub">${block.prevTotal === null ? '' : `${esc(block.prevLabel)} ${esc(joEok(block.prevTotal))} 대비 `}${growthHtml(block.growth)}</p>
+      <h4 class="type-col__heading">누가 썼나</h4>
+      ${pbarHtml(block.byType.map((item) => item.amount), COLOR.types, VISITOR_TYPES)}
+      ${typeLegendHtml()}
+    </div>`;
+  const typeCells = VISITOR_TYPES.map((name, t) => {
+    const item = block.byType[t];
+    const tops = block.topDongs[t].slice(0, 3);
+    return `<div class="partial__cell partial__cell--${TYPE_KEYS[t]}">
+      <p class="partial__label">${esc(name)}</p>
+      <p class="partial__value">${item.amount === null ? '자료 없음' : `${eokInt(item.amount)}억 원`}</p>
+      <p class="partial__sub">${vs} ${growthHtml(item.growth)}</p>
+      <h4 class="type-col__heading">업종 비중</h4>
+      ${pbarHtml(block.typeShare[t].parts, COLOR.industries, INDUSTRIES)}
+      <h4 class="type-col__heading">많이 쓴 곳</h4>
+      ${tops.length ? `<ol class="partial__rank">${tops.map((top) => `<li><button type="button" class="data-table__dong" data-path='${esc(JSON.stringify({ dong: top.name }))}'>${esc(top.name)}</button> <span>${eokInt(top.amount)}억 원</span></li>`).join('')}</ol>` : '<p class="share-list__empty">순위에 넣을 읍면동이 없습니다</p>'}
+    </div>`;
+  }).join('');
+  $('partial-grid').innerHTML = totalCell + typeCells
+    + `<ul class="share-legend partial__legend" aria-hidden="true">${INDUSTRIES.map((name, k) => `<li class="share-legend__item"><span class="share-legend__swatch" style="background: ${COLOR.industries[k]}"></span>${esc(name)}</li>`).join('')}</ul>`;
+};
+
+const renderPeriodNotes = () => {
+  const notes = [
+    `${OV.selected ? '월별' : '완결된 해의 연도'} 막대는 0부터 그리지만 칸마다 눈금 크기가 다릅니다(외국인은 금액이 작아 한 눈금이면 변화가 보이지 않음). 금액 크기 비교는 맨 위 띠로 합니다.`,
+    ...(!OV.scope.year || (OV.scope.year >= O.covidFrom.slice(0, 4) && OV.scope.year <= O.covidTo.slice(0, 4))
+      ? [`${ymLabel(O.covidFrom)}~${ymLabel(O.covidTo)}는 코로나 기간입니다.`] : []),
+    `상위 읍면동은 단발성 고액 결제 의심 셀과 이용건수 ${O.minCount}건 미만을 뺀 금액으로 순위를 매겼습니다. 이름을 누르면 그 읍면동으로 이동합니다.`,
+    '외국인 숙박업에는 카지노·리조트 결제가 섞였을 수 있습니다.',
+  ];
+  if (OV.scope.industry !== ALL) notes.push(`업종 비중은 업종 조건(${OV.scope.industry})과 상관없이 5개 업종 모두로 계산합니다. 금액·순위·지도는 ${OV.scope.industry} 기준입니다.`);
+  $('period-notes').innerHTML = notes.map((text) => `<li>${esc(text)}</li>`).join('');
+};
+
+// 「자세히 보기」는 기간 칩의 연도를 따른다. 전체 기간이면 가장 최근 해를 보여 준다.
+const renderDetailYear = () => {
+  const label = yearLabelOf(state.year);
+  $('detail-title').textContent = `자세히 보기 · ${label}`;
+  $('detail-hint').textContent = `핵심 지표 · 월별 소비 추이(${MONTHS.length}개월) · 월별 방문객 · 업종 구성 · 지역 비교 · 읍면동 표 · 방문 대비 소비 지수`;
+  $('detail-year').textContent = state.period === ALL
+    ? `기간이 전체(${periodAllText})라 가장 최근 해(${label})를 보여 줍니다. 다른 해는 맨 위 「기간」 칩에서 고릅니다.`
+    : `맨 위 「기간」 칩에서 고른 ${label}을 보여 줍니다. 월별 추이 차트는 분석 기간 전체(${MONTHS.length}개월)를 함께 그립니다.`;
+};
+
+const drawOverview = () => {
+  renderOverviewStrip();
+  renderFullCols();
+  renderPartial();
+  renderPeriodNotes();
+  renderDongMap();
+  renderDetailYear();
+  $('foot-source').textContent = `출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객) · ${OV.scope.label} · ${OV.scope.periodLabel} · ${OV.scope.industryLabel}`;
+};
+
 /* ───────── 인사이트 ───────── */
 
 const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 502: '오류 · 502', 503: '오류 · 503' };
@@ -1088,7 +1399,7 @@ const loadInsight = async () => {
 const chat = initChat($('chat-area'), {
   endpoint: '/api/sub1/chat',
   getContext: requestParams,
-  getContextLabel: () => (S ? `${S.scope.label} · ${S.scope.yearLabel} · ${S.scope.industryLabel}` : ''),
+  getContextLabel: () => (OV ? `${OV.scope.label} · ${state.period === ALL ? `${periodAllText}(상세 ${yearLabelOf(state.year)})` : yearLabelOf(state.year)} · ${OV.scope.industryLabel}` : ''),
   suggestions: ['소비 흐름을 요약해줘', '소비가 가장 많은 곳은 어디야?', '외국인 관광객 소비는 어때?', '주의할 위험 요인은 뭐야?'],
   placeholder: '예: 애월읍 소비는 얼마야? (Enter 보내기, Shift+Enter 줄바꿈)',
   sampleAnswer: source.sampleAnswer,   // 백엔드에 연결되면 null 이라 실제 API 로 묻는다
@@ -1106,43 +1417,113 @@ const drawAll = () => {
   renderIndex();
   renderDongs();
   renderVisitors();
-  $('foot-source').textContent = `출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객) · ${S.scope.label} · ${S.scope.yearLabel} · ${S.scope.industryLabel}`;
 };
 
-let summarySeq = 0;
-const render = async () => {
-  const seq = ++summarySeq;
-  const main = document.querySelector('main');
-  main.setAttribute('aria-busy', 'true');
+// 데이터 오류 안내 한 줄을 overview·자세히 보기가 함께 쓴다. 각자 자기 오류만 지우고, 남은 오류가 있으면 보인다.
+const loadErrors = { overview: null, detail: null };
+const setLoadError = (key, error) => {
+  loadErrors[key] = error ? `${error.message}${error.detail ? ` (${error.detail})` : ''}` : null;
+  const messages = [...new Set(Object.values(loadErrors).filter(Boolean))];
+  $('summary-error').textContent = messages.length ? `데이터를 불러오지 못했습니다: ${messages.join(' / ')}` : '';
+  $('summary-error').hidden = !messages.length;
+};
+const detailOpen = () => $('detail').open;
+
+// 기간(overview). 조건을 빠르게 바꾸면 늦게 온 옛 응답은 버린다. 성공하면 true.
+let overviewSeq = 0;
+const loadOverview = async () => {
+  const seq = ++overviewSeq;
   try {
-    const summary = await source.getSummary(requestParams());
-    if (seq !== summarySeq) return;   // 조건을 빠르게 바꾸면 늦게 온 옛 응답은 버린다
-    S = summary;
-    $('summary-error').hidden = true;
-    drawAll();
-    refreshInsight();
-    chat.reset();   // 조건이 바뀌면 근거 데이터가 달라지므로 대화를 새로 시작한다
+    const data = await source.getOverview(overviewParams());
+    if (seq !== overviewSeq) return false;
+    OV = data;
+    setLoadError('overview', null);
+    drawOverview();
+    return true;
   } catch (error) {
-    if (seq !== summarySeq) return;
-    $('summary-error').textContent = `데이터를 불러오지 못했습니다: ${error.message}${error.detail ? ` (${error.detail})` : ''}`;
-    $('summary-error').hidden = false;
-  } finally {
-    if (seq === summarySeq) main.setAttribute('aria-busy', 'false');
+    if (seq === overviewSeq) setLoadError('overview', error);
+    return false;
   }
 };
 
-const bindEvents = () => {
-  $('sigungu-group').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-sigungu]');
-    if (button) setRegion({ sigungu: button.dataset.sigungu });
-  });
-  $('area-select').addEventListener('change', (event) => setRegion({ sigungu: state.sigungu, area: event.target.value }));
-  $('dong-select').addEventListener('change', (event) => setRegion({ sigungu: state.sigungu, area: state.area, dong: event.target.value }));
-  $('year-select').addEventListener('change', (event) => { state.year = event.target.value; render(); });
-  $('industry-select').addEventListener('change', (event) => { state.industry = event.target.value; render(); });
-  $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
+// 「연도별 자세히 보기」(summary). 접혀 있으면 부르지 않고, 펼칠 때 불러온다(숨긴 캔버스는 크기가 0이라 그릴 수도 없다).
+let summarySeq = 0;
+const loadDetail = async () => {
+  const seq = ++summarySeq;
+  detailStale = false;   // 불러오는 중에 펼침(toggle) 이벤트가 와도 다시 부르지 않게 먼저 내린다
+  try {
+    const summary = await source.getSummary(requestParams());
+    if (seq !== summarySeq) return;
+    S = summary;
+    setLoadError('detail', null);
+    drawAll();
+  } catch (error) {
+    if (seq !== summarySeq) return;
+    detailStale = true;   // 실패하면 다음에 펼칠 때 다시 시도한다
+    setLoadError('detail', error);
+  }
+};
 
-  // 지역 단계, 지역 비교, 표의 읍면동 이름: 이벤트 위임으로 한 번에 처리한다.
+// 인사이트·질문하기는 분석 기간 전체 + 고른 연도를 근거로 쓰므로, 어느 조건이 바뀌어도 새로 만든다.
+const refreshAi = () => {
+  refreshInsight();
+  chat.reset();   // 조건이 바뀌면 근거 데이터가 달라지므로 대화를 새로 시작한다
+};
+
+// 늦게 끝난 옛 render 가 새 대화를 지우거나 로딩 표시를 끄지 않도록 번호로 가린다.
+let renderSeq = 0;
+const render = async () => {
+  const seq = ++renderSeq;
+  const main = document.querySelector('main');
+  main.setAttribute('aria-busy', 'true');
+  detailStale = true;
+  const [overviewOk] = await Promise.all([loadOverview(), detailOpen() ? loadDetail() : null]);
+  if (seq !== renderSeq) return;
+  main.setAttribute('aria-busy', 'false');
+  if (overviewOk) refreshAi();   // 조건이 틀렸거나 DB 가 꺼져 데이터가 없으면 AI 도 부르지 않는다
+};
+
+const bindEvents = () => {
+  // 칩 필터: 칩을 누르면 판이 열리고, 판 안에서 고르면 닫히며 다시 불러온다 (이벤트 위임)
+  $('filter-chips').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-chip]');
+    if (chip) {
+      if (chip.getAttribute('aria-expanded') === 'true') closeChips();
+      else openChip(chip.dataset.chip);
+      return;
+    }
+    const period = event.target.closest('[data-period]');
+    if (period) { if (period.dataset.period !== state.period) setPeriod(period.dataset.period); else closeChips(); return; }
+    const industry = event.target.closest('[data-industry]');
+    if (industry) {
+      if (industry.dataset.industry !== state.industry) { state.industry = industry.dataset.industry; syncRegionUi(); render(); } else closeChips();
+      return;
+    }
+    if (event.target.closest('[data-reset]')) {
+      Object.assign(state, { period: ALL, year: LATEST_YEAR, industry: ALL });
+      setRegion({});
+    }
+    // data-path(지역)는 아래 main 의 위임에서 처리한다
+  });
+  $('filter-chips').addEventListener('input', (event) => {
+    if (event.target.id !== 'filter-search') return;
+    const word = event.target.value.trim();
+    $('filter-chips').querySelectorAll('.filter-opt--dong').forEach((btn) => {
+      btn.hidden = Boolean(word) && !btn.dataset.name.includes(word);
+    });
+  });
+  document.addEventListener('click', (event) => { if (!event.target.closest('.filter-chip')) closeChips(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = $('filter-chips').querySelector('[aria-expanded="true"]');
+    closeChips();
+    open?.focus();
+  });
+  $('detail').addEventListener('toggle', () => {
+    if (detailOpen() && detailStale) loadDetail();
+  });
+
+  // 지역 단계, 상위 읍면동, 지역 비교, 표의 읍면동 이름: 이벤트 위임으로 한 번에 처리한다.
   document.querySelector('main').addEventListener('click', (event) => {
     const target = event.target.closest('[data-path]');
     if (target) setRegion(JSON.parse(target.dataset.path));
@@ -1180,13 +1561,6 @@ const bindEvents = () => {
     renderVisitors();
   });
 
-  $('dong-view-group').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-view]');
-    if (!button || !S) return;
-    state.dongView = button.dataset.view;
-    pressOnly($('dong-view-group'), 'data-view', state.dongView);
-    renderDongs();
-  });
   // 지도: 마우스를 올리면 구역 강조·툴팁, 누르면 그 읍면동으로 이동 (이벤트 위임)
   // 공통 throttle 은 대기 중 마지막 이벤트를 버려 툴팁이 옛 위치에 남을 수 있다. 화면 갱신마다 "가장 최근" 위치 하나만 처리한다.
   const mapSvg = $('jeju-map');
@@ -1216,14 +1590,15 @@ const bindEvents = () => {
 const query = new URLSearchParams(location.search);
 if (['stack', 'split', 'season'].includes(query.get('trend'))) state.trendView = query.get('trend');
 if (['split', 'share'].includes(query.get('visitor'))) state.visitorView = query.get('visitor');
-if (['map', 'table'].includes(query.get('dongs'))) state.dongView = query.get('dongs');
-pressOnly($('dong-view-group'), 'data-view', state.dongView);
+if (query.get('detail') === 'open') $('detail').open = true;
+if (YEARS.includes(query.get('period'))) { state.period = query.get('period'); state.year = state.period; }
 pressOnly($('trend-view-group'), 'data-view', state.trendView);
 pressOnly($('visitor-view-group'), 'data-view', state.visitorView);
 
 initLayout('sub1');
 renderBasis();
-fillStaticSelects();
 syncRegionUi();
 bindEvents();
 render();
+// 미리보기용: ?open=region|period|industry 로 칩 판을 연 채 시작한다
+if (['region', 'period', 'industry'].includes(query.get('open'))) openChip(query.get('open'));

@@ -15,245 +15,76 @@
       <p class="page__crumb"><a href="../index.html">전체</a> / sub1 · 지역별 방문객 소비</p>
     </nav>
 
-    <section aria-labelledby="page-title">
-      <div class="page__title-row">
-        <h1 id="page-title" class="page__title">지역별 방문객 소비</h1>
-        <span id="data-badge" class="badge" hidden>예시 데이터</span>
+    <section class="sub1-head" aria-labelledby="page-title">
+      <div class="sub1-head__text">
+        <div class="page__title-row">
+          <h1 id="page-title" class="page__title">지역별 방문객 소비</h1>
+          <span id="data-badge" class="badge" hidden>예시 데이터</span>
+        </div>
+        <p class="page__lead">BC카드 결제 데이터로 읍/면/동별 도민·내국인 관광객·외국인 관광객의 소비를 비교하고, 연도별·월별 흐름과 업종 구성을 살펴봅니다.</p>
+        <p class="data-basis" id="data-basis"></p>
       </div>
-      <p class="page__lead">BC카드 결제 데이터로 읍/면/동별 도민·내국인 관광객·외국인 관광객의 소비를 비교하고, 월별 흐름과 업종 구성을 살펴봅니다.</p>
-      <p class="data-basis" id="data-basis"></p>
-    </section>
-
-    <!-- 조회 조건 -->
-    <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
-      <form id="filter-form" class="filter__form">
-        <div class="filter__field">
-          <span class="filter__label" id="sigungu-label">시</span>
-          <div class="segmented" role="group" aria-labelledby="sigungu-label" id="sigungu-group">
-            <button type="button" class="segmented__btn segmented__btn--active" data-sigungu="전체" aria-pressed="true">제주 전체</button>
-            <button type="button" class="segmented__btn" data-sigungu="제주시" aria-pressed="false">제주시</button>
-            <button type="button" class="segmented__btn" data-sigungu="서귀포시" aria-pressed="false">서귀포시</button>
-          </div>
-        </div>
-        <div class="filter__field">
-          <label class="filter__label" for="area-select">권역(제공처 구분)</label>
-          <select id="area-select" class="filter__select" title="추자면은 제주시 서부지역에 포함됩니다"></select>
-        </div>
-        <div class="filter__field">
-          <label class="filter__label" for="dong-select">읍면동</label>
-          <select id="dong-select" class="filter__select"></select>
-        </div>
-        <div class="filter__field">
-          <label class="filter__label" for="year-select">연도</label>
-          <select id="year-select" class="filter__select"></select>
-        </div>
-        <div class="filter__field">
-          <label class="filter__label" for="industry-select">업종</label>
-          <select id="industry-select" class="filter__select"></select>
-        </div>
-      </form>
-      <div class="sub1-filter__path">
-        <nav class="region-path" id="region-path" aria-label="지역 단계"></nav>
+      <!-- 조회 조건: 지역 · 기간 · 업종 칩. 누르면 고르는 판이 열린다(main.js renderChips) -->
+      <div class="filter-chips" id="filter-chips" role="search" aria-label="조회 조건">
+        <div class="filter-chips__row" id="filter-chips-row"></div>
+        <nav class="region-path region-path--sm" id="region-path" aria-label="지역 단계"></nav>
       </div>
     </section>
 
     <!-- 데이터(summary) 조회 실패 시 안내. 직전 화면은 그대로 둔다 -->
     <div class="state state--error" id="summary-error" role="alert" hidden></div>
 
-    <!-- KPI -->
-    <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub1)">
-      <article class="kpi-card" aria-labelledby="kpi1-label">
-        <h2 class="kpi-card__label" id="kpi1-label">소비금액</h2>
-        <p class="kpi-card__value" id="kpi1-value">-</p>
-        <p class="kpi-card__sub" id="kpi1-sub"></p>
-      </article>
-      <article class="kpi-card" aria-labelledby="kpi2-label">
-        <h2 class="kpi-card__label" id="kpi2-label">전년 대비</h2>
-        <p class="kpi-card__value" id="kpi2-value">-</p>
-        <p class="kpi-card__sub" id="kpi2-sub"></p>
-      </article>
-      <article class="kpi-card" aria-labelledby="kpi3-label">
-        <h2 class="kpi-card__label" id="kpi3-label">관광객 소비 비중</h2>
-        <p class="kpi-card__value" id="kpi3-value">-</p>
-        <p class="kpi-card__sub" id="kpi3-sub"></p>
-      </article>
-      <article class="kpi-card" aria-labelledby="kpi4-label">
-        <h2 class="kpi-card__label" id="kpi4-label">최다 업종</h2>
-        <p class="kpi-card__value kpi-card__value--compact" id="kpi4-value">-</p>
-        <p class="kpi-card__sub" id="kpi4-sub"></p>
+    <!-- ───── 전체 기간 한눈에 (overview) ───── -->
+    <section class="period" aria-labelledby="ov-title">
+      <div class="period__head">
+        <h2 class="period__title"><span id="ov-head">전체 기간</span> <span class="period__badge" id="ov-badge">-</span></h2>
+        <p class="period__lead" id="ov-lead">분석 기간 전체 합계</p>
+      </div>
+      <article class="panel">
+        <h3 class="panel__title" id="ov-title">카드 소비는 누가 썼나</h3>
+        <p class="panel__caption" style="margin-top: 0.25rem" id="ov-caption">길이가 곧 금액 비중입니다. 아래는 완결된 해와 진행 중인 해로 나눠 봅니다.</p>
+        <div class="type-strip" id="ov-strip" role="img"></div>
+        <p class="type-strip__note" id="ov-strip-note"></p>
       </article>
     </section>
 
-    <!-- 1행: 월별 소비 추이 (전체 너비, 보기 3가지) -->
-    <section class="panel" style="margin-top: 1rem" aria-labelledby="c1-title">
-      <div class="flow__head">
-        <div>
-          <p class="flow__eyebrow">소비 흐름</p>
-          <h2 class="panel__title" id="c1-title">방문객 유형별 월별 소비 추이</h2>
-        </div>
-        <div class="flow__tools">
-          <div class="segmented segmented--sm" role="group" aria-label="소비 추이 보기 방식" id="trend-view-group">
-            <button type="button" class="segmented__btn segmented__btn--active" data-view="stack" aria-pressed="true">합계와 구성</button>
-            <button type="button" class="segmented__btn" data-view="split" aria-pressed="false">유형별 따로</button>
-            <button type="button" class="segmented__btn" data-view="season" aria-pressed="false">같은 달끼리 비교</button>
-          </div>
-          <span class="panel__unit">단위: 억 원</span>
-        </div>
+    <!-- ───── 완결된 해: 해마다 1~12월 전체 ───── -->
+    <section class="period" aria-labelledby="full-title">
+      <div class="period__head">
+        <h2 class="period__title" id="full-title"><span id="full-head">완결된 해</span> <span class="period__badge" id="full-badge">-</span></h2>
+        <p class="period__lead" id="full-lead">연도끼리 같은 길이(12개월)로 비교합니다</p>
       </div>
-      <p class="how-to"><span class="how-to__tag" aria-hidden="true">i</span><span class="visually-hidden">읽는 법</span><span id="trend-howto"></span></p>
-      <div class="takeaways" id="trend-takeaways" aria-live="polite"></div>
-
-      <!-- 보기 1. 합계와 구성: 쌓은 영역 -->
-      <div class="flow__view" id="trend-view-stack">
-        <div class="visitor-legend" aria-hidden="true">
-          <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--resident"></span>도민</span>
-          <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 관광객</span>
-          <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 관광객</span>
-          <span class="visitor-legend__item visitor-legend__item--covid"><span class="visitor-legend__dot"></span>코로나 기간(2020-02~2022-12)</span>
-          <span class="outlier-legend"><span class="outlier-legend__dot"></span>단발성 고액 결제 의심</span>
-          <span class="peak-legend"><span class="peak-legend__dot"></span>고른 연도 최고 달</span>
-        </div>
-        <div class="chart-box" style="margin-top: 0.75rem"><canvas id="chart-trend" role="img" aria-label="방문객 유형별 월별 소비를 쌓은 영역 차트. 맨 위 선이 전체 소비"></canvas></div>
-      </div>
-
-      <!-- 보기 2. 유형별 따로: 작은 그래프 3개 -->
-      <div class="flow__view" id="trend-view-split" hidden>
-        <div class="multiples">
-          <article class="multiples__item" aria-labelledby="split-0-name">
-            <div class="multiples__head">
-              <span class="multiples__name" id="split-0-name"><span class="visitor-legend__dot visitor-legend__dot--resident"></span>도민</span>
-              <span class="multiples__value" id="split-0-value">-</span>
-            </div>
-            <div class="chart-box chart-box--multiple"><canvas id="chart-split-0" role="img" aria-label="도민 월별 소비 선 차트"></canvas></div>
-            <p class="multiples__sub" id="split-0-sub"></p>
-          </article>
-          <article class="multiples__item" aria-labelledby="split-1-name">
-            <div class="multiples__head">
-              <span class="multiples__name" id="split-1-name"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 관광객</span>
-              <span class="multiples__value" id="split-1-value">-</span>
-            </div>
-            <div class="chart-box chart-box--multiple"><canvas id="chart-split-1" role="img" aria-label="내국인 관광객 월별 소비 선 차트"></canvas></div>
-            <p class="multiples__sub" id="split-1-sub"></p>
-          </article>
-          <article class="multiples__item" aria-labelledby="split-2-name">
-            <div class="multiples__head">
-              <span class="multiples__name" id="split-2-name"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 관광객</span>
-              <span class="multiples__value" id="split-2-value">-</span>
-            </div>
-            <div class="chart-box chart-box--multiple"><canvas id="chart-split-2" role="img" aria-label="외국인 관광객 월별 소비 선 차트"></canvas></div>
-            <p class="multiples__sub" id="split-2-sub"></p>
-          </article>
-        </div>
-      </div>
-
-      <!-- 보기 3. 같은 달끼리 비교: 가로축 1~12월, 해마다 선 하나 -->
-      <div class="flow__view" id="trend-view-season" hidden>
-        <div class="flow__head" style="margin-bottom: 0.5rem">
-          <div class="line-key" id="season-key" aria-hidden="true"></div>
-          <div class="segmented segmented--sm" role="group" aria-label="비교할 방문객 유형" id="season-type-group">
-            <button type="button" class="segmented__btn segmented__btn--active" data-season="all" aria-pressed="true">합계</button>
-            <button type="button" class="segmented__btn" data-season="0" aria-pressed="false">도민</button>
-            <button type="button" class="segmented__btn" data-season="1" aria-pressed="false">내국인</button>
-            <button type="button" class="segmented__btn" data-season="2" aria-pressed="false">외국인</button>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="chart-season" role="img" aria-label="연도별 같은 달 소비 비교 선 차트"></canvas></div>
-      </div>
-      <p class="panel__caption" id="c1-caption"></p>
+      <div class="type-cols" id="full-cols"></div>
     </section>
 
-    <!-- 2행: 월별 방문객 추이 (전체 너비, 위 소비 그래프와 가로축을 맞춤) -->
-    <section class="panel" style="margin-top: 1rem" aria-labelledby="c6-title">
-      <div class="flow__head">
-        <div>
-          <p class="flow__eyebrow">방문 흐름</p>
-          <h2 class="panel__title" id="c6-title">월별 방문객 추이</h2>
-        </div>
-        <div class="flow__tools">
-          <div class="segmented segmented--sm" role="group" aria-label="방문객 추이 보기 방식" id="visitor-view-group">
-            <button type="button" class="segmented__btn segmented__btn--active" data-view="split" aria-pressed="true">인원 (나눠 보기)</button>
-            <button type="button" class="segmented__btn" data-view="share" aria-pressed="false">외국인 비중</button>
-          </div>
-          <span class="panel__unit" id="visitor-unit">단위: 만 명(연인원)</span>
-        </div>
+    <!-- ───── 진행 중인 해: 전년 같은 달과만 비교 ───── -->
+    <section class="period" aria-labelledby="partial-title" id="partial-section">
+      <div class="period__head">
+        <h2 class="period__title" id="partial-title">진행 중인 해 <span class="period__badge period__badge--partial" id="partial-badge">-</span></h2>
+        <p class="period__lead" id="partial-lead"></p>
       </div>
-      <p class="how-to"><span class="how-to__tag" aria-hidden="true">i</span><span class="visually-hidden">읽는 법</span><span id="visitor-howto"></span></p>
-      <div class="takeaways" id="visitor-takeaways" aria-live="polite"></div>
+      <div class="panel partial">
+        <div class="partial__grid" id="partial-grid"></div>
+      </div>
+    </section>
+    <ul class="note-list" style="margin-top: 0.75rem" id="period-notes"></ul>
 
-      <div class="flow__view" id="visitor-view-split">
-        <div class="stack-chart">
-          <p class="stack-chart__label"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 방문객<span class="stack-chart__scale">눈금: 만 명</span></p>
-          <div class="chart-box chart-box--half"><canvas id="chart-visitors-0" role="img" aria-label="내국인 월별 방문객 선 차트"></canvas></div>
-        </div>
-        <div class="stack-chart">
-          <p class="stack-chart__label"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 방문객<span class="stack-chart__scale">눈금: 만 명 · 내국인과 눈금이 다릅니다</span></p>
-          <div class="chart-box chart-box--half"><canvas id="chart-visitors-1" role="img" aria-label="외국인 월별 방문객 선 차트"></canvas></div>
-        </div>
+    <!-- ───── 제주도 소비 지도 (분석 기간 전체) ───── -->
+    <section class="panel" style="margin-top: 1.25rem" aria-labelledby="map-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="map-title">제주도 소비 지도 (해안 6 · 중산간 1 · 부속 섬 1)</h2>
+        <span class="panel__unit">읍면동에 마우스를 올리면 구역·읍면동 값이 나옵니다 · 누르면 그 읍면동으로 이동</span>
       </div>
-      <div class="flow__view" id="visitor-view-share" hidden>
-        <div class="chart-box chart-box--half" style="height: 16rem"><canvas id="chart-visitors-share" role="img" aria-label="방문객 중 외국인 비중 선 차트"></canvas></div>
+      <h3 class="jeju-map__title">제주도 지역별 소비금액</h3>
+      <p class="jeju-map__subtitle" id="map-subtitle"></p>
+      <div class="jeju-map" id="dong-view-map">
+        <svg class="jeju-map__svg" id="jeju-map" role="img" aria-describedby="map-caption"></svg>
+        <div class="jeju-map__tip" id="map-tip" role="status" hidden></div>
+        <div class="jeju-map__legend" id="map-legend"></div>
       </div>
-      <p class="panel__caption">SKT 통신 기반 방문 추정치(연인원, 읍면동 간 중복 포함)입니다. 실제 방문객 수가 아니므로 합계를 "제주 방문객 수"로 읽지 마세요. 도민은 방문객 자료가 없습니다.</p>
+      <p class="panel__caption" id="map-caption"></p>
     </section>
 
-    <!-- 3행: 방문객 유형별 업종 구성 + 지역 비교 -->
-    <div class="grid grid--2">
-      <section class="panel" aria-labelledby="c2-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c2-title">방문객 유형별 업종 구성</h2>
-          <span class="panel__unit">구성비</span>
-        </div>
-        <ul class="share-list" id="type-share"></ul>
-        <ul class="share-legend" id="industry-legend" aria-hidden="true"></ul>
-        <p class="panel__caption" id="c2-caption"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="c3-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c3-title">지역 비교</h2>
-          <span class="panel__unit">합계 · 방문객 유형 구성비</span>
-        </div>
-        <ul class="share-list" id="region-share"></ul>
-        <p class="panel__caption" id="c3-caption"></p>
-      </section>
-    </div>
-
-    <!-- 4행: 제주 구역 지도(표 전환) + 방문 대비 소비 지수 -->
-    <div class="grid grid--2-1">
-      <section class="panel" aria-labelledby="c5-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c5-title">제주 구역별 소비금액</h2>
-          <div class="flow__tools">
-            <div class="segmented segmented--sm" role="group" aria-label="지도 또는 표로 보기" id="dong-view-group">
-              <button type="button" class="segmented__btn segmented__btn--active" data-view="map" aria-pressed="true">지도</button>
-              <button type="button" class="segmented__btn" data-view="table" aria-pressed="false">표</button>
-            </div>
-            <span class="panel__unit">단위: 억 원</span>
-          </div>
-        </div>
-        <div class="jeju-map" id="dong-view-map">
-          <svg class="jeju-map__svg" id="jeju-map" role="img" aria-describedby="c5-caption"></svg>
-          <div class="jeju-map__tip" id="map-tip" role="status" hidden></div>
-          <div class="jeju-map__legend" id="map-legend"></div>
-        </div>
-        <div class="data-table-wrap data-table-wrap--scroll" id="dong-view-table" hidden>
-          <table class="data-table" id="dong-table" aria-describedby="c5-caption"></table>
-        </div>
-        <p class="panel__caption" id="c5-caption"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="c4-title">
-        <div class="panel__head">
-          <h2 class="panel__title" id="c4-title">방문 대비 소비 지수</h2>
-          <div class="segmented" role="group" aria-label="지수 기준 방문객" id="index-group">
-            <button type="button" class="segmented__btn segmented__btn--active" data-index="0" aria-pressed="true">내국인</button>
-            <button type="button" class="segmented__btn" data-index="1" aria-pressed="false">외국인</button>
-          </div>
-        </div>
-        <ol class="index-rank" id="index-rank"></ol>
-        <p class="index-rank__legend" id="c4-caption"></p>
-      </section>
-    </div>
     <!-- AI 인사이트 + 질문하기 (질문하기는 js/common/chat.js 가 그린다) -->
     <div class="grid grid--2">
       <section class="panel" aria-labelledby="insight-title">
@@ -267,11 +98,206 @@
       <section class="panel chat" id="chat-area"></section>
     </div>
 
+
     <!-- 인사이트 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
     <div class="state state--error" id="insight-error" role="alert" hidden>
       <span><strong id="insight-error-code">오류</strong> 인사이트만 실패했고, 차트는 그대로 표시됩니다.</span>
       <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
     </div>
+
+    <!-- ───── 연도별 자세히 보기 (summary). 펼칠 때 불러온다 ───── -->
+    <details class="detail" id="detail">
+      <summary class="detail__summary">
+        <span class="detail__title" id="detail-title">연도별 자세히 보기</span>
+        <span class="detail__hint" id="detail-hint">핵심 지표 · 월별 소비 추이 · 월별 방문객 · 업종 구성 · 지역 비교 · 읍면동 표 · 방문 대비 소비 지수</span>
+      </summary>
+      <div class="detail__body">
+        <p class="detail__year" id="detail-year"></p>
+      <!-- KPI -->
+      <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub1)">
+        <article class="kpi-card" aria-labelledby="kpi1-label">
+          <h2 class="kpi-card__label" id="kpi1-label">소비금액</h2>
+          <p class="kpi-card__value" id="kpi1-value">-</p>
+          <p class="kpi-card__sub" id="kpi1-sub"></p>
+        </article>
+        <article class="kpi-card" aria-labelledby="kpi2-label">
+          <h2 class="kpi-card__label" id="kpi2-label">전년 대비</h2>
+          <p class="kpi-card__value" id="kpi2-value">-</p>
+          <p class="kpi-card__sub" id="kpi2-sub"></p>
+        </article>
+        <article class="kpi-card" aria-labelledby="kpi3-label">
+          <h2 class="kpi-card__label" id="kpi3-label">관광객 소비 비중</h2>
+          <p class="kpi-card__value" id="kpi3-value">-</p>
+          <p class="kpi-card__sub" id="kpi3-sub"></p>
+        </article>
+        <article class="kpi-card" aria-labelledby="kpi4-label">
+          <h2 class="kpi-card__label" id="kpi4-label">최다 업종</h2>
+          <p class="kpi-card__value kpi-card__value--compact" id="kpi4-value">-</p>
+          <p class="kpi-card__sub" id="kpi4-sub"></p>
+        </article>
+      </section>
+
+      <!-- 1행: 월별 소비 추이 (전체 너비, 보기 3가지) -->
+      <section class="panel" style="margin-top: 1rem" aria-labelledby="c1-title">
+        <div class="flow__head">
+          <div>
+            <p class="flow__eyebrow">소비 흐름</p>
+            <h2 class="panel__title" id="c1-title">방문객 유형별 월별 소비 추이</h2>
+          </div>
+          <div class="flow__tools">
+            <div class="segmented segmented--sm" role="group" aria-label="소비 추이 보기 방식" id="trend-view-group">
+              <button type="button" class="segmented__btn segmented__btn--active" data-view="stack" aria-pressed="true">합계와 구성</button>
+              <button type="button" class="segmented__btn" data-view="split" aria-pressed="false">유형별 따로</button>
+              <button type="button" class="segmented__btn" data-view="season" aria-pressed="false">같은 달끼리 비교</button>
+            </div>
+            <span class="panel__unit">단위: 억 원</span>
+          </div>
+        </div>
+        <p class="how-to"><span class="how-to__tag" aria-hidden="true">i</span><span class="visually-hidden">읽는 법</span><span id="trend-howto"></span></p>
+        <div class="takeaways" id="trend-takeaways" aria-live="polite"></div>
+
+        <!-- 보기 1. 합계와 구성: 쌓은 영역 -->
+        <div class="flow__view" id="trend-view-stack">
+          <div class="visitor-legend" aria-hidden="true">
+            <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--resident"></span>도민</span>
+            <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 관광객</span>
+            <span class="visitor-legend__item"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 관광객</span>
+            <span class="visitor-legend__item visitor-legend__item--covid"><span class="visitor-legend__dot"></span>코로나 기간(2020-02~2022-12)</span>
+            <span class="outlier-legend"><span class="outlier-legend__dot"></span>단발성 고액 결제 의심</span>
+            <span class="peak-legend"><span class="peak-legend__dot"></span>고른 연도 최고 달</span>
+          </div>
+          <div class="chart-box" style="margin-top: 0.75rem"><canvas id="chart-trend" role="img" aria-label="방문객 유형별 월별 소비를 쌓은 영역 차트. 맨 위 선이 전체 소비"></canvas></div>
+        </div>
+
+        <!-- 보기 2. 유형별 따로: 작은 그래프 3개 -->
+        <div class="flow__view" id="trend-view-split" hidden>
+          <div class="multiples">
+            <article class="multiples__item" aria-labelledby="split-0-name">
+              <div class="multiples__head">
+                <span class="multiples__name" id="split-0-name"><span class="visitor-legend__dot visitor-legend__dot--resident"></span>도민</span>
+                <span class="multiples__value" id="split-0-value">-</span>
+              </div>
+              <div class="chart-box chart-box--multiple"><canvas id="chart-split-0" role="img" aria-label="도민 월별 소비 선 차트"></canvas></div>
+              <p class="multiples__sub" id="split-0-sub"></p>
+            </article>
+            <article class="multiples__item" aria-labelledby="split-1-name">
+              <div class="multiples__head">
+                <span class="multiples__name" id="split-1-name"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 관광객</span>
+                <span class="multiples__value" id="split-1-value">-</span>
+              </div>
+              <div class="chart-box chart-box--multiple"><canvas id="chart-split-1" role="img" aria-label="내국인 관광객 월별 소비 선 차트"></canvas></div>
+              <p class="multiples__sub" id="split-1-sub"></p>
+            </article>
+            <article class="multiples__item" aria-labelledby="split-2-name">
+              <div class="multiples__head">
+                <span class="multiples__name" id="split-2-name"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 관광객</span>
+                <span class="multiples__value" id="split-2-value">-</span>
+              </div>
+              <div class="chart-box chart-box--multiple"><canvas id="chart-split-2" role="img" aria-label="외국인 관광객 월별 소비 선 차트"></canvas></div>
+              <p class="multiples__sub" id="split-2-sub"></p>
+            </article>
+          </div>
+        </div>
+
+        <!-- 보기 3. 같은 달끼리 비교: 가로축 1~12월, 해마다 선 하나 -->
+        <div class="flow__view" id="trend-view-season" hidden>
+          <div class="flow__head" style="margin-bottom: 0.5rem">
+            <div class="line-key" id="season-key" aria-hidden="true"></div>
+            <div class="segmented segmented--sm" role="group" aria-label="비교할 방문객 유형" id="season-type-group">
+              <button type="button" class="segmented__btn segmented__btn--active" data-season="all" aria-pressed="true">합계</button>
+              <button type="button" class="segmented__btn" data-season="0" aria-pressed="false">도민</button>
+              <button type="button" class="segmented__btn" data-season="1" aria-pressed="false">내국인</button>
+              <button type="button" class="segmented__btn" data-season="2" aria-pressed="false">외국인</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-season" role="img" aria-label="연도별 같은 달 소비 비교 선 차트"></canvas></div>
+        </div>
+        <p class="panel__caption" id="c1-caption"></p>
+      </section>
+
+      <!-- 2행: 월별 방문객 추이 (전체 너비, 위 소비 그래프와 가로축을 맞춤) -->
+      <section class="panel" style="margin-top: 1rem" aria-labelledby="c6-title">
+        <div class="flow__head">
+          <div>
+            <p class="flow__eyebrow">방문 흐름</p>
+            <h2 class="panel__title" id="c6-title">월별 방문객 추이</h2>
+          </div>
+          <div class="flow__tools">
+            <div class="segmented segmented--sm" role="group" aria-label="방문객 추이 보기 방식" id="visitor-view-group">
+              <button type="button" class="segmented__btn segmented__btn--active" data-view="split" aria-pressed="true">인원 (나눠 보기)</button>
+              <button type="button" class="segmented__btn" data-view="share" aria-pressed="false">외국인 비중</button>
+            </div>
+            <span class="panel__unit" id="visitor-unit">단위: 만 명(연인원)</span>
+          </div>
+        </div>
+        <p class="how-to"><span class="how-to__tag" aria-hidden="true">i</span><span class="visually-hidden">읽는 법</span><span id="visitor-howto"></span></p>
+        <div class="takeaways" id="visitor-takeaways" aria-live="polite"></div>
+
+        <div class="flow__view" id="visitor-view-split">
+          <div class="stack-chart">
+            <p class="stack-chart__label"><span class="visitor-legend__dot visitor-legend__dot--domestic"></span>내국인 방문객<span class="stack-chart__scale">눈금: 만 명</span></p>
+            <div class="chart-box chart-box--half"><canvas id="chart-visitors-0" role="img" aria-label="내국인 월별 방문객 선 차트"></canvas></div>
+          </div>
+          <div class="stack-chart">
+            <p class="stack-chart__label"><span class="visitor-legend__dot visitor-legend__dot--foreign"></span>외국인 방문객<span class="stack-chart__scale">눈금: 만 명 · 내국인과 눈금이 다릅니다</span></p>
+            <div class="chart-box chart-box--half"><canvas id="chart-visitors-1" role="img" aria-label="외국인 월별 방문객 선 차트"></canvas></div>
+          </div>
+        </div>
+        <div class="flow__view" id="visitor-view-share" hidden>
+          <div class="chart-box chart-box--half" style="height: 16rem"><canvas id="chart-visitors-share" role="img" aria-label="방문객 중 외국인 비중 선 차트"></canvas></div>
+        </div>
+        <p class="panel__caption">SKT 통신 기반 방문 추정치(연인원, 읍면동 간 중복 포함)입니다. 실제 방문객 수가 아니므로 합계를 "제주 방문객 수"로 읽지 마세요. 도민은 방문객 자료가 없습니다.</p>
+      </section>
+
+      <!-- 3행: 방문객 유형별 업종 구성 + 지역 비교 -->
+      <div class="grid grid--2">
+        <section class="panel" aria-labelledby="c2-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="c2-title">방문객 유형별 업종 구성</h2>
+            <span class="panel__unit">구성비</span>
+          </div>
+          <ul class="share-list" id="type-share"></ul>
+          <ul class="share-legend" id="industry-legend" aria-hidden="true"></ul>
+          <p class="panel__caption" id="c2-caption"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="c3-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="c3-title">지역 비교</h2>
+            <span class="panel__unit">합계 · 방문객 유형 구성비</span>
+          </div>
+          <ul class="share-list" id="region-share"></ul>
+          <p class="panel__caption" id="c3-caption"></p>
+        </section>
+      </div>
+
+      <!-- 4행: 읍면동 표 + 방문 대비 소비 지수 -->
+      <div class="grid grid--2-1">
+        <section class="panel" aria-labelledby="c5-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="c5-title">읍면동별 소비금액</h2>
+            <span class="panel__unit">단위: 억 원</span>
+          </div>
+          <div class="data-table-wrap data-table-wrap--scroll">
+            <table class="data-table" id="dong-table" aria-describedby="c5-caption"></table>
+          </div>
+          <p class="panel__caption" id="c5-caption"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="c4-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="c4-title">방문 대비 소비 지수</h2>
+            <div class="segmented" role="group" aria-label="지수 기준 방문객" id="index-group">
+              <button type="button" class="segmented__btn segmented__btn--active" data-index="0" aria-pressed="true">내국인</button>
+              <button type="button" class="segmented__btn" data-index="1" aria-pressed="false">외국인</button>
+            </div>
+          </div>
+          <ol class="index-rank" id="index-rank"></ol>
+          <p class="index-rank__legend" id="c4-caption"></p>
+        </section>
+      </div>
+      </div>
+    </details>
 
     <footer class="page__footer">
       <p id="foot-source">출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객)</p>

@@ -215,3 +215,143 @@
 .jeju-map__ramp { display: inline-block; width: 7.5rem; height: 0.5rem; border-radius: 9999px; vertical-align: middle; }
 .jeju-map__nodata { display: inline-block; width: 0.75rem; height: 0.5rem; border-radius: 2px; background: #e4e7eb; vertical-align: middle; }
 .jeju-map__scope-key { display: inline-block; width: 0.875rem; height: 0.5rem; border: 1.5px solid var(--color-basalt); border-radius: 2px; vertical-align: middle; }
+
+/* ───────── 분석 기간 전체 (전체 · 완결된 해 · 진행 중인 해) ───────── */
+.period { margin-top: 1.5rem; }
+.period:first-of-type { margin-top: 1.5rem; }
+.period__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-bottom: 0.75rem; }
+.period__title { font-size: 1.125rem; font-weight: 800; color: var(--color-basalt); }
+.period__badge { display: inline-block; margin-left: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 0.6875rem; font-weight: 700; vertical-align: 2px; }
+.period__badge--partial { background: #fff4e5; color: #b45309; }
+.period__lead { font-size: 0.8125rem; color: var(--color-text-muted); }
+
+/* 방문객 유형 구성 띠: 길이 = 금액 비중 */
+.type-strip { display: flex; gap: 2px; height: 2.25rem; margin-top: 0.75rem; border-radius: 6px; overflow: hidden; }
+.type-strip__seg { display: flex; align-items: center; min-width: 0; padding: 0 0.625rem; color: #ffffff; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.type-strip__seg--resident { background: var(--color-visitor-resident); }
+.type-strip__seg--domestic { background: var(--color-visitor-domestic); }
+.type-strip__seg--foreign { background: var(--color-visitor-foreign); }
+.type-strip__note { margin-top: 0.625rem; font-size: 0.75rem; line-height: 1.6; color: var(--color-text-muted); }
+
+/* 완결된 해: 방문객 유형 3열 */
+.type-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.type-col { --type-color: var(--color-border); padding: 1.125rem 1.25rem; border: 1px solid var(--color-border); border-top: 5px solid var(--type-color); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); }
+.type-col--resident { --type-color: var(--color-visitor-resident); }
+.type-col--domestic { --type-color: var(--color-visitor-domestic); }
+.type-col--foreign { --type-color: var(--color-visitor-foreign); }
+.type-col__name { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 700; color: var(--color-basalt); }
+.type-col__value { margin-top: 0.5rem; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--color-basalt); }
+.type-col__sub { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+.type-col__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+.type-col__facts > div { padding: 0.5rem 0.625rem; border-radius: 0.5rem; background: var(--color-bg); }
+.type-col__facts dt { font-size: 0.75rem; color: var(--color-text-muted); }
+.type-col__facts dd { margin: 0.125rem 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--color-text); }
+.type-col__facts dd.tone--up { color: var(--color-danger); }
+.type-col__facts dd.tone--down { color: var(--color-down); }
+.type-col__heading { margin-top: 1.125rem; font-size: 0.8125rem; font-weight: 700; color: var(--color-text-muted); }
+.type-col__chart { height: 9.5rem; margin-top: 0.5rem; }
+
+/* 가로 막대 목록 (값을 글자로 함께 적는다) */
+.hbar { display: grid; gap: 0.4375rem; margin-top: 0.625rem; padding: 0; list-style: none; }
+.hbar__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 4.25rem; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+.hbar__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+button.hbar__label { padding: 0; border: 0; background: transparent; font: inherit; color: var(--color-primary); cursor: pointer; }
+button.hbar__label:hover { text-decoration: underline; }
+.hbar__row--active .hbar__label { font-weight: 700; }
+.hbar__track { height: 0.75rem; border-radius: 0 4px 4px 0; background: var(--color-grid); overflow: hidden; }
+.hbar__fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.hbar__row--active .hbar__track { box-shadow: 0 0 0 1.5px var(--color-basalt); }
+.hbar__value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 업종 구성 띠 (세그먼트 안에 %) */
+.pbar { display: flex; gap: 2px; height: 1.5rem; margin-top: 0.5rem; border-radius: 6px; overflow: hidden; }
+.pbar__seg { display: flex; align-items: center; justify-content: center; min-width: 0; color: #ffffff; font-size: 0.6875rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+
+/* 진행 중인 해: 점선 테두리로 완결된 해와 구분 */
+.partial { border: 1.5px dashed #e3a857; background: #fffdf8; }
+.partial__grid { display: grid; grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.partial__cell { --type-color: #9aa5b1; padding: 0.875rem; border: 1px solid var(--color-border); border-top: 4px solid var(--type-color); border-radius: 0.625rem; background: var(--color-surface); }
+.partial__cell--resident { --type-color: var(--color-visitor-resident); }
+.partial__cell--domestic { --type-color: var(--color-visitor-domestic); }
+.partial__cell--foreign { --type-color: var(--color-visitor-foreign); }
+.partial__label { font-size: 0.8125rem; font-weight: 700; color: var(--color-basalt); }
+.partial__value { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-basalt); }
+.partial__sub { margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.6; color: var(--color-text-muted); }
+.partial__cell .type-col__heading { margin-top: 0.75rem; font-size: 0.75rem; }
+.partial__rank { margin: 0.25rem 0 0; padding-left: 1.125rem; font-size: 0.8125rem; line-height: 1.75; list-style: decimal; }
+.partial__rank span { float: right; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.partial__legend { grid-column: 1 / -1; margin-top: 0; }
+
+/* 지도 위 작은 제목 */
+.jeju-map__title { margin-top: 0.75rem; font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
+.jeju-map__subtitle { margin: 0.125rem 0 0.5rem; font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* ───────── 연도별 자세히 보기 (접기) ───────── */
+.detail { margin-top: 1.5rem; }
+.detail__summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.875rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); cursor: pointer; list-style: none; }
+.detail__summary::-webkit-details-marker { display: none; }
+.detail__summary::before { content: '＋'; font-weight: 700; color: var(--color-primary); }
+.detail[open] > .detail__summary::before { content: '－'; }
+.detail__summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.detail__title { font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
+.detail__hint { font-size: 0.75rem; color: var(--color-text-muted); }
+.detail__body { padding-top: 1rem; }
+.detail__year { padding: 0.625rem 1rem; border-left: 3px solid var(--color-primary); border-radius: 0 0.5rem 0.5rem 0; background: var(--color-surface); font-size: 0.8125rem; color: var(--color-text-muted); }
+
+/* ───────── 머리줄: 제목(왼쪽) + 조회 조건 칩(오른쪽) ───────── */
+.sub1-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+.sub1-head__text { min-width: 0; }
+.filter-chips { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; padding-top: 0.25rem; }
+.filter-chips__row { display: flex; gap: 0.5rem; }
+.filter-chip { position: relative; }
+.filter-chip__btn {
+  display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.4375rem 0.75rem 0.4375rem 0.875rem;
+  border: 1px solid var(--color-border); border-radius: 9999px; background: var(--color-surface); box-shadow: var(--shadow);
+  font: inherit; font-size: 0.8125rem; color: var(--color-text); cursor: pointer; white-space: nowrap;
+}
+.filter-chip__btn:hover { border-color: var(--color-primary); }
+.filter-chip__btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.filter-chip__btn[aria-expanded="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.filter-chip__btn--set { border-color: var(--color-primary); background: var(--color-primary); color: #ffffff; }
+.filter-chip__key { font-size: 0.6875rem; font-weight: 600; color: var(--color-text-muted); }
+.filter-chip__val { font-weight: 700; }
+.filter-chip__caret { font-size: 0.75rem; color: var(--color-text-muted); }
+.filter-chip__btn--set .filter-chip__key { color: rgba(255, 255, 255, 0.78); }
+.filter-chip__btn--set .filter-chip__caret { color: #ffffff; }
+
+/* 칩을 누르면 열리는 판 */
+.filter-pop { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 20; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16); }
+.filter-pop[hidden] { display: none; }
+.filter-pop--region { width: 44rem; }
+.filter-pop--period { width: 15rem; padding: 0.5rem; }
+.filter-pop--industry { width: 13rem; padding: 0.5rem; }
+.filter-pop__top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.filter-pop__search { flex: 1; padding: 0.4375rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.5rem; font: inherit; font-size: 0.8125rem; }
+.filter-pop__search:focus { outline: 2px solid var(--color-primary); outline-offset: 0; }
+.filter-pop__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.filter-pop__group + .filter-pop__group { margin-top: 0.625rem; }
+.filter-pop__dongs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; padding-left: 0.25rem; }
+.filter-pop__foot { margin-top: 0.75rem; padding-top: 0.625rem; border-top: 1px solid var(--color-grid); font-size: 0.75rem; color: var(--color-text-muted); }
+
+.filter-opt { padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 0.375rem; background: transparent; font: inherit; font-size: 0.8125rem; color: var(--color-text); text-align: left; cursor: pointer; }
+.filter-opt:hover { background: var(--color-primary-soft); }
+.filter-opt:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.filter-opt[aria-pressed="true"] { background: var(--color-primary); color: #ffffff; font-weight: 700; }
+.filter-opt[hidden] { display: none; }
+.filter-opt--all { border-color: var(--color-border); font-weight: 700; }
+.filter-opt--si { display: block; width: 100%; margin-bottom: 0.375rem; border-bottom: 1px solid var(--color-grid); border-radius: 0.375rem 0.375rem 0 0; font-size: 0.875rem; font-weight: 800; }
+.filter-opt--area { padding-left: 0.25rem; font-weight: 700; color: var(--color-primary); }
+.filter-opt--dong { padding: 0.1875rem 0.5rem; border-color: var(--color-grid); font-size: 0.75rem; }
+
+/* 기간·업종 목록 */
+.filter-list { display: grid; gap: 0.125rem; }
+.filter-list .filter-opt { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.4375rem 0.625rem; }
+.filter-list .filter-opt small { font-size: 0.6875rem; color: var(--color-text-muted); }
+.filter-list .filter-opt[aria-pressed="true"] small { color: rgba(255, 255, 255, 0.8); }
+.filter-list__divider { margin: 0.375rem 0.625rem 0.125rem; padding-top: 0.375rem; border-top: 1px solid var(--color-grid); font-size: 0.6875rem; font-weight: 700; color: var(--color-text-muted); }
+
+/* 칩 아래 지역 단계(작게) */
+.region-path--sm { font-size: 0.75rem; }
+.region-path--sm .region-path__link, .region-path--sm .region-path__current { padding: 0.125rem 0.25rem; }
+.region-path__reset { margin-left: 0.5rem; padding: 0.125rem 0.25rem; border: 0; background: transparent; font: inherit; color: var(--color-text-muted); text-decoration: underline; cursor: pointer; }
+.region-path__reset:hover { color: var(--color-primary); }

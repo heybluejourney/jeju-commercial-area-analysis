@@ -153,6 +153,26 @@ def test_summary_bad_year_format_422(client):
     assert client.get('/api/sub1/summary', params={'year': '26'}).status_code == 422
 
 
+def test_condition_blank_and_spaces():
+    """빈 값은 기본값(전체·가장 최근 연도), 앞뒤 공백은 지운다."""
+    from app.schemas.sub1 import ALL, Sub1Condition
+    cond = Sub1Condition(sigungu='', area=None, dong=' 안덕면 ', year=' ', industry='음식점업 ')
+    assert (cond.sigungu, cond.area, cond.dong, cond.year, cond.industry) == (ALL, ALL, '안덕면', None, '음식점업')
+
+
+def test_summary_blank_params_mean_default(client):
+    base = client.get('/api/sub1/summary').json()['kpi']['total']
+    res = client.get('/api/sub1/summary', params={'dong': '', 'year': '', 'industry': ' '})
+    assert res.status_code == 200
+    assert res.json()['kpi']['total'] == base
+    assert client.get('/api/sub1/summary', params={'dong': ' 안덕면 '}).json()['scope']['dong'] == '안덕면'
+
+
+def test_insight_unknown_condition_404_before_ai(client):
+    """없는 조건은 AI 서버를 부르기 전에 404(토큰이 없어도 502 가 아님)."""
+    assert client.get('/api/sub1/insight', params={'dong': '없는동'}).status_code == 404
+
+
 def test_chat_requires_user_last(client):
     body = {'messages': [{'role': 'assistant', 'content': '안녕하세요'}]}
     assert client.post('/api/sub1/chat', json=body).status_code == 422
@@ -177,3 +197,70 @@ def test_summary_map_adds_up(client, options):
     assert area['map'] == {**jeju['map'], 'dongs': area['map']['dongs']}   # 구역 값은 지역 조건과 무관
     assert {dong['name'] for dong in area['map']['dongs'] if dong['inScope']} == {'대정읍', '안덕면'}
     assert all(dong['inScope'] for dong in jeju['map']['dongs'])   # 제주 전체면 모두 inScope
+
+
+# ---------------------------------------------------------------- 분석 기간 전체 (overview)
+
+def test_overview_period_blocks_add_up(client, options):
+    """연도별 합 = 전체, 완결된 해 합 = full, full + partial = 전체. 진행 중인 해 증감은 summary 와 같다."""
+    data = client.get('/api/sub1/overview').json()
+    years = data['years']
+    assert data['scope']['level'] == 'jeju'
+    assert [y['year'] for y in years] == options['years']
+    assert sum(y['total'] or 0 for y in years) == data['total']
+    assert [sum(y['byType'][t] or 0 for y in years) for t in range(3)] == data['byType']
+    full, partial = data['full'], data['partial']
+    assert full['years'] == [y['year'] for y in years if y['months'] == 12]
+    assert full['total'] == sum(y['total'] for y in years if y['months'] == 12)
+    if partial:   # 마지막 해가 12개월이 아닐 때만 따로 보인다
+        assert partial['years'] == [years[-1]['year']] and years[-1]['months'] < 12
+        assert full['total'] + partial['total'] == data['total']
+        latest = client.get('/api/sub1/summary').json()['kpi']
+        assert partial['total'] == latest['total']
+        assert partial['growth'] == pytest.approx(latest['growth'])
+    # 지도는 분석 기간 전체: 구역 합 = 전체 금액
+    assert sum(zone['total'] or 0 for zone in data['map']['zones']) == data['total']
+    assert all(len(tops) <= service.TOP_DONGS for tops in full['topDongs'])
+
+
+def test_overview_dong_ranks_in_compare_area(client):
+    """읍면동을 고르면 상위 읍면동은 그 읍면동이 속한 권역 안에서 매기고, 고른 곳은 꼭 들어간다."""
+    data = client.get('/api/sub1/overview', params={'dong': '애월읍'}).json()
+    assert data['scope']['level'] == 'dong' and data['scope']['compareArea'] == '제주시 서부지역'
+    area_dongs = {'애월읍', '한림읍', '한경면', '추자면'}
+    for tops in data['full']['topDongs']:
+        assert {top['name'] for top in tops} <= area_dongs
+        assert '애월읍' in {top['name'] for top in tops}
+    assert {dong['name'] for dong in data['map']['dongs'] if dong['inScope']} == {'애월읍'}
+    assert data['total'] == sum(data['byType'])
+
+
+@pytest.mark.parametrize('params', [{'dong': '없는동'}, {'area': '없는권역'}, {'industry': '없는업종'}])
+def test_overview_unknown_condition_404(client, params):
+    assert client.get('/api/sub1/overview', params=params).status_code == 404
+
+
+def test_overview_blank_params_mean_default(client):
+    blank = client.get('/api/sub1/overview', params={'sigungu': '', 'area': ' ', 'dong': '', 'industry': ''}).json()
+    assert blank == client.get('/api/sub1/overview').json()
+
+
+@pytest.mark.parametrize('year', ['2020', '2023', '2026'])
+def test_overview_year_matches_summary(client, year):
+    """기간 칩에서 연도를 고르면 overview 는 그 해만: 합계·증감은 summary 와 같고, 월별 합 = 합계, 지도 합 = 합계."""
+    data = client.get('/api/sub1/overview', params={'year': year}).json()
+    summary = client.get('/api/sub1/summary', params={'year': year}).json()
+    assert data['scope']['year'] == year and data['full'] is None and data['partial'] is None
+    selected = data['selected']
+    assert data['total'] == selected['total'] == summary['kpi']['total']
+    assert selected['growth'] == (pytest.approx(summary['kpi']['growth']) if summary['kpi']['growth'] is not None else None)
+    assert [m['year'] for m in data['monthly']] == [m for m in client.get('/api/sub1/options').json()['months'] if m.startswith(year)]
+    assert sum(m['total'] or 0 for m in data['monthly']) == data['total']
+    assert sum(zone['total'] or 0 for zone in data['map']['zones']) == data['total']
+    assert [y['year'] for y in data['years']] == client.get('/api/sub1/options').json()['years']   # 연도를 골라도 연도별 목록은 모두 준다
+
+
+def test_overview_year_unknown_or_bad(client):
+    assert client.get('/api/sub1/overview', params={'year': '2019'}).status_code == 404
+    assert client.get('/api/sub1/overview', params={'year': '23'}).status_code == 422
+    assert client.get('/api/sub1/overview', params={'year': ' '}).json()['scope']['year'] is None   # 빈 값 = 분석 기간 전체

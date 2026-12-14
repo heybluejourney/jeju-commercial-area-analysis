@@ -614,6 +614,8 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | 읍면동 + 업종을 고르면 KPI 4번은 "권역 내 N위 / M곳" | Q15 |
 | 인사이트 실패는 상태 코드별 안내(502·연결 실패 등), 차트는 그대로 표시 | 팀 공통 |
 | 읍면동 표 자리에 제주 구역 지도(기본) + 표 전환. 구역 색은 로그 눈금 한 가지 색, 이름표에 금액·비중·유형 구성 막대, 마우스를 올리면 구역 강조·툴팁, 누르면 그 읍면동으로 이동, 고른 지역은 진한 테두리, 추자도는 인셋 | Q16 |
+| 화면 구성 변경(2026-12-14, 시안 C): 첫 화면은 **분석 기간 전체(2020.01~2026.09)** 를 `overview`로 그린다. ① 전체 기간 방문객 유형 구성 띠 ② 완결된 해(2020~2025년, 해마다 1~12월)를 유형 3열로: 합계·연도별 막대·업종 비중·상위 읍면동 5곳 ③ 진행 중인 해(2026년 1~9월)는 따로, 2025년 같은 달(1~9월)과만 비교 ④ 제주도 소비 지도(분석 기간 전체, 부속 섬은 「우도면·추자면」) ⑤ AI 인사이트·질문하기. 연도 선택은 조회 조건에서 빼고, 기존 패널(KPI·월별 추이·방문객·업종 구성·지역 비교·읍면동 표·지수)은 맨 아래 「연도별 자세히 보기」(접기, 펼칠 때 `summary` 호출)로 옮겨 그 안에서만 연도를 고른다. 지도는 위로 올라가 읍면동 표는 표만 남김 | Q2, Q16 |
+| 조회 조건을 칩으로 변경(2026-12-14, 시안 D): 제목 줄 오른쪽에 「지역」「기간」「업종」 칩. 지역 칩은 제주 전체·시·권역·읍면동 43곳을 한 판에(읍면동 찾기 포함), 칩 아래에 지역 단계 줄과 「처음 조건으로」. **기간 칩은 전체 기간(2020.01~2026.09) + 연간 7개(2020.01~12 … 2025.01~12, 2026.01~09)**. 연도를 고르면 위 화면이 그 해로 바뀐다: 유형 3칸이 월별 막대·전년 같은 달 대비, 진행 중인 해 칸은 숨김, 지도·AI도 그 해. 「자세히 보기」도 기간 칩의 연도를 따르고(전체 기간이면 가장 최근 해) 자체 연도 선택은 없앰 | Q2 |
 | 메인 대시보드 sub1 카드 요약 수치: `js/sub1/card.js`의 `loadCard()`가 `/api/sub1/summary`(최근 연도·제주 전체)에서 카드 소비 합계·관광객 비중·외국인 소비와 전년 같은 기간 대비 증감을 만든다. 메인 `main.js`가 불러 쓰는 부분은 공통 담당과 합의 후 반영 | 팀 공통 |
 
 ### 5.5 제공처(제주관광공사) 문의
@@ -638,7 +640,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 
 ### 5.7 API 계약 (`routers/sub1.py`, `schemas/sub1.py`)
 
-화면은 이 계약만 보고 그린다. 백엔드가 꺼져 있을 때는 `frontend/js/sub1/sampleAdapter.js`가 `sampleData.js`로 **같은 모양·같은 값**을 만든다(2026-12-11 연도 7 × 지역 52 × 업종 6 = 2,184개 조건에서 API 응답과 값이 모두 같음을 확인). 계산 규칙을 바꾸면 `services/sub1.py`와 `sampleAdapter.js`를 함께 고치고, 샘플은 `python backend/collectors/sub1/build_sample.py`로, 지도 모양(`jejuMap.js`)은 경계 파일을 `data/raw/sub1/`에 두고 `python backend/collectors/sub1/build_map.py`로 다시 만든다.
+화면은 이 계약만 보고 그린다. 백엔드가 꺼져 있을 때는 `frontend/js/sub1/sampleAdapter.js`가 `sampleData.js`로 **같은 모양·같은 값**을 만든다(2026-12-11 연도 7 × 지역 52 × 업종 6 = 2,184개 조건에서 API 응답과 값이 모두 같음을 확인, 2026-12-14 overview 지역 52 × 업종 2 × 기간 8 + 제주 전체 업종 5 × 기간 8 = 872개 조건도 같음). 계산 규칙을 바꾸면 `services/sub1.py`와 `sampleAdapter.js`를 함께 고치고, 샘플은 `python backend/collectors/sub1/build_sample.py`로, 지도 모양(`jejuMap.js`)은 경계 파일을 `data/raw/sub1/`에 두고 `python backend/collectors/sub1/build_map.py`로 다시 만든다.
 
 **공통 규칙**
 
@@ -649,11 +651,13 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | 메서드·경로 | 요청 | 응답 | 오류 |
 | --- | --- | --- | --- |
 | `GET /api/sub1/options` | 없음 | `OptionsResult`: `baseYm`, `downloadedAt`, `months`, `years`, `visitorTypes`, `industries`, `areas`(6), `dongs`(43: `code`·`name`·`sigungu`·`area`), `zones`(8: `name`·`kind`·`dongs`), `outlierCells`, `covidFrom`·`covidTo`, `minCount`(30), `verySmallCount`(10), `indexForeignFrom`(2023) | 503 DB |
+| `GET /api/sub1/overview` | 쿼리 `sigungu`, `area`, `dong`, `industry`, `year`(비우면 분석 기간 전체, YYYY면 그 해) | `OverviewResult`(아래) | 404 없는 지역·업종·연도, 422 연도 형식 |
 | `GET /api/sub1/summary` | 쿼리 `sigungu`, `area`, `dong`(기본 `전체`), `year`(YYYY, 비우면 최근), `industry`(기본 `전체`) | `SummaryResult`(아래) | 404 없는 지역·업종·연도, 422 연도 형식 |
-| `GET /api/sub1/insight` | summary 와 같음 | 공통 `InsightResult`(`summary`, `risks`, `actions`, `parsed`) | 404, 502 AI 서버 |
+| `GET /api/sub1/insight` | summary 와 같음 | 공통 `InsightResult`(`summary`, `risks`, `actions`, `parsed`). 프롬프트에는 overview 요약(늘 분석 기간 전체)과 고른 연도 summary 요약을 함께 넣는다(2026-12-14). 화면의 기간 칩이 전체면 연도는 가장 최근 해 | 404, 502 AI 서버 |
 | `POST /api/sub1/chat` | 본문 `messages`(공통 `ChatRequest`) + summary 조건 | 공통 `ChatResult`(`answer`) | 404, 422, 502 |
 
 - 지역은 아래 단계가 우선한다: `dong`을 주면 `area`·`sigungu`를 그 읍면동에 맞춰 정리하고, `area`를 주면 `sigungu`를 맞춘다. 정리된 값은 `scope`로 돌려준다.
+- 조건 값의 앞뒤 공백은 지우고, 빈 값은 기본값(지역·업종 `전체`, 연도는 가장 최근)으로 본다(2026-12-14). 없는 조건은 AI를 부르기 전에 404다.
 
 **`SummaryResult` 구성**
 
@@ -670,5 +674,19 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | `map` | 제주 지도: `zones`(8구역 `parts`·`total`·`useCount`·`outlier`), `dongs`(43곳 `zone`·`parts`·`total`·`inScope`). 지역 조건과 상관없이 제주 전체(연도·업종은 적용) | Q16 |
 | `visitors` | 월별 내국인·외국인 방문객과 외국인 비중, 핵심 숫자 `takeaways` | Q4 |
 | `outlierInScope` | 조건 안 이상치 의심 셀 수 | Q6 |
+
+**`OverviewResult` 구성** (2026-12-14 추가. `year`가 없으면 분석 기간 전체, 있으면 그 해)
+
+| 키 | 내용 | 규칙 |
+| --- | --- | --- |
+| `scope` | 정리된 조건과 표시 이름, `periodLabel`(예: 2020.01~2026.09) | Q12 |
+| `total`, `byType` | 분석 기간 전체 합계와 유형별 금액(이상치 포함) | Q6 |
+| `years` | 연도별 `months`(자료가 있는 달 수), `byType`, `total`. 연도 합 = `total` | Q7 |
+| `full` | 12개월이 다 찬 해(2020~2025년) 묶음: `total`, `byType`, `typeShare`(유형별 업종 구성), `topDongs`(유형별 상위 5곳) | Q15 |
+| `partial` | 마지막 해가 12개월이 안 되면(2026년 1~9월) 따로: 위 항목 + `prevLabel`·`prevTotal`·`growth`(전년 같은 달 대비). 12개월이 다 차면 `null` | Q2, Q14 |
+| `selected`, `monthly` | `year`를 줬을 때만: 그 해 묶음(`full`과 같은 모양 + `prevLabel`·`prevTotal`·`growth`, 전년 같은 달 대비)과 월별 유형 금액. 이때 `full`·`partial`은 `null`, `total`·`byType`·`map`은 그 해 값 | Q2, Q14 |
+| `map` | 기간(분석 기간 전체 또는 그 해) 지도(업종은 적용, 지역은 `inScope`로만 표시) | Q16 |
+
+- `topDongs` 순위 범위: 고른 지역 안의 읍면동. 읍면동을 골랐으면 그 읍면동의 권역 안에서 매기고, 고른 읍면동이 5위 밖이면 뒤에 붙인다. 이상치 셀과 이용건수 30건 미만은 순위에서 뺀다(Q6, Q15).
 
 **화면에서 데이터 출처 고르기**: 기본은 API이고, `/options` 호출이 실패하면 샘플로 바꾸고 제목 옆에 "예시 데이터 · 백엔드 연결 안 됨" 배지를 보인다. `?data=sample`은 처음부터 샘플, `?data=api`는 샘플로 바꾸지 않고 오류를 그대로 보인다.
