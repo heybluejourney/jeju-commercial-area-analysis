@@ -53,7 +53,7 @@
         <p class="kpi-card__sub" id="kpi2-sub"></p>
       </article>
       <article class="kpi-card" aria-labelledby="kpi3-label">
-        <h2 class="kpi-card__label" id="kpi3-label">제주도민 소비 비중</h2>
+        <h2 class="kpi-card__label" id="kpi3-label">도민 소비 비중</h2>
         <p class="kpi-card__value" id="kpi3-value">-</p>
         <p class="kpi-card__sub" id="kpi3-sub"></p>
       </article>
@@ -64,7 +64,7 @@
       </article>
     </section>
 
-    <!-- 1행: 언제 쓰나 (시간대) + 누가 쓰나 (이용자 유형) -->
+    <!-- 1행: 언제 쓰나 (시간대) + 누가 쓰나 (이용자 구분) -->
     <div class="grid grid--2">
       <section class="panel" aria-labelledby="c1-title">
         <div class="panel__head">
@@ -77,7 +77,7 @@
 
       <section class="panel" aria-labelledby="c2-title">
         <div class="panel__head">
-          <h2 class="panel__title" id="c2-title">이용자 유형별 소비 비율</h2>
+          <h2 class="panel__title" id="c2-title">이용자 구분별 소비 비율</h2>
           <span class="panel__unit">전체 이용금액 대비 %</span>
         </div>
         <ol class="ratio-list" id="user-ratio"></ol>
@@ -85,7 +85,7 @@
       </section>
     </div>
 
-    <!-- 2행: 연령대 + 이용자 유형별 연령 구성 -->
+    <!-- 2행: 연령대 + 이용자 구분별 연령 구성 -->
     <div class="grid grid--2">
       <section class="panel" aria-labelledby="c3-title">
         <div class="panel__head">
@@ -93,14 +93,14 @@
           <span class="panel__unit">전체 이용금액 대비 %</span>
         </div>
         <div class="chart-box chart-box--short"><canvas id="chart-age" role="img" aria-label="연령대별 소비 비율 막대 차트" aria-describedby="age-note"></canvas></div>
-        <p class="age-note" id="age-note">외국인·법인은 연령 정보가 없어 모두 "알수없음"에 들어갑니다. 연령대 분석(10대~70대 이상)은 제주도민·내국인 기준입니다.</p>
+        <p class="age-note" id="age-note">외국인 관광객은 연령 정보가 없어 연령 분석은 도민·내국인 관광객 기준입니다. 법인 카드 사용분은 제외했습니다.</p>
         <p class="panel__caption" id="c3-caption"></p>
       </section>
 
       <section class="panel" aria-labelledby="c4-title">
         <div class="panel__head">
-          <h2 class="panel__title" id="c4-title">이용자 유형별 연령대 구성</h2>
-          <span class="panel__unit">유형 안에서의 구성비</span>
+          <h2 class="panel__title" id="c4-title">이용자 구분별 연령대 구성</h2>
+          <span class="panel__unit">구분 안에서의 구성비</span>
         </div>
         <ul class="share-list" id="user-age-share"></ul>
         <ul class="share-legend" id="age-legend" aria-hidden="true"></ul>
@@ -155,10 +155,10 @@
 
     <footer class="page__footer">
       <p>출처: 제주데이터허브 「시간대별 카드 이용금액 현황」(월별, 단위 백만원), 한국천문연구원 특일 정보</p>
-      <p class="data-note">제주에서 결제된 카드 이용금액 기준입니다(현금·계좌이체 제외). 이용자 유형은 원본 7개(제주도민·내국인·법인·중국·일본·동남아·기타외국)를 그대로 보여 줍니다.</p>
+      <p class="data-note">제주에서 결제된 카드 이용금액 기준입니다(현금·계좌이체 제외). 이용자 구분은 팀 공통 기준 3개입니다: 도민(제주도민), 내국인 관광객(내국인), 외국인 관광객(일본·중국·동남아·기타외국). 법인 카드 사용분은 제외했으며, 비율은 모두 법인을 뺀 합계 기준입니다.</p>
       <ul class="note-list" style="margin-top: 0.75rem">
         <li>시간대: 오전·점심·오후·저녁·밤 5구간입니다. 원본에 요일 구분은 없습니다.</li>
-        <li>법인과 외국인(중국·일본·동남아·기타외국)은 원본에 연령 정보가 없어 모두 "알수없음"으로 집계됩니다. 원본에 없는 (이용자 유형 × 연령대) 조합은 0이 아니라 "자료 없음"이라 막대에 나타나지 않습니다.</li>
+        <li>외국인 관광객은 원본에 연령 정보가 없어 모두 "알수없음"으로 집계됩니다. 원본에 없는 (이용자 구분 × 연령대) 조합은 0이 아니라 "자료 없음"이라 막대에 나타나지 않습니다.</li>
         <li>공휴일 수별 소비 지수는 각 달 금액을 그 해 월평균(=100)으로 나눈 값입니다. 명절·휴가철 같은 계절 영향이 섞여 있어 공휴일만의 효과로 단정할 수 없습니다.</li>
         <li>2026년은 1~9월 자료입니다.</li>
       </ul>

@@ -9,6 +9,7 @@
  *       kpi:     {topTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
  *     }
  *   year 를 비우면 전체 기간. 금액은 백만원(amountMillion), ratio 는 0~100(%).
+ *   이용자 구분은 3개(도민·내국인 관광객·외국인 관광객), 법인 카드 사용분은 백엔드에서 모든 값에서 뺀다.
  * - KPI 는 화면에서 계산하지 않고 응답의 kpi 를 그대로 그린다.
  * - 금액 표시는 formatAmount() 한 곳에서만 한다 (단위가 바뀌면 그 함수만 고친다).
  * - 차트와 인사이트는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
@@ -20,11 +21,19 @@ import { initChat } from '../common/chat.js';
 import { renderInsight, formatNumber, debounce } from '../common/utils.js';
 import { SAMPLE_RESPONSES } from './sampleData.js';
 
-const USE_SAMPLE = true;   // 백엔드 API 연결 후 false 로 바꾼다
+const USE_SAMPLE = false;   // 백엔드 API 연결 후 false 로 바꾼다
 
 // 표시 순서 (API 가 어떤 순서로 주든 이 순서로 그린다)
 const TIME_ORDER = ['오전', '점심', '오후', '저녁', '밤'];
-const USER_ORDER = ['제주도민', '내국인', '법인', '중국', '일본', '동남아', '기타외국'];
+const USER_ORDER = ['도민', '내국인 관광객', '외국인 관광객'];
+// 이용자 구분별 색 이름 (css/sub4.css 의 user-swatch--*, ratio-list__fill--* 와 짝)
+const USER_KEYS = { '도민': 'resident', '내국인 관광객': 'domestic', '외국인 관광객': 'foreign' };
+// 질문 속 낱말 → 이용자 구분 (예: "일본 관광객은…" → 외국인 관광객)
+const USER_WORDS = [
+  { name: '도민', test: /도민/ },
+  { name: '내국인 관광객', test: /내국인/ },
+  { name: '외국인 관광객', test: /외국인|일본|중국|동남아|외국/ },
+];
 const AGE_ORDER = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상', '알수없음'];
 const AGE_KEYS = ['age-10', 'age-20', 'age-30', 'age-40', 'age-50', 'age-60', 'age-70', 'age-unknown'];
 const UNKNOWN_AGE = '알수없음';
@@ -191,7 +200,7 @@ const renderKpis = (kpi) => {
   setKpi(1, topTime ? topTime.timeType : '-', topTime ? `전체의 ${formatRatio(topTime.ratio)} · ${periodLabel()}` : '자료 없음');
   setKpi(2, topAge ? topAge.ageRange : '-', topAge
     ? `전체의 ${formatRatio(topAge.ratio)} · 알수없음(${formatRatio(unknownAgeRatio)}) 제외 순위` : '자료 없음');
-  setKpi(3, formatRatio(residentRatio), '전체 이용금액 중 제주도민 결제 비중');
+  setKpi(3, formatRatio(residentRatio), '전체 이용금액(법인 제외) 중 도민 결제 비중');
   if (!holidayGap || holidayGap.gap === null || holidayGap.gap === undefined) {
     setKpi(4, '-', '비교할 달이 부족합니다 (평일 공휴일 2일 이상인 달 또는 0일인 달이 없음)');
   } else {
@@ -256,17 +265,20 @@ const renderHourly = (v) => {
 
 /* ───────── 2. 이용자 유형별 비율 ───────── */
 
+// 이용자 구분 색 표시 (범례 역할). 모르는 구분이면 그리지 않는다
+const userSwatch = (name) => (USER_KEYS[name] ? `<span class="user-swatch user-swatch--${USER_KEYS[name]}" aria-hidden="true"></span>` : '');
+
 const renderUsers = (v) => {
   const max = Math.max(...v.users.map((item) => item.ratio || 0)) || 1;
   const sorted = v.users.slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0));
   $('user-ratio').innerHTML = sorted.map((item, index) => `<li class="ratio-list__item${index === 0 ? ' ratio-list__item--top' : ''}">
-      <span class="ratio-list__label">${esc(item.name)}</span>
+      <span class="ratio-list__label">${userSwatch(item.name)}${esc(item.name)}</span>
       <span class="ratio-list__track" role="img" aria-label="${esc(item.name)} ${formatRatio(item.ratio)}">
-        <span class="ratio-list__fill" style="width: ${(((item.ratio || 0) / max) * 100).toFixed(1)}%"></span>
+        <span class="ratio-list__fill${USER_KEYS[item.name] ? ` ratio-list__fill--${USER_KEYS[item.name]}` : ''}" style="width: ${(((item.ratio || 0) / max) * 100).toFixed(1)}%"></span>
       </span>
       <span class="ratio-list__value" title="${esc(formatAmount(item.amount))}">${formatRatio(item.ratio)}</span>
     </li>`).join('');
-  $('c2-caption').textContent = `${periodLabel()} · 비율이 큰 순서. 원본 7개 유형을 그대로 보여 줍니다(법인 포함, 외국인 국가별 구분 유지).`;
+  $('c2-caption').textContent = `${periodLabel()} · 비율이 큰 순서. 외국인 관광객은 일본·중국·동남아·기타외국을 합친 값이며, 법인 카드 사용분은 제외했습니다.`;
 };
 
 /* ───────── 3. 연령대별 비율 ───────── */
@@ -291,14 +303,14 @@ const renderUserAges = (v) => {
       : '')).join('');
     const topText = top && top.ratio ? `${top.name} ${formatRatio(top.ratio, 0)}` : '연령 정보 없음';
     return `<li class="share-list__item">
-      <span class="share-list__label">${esc(user.name)}</span>
+      <span class="share-list__label">${userSwatch(user.name)}${esc(user.name)}</span>
       <span class="share-bar" role="img" aria-label="${esc(user.name)} 연령대 구성: ${esc(label)}">${user.total ? segs : ''}</span>
       <span class="share-list__value">${esc(topText)}</span>
     </li>`;
   }).join('') || '<li class="share-list__empty">표시할 자료가 없습니다.</li>';
   $('age-legend').innerHTML = AGE_ORDER.map((name, i) => `<li class="share-legend__item">
     <span class="share-legend__swatch share-bar__seg--${AGE_KEYS[i]}"></span>${esc(name)}</li>`).join('');
-  $('c4-caption').textContent = `${periodLabel()} · 막대 하나가 그 유형의 100%입니다. 오른쪽 숫자는 알수없음을 뺀 가장 큰 연령대입니다.`;
+  $('c4-caption').textContent = `${periodLabel()} · 막대 하나가 그 구분의 100%입니다. 오른쪽 숫자는 알수없음을 뺀 가장 큰 연령대입니다. 외국인 관광객은 연령 정보가 없습니다.`;
 };
 
 /* ───────── 5. 월별 추이 + 공휴일 수 ───────── */
@@ -370,7 +382,7 @@ const buildSampleInsight = (v) => {
   const night = v.hourly.find((item) => item.name === '밤');
   const gap = holidayGap ? holidayGap.gap : null;
   const summary = `${periodLabel()} 제주 카드 소비는 ${topTime.timeType} 시간대가 ${formatRatio(topTime.ratio)}로 가장 많고, `
-    + `연령대는 ${topAge.ageRange}(${formatRatio(topAge.ratio)}), 제주도민 결제 비중은 ${formatRatio(residentRatio)}입니다.`
+    + `연령대는 ${topAge.ageRange}(${formatRatio(topAge.ratio)}), 도민 결제 비중은 ${formatRatio(residentRatio)}입니다(법인 제외).`
     + `${gap === null ? '' : ` 평일 공휴일이 2일 이상인 달의 소비 지수는 0일인 달보다 ${Math.abs(gap).toFixed(1)}p ${gap >= 0 ? '높습니다' : '낮습니다'}(그 해 월평균=100).`}`;
   const risks = [];
   if (unknownAgeRatio > 10) risks.push(`연령 "알수없음"이 ${formatRatio(unknownAgeRatio)}라 연령대 비율은 개인 결제 일부만 반영합니다.`);
@@ -378,7 +390,7 @@ const buildSampleInsight = (v) => {
   if (!state.year) risks.push('전체 기간에는 코로나 기간(2020~2022)이 포함되어 관광객 비중이 크게 흔들렸습니다.');
   const actions = [];
   if (night) actions.push(`밤 시간대 비중이 ${formatRatio(night.ratio)}로 낮아, 야간 상권 활성화 정책의 기준선으로 활용할 수 있습니다.`);
-  actions.push(`제주도민 비중(${formatRatio(residentRatio)})을 연도별로 비교해 관광 의존도 변화를 확인합니다.`);
+  actions.push(`도민 비중(${formatRatio(residentRatio)})을 연도별로 비교해 관광 의존도 변화를 확인합니다.`);
   actions.push('물가를 반영한 실질 소비(sub5)와 함께 보면 금액 변화의 원인을 더 나눠 볼 수 있습니다.');
   return { summary, risks, actions, parsed: true };
 };
@@ -410,14 +422,15 @@ const loadInsight = async (v) => {
 const answerSample = (question) => {
   const v = current;
   if (!v) return '데이터를 불러오는 중입니다. 잠시 후 다시 물어보세요.';
-  // 이용자 유형 이름이 들어 있으면 그 유형 이야기를 먼저 한다 (예: "일본 관광객은 어느 연령대가 많아?")
-  const user = v.users.find((item) => question.includes(item.name.replace('제주', '')));
+  // 이용자 구분 낱말이 들어 있으면 그 구분 이야기를 먼저 한다 (예: "내국인 관광객은 어느 연령대가 많아?")
+  const word = USER_WORDS.find((item) => item.test.test(question));
+  const user = word && v.users.find((item) => item.name === word.name);
   if (user) {
     const ua = v.userAges.find((item) => item.name === user.name);
     const top = topPart(ua.parts.filter((part) => part.name !== UNKNOWN_AGE));
     return `${josa(user.name, '은', '는')} ${periodLabel()} 전체 이용금액의 ${formatRatio(user.ratio)}(${formatAmount(user.amount)})입니다.`
       + `${top && top.ratio ? ` 그 안에서는 ${josa(top.name, '이', '가')} ${formatRatio(top.ratio)}로 가장 많습니다.` : ' 연령 정보는 거의 없습니다.'}`
-      + ' 유형별 시간대 자료는 아직 화면에 없습니다.';
+      + ' 구분별 시간대 자료는 아직 화면에 없습니다.';
   }
   if (/시간|언제|오전|점심|오후|저녁|밤/.test(question)) {
     return `${periodLabel()} 시간대별 비율은 ${v.hourly.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 가장 많이 쓰는 시간대는 ${v.kpi.topTime.timeType}입니다.`;
@@ -430,7 +443,7 @@ const answerSample = (question) => {
   }
   if (/위험|주의|리스크/.test(question)) return buildSampleInsight(v).risks.join('\n') || '특별히 눈에 띄는 위험 요인이 없습니다.';
   if (/요약|정리|특징|누가/.test(question)) return buildSampleInsight(v).summary;
-  return '이 질문은 AI 서버가 연결된 뒤에 답할 수 있습니다. 지금은 시간대, 연령대, 이용자 유형(도민·내국인·법인·중국 등), 공휴일, 위험 요인을 물어보세요.';
+  return '이 질문은 AI 서버가 연결된 뒤에 답할 수 있습니다. 지금은 시간대, 연령대, 이용자 구분(도민·내국인 관광객·외국인 관광객), 공휴일, 위험 요인을 물어보세요.';
 };
 
 const chat = initChat($('chat-area'), {
@@ -438,7 +451,7 @@ const chat = initChat($('chat-area'), {
   getContext: requestParams,
   getContextLabel: () => periodLabel(),
   suggestions: ['소비 특징을 요약해줘', '언제 가장 많이 써?', '공휴일이 많은 달은 어때?', '주의할 위험 요인은 뭐야?'],
-  placeholder: '예: 일본 관광객은 어느 연령대가 많아? (Enter 보내기, Shift+Enter 줄바꿈)',
+  placeholder: '예: 내국인 관광객은 어느 연령대가 많아? (Enter 보내기, Shift+Enter 줄바꿈)',
   sampleAnswer: USE_SAMPLE ? answerSample : null,   // API 연동 후에는 USE_SAMPLE 을 false 로
 });
 

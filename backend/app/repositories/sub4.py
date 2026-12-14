@@ -1,6 +1,12 @@
-"""sub4 조회 함수. DB 에서 GROUP BY 로 합계를 내고 dict 목록으로 돌려준다."""
+"""sub4 조회 함수. DB 에서 GROUP BY 로 합계를 내고 dict 목록으로 돌려준다.
 
-from sqlalchemy import func, select
+exclude_user_types 에 원본 이용자 유형(예: ('법인',))을 주면 그 유형을 빼고 합계를 낸다.
+무엇을 뺄지는 service(EXCLUDED_USER_TYPES)가 정하고, 여기서는 조건만 건다.
+"""
+
+from collections.abc import Sequence
+
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.models.sub4 import Sub4CardTimeMonthly as Card
@@ -12,30 +18,43 @@ def latest_year_month(session: Session) -> str | None:
     return session.scalar(select(func.max(Card.year_month)))
 
 
-def sum_by_time(session: Session, months: list[str] | None = None) -> list[dict]:
+def _filter(stmt: Select, months: list[str] | None, exclude_user_types: Sequence[str] | None) -> Select:
+    """기간(월 목록)과 제외할 이용자 유형 조건을 붙인다. 비어 있으면 조건을 걸지 않는다."""
+    if months:
+        stmt = stmt.where(Card.year_month.in_(months))
+    if exclude_user_types:
+        stmt = stmt.where(Card.user_type.not_in(exclude_user_types))
+    return stmt
+
+
+def sum_by_time(
+    session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
+) -> list[dict]:
     """시간대별 금액 합계 (백만원)."""
     stmt = select(
         Card.time_type,
         func.sum(Card.amount_million).label('amount_million'),
     ).group_by(Card.time_type)
-    if months:
-        stmt = stmt.where(Card.year_month.in_(months))
+    stmt = _filter(stmt, months, exclude_user_types)
     return [dict(row) for row in session.execute(stmt).mappings()]
 
 
-def sum_by_user_age(session: Session, months: list[str] | None = None) -> list[dict]:
-    """이용자 유형·연령대별 금액 합계 (백만원)."""
+def sum_by_user_age(
+    session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
+) -> list[dict]:
+    """원본 이용자 유형·연령대별 금액 합계 (백만원). 3개 구분으로 묶는 일은 service 가 한다."""
     stmt = select(
         Card.user_type,
         Card.age_range,
         func.sum(Card.amount_million).label('amount_million'),
     ).group_by(Card.user_type, Card.age_range)
-    if months:
-        stmt = stmt.where(Card.year_month.in_(months))
+    stmt = _filter(stmt, months, exclude_user_types)
     return [dict(row) for row in session.execute(stmt).mappings()]
 
 
-def monthly_trend_with_holiday(session: Session, months: list[str] | None = None) -> list[dict]:
+def monthly_trend_with_holiday(
+    session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
+) -> list[dict]:
     """월별 금액 합계 + 그 달 공휴일 수 (year_month 로 조인). months 를 주면 그 달만."""
     stmt = (
         select(
@@ -48,6 +67,5 @@ def monthly_trend_with_holiday(session: Session, months: list[str] | None = None
         .group_by(Card.year_month, Holiday.holiday_count, Holiday.weekday_holiday_count)
         .order_by(Card.year_month)
     )
-    if months:
-        stmt = stmt.where(Card.year_month.in_(months))
+    stmt = _filter(stmt, months, exclude_user_types)
     return [dict(row) for row in session.execute(stmt).mappings()]

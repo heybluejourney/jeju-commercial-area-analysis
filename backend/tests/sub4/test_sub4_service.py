@@ -4,7 +4,8 @@
 
 1. 순수 계산: 가짜 합계 행으로 calc_summary 의 비율·정렬·KPI 를 확인한다 (DB 필요 없음).
 2. 샘플 일치: data/processed/sub4 CSV 로 계산한 결과가 화면 샘플(sampleData.js)과 같은지 확인한다.
-3. 실제 DB: 전체 기간 시간대 합계 18,904,041(백만원), 최근 월 202609 를 확인한다.
+3. 실제 DB: 법인 제외 전체 기간 시간대 합계 13,566,435(백만원), 최근 월 202609 를 확인한다.
+   (원본 전체 18,904,041 - 법인 5,337,606 = 13,566,435)
    DATABASE_URL 이 없거나 DB 에 연결할 수 없으면 건너뛴다(접속 정보는 출력하지 않는다).
 """
 
@@ -23,7 +24,7 @@ ROOT_DIR = Path(__file__).resolve().parents[3]
 PROCESSED_DIR = ROOT_DIR / 'data' / 'processed' / 'sub4'
 SAMPLE_JS = ROOT_DIR / 'frontend' / 'js' / 'sub4' / 'sampleData.js'
 
-EXPECTED_TOTAL = 18_904_041   # 전체 기간 시간대 합계 (백만원)
+EXPECTED_TOTAL = 13_566_435   # 법인 제외 전체 기간 시간대 합계 (백만원) = 18,904,041 - 법인 5,337,606
 EXPECTED_LATEST = '202609'
 
 
@@ -38,19 +39,22 @@ def _trend(year_month, amount, weekday_holidays, holidays=None):
     }
 
 
-TIME_ROWS = [   # 일부러 순서를 섞어 둔다
+TIME_ROWS = [   # 일부러 순서를 섞어 둔다. 법인을 뺀 합계 1,000 (repository 가 법인을 빼고 준 값)
     {'time_type': '밤', 'amount_million': 100},
     {'time_type': '오전', 'amount_million': 200},
     {'time_type': '오후', 'amount_million': 400},
     {'time_type': '저녁', 'amount_million': 200},
     {'time_type': '점심', 'amount_million': 100},
 ]
-USER_AGE_ROWS = [   # 합계 1,000. 법인·중국은 연령 미제공이라 '알수없음' 한 행뿐
-    {'user_type': '중국', 'age_range': '알수없음', 'amount_million': 50},
+USER_AGE_ROWS = [   # 원본 유형 그대로. 법인 제외 합계 1,000. 외국인은 연령 미제공이라 '알수없음' 한 행뿐
+    {'user_type': '중국', 'age_range': '알수없음', 'amount_million': 150},
     {'user_type': '제주도민', 'age_range': '50대', 'amount_million': 300},
+    {'user_type': '일본', 'age_range': '알수없음', 'amount_million': 100},
     {'user_type': '제주도민', 'age_range': '20대', 'amount_million': 100},
-    {'user_type': '법인', 'age_range': '알수없음', 'amount_million': 350},
-    {'user_type': '내국인', 'age_range': '30대', 'amount_million': 200},
+    {'user_type': '법인', 'age_range': '알수없음', 'amount_million': 350},   # 혹시 들어와도 빠져야 한다
+    {'user_type': '기타외국', 'age_range': '알수없음', 'amount_million': 50},
+    {'user_type': '동남아', 'age_range': '알수없음', 'amount_million': 50},
+    {'user_type': '내국인', 'age_range': '30대', 'amount_million': 250},
 ]
 TREND_ROWS = [   # 2025년 월평균 100 → 지수 = 금액
     _trend('202502', 90, 0),
@@ -76,22 +80,41 @@ def test_hourly_order_and_ratio():
     assert sum(item.ratio for item in result.hourly) == pytest.approx(100)
 
 
-def test_user_age_keeps_rows_as_is_and_sorts():
+def test_user_group_map_covers_source_types():
+    # 원본 7개 = 매핑 6개 + 제외 1개 (빠지거나 겹치는 유형이 없다)
+    from app.models.sub4 import USER_TYPES
+    assert set(service.USER_GROUP_MAP) | set(service.EXCLUDED_USER_TYPES) == set(USER_TYPES)
+    assert not set(service.USER_GROUP_MAP) & set(service.EXCLUDED_USER_TYPES)
+    assert set(service.USER_GROUP_MAP.values()) == set(service.USER_ORDER)
+
+
+def test_user_age_groups_into_three_and_sorts():
     result = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS)
-    # 원본에 없는 조합을 채우지 않는다 (5행 그대로), 유형 → 연령 순서로 정렬
+    # 3개 구분으로 묶고 법인은 뺀다. 원본에 없는 조합을 채우지 않는다. 구분 → 연령 순서로 정렬
     assert [(item.user_type, item.age_range) for item in result.user_age] == [
-        ('제주도민', '20대'), ('제주도민', '50대'), ('내국인', '30대'), ('법인', '알수없음'), ('중국', '알수없음'),
+        ('도민', '20대'), ('도민', '50대'), ('내국인 관광객', '30대'), ('외국인 관광객', '알수없음'),
     ]
-    assert result.user_age[3].ratio == 35.0
+    foreign = result.user_age[3]
+    assert foreign.amount_million == 350 and foreign.ratio == 35.0   # 중국 150 + 일본 100 + 기타외국 50 + 동남아 50
+    assert '법인' not in {item.user_type for item in result.user_age}
+    assert sum(item.amount_million for item in result.user_age) == 1000
+    assert sum(item.ratio for item in result.user_age) == pytest.approx(100)
+
+
+def test_unmapped_user_type_kept_and_sorted_last():
+    rows = [{'user_type': '신규유형', 'age_range': '알수없음', 'amount_million': 10},
+            {'user_type': '제주도민', 'age_range': '30대', 'amount_million': 10}]
+    result = service.calc_summary(TIME_ROWS, rows, TREND_ROWS)
+    assert [item.user_type for item in result.user_age] == ['도민', '신규유형']
 
 
 def test_kpi():
     kpi = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS).kpi
     assert kpi.top_time.time_type == '오후' and kpi.top_time.ratio == 40.0
-    # 알수없음(40%)이 가장 크지만 최다 연령대에서는 뺀다
+    # 알수없음(35%)이 가장 크지만 최다 연령대에서는 뺀다
     assert kpi.top_age.age_range == '50대' and kpi.top_age.ratio == 30.0
-    assert kpi.unknown_age_ratio == 40.0
-    assert kpi.resident_ratio == 40.0
+    assert kpi.unknown_age_ratio == 35.0
+    assert kpi.resident_ratio == 40.0   # 도민 400 / 법인 제외 합계 1,000
 
 
 def test_holiday_gap():
@@ -119,8 +142,9 @@ def test_get_summary_passes_months_to_repository(monkeypatch):
     called = {}
 
     def fake(name, rows):
-        def inner(session, months=None):
+        def inner(session, months=None, exclude_user_types=None):
             called[name] = months
+            called[f'{name}_exclude'] = exclude_user_types
             return rows
         return inner
 
@@ -130,15 +154,17 @@ def test_get_summary_passes_months_to_repository(monkeypatch):
 
     service.get_summary(session=None, year='2025')
     assert called['time'] == called['user_age'] == called['trend'] == service.year_to_months('2025')
+    # 세 조회 모두 법인 제외 목록을 받는다
+    assert called['time_exclude'] == called['user_age_exclude'] == called['trend_exclude'] == ('법인',)
 
     service.get_summary(session=None, year=None)
     assert called['time'] is None and called['trend'] is None
 
 
 def test_get_summary_raises_when_no_data(monkeypatch):
-    monkeypatch.setattr(service.repository, 'sum_by_time', lambda session, months=None: [])
-    monkeypatch.setattr(service.repository, 'sum_by_user_age', lambda session, months=None: [])
-    monkeypatch.setattr(service.repository, 'monthly_trend_with_holiday', lambda session, months=None: [])
+    monkeypatch.setattr(service.repository, 'sum_by_time', lambda session, months=None, exclude_user_types=None: [])
+    monkeypatch.setattr(service.repository, 'sum_by_user_age', lambda session, months=None, exclude_user_types=None: [])
+    monkeypatch.setattr(service.repository, 'monthly_trend_with_holiday', lambda session, months=None, exclude_user_types=None: [])
     with pytest.raises(service.NoDataError):
         service.get_summary(session=None, year='2030')
 
@@ -146,9 +172,11 @@ def test_get_summary_raises_when_no_data(monkeypatch):
 # ───────── 2. 화면 샘플과 같은 값인지 ─────────
 
 def _rows_from_processed_csv(year=None):
-    """가공 CSV 를 repository 가 돌려주는 모양(GROUP BY 합계)으로 만든다."""
+    """가공 CSV 를 repository 가 돌려주는 모양(법인 제외 GROUP BY 합계, 원본 유형 그대로)으로 만든다."""
     with open(PROCESSED_DIR / 'card_time.csv', encoding='utf-8-sig') as file:
-        card = [row for row in csv.DictReader(file) if year is None or row['year_month'].startswith(year)]
+        card = [row for row in csv.DictReader(file)
+                if (year is None or row['year_month'].startswith(year))
+                and row['user_type'] not in service.EXCLUDED_USER_TYPES]
     with open(PROCESSED_DIR / 'holidays_monthly.csv', encoding='utf-8-sig') as file:
         holidays = {row['year_month']: row for row in csv.DictReader(file)}
 
