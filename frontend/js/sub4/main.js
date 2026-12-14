@@ -5,12 +5,14 @@
  *     GET /api/sub4/summary?year= → {
  *       hourly:  [{timeType, amountMillion, ratio}],
  *       userAge: [{userType, ageRange, amountMillion, ratio}],   (원본에 없는 조합은 행이 없다)
+ *       userTime: [{userType, timeType, amountMillion, ratio}],  (ratio 는 그 구분 안에서의 비율, 구분마다 합 100)
  *       trend:   [{yearMonth, amountMillion, holidayCount, weekdayHolidayCount}],
- *       kpi:     {topTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
+ *       kpi:     {topTime, secondTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
  *     }
  *   year 를 비우면 전체 기간. 금액은 백만원(amountMillion), ratio 는 0~100(%).
  *   이용자 구분은 3개(도민·내국인 관광객·외국인 관광객), 법인 카드 사용분은 백엔드에서 모든 값에서 뺀다.
- * - KPI 는 화면에서 계산하지 않고 응답의 kpi 를 그대로 그린다.
+ * - KPI 와 핵심 한 줄은 화면에서 계산하지 않고 응답의 kpi 를 그대로 그린다.
+ *   화면이 하는 일은 kpi 두 값의 차이를 SIMILAR_THRESHOLD_P 와 비교해 "거의 비슷"을 붙이는 것뿐이다.
  * - 금액 표시는 formatAmount() 한 곳에서만 한다 (단위가 바뀌면 그 함수만 고친다).
  * - 차트와 인사이트는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
  */
@@ -22,6 +24,8 @@ import { renderInsight, formatNumber, debounce } from '../common/utils.js';
 import { SAMPLE_RESPONSES } from './sampleData.js';
 
 const USE_SAMPLE = false;   // 백엔드 API 연결 후 false 로 바꾼다
+// 두 값의 차이가 이 값(p)보다 작으면 "거의 비슷"으로 표시한다 (최다 시간대 1·2위, 공휴일 지수 차이, 핵심 한 줄)
+const SIMILAR_THRESHOLD_P = 1;
 
 // 표시 순서 (API 가 어떤 순서로 주든 이 순서로 그린다)
 const TIME_ORDER = ['오전', '점심', '오후', '저녁', '밤'];
@@ -55,6 +59,20 @@ const COLOR = {
   weekday: cssVar('--color-holiday-weekday'),
   weekend: cssVar('--color-holiday-weekend'),
 };
+// 이용자 구분 색: sub4.css 의 color-mix() 값을 브라우저가 계산한 색으로 바꿔 Chart.js 에 넘긴다 (새 색을 정하지 않음)
+const resolveColor = (varName) => {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${varName})`;
+  document.body.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+};
+const USER_COLORS = {
+  resident: resolveColor('--color-user-resident'),
+  domestic: resolveColor('--color-user-domestic'),
+  foreign: resolveColor('--color-user-foreign'),
+};
 
 const $ = (id) => document.getElementById(id);
 const insightArea = $('insight-area');
@@ -64,8 +82,8 @@ const charts = {};
 /* ───────── 데이터 공급 (Model 연결 지점: 화면 데이터는 모두 여기를 거친다) ───────── */
 
 /**
- * 화면에 필요한 응답 4가지를 한 번에 받는다. 연도를 비우면 전체 기간.
- * 돌려주는 모양: { hourly, userAge, trend, kpi } (키는 camelCase)
+ * 화면에 필요한 응답 5가지를 한 번에 받는다. 연도를 비우면 전체 기간.
+ * 돌려주는 모양: { hourly, userAge, userTime, trend, kpi } (키는 camelCase)
  */
 const fetchData = async (year) => {
   if (USE_SAMPLE) {
@@ -75,7 +93,7 @@ const fetchData = async (year) => {
     if (!sample) throw new Error(`${year}년 샘플 데이터가 없습니다.`);
     return sample;
   }
-  // 백엔드가 네 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
+  // 백엔드가 다섯 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
   return api.get('/api/sub4/summary', year ? { year } : {});
 };
 
@@ -98,11 +116,17 @@ const esc = (text) => String(text)
 const ymLabel = (ym) => `${ym.slice(0, 4)}-${ym.slice(4)}`;
 const ymDot = (ym) => `${ym.slice(0, 4)}.${ym.slice(4)}`;
 // 받침에 맞는 조사: josa('20대', '이', '가') → '20대가', josa('70대 이상', '이', '가') → '70대 이상이'
-const josa = (word, withFinal, withoutFinal) => {
+const hasFinal = (word) => {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
-  const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
-  return `${word}${hasFinal ? withFinal : withoutFinal}`;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
 };
+const josa = (word, withFinal, withoutFinal) => `${word}${hasFinal(word) ? withFinal : withoutFinal}`;
+
+/** 두 값(같은 단위)의 차이가 기준보다 작으면 true. 값이 없으면 false */
+const isSimilar = (a, b) => a !== null && a !== undefined && b !== null && b !== undefined
+  && Math.abs(a - b) < SIMILAR_THRESHOLD_P;
+/** 최다 시간대 1·2위가 거의 비슷한지 (kpi.topTime, kpi.secondTime 비율만 비교) */
+const isTopTimeClose = (kpi) => Boolean(kpi && kpi.topTime && kpi.secondTime && isSimilar(kpi.topTime.ratio, kpi.secondTime.ratio));
 
 /* ───────── 차트용 정리 (KPI 가 아닌, 그래프를 그리기 위한 묶기·정렬) ───────── */
 
@@ -152,6 +176,16 @@ const toView = (data) => ({
     const rows = data.userAge.filter((row) => row.userType === user);
     return { name: user, total: sumBy(rows, 'amountMillion'), parts: groupShare(rows, 'ageRange', AGE_ORDER) };
   }),
+  // 구분 × 시간대: 응답의 ratio(구분 안 비율)를 그대로 쓰고, 시간대 순서로 맞추기만 한다
+  userTime: USER_ORDER.map((user) => {
+    const rows = (data.userTime || []).filter((row) => row.userType === user);
+    const find = (time) => rows.find((row) => row.timeType === time);
+    return {
+      name: user,
+      ratios: TIME_ORDER.map((time) => (find(time) ? Number(find(time).ratio) : null)),
+      amounts: TIME_ORDER.map((time) => (find(time) ? Number(find(time).amountMillion) : null)),
+    };
+  }),
   trend: data.trend,
   holiday: holidayGroups(data.trend),
 });
@@ -187,27 +221,59 @@ const renderBasis = () => {
 
 /* ───────── KPI (응답의 kpi 를 그리기만 한다) ───────── */
 
-const setKpi = (n, value, sub, tone = '') => {
+/** badge 를 주면 값 옆에 작은 회색 글자로 붙인다 (예: '거의 비슷') */
+const setKpi = (n, value, sub, tone = '', badge = '') => {
   const el = $(`kpi${n}-value`);
   el.textContent = value;
-  el.classList.remove('tone--up', 'tone--down');
+  if (badge) el.insertAdjacentHTML('beforeend', `<span class="kpi-badge">${esc(badge)}</span>`);
+  el.classList.remove('tone--up', 'tone--down', 'tone--similar');
   if (tone) el.classList.add(tone);
   $(`kpi${n}-sub`).textContent = sub;
 };
 
+/** 'X(27.9%)과' 처럼 이름 받침에 맞춰 와/과를 붙인다 */
+const nameWithRatio = (item) => `${item.timeType}(${formatRatio(item.ratio)})${hasFinal(item.timeType) ? '과' : '와'}`;
+
 const renderKpis = (kpi) => {
   const { topTime, topAge, unknownAgeRatio, residentRatio, holidayGap } = kpi || {};
-  setKpi(1, topTime ? topTime.timeType : '-', topTime ? `전체의 ${formatRatio(topTime.ratio)} · ${periodLabel()}` : '자료 없음');
+  const close = isTopTimeClose(kpi);
+  setKpi(1, topTime ? topTime.timeType : '-', topTime
+    ? `전체의 ${formatRatio(topTime.ratio)} · ${periodLabel()}${close ? ` · ${nameWithRatio(kpi.secondTime)} 거의 비슷` : ''}` : '자료 없음');
   setKpi(2, topAge ? topAge.ageRange : '-', topAge
     ? `전체의 ${formatRatio(topAge.ratio)} · 알수없음(${formatRatio(unknownAgeRatio)}) 제외 순위` : '자료 없음');
   setKpi(3, formatRatio(residentRatio), '전체 이용금액(법인 제외) 중 도민 결제 비중');
   if (!holidayGap || holidayGap.gap === null || holidayGap.gap === undefined) {
     setKpi(4, '-', '비교할 달이 부족합니다 (평일 공휴일 2일 이상인 달 또는 0일인 달이 없음)');
   } else {
-    setKpi(4, formatGap(holidayGap.gap),
-      `평일 공휴일 2일↑ ${holidayGap.manyMonths}개월 ${formatNumber(holidayGap.manyIndex, 1)} vs 0일 ${holidayGap.fewMonths}개월 ${formatNumber(holidayGap.fewIndex, 1)} (그 해 월평균=100)`,
-      holidayGap.gap > 0 ? 'tone--up' : holidayGap.gap < 0 ? 'tone--down' : '');
+    const sub = `평일 공휴일 2일↑ ${holidayGap.manyMonths}개월 ${formatNumber(holidayGap.manyIndex, 1)} vs 0일 ${holidayGap.fewMonths}개월 ${formatNumber(holidayGap.fewIndex, 1)} (그 해 월평균=100)`;
+    if (isSimilar(holidayGap.gap, 0)) {
+      // 기준 미만: 숫자는 그대로(부호만 표시), 화살표·색 강조 없이 회색 + "거의 비슷"
+      const sign = holidayGap.gap > 0 ? '+' : holidayGap.gap < 0 ? '−' : '';
+      setKpi(4, `${sign}${Math.abs(holidayGap.gap).toFixed(1)}p`, sub, 'tone--similar', '거의 비슷');
+    } else {
+      setKpi(4, formatGap(holidayGap.gap), sub, holidayGap.gap > 0 ? 'tone--up' : 'tone--down');
+    }
   }
+};
+
+/* ───────── 핵심 한 줄 (응답의 kpi 만 쓴다) ───────── */
+
+const renderKeyLine = (kpi) => {
+  const { topTime, secondTime, topAge, residentRatio } = kpi || {};
+  const parts = [];
+  if (topTime) {
+    parts.push(isTopTimeClose(kpi)
+      ? `${josa(topTime.timeType, '과', '와')} ${secondTime.timeType}에 가장 많이 쓰고`
+      : `${topTime.timeType}(${formatRatio(topTime.ratio)})에 가장 많이 쓰고`);
+  }
+  if (residentRatio !== null && residentRatio !== undefined) parts.push(`도민이 ${formatRatio(residentRatio)}`);
+  if (topAge) parts.push(`${josa(topAge.ageRange, '이', '가')} 가장 많이 씁니다.`);
+  const el = $('key-line');
+  if (!parts.length) { el.hidden = true; return; }
+  const joined = parts.join(', ');
+  const sentence = joined.endsWith('.') ? joined : `${joined}.`;   // 연령대가 없을 때만 마침표를 붙인다
+  el.innerHTML = `${esc(sentence)}<span class="key-line__period">${esc(periodLabel())} · 법인 제외</span>`;
+  el.hidden = false;
 };
 
 /* ───────── 차트 공통 ───────── */
@@ -279,6 +345,44 @@ const renderUsers = (v) => {
       <span class="ratio-list__value" title="${esc(formatAmount(item.amount))}">${formatRatio(item.ratio)}</span>
     </li>`).join('');
   $('c2-caption').textContent = `${periodLabel()} · 비율이 큰 순서. 외국인 관광객은 일본·중국·동남아·기타외국을 합친 값이며, 법인 카드 사용분은 제외했습니다.`;
+};
+
+/* ───────── 2-1. 이용자 구분 × 시간대 (누가, 언제) ───────── */
+
+const renderUserTime = (v) => {
+  const datasets = v.userTime.map((user) => ({
+    label: user.name,
+    data: user.ratios,
+    amounts: user.amounts,
+    backgroundColor: USER_COLORS[USER_KEYS[user.name]] || COLOR.topic,
+    borderRadius: 3,
+    maxBarThickness: 36,
+  }));
+  draw('userTime', 'chart-user-time', {
+    type: 'bar',
+    data: { labels: TIME_ORDER, datasets },
+    options: {
+      maintainAspectRatio: false,
+      animation: { duration: 250 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },   // 범례는 HTML(#user-time-legend)로 그린다
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label} ${formatRatio(ctx.parsed.y)} · ${formatAmount(ctx.dataset.amounts[ctx.dataIndex])}`,
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: COLOR.muted } },
+        y: { beginAtZero: true, grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (value) => `${value}%` } },
+      },
+    },
+  });
+  $('user-time-legend').innerHTML = USER_ORDER.map((name) => `<li class="share-legend__item">${userSwatch(name)}${esc(name)}</li>`).join('');
+  const foreign = v.users.find((item) => item.name === '외국인 관광객');
+  $('c7-caption').textContent = `${periodLabel()} · 막대 높이는 그 구분 안에서의 비율이라 구분마다 5개 시간대 합이 100%입니다.`
+    + `${foreign && foreign.ratio !== null ? ` 외국인 관광객은 전체의 ${formatRatio(foreign.ratio)}로 금액이 작아 기간에 따라 비율이 크게 흔들릴 수 있습니다.` : ''}`;
 };
 
 /* ───────── 3. 연령대별 비율 ───────── */
@@ -418,6 +522,14 @@ const loadInsight = async (v) => {
 
 /* ───────── 질문하기 (공통 컴포넌트 js/common/chat.js) ───────── */
 
+// 그 구분에서 비율이 가장 큰 시간대 안내 (샘플 답변용)
+const topUserTime = (name) => {
+  const ut = current && current.userTime.find((item) => item.name === name);
+  if (!ut) return '';
+  const best = ut.ratios.reduce((bestIndex, ratio, i) => ((ratio || 0) > (ut.ratios[bestIndex] || 0) ? i : bestIndex), 0);
+  return ut.ratios[best] ? ` 시간대는 ${TIME_ORDER[best]}(${formatRatio(ut.ratios[best])})에 가장 많이 씁니다.` : '';
+};
+
 // 샘플 응답: 지금 화면의 값으로 답한다. 맞는 질문이 없으면 연결 전이라고 알린다.
 const answerSample = (question) => {
   const v = current;
@@ -430,7 +542,7 @@ const answerSample = (question) => {
     const top = topPart(ua.parts.filter((part) => part.name !== UNKNOWN_AGE));
     return `${josa(user.name, '은', '는')} ${periodLabel()} 전체 이용금액의 ${formatRatio(user.ratio)}(${formatAmount(user.amount)})입니다.`
       + `${top && top.ratio ? ` 그 안에서는 ${josa(top.name, '이', '가')} ${formatRatio(top.ratio)}로 가장 많습니다.` : ' 연령 정보는 거의 없습니다.'}`
-      + ' 구분별 시간대 자료는 아직 화면에 없습니다.';
+      + `${topUserTime(user.name)}`;
   }
   if (/시간|언제|오전|점심|오후|저녁|밤/.test(question)) {
     return `${periodLabel()} 시간대별 비율은 ${v.hourly.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 가장 많이 쓰는 시간대는 ${v.kpi.topTime.timeType}입니다.`;
@@ -463,9 +575,11 @@ const refreshInsight = debounce(() => loadInsight(current), 250);
 
 const paint = (data) => {
   current = toView(data);
+  renderKeyLine(current.kpi);
   renderKpis(current.kpi);
   renderHourly(current);
   renderUsers(current);
+  renderUserTime(current);
   renderAges(current);
   renderUserAges(current);
   renderTrend(current);

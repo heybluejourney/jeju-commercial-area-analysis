@@ -22,6 +22,7 @@ from app.schemas.sub4 import (
     TopTime,
     TrendItem,
     UserAgeItem,
+    UserTimeItem,
 )
 
 # 원본 이용자 유형(7개) → 팀 공통 이용자 구분(3개, sub1 과 같은 기준)
@@ -63,9 +64,10 @@ def get_summary(session: Session, year: str | None = None) -> Sub4Summary:
     time_rows = repository.sum_by_time(session, months, EXCLUDED_USER_TYPES)
     user_age_rows = repository.sum_by_user_age(session, months, EXCLUDED_USER_TYPES)
     trend_rows = repository.monthly_trend_with_holiday(session, months, EXCLUDED_USER_TYPES)
+    user_time_rows = repository.sum_by_user_time(session, months, EXCLUDED_USER_TYPES)
     if not time_rows:
         raise NoDataError(f'{year}년 데이터가 없습니다.' if year else '데이터가 없습니다.')
-    return calc_summary(time_rows, user_age_rows, trend_rows)
+    return calc_summary(time_rows, user_age_rows, trend_rows, user_time_rows)
 
 
 # ───────── 계산 (DB 없이 테스트할 수 있게 순수 함수로 둔다) ─────────
@@ -79,34 +81,51 @@ def _order_key(order: tuple[str, ...], value: str) -> int:
     return order.index(value) if value in order else len(order)
 
 
-def group_user_age_rows(user_age_rows: list[dict]) -> list[dict]:
-    """원본 이용자 유형 행을 3개 구분으로 묶어 (구분, 연령대)별로 다시 더한다.
+def group_user_rows(rows: list[dict], key: str) -> list[dict]:
+    """원본 이용자 유형 행을 3개 구분으로 묶어 (구분, key)별로 다시 더한다. key 는 'age_range' 나 'time_type'.
 
     - 제외 목록(법인)은 repository 에서 이미 빠지지만, 여기서도 한 번 더 거른다.
     - 매핑표에 없는 새 유형은 원래 이름을 그대로 둔다 (정렬에서 맨 뒤로 간다).
-    - 원본에 없는 조합은 만들지 않는다 (외국인 관광객은 '알수없음' 한 행뿐).
+    - 원본에 없는 조합은 만들지 않는다 (외국인 관광객 연령은 '알수없음' 한 행뿐).
     """
     grouped: dict[tuple[str, str], int] = defaultdict(int)
-    for row in user_age_rows:
+    for row in rows:
         if row['user_type'] in EXCLUDED_USER_TYPES:
             continue
         group = USER_GROUP_MAP.get(row['user_type'], row['user_type'])
-        grouped[(group, row['age_range'])] += int(row['amount_million'])
-    return [{'user_type': user, 'age_range': age, 'amount_million': amount}
-            for (user, age), amount in grouped.items()]
+        grouped[(group, row[key])] += int(row['amount_million'])
+    return [{'user_type': user, key: value, 'amount_million': amount}
+            for (user, value), amount in grouped.items()]
 
 
-def calc_summary(time_rows: list[dict], user_age_rows: list[dict], trend_rows: list[dict]) -> Sub4Summary:
+def _calc_user_time(user_time_rows: list[dict]) -> list[UserTimeItem]:
+    """구분 × 시간대 금액과, 그 구분 합계 대비 시간대 비율 (구분마다 합이 100%)."""
+    grouped = group_user_rows(user_time_rows, 'time_type')
+    user_total: dict[str, int] = defaultdict(int)
+    for row in grouped:
+        user_total[row['user_type']] += row['amount_million']
+    return [
+        UserTimeItem(user_type=row['user_type'], time_type=row['time_type'], amount_million=row['amount_million'],
+                     ratio=_ratio(row['amount_million'], user_total[row['user_type']]))
+        for row in sorted(grouped, key=lambda row: (_order_key(USER_ORDER, row['user_type']),
+                                                    _order_key(TIME_ORDER, row['time_type'])))
+    ]
+
+
+def calc_summary(
+    time_rows: list[dict], user_age_rows: list[dict], trend_rows: list[dict], user_time_rows: list[dict],
+) -> Sub4Summary:
     """repository 가 준 합계 행으로 응답 전체를 만든다.
 
     time_rows:     [{time_type, amount_million}]  (법인 제외 합계)
     user_age_rows: [{user_type, age_range, amount_million}]  원본 유형 그대로 → 여기서 3개 구분으로 묶는다
                    (원본에 없는 조합은 행이 없다 → 그대로 뺀다)
     trend_rows:    [{year_month, amount_million, holiday_count, weekday_holiday_count}]  (법인 제외 합계)
-    ratio 의 분모는 time_rows 합계(법인 제외 전체)다.
+    user_time_rows: [{user_type, time_type, amount_million}]  원본 유형 그대로 → 여기서 3개 구분으로 묶는다
+    ratio 의 분모는 time_rows 합계(법인 제외 전체)다. 단, userTime 의 ratio 는 그 구분 합계가 분모다.
     """
     total = sum(int(row['amount_million']) for row in time_rows)
-    user_age_rows = group_user_age_rows(user_age_rows)
+    user_age_rows = group_user_rows(user_age_rows, 'age_range')
 
     hourly = [
         HourlyItem(time_type=row['time_type'], amount_million=int(row['amount_million']),
@@ -128,11 +147,14 @@ def calc_summary(time_rows: list[dict], user_age_rows: list[dict], trend_rows: l
     ]
 
     kpi = _calc_kpi(hourly, user_age_rows, trend, total)
-    return Sub4Summary(hourly=hourly, user_age=user_age, trend=trend, kpi=kpi)
+    return Sub4Summary(hourly=hourly, user_age=user_age, user_time=_calc_user_time(user_time_rows), trend=trend, kpi=kpi)
 
 
 def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[TrendItem], total: int) -> Sub4Kpi:
-    top_time = max(hourly, key=lambda item: item.amount_million, default=None)
+    # 금액 큰 순서. 같으면 시간대 순서(오전 → 밤)를 따른다 (sorted 는 안정 정렬)
+    ranked = sorted(hourly, key=lambda item: -item.amount_million)
+    top_time = ranked[0] if ranked else None
+    second_time = ranked[1] if len(ranked) > 1 else None
 
     by_age: dict[str, int] = defaultdict(int)
     by_user: dict[str, int] = defaultdict(int)
@@ -145,6 +167,7 @@ def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[T
 
     return Sub4Kpi(
         top_time=TopTime(time_type=top_time.time_type, ratio=top_time.ratio) if top_time and total else None,
+        second_time=TopTime(time_type=second_time.time_type, ratio=second_time.ratio) if second_time and total else None,
         top_age=TopAge(age_range=top_age, ratio=_ratio(by_age[top_age], total)) if top_age and total else None,
         unknown_age_ratio=_ratio(by_age.get(UNKNOWN_AGE, 0), total),
         resident_ratio=_ratio(by_user.get(RESIDENT, 0), total),
