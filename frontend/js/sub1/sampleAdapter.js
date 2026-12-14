@@ -14,6 +14,7 @@ const MIN_COUNT = 30;
 const VERY_SMALL_COUNT = 10;
 const INDEX_FOREIGN_FROM = '2023';
 const TOP_N = 10;
+const TOP_DONGS = 5;   // overview 의 유형별 상위 읍면동 수
 const LODGING = '숙박업';
 // 지도 구역: backend/app/models/sub1.py 의 ZONES 와 같다 (Q16)
 const ZONES = [
@@ -181,6 +182,142 @@ export const createSampleSource = (SAMPLE) => {
     };
   };
 
+  /* _build_map: 읍면동 × 유형 합계(dt: 'd|t' → 행)로 구역 8개 + 읍면동 43곳 지도. summary·overview 공통 */
+  const buildMap = (dt, scopeIdx) => {
+    const ALL_T = types.map((_, t) => t);
+    const inScope = new Set(scopeIdx);
+    const zoneOf = new Map(ZONES.flatMap(([name, , members]) => members.map((dong) => [dong, name])));
+    return {
+      zones: ZONES.map(([name, , members]) => {
+        const idx = members.map((dong) => dongByName.get(dong));
+        const rows = idx.flatMap((d) => ALL_T.map((t) => dt.get(`${d}|${t}`)).filter(Boolean));
+        const parts = ALL_T.map((t) => sumPresent(idx.map((d) => dt.get(`${d}|${t}`)?.amount ?? null)));
+        return {
+          name, parts, total: sumPresent(parts),
+          useCount: rows.reduce((acc, row) => acc + row.useCount, 0),
+          outlier: rows.some((row) => row.outlierCount > 0),
+        };
+      }),
+      dongs: dongs.map((x, d) => {
+        const parts = ALL_T.map((t) => dt.get(`${d}|${t}`)?.amount ?? null);
+        return { name: x.name, zone: zoneOf.get(x.name), parts, total: sumPresent(parts), inScope: inScope.has(d) };
+      }),
+    };
+  };
+
+  /* calc_overview: 분석 기간 전체를 연도별로. cond.year 를 주면 그 해만 (selected + monthly) */
+  const getOverviewNow = (cond) => {
+    const pick = cond.year || null;   // null 이면 분석 기간 전체
+    const r = resolve({ ...cond, year: pick || undefined });
+    const ALL_T = types.map((_, t) => t);
+    const monthsOf = new Map(years.map((y) => [y, months.map((ym, m) => (ym.startsWith(y) ? m : -1)).filter((m) => m >= 0)]));
+    const labelOf = (y, idx) => monthsLabel(y, idx.map((m) => months[m]));
+    const fullYears = years.filter((y) => monthsOf.get(y).length === 12);
+    const lastYear = years[years.length - 1];
+    const partialYear = monthsOf.get(lastYear).length < 12 ? lastYear : null;
+
+    const cell = sumCard({ key: (d, t, i, m) => `${m}|${t}`, monthIdx: months.map((_, m) => m), dongIdx: r.scopeIdx, indIdx: r.indIdx });
+    const amountOf = (list, t) => sumPresent(list.map((m) => cell.get(`${m}|${t}`)?.amount ?? null));
+    const countOf = (list, t) => list.reduce((acc, m) => acc + (cell.get(`${m}|${t}`)?.useCount || 0), 0);
+
+    const yearRows = years.map((y) => {
+      const idx = monthsOf.get(y);
+      const byType = ALL_T.map((t) => amountOf(idx, t));
+      return { year: y, label: labelOf(y, idx), months: idx.length, byType, total: sumPresent(byType) };
+    });
+
+    const rankPool = r.scope.dong === ALL ? r.scopeIdx : r.compareIdx;
+    const block = (label, blockYears, prevIdx = null, prevLabel = null) => {
+      const ym = blockYears.flatMap((y) => monthsOf.get(y));
+      const byType = ALL_T.map((t) => {
+        const now = amountOf(ym, t);
+        const g = prevIdx ? growth(now, amountOf(prevIdx, t), countOf(ym, t), countOf(prevIdx, t)) : null;
+        return { visitorType: types[t], amount: now, growth: g };
+      });
+      const total = sumPresent(byType.map((item) => item.amount));
+      const prevTotal = prevIdx ? sumPresent(ALL_T.map((t) => amountOf(prevIdx, t))) : null;
+      const totalGrowth = prevIdx
+        ? growth(total, prevTotal, ALL_T.reduce((acc, t) => acc + countOf(ym, t), 0), ALL_T.reduce((acc, t) => acc + countOf(prevIdx, t), 0))
+        : null;
+
+      const ti = sumCard({ key: (d, t, i) => `${t}|${i}`, monthIdx: ym, dongIdx: r.scopeIdx });
+      const typeShare = ALL_T.map((t) => {
+        const parts = industries.map((_, i) => ti.get(`${t}|${i}`)?.amount ?? null);
+        return { label: types[t], path: null, parts, total: parts.reduce((acc, v) => acc + (v || 0), 0), active: false };
+      });
+
+      const ex = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: ym, dongIdx: rankPool, indIdx: r.indIdx, excludeOutlier: true });
+      const counts = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: ym, dongIdx: rankPool, indIdx: r.indIdx });
+      const topDongs = ALL_T.map((t) => {
+        const ranked = rankItems(rankPool.map((d) => [d, ex.get(`${d}|${t}`)?.amount ?? null, counts.get(`${d}|${t}`)?.useCount || 0]));
+        const items = ranked.map(([d, amount], k) => ({ name: dongs[d].name, amount, share: null, rank: k + 1, rankOf: ranked.length }));
+        const shown = items.slice(0, TOP_DONGS);
+        const selected = items.find((item) => item.name === r.scope.dong);
+        if (selected && !shown.includes(selected)) shown.push(selected);
+        return shown;
+      });
+      return {
+        label, years: blockYears, total, byType,
+        prevLabel, prevTotal, growth: totalGrowth, typeShare, topDongs,
+      };
+    };
+
+    const scopeBase = {
+      sigungu: r.scope.sigungu, area: r.scope.area, dong: r.scope.dong, level: r.scope.level, label: r.scope.label,
+      compareArea: r.scope.compareArea, industry: r.scope.industry, industryLabel: r.scope.industryLabel,
+    };
+    if (pick) {
+      // 연도를 고르면: 그 해 한 묶음(전년 같은 달 대비) + 월별 금액, 지도도 그 해
+      const selected = block(r.scope.yearLabel, [pick], r.pm.length ? r.pm : null, r.scope.prevYearLabel);
+      const monthly = r.ym.map((m) => {
+        const byType = ALL_T.map((t) => amountOf([m], t));
+        return { year: months[m], label: `${Number(months[m].slice(4))}월`, months: 1, byType, total: sumPresent(byType) };
+      });
+      const dtYear = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: r.ym, dongIdx: dongs.map((_, d) => d), indIdx: r.indIdx });
+      return {
+        scope: { ...scopeBase, periodLabel: selected.label, year: pick },
+        total: selected.total,
+        byType: selected.byType.map((item) => item.amount),
+        years: yearRows,
+        full: null,
+        partial: null,
+        selected,
+        monthly,
+        map: buildMap(dtYear, r.scopeIdx),
+      };
+    }
+
+    const full = fullYears.length
+      ? block(fullYears.length > 1 && Number(fullYears[fullYears.length - 1]) - Number(fullYears[0]) + 1 === fullYears.length
+        ? `${fullYears[0]}~${fullYears[fullYears.length - 1]}년` : `${fullYears.join('·')}년`, fullYears)
+      : null;
+    let partial = null;
+    if (partialYear) {
+      const idx = monthsOf.get(partialYear);
+      const prevYear = String(Number(partialYear) - 1);
+      const prevMonths = idx.map((m) => `${prevYear}${months[m].slice(4)}`).filter((ym) => monthIndex.has(ym));
+      const prevIdx = prevMonths.map((ym) => monthIndex.get(ym));
+      partial = block(labelOf(partialYear, idx), [partialYear], prevIdx.length ? prevIdx : null,
+        prevIdx.length ? monthsLabel(prevYear, prevMonths) : null);
+    }
+
+    const dt = sumCard({ key: (d, t) => `${d}|${t}`, monthIdx: months.map((_, m) => m), dongIdx: dongs.map((_, d) => d), indIdx: r.indIdx });
+    const byTypeAll = ALL_T.map((t) => sumPresent(yearRows.map((row) => row.byType[t])));
+    const first = months[0];
+    const last = months[months.length - 1];
+    return {
+      scope: { ...scopeBase, periodLabel: `${first.slice(0, 4)}.${first.slice(4)}~${last.slice(0, 4)}.${last.slice(4)}`, year: null },
+      total: sumPresent(byTypeAll),
+      byType: byTypeAll,
+      years: yearRows,
+      full,
+      partial,
+      selected: null,
+      monthly: null,
+      map: buildMap(dt, r.scopeIdx),
+    };
+  };
+
   /* calc_summary */
   const getSummaryNow = (cond) => {
     const r = resolve(cond);
@@ -332,25 +469,7 @@ export const createSampleSource = (SAMPLE) => {
     table.sort((a, b) => (b.cells[3].amount || 0) - (a.cells[3].amount || 0));
 
     // 8-1) 지도: 구역(지역 조건 무시, 고른 지역은 inScope)
-    const inScope = new Set(r.scopeIdx);
-    const zoneOf = new Map(ZONES.flatMap(([name, , members]) => members.map((dong) => [dong, name])));
-    const dongParts = (d) => ALL_T.map((t) => dt.get(`${d}|${t}`)?.amount ?? null);
-    const map = {
-      zones: ZONES.map(([name, , members]) => {
-        const idx = members.map((dong) => dongByName.get(dong));
-        const rows = idx.flatMap((d) => ALL_T.map((t) => dt.get(`${d}|${t}`)).filter(Boolean));
-        const parts = ALL_T.map((t) => sumPresent(idx.map((d) => dt.get(`${d}|${t}`)?.amount ?? null)));
-        return {
-          name, parts, total: sumPresent(parts),
-          useCount: rows.reduce((acc, row) => acc + row.useCount, 0),
-          outlier: rows.some((row) => row.outlierCount > 0),
-        };
-      }),
-      dongs: dongs.map((x, d) => {
-        const parts = dongParts(d);
-        return { name: x.name, zone: zoneOf.get(x.name), parts, total: sumPresent(parts), inScope: inScope.has(d) };
-      }),
-    };
+    const map = buildMap(dt, r.scopeIdx);
 
     // 9) 방문 대비 소비 지수
     const index = calcIndexPair(r);
@@ -434,6 +553,8 @@ export const createSampleSource = (SAMPLE) => {
     options,
     getSummary: async (cond) => getSummaryNow(cond),
     getSummaryNow,
+    getOverview: async (cond) => getOverviewNow(cond),
+    getOverviewNow,
     findDong: (question) => dongs.find((dong) => question.includes(dong.name))?.name || null,
     dongBrief,
   };

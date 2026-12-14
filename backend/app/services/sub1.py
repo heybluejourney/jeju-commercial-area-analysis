@@ -36,12 +36,16 @@ from app.schemas.sub1 import (
     MapZone,
     MonthValue,
     OptionsResult,
+    OverviewResult,
+    OverviewScope,
+    PeriodBlock,
     RankedName,
     RegionShare,
     Scope,
     ShareRow,
     SummaryResult,
     Sub1Condition,
+    Sub1RegionCondition,
     TableCell,
     TableRow,
     Takeaways,
@@ -49,6 +53,7 @@ from app.schemas.sub1 import (
     TypeValue,
     Visitors,
     VisitorTakeaways,
+    YearAmount,
     ZoneOption,
 )
 
@@ -58,12 +63,14 @@ MIN_COUNT = 30           # Q8, Q15
 VERY_SMALL_COUNT = 10    # Q8, Q14
 INDEX_FOREIGN_FROM = '2023'   # Q4
 TOP_N = 10
+TOP_DONGS = 5   # overview 의 유형별 상위 읍면동 수
 LODGING = '숙박업'
 T_RESIDENT, T_DOMESTIC, T_FOREIGN = VISITOR_TYPES
 
 ROLE = '제주 관광 소비 데이터 분석가'
 TOPIC = '제주 지역별(읍/면/동) 도민·내국인 관광객·외국인 관광객 카드 소비 동향'
 FOCUS = [
+    '분석 기간 전체의 연도별 흐름(완결된 해는 1~12월 전체로, 12개월이 안 되는 마지막 해는 전년 같은 달과만 비교)',
     '방문객 유형별 소비 규모와 전년 대비 증감',
     '소비가 많은 읍면동과 방문 대비 소비 지수가 높은 읍면동',
     '해안·중산간·부속 섬 구역별 소비 차이(구역은 읍면동을 생활권 위치로 묶은 것이라 한 읍면동 안의 해안·산간은 나누지 않는다)',
@@ -177,7 +184,7 @@ def _months_label(year: str, months: list[str]) -> str:
     return f'{year}년 {int(months[0][4:])}~{int(months[-1][4:])}월'
 
 
-def _resolve(ctx: Context, cond: Sub1Condition) -> Resolved:
+def _resolve(ctx: Context, cond: Sub1RegionCondition) -> Resolved:
     sigungu, area, dong = cond.sigungu, cond.area, cond.dong
     # 아래 단계를 고르면 위 단계를 맞춰 채운다 (읍면동 → 권역 → 시)
     if dong != ALL:
@@ -193,7 +200,7 @@ def _resolve(ctx: Context, cond: Sub1Condition) -> Resolved:
         raise _not_found(f'없는 시입니다: {sigungu}')
     if cond.industry != ALL and cond.industry not in INDUSTRIES:
         raise _not_found(f'없는 업종입니다: {cond.industry}')
-    year = cond.year or ctx.years[-1]
+    year = getattr(cond, 'year', None) or ctx.years[-1]   # overview 조건(Sub1RegionCondition)에는 연도가 없다
     if year not in ctx.years:
         raise _not_found(f'자료가 없는 연도입니다: {year}')
 
@@ -392,26 +399,7 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
     table.sort(key=lambda row: row.cells[-1].amount or 0, reverse=True)
 
     # 8-1) 지도: 해안·중산간·부속 섬 구역(지역 조건 무시, 고른 지역은 in_scope)
-    in_scope = set(r.scope_codes)
-    code_of = {x.emd_name: x.adm_dong_code for x in ctx.regions}
-    zone_of = {dong: name for name, _, dongs in ZONES for dong in dongs}
-
-    def dong_parts(code):
-        return [dt[(code, t)]['amount'] if (code, t) in dt else None for t in VISITOR_TYPES]
-
-    map_dongs = []
-    for x in ctx.regions:
-        parts = dong_parts(x.adm_dong_code)
-        map_dongs.append(MapDong(name=x.emd_name, zone=zone_of[x.emd_name], parts=parts, total=sum_present(parts),
-                                 in_scope=x.adm_dong_code in in_scope))
-    map_zones = []
-    for name, _, dongs in ZONES:
-        codes = [code_of[dong] for dong in dongs]
-        rows = [dt[(c, t)] for c in codes for t in VISITOR_TYPES if (c, t) in dt]
-        parts = [sum_present(dt[(c, t)]['amount'] if (c, t) in dt else None for c in codes) for t in VISITOR_TYPES]
-        map_zones.append(MapZone(name=name, parts=parts, total=sum_present(parts),
-                                 use_count=sum(row['use_count'] for row in rows),
-                                 outlier=any(row['outlier_count'] > 0 for row in rows)))
+    map_result = _build_map(ctx, dt, r.scope_codes)
 
     # 9) 방문 대비 소비 지수
     index = _calc_index_pair(session, ctx, r)
@@ -422,8 +410,153 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
     outlier_in_scope = sum(cell[(m, t)]['outlier_count'] for m in ym for t in VISITOR_TYPES if (m, t) in cell)
     return SummaryResult(scope=r.scope, kpi=kpi, trend=trend, takeaways=takeaways, type_share=type_share,
                          region_share=region_share, index=index, table=table,
-                         map=MapResult(zones=map_zones, dongs=map_dongs), visitors=visitors,
+                         map=map_result, visitors=visitors,
                          outlier_in_scope=outlier_in_scope)
+
+
+def _build_map(ctx: Context, dt: dict, scope_codes: list[str]) -> MapResult:
+    """읍면동 × 유형 합계(dt: (코드, 유형) → sum_card 행)로 제주 지도(구역 8개 + 읍면동 43곳)를 만든다. summary·overview 가 함께 쓴다."""
+    in_scope = set(scope_codes)
+    code_of = {x.emd_name: x.adm_dong_code for x in ctx.regions}
+    zone_of = {dong: name for name, _, dongs in ZONES for dong in dongs}
+
+    map_dongs = []
+    for x in ctx.regions:
+        parts = [dt[(x.adm_dong_code, t)]['amount'] if (x.adm_dong_code, t) in dt else None for t in VISITOR_TYPES]
+        map_dongs.append(MapDong(name=x.emd_name, zone=zone_of[x.emd_name], parts=parts, total=sum_present(parts),
+                                 in_scope=x.adm_dong_code in in_scope))
+    map_zones = []
+    for name, _, dongs in ZONES:
+        codes = [code_of[dong] for dong in dongs]
+        rows = [dt[(c, t)] for c in codes for t in VISITOR_TYPES if (c, t) in dt]
+        parts = [sum_present(dt[(c, t)]['amount'] if (c, t) in dt else None for c in codes) for t in VISITOR_TYPES]
+        map_zones.append(MapZone(name=name, parts=parts, total=sum_present(parts),
+                                 use_count=sum(row['use_count'] for row in rows),
+                                 outlier=any(row['outlier_count'] > 0 for row in rows)))
+    return MapResult(zones=map_zones, dongs=map_dongs)
+
+
+# ---------------------------------------------------------------- overview (분석 기간 전체)
+
+def _period_text(months: list[str]) -> str:
+    return f'{months[0][:4]}.{months[0][4:]}~{months[-1][:4]}.{months[-1][4:]}'
+
+
+def calc_overview(session: Session, cond: Sub1RegionCondition) -> OverviewResult:   # cond 는 Sub1OverviewCondition(연도 선택) 도 받는다
+    """분석 기간 전체(예: 2020.01~2026.09)를 연도별로 나눠 계산한다. 연도(cond.year)를 주면 그 해만 계산한다.
+
+    - 12개월이 모두 있는 해들(full, 예: 2020~2025년)은 1~12월 전체로 묶고,
+      12개월이 안 되는 마지막 해(partial, 예: 2026년 1~9월)는 따로 두고 전년 같은 달과만 비교한다(Q2).
+    - 합계는 이상치 포함, 상위 읍면동 순위는 이상치·30건 미만 제외(Q6, Q15). 지도는 지역 조건과 상관없이 43곳 전체.
+    """
+    ctx = _context(session)
+    r = _resolve(ctx, cond)
+    months_of = {year: [m for m in ctx.months if m.startswith(year)] for year in ctx.years}
+    full_years = [year for year in ctx.years if len(months_of[year]) == 12]
+    partial_year = ctx.years[-1] if len(months_of[ctx.years[-1]]) < 12 else None
+
+    cell = {(row['year_month'], row['visitor_type']): row
+            for row in repo.sum_card(session, by=('year_month', 'visitor_type'), dong_codes=r.scope_codes, industries=r.industries)}
+
+    def amount_of(month_list, t):
+        return sum_present(cell[(m, t)]['amount'] if (m, t) in cell else None for m in month_list)
+
+    def count_of(month_list, t):
+        return sum(cell[(m, t)]['use_count'] for m in month_list if (m, t) in cell)
+
+    years = []
+    for year in ctx.years:
+        by_type = [amount_of(months_of[year], t) for t in VISITOR_TYPES]
+        years.append(YearAmount(year=year, label=_months_label(year, months_of[year]), months=len(months_of[year]),
+                                by_type=by_type, total=sum_present(by_type)))
+
+    rank_pool = r.scope_codes if cond.dong == ALL else r.compare_codes
+
+    def block(label: str, block_years: list[str], prev_months: list[str] | None = None, prev_label: str | None = None) -> PeriodBlock:
+        ym = [m for year in block_years for m in months_of[year]]
+        by_type = []
+        for t in VISITOR_TYPES:
+            now = amount_of(ym, t)
+            g = growth(now, amount_of(prev_months, t), count_of(ym, t), count_of(prev_months, t)) if prev_months else None
+            by_type.append(TypeValue(visitor_type=t, amount=now, growth=g))
+        total = sum_present(item.amount for item in by_type)
+        prev_total = sum_present(amount_of(prev_months, t) for t in VISITOR_TYPES) if prev_months else None
+        total_growth = (growth(total, prev_total, sum(count_of(ym, t) for t in VISITOR_TYPES),
+                               sum(count_of(prev_months, t) for t in VISITOR_TYPES)) if prev_months else None)
+
+        ti = {(row['visitor_type'], row['industry_name']): row['amount'] for row in repo.sum_card(
+            session, by=('visitor_type', 'industry_name'), year_months=ym, dong_codes=r.scope_codes)}
+        type_share = []
+        for t in VISITOR_TYPES:
+            parts = [ti.get((t, name)) for name in INDUSTRIES]
+            type_share.append(ShareRow(label=t, parts=parts, total=sum(value or 0 for value in parts)))
+
+        ex = {(row['adm_dong_code'], row['visitor_type']): row['amount'] for row in repo.sum_card(
+            session, by=('adm_dong_code', 'visitor_type'), year_months=ym, dong_codes=rank_pool, industries=r.industries,
+            exclude_outlier=True)}
+        counts = {(row['adm_dong_code'], row['visitor_type']): row['use_count'] for row in repo.sum_card(
+            session, by=('adm_dong_code', 'visitor_type'), year_months=ym, dong_codes=rank_pool, industries=r.industries)}
+        top_dongs = []
+        for t in VISITOR_TYPES:
+            ranked = rank_items([(code, ex.get((code, t)), counts.get((code, t), 0)) for code in rank_pool])
+            items = [RankedName(name=ctx.by_code[code].emd_name, amount=amount, rank=rank, rank_of=len(ranked))
+                     for rank, (code, amount) in enumerate(ranked, start=1)]
+            shown = items[:TOP_DONGS]
+            selected = next((item for item in items if item.name == cond.dong), None)
+            if selected and selected not in shown:
+                shown.append(selected)   # 고른 읍면동이 상위에 없으면 끝에 붙여 위치를 보여 준다
+            top_dongs.append(shown)
+
+        return PeriodBlock(label=label, years=block_years, total=total, by_type=by_type, prev_label=prev_label,
+                           prev_total=prev_total, growth=total_growth, type_share=type_share, top_dongs=top_dongs)
+
+    pick = getattr(cond, 'year', None)   # None 이면 분석 기간 전체
+    if pick:
+        # 연도를 고르면: 그 해 한 묶음(전년 같은 달 대비) + 월별 금액, 지도도 그 해. 검증·전년 달 계산은 _resolve 와 같다.
+        ym = r.year_months
+        selected = block(_months_label(pick, ym), [pick], r.prev_months or None,
+                         _months_label(str(int(pick) - 1), r.prev_months) if r.prev_months else None)
+        monthly = []
+        for m in ym:
+            by_type = [amount_of([m], t) for t in VISITOR_TYPES]
+            monthly.append(YearAmount(year=m, label=f'{int(m[4:])}월', months=1, by_type=by_type, total=sum_present(by_type)))
+        dt = {(row['adm_dong_code'], row['visitor_type']): row for row in repo.sum_card(
+            session, by=('adm_dong_code', 'visitor_type'), year_months=ym, industries=r.industries)}
+        scope = OverviewScope(
+            sigungu=r.scope.sigungu, area=r.scope.area, dong=r.scope.dong, level=r.scope.level, label=r.scope.label,
+            compare_area=r.scope.compare_area, industry=r.scope.industry, industry_label=r.scope.industry_label,
+            period_label=selected.label, year=pick,
+        )
+        return OverviewResult(scope=scope, total=selected.total, by_type=[item.amount for item in selected.by_type],
+                              years=years, full=None, partial=None, selected=selected, monthly=monthly,
+                              map=_build_map(ctx, dt, r.scope_codes))
+
+    full = None
+    if full_years:
+        contiguous = int(full_years[-1]) - int(full_years[0]) + 1 == len(full_years)
+        # 가운데 해가 12개월이 안 되면 묶음에서 빠지므로, 범위(2020~2025년)로 쓰지 않고 해를 나열해 빠진 해가 드러나게 한다
+        full_label = (f'{full_years[0]}~{full_years[-1]}년' if len(full_years) > 1 and contiguous
+                      else '·'.join(full_years) + '년')
+        full = block(full_label, full_years)
+    partial = None
+    if partial_year:
+        ym = months_of[partial_year]
+        prev_year = str(int(partial_year) - 1)
+        prev_months = [f'{prev_year}{m[4:]}' for m in ym if f'{prev_year}{m[4:]}' in ctx.months]
+        partial = block(_months_label(partial_year, ym), [partial_year], prev_months or None,
+                        _months_label(prev_year, prev_months) if prev_months else None)
+
+    dt = {(row['adm_dong_code'], row['visitor_type']): row for row in repo.sum_card(
+        session, by=('adm_dong_code', 'visitor_type'), industries=r.industries)}
+
+    by_type_all = [sum_present(item.by_type[k] for item in years) for k in range(len(VISITOR_TYPES))]
+    scope = OverviewScope(
+        sigungu=r.scope.sigungu, area=r.scope.area, dong=r.scope.dong, level=r.scope.level, label=r.scope.label,
+        compare_area=r.scope.compare_area, industry=r.scope.industry, industry_label=r.scope.industry_label,
+        period_label=_period_text(ctx.months), year=None,
+    )
+    return OverviewResult(scope=scope, total=sum_present(by_type_all), by_type=by_type_all, years=years,
+                          full=full, partial=partial, map=_build_map(ctx, dt, r.scope_codes))
 
 
 def _calc_index_pair(session: Session, ctx: Context, r: Resolved) -> IndexPair:
@@ -517,16 +650,48 @@ def build_insight_summary(s: SummaryResult) -> dict:
     return data
 
 
-def _conditions(s: SummaryResult) -> dict:
-    return {'지역': s.scope.label, '기간': s.scope.year_label, '전년_비교_기간': s.scope.prev_year_label, '업종': s.scope.industry_label}
+def build_overview_summary(o: OverviewResult) -> dict:
+    """분석 기간 전체의 집계값(연도별 합계, 완결된 해 묶음, 진행 중인 해와 전년 같은 기간 비교). 억 원 단위."""
+    def by_type(values):
+        return {t: _eok(v) for t, v in zip(VISITOR_TYPES, values)}
+
+    data = {
+        '분석_기간': o.scope.period_label,
+        '전체_소비금액_억원': _eok(o.total),
+        '방문객_유형별_전체_억원': by_type(o.by_type),
+        '연도별_소비_억원': [{'연도': y.label, **by_type(y.by_type), '합계': _eok(y.total)} for y in o.years],
+    }
+    if o.full:
+        data['완결된_해_상위_읍면동'] = {t: [item.name for item in items[:3]] for t, items in zip(VISITOR_TYPES, o.full.top_dongs)}
+        data['상위_읍면동_순위_범위'] = f'{o.scope.compare_area} 안' if o.scope.compare_area else f'{o.scope.label} 안'
+    if o.partial:
+        data['진행_중인_해'] = {
+            '기간': o.partial.label, '비교_기간': o.partial.prev_label, '소비금액_억원': _eok(o.partial.total),
+            '전년_같은_기간_대비_증감률_퍼센트': _pct(o.partial.growth),
+            '방문객_유형별': [{'유형': t.visitor_type, '억원': _eok(t.amount), '증감률_퍼센트': _pct(t.growth)} for t in o.partial.by_type],
+        }
+    return data
+
+
+def _conditions(s: SummaryResult, o: OverviewResult) -> dict:
+    return {'지역': s.scope.label, '업종': s.scope.industry_label, '분석_기간': o.scope.period_label,
+            '상세_연도': s.scope.year_label, '상세_연도의_전년_비교_기간': s.scope.prev_year_label}
+
+
+def _prompt_data(session: Session, cond: Sub1Condition) -> tuple[dict, dict]:
+    """인사이트·질문하기 공통 근거: 분석 기간 전체(overview) + 고른 연도 상세(summary). 없는 조건은 AI 호출 전에 404."""
+    summary = calc_summary(session, cond)
+    # 분석 기간 전체는 연도를 빼고 부른다(Sub1Condition 의 year 를 넘기면 그 해만 계산된다)
+    overview = calc_overview(session, Sub1RegionCondition(sigungu=cond.sigungu, area=cond.area, dong=cond.dong, industry=cond.industry))
+    data = {'분석_기간_전체': build_overview_summary(overview), '상세_연도': build_insight_summary(summary)}
+    return data, _conditions(summary, overview)
 
 
 async def get_insight(session: Session, cond: Sub1Condition) -> dict:
-    summary = calc_summary(session, cond)
-    return await create_insight(ROLE, TOPIC, build_insight_summary(summary), _conditions(summary), FOCUS)
+    data, conditions = _prompt_data(session, cond)
+    return await create_insight(ROLE, TOPIC, data, conditions, FOCUS)
 
 
 async def get_chat(session: Session, cond: Sub1Condition, messages: list[ChatMessage]) -> str:
-    summary = calc_summary(session, cond)
-    return await create_chat_answer(ROLE, TOPIC, build_insight_summary(summary),
-                                    [message.model_dump() for message in messages], _conditions(summary))
+    data, conditions = _prompt_data(session, cond)
+    return await create_chat_answer(ROLE, TOPIC, data, [message.model_dump() for message in messages], conditions)

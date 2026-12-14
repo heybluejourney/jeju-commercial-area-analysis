@@ -12,7 +12,7 @@
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.schemas.common import CamelModel, ChatRequest
 
@@ -21,17 +21,58 @@ ALL = '전체'
 
 # ---------------------------------------------------------------- 요청
 
-class Sub1Condition(CamelModel):
-    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
+class Sub1RegionCondition(CamelModel):
+    """지역·업종 조회 조건(연도 없음). overview 가 쓰고, 연도가 있는 Sub1Condition 이 이어받는다.
 
     지역은 아래 단계(읍면동 → 권역 → 시)를 우선한다. 예) dong=안덕면 이면 area·sigungu 는 안덕면이 속한 값으로 맞춘다.
+    값의 앞뒤 공백은 지우고, 빈 값은 기본값(지역·업종은 전체)으로 본다.
     """
 
     sigungu: str = Field(default=ALL, description='시: 전체 / 제주시 / 서귀포시')
     area: str = Field(default=ALL, description='권역(제공처 구분) 이름. 예) 서귀포시 서부지역. 전체면 시 전체')
     dong: str = Field(default=ALL, description='읍면동 이름. 예) 안덕면. 전체면 권역 전체')
-    year: str | None = Field(default=None, pattern=r'^\d{4}$', description='연도(YYYY). 비우면 가장 최근 연도. 마지막 해는 자료가 있는 달까지만(예: 2026년 1~9월)')
     industry: str = Field(default=ALL, description='업종 대분류 이름(예: 음식점업). 전체면 5개 업종 모두')
+
+    @field_validator('sigungu', 'area', 'dong', 'industry', mode='before')
+    @classmethod
+    def _blank_is_all(cls, value):
+        """'  안덕면 ' → '안덕면', '' 또는 None → '전체'. 주소창·외부 호출에서 흔한 공백·빈 값을 404 로 만들지 않는다."""
+        if value is None:
+            return ALL
+        if isinstance(value, str):
+            return value.strip() or ALL
+        return value
+
+
+class Sub1Condition(Sub1RegionCondition):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
+
+    지역·업종 규칙은 Sub1RegionCondition 과 같고, 연도는 비우면 가장 최근 연도다.
+    """
+
+    year: str | None = Field(default=None, pattern=r'^\d{4}$', description='연도(YYYY). 비우면 가장 최근 연도. 마지막 해는 자료가 있는 달까지만(예: 2026년 1~9월)')
+
+    @field_validator('year', mode='before')
+    @classmethod
+    def _blank_year_is_latest(cls, value):
+        """'' → None(가장 최근 연도). 형식 검사(YYYY)는 공백을 지운 값으로 한다."""
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class Sub1OverviewCondition(Sub1RegionCondition):
+    """overview 조회 조건. 지역·업종 규칙은 Sub1RegionCondition 과 같고, 기간은 비우면 분석 기간 전체, 연도를 주면 그 해만 본다."""
+
+    year: str | None = Field(default=None, pattern=r'^\d{4}$', description='기간. 비우면 분석 기간 전체(예: 2020.01~2026.09), 연도(YYYY)를 주면 그 해(마지막 해는 자료가 있는 달까지, 예: 2026년 1~9월)')
+
+    @field_validator('year', mode='before')
+    @classmethod
+    def _blank_year_is_all(cls, value):
+        """'' → None(분석 기간 전체)."""
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
 
 
 class Sub1ChatRequest(ChatRequest, Sub1Condition):
@@ -225,3 +266,51 @@ class SummaryResult(CamelModel):
     map: MapResult = Field(description='제주 지도: 해안·중산간·부속 섬 구역별 소비금액(지역 조건 무시, 고른 지역은 inScope 로 표시)')
     visitors: Visitors = Field(description='월별 방문객 추이(SKT 방문 추정치)')
     outlier_in_scope: int = Field(description='조건(지역·연도·업종) 안의 이상치 의심 셀 수')
+
+
+# ---------------------------------------------------------------- overview (분석 기간 전체)
+
+class OverviewScope(CamelModel):
+    sigungu: str = Field(description='정리된 시 조건')
+    area: str = Field(description='정리된 권역 조건')
+    dong: str = Field(description='정리된 읍면동 조건')
+    level: Level = Field(description='지역 단계: jeju / sigungu / area / dong')
+    label: str = Field(description='지역 이름. 예) 제주 전체, 안덕면')
+    compare_area: str | None = Field(description='읍면동을 골랐을 때 상위 읍면동 순위를 매기는 권역. 그 밖에는 null')
+    industry: str = Field(description='업종 조건')
+    industry_label: str = Field(description='업종 표시. 예) 모든 업종, 음식점업')
+    period_label: str = Field(description='기간 표시. 분석 기간 전체면 예) 2020.01~2026.09, 연도를 고르면 예) 2023년, 2026년 1~9월')
+    year: str | None = Field(description='고른 연도(YYYY). 분석 기간 전체면 null')
+
+
+class YearAmount(CamelModel):
+    year: str = Field(description='연도(YYYY). monthly 에서는 연월(YYYYMM)')
+    label: str = Field(description='표시. 예) 2025년, 2026년 1~9월. monthly 에서는 예) 1월')
+    months: int = Field(description='자료가 있는 달 수(monthly 는 1)')
+    by_type: list[int | None] = Field(description='방문객 유형 3개 순서의 소비금액(원). 이상치 포함')
+    total: int | None = Field(description='by_type 합계(원)')
+
+
+class PeriodBlock(CamelModel):
+    label: str = Field(description='기간 표시. 예) 2020~2025년, 2026년 1~9월')
+    years: list[str] = Field(description='이 기간에 든 연도(YYYY)')
+    total: int | None = Field(description='소비금액(원). 이상치 포함')
+    by_type: list[TypeValue] = Field(description='방문객 유형별 금액. growth 는 partial·selected 만 전년 같은 달 대비, 완결된 해 묶음(full)은 null')
+    prev_label: str | None = Field(default=None, description='비교한 전년 같은 기간. 예) 2025년 1~9월. partial·selected 만(첫 해는 null)')
+    prev_total: int | None = Field(default=None, description='전년 같은 기간 소비금액(원). partial·selected 만')
+    growth: float | None = Field(default=None, description='전년 같은 기간 대비 증감률(%). partial·selected 만')
+    type_share: list[ShareRow] = Field(description='방문객 유형별 업종 구성(업종 조건과 상관없이 5개 업종)')
+    top_dongs: list[list[RankedName]] = Field(description='방문객 유형 3개 순서로, 소비가 많은 읍면동 상위 5곳(이상치 제외, 이용건수 30건 미만 제외). '
+                                                         '읍면동을 골랐으면 그 권역 안 순위이고, 고른 읍면동이 5위 밖이면 끝에 붙인다')
+
+
+class OverviewResult(CamelModel):
+    scope: OverviewScope = Field(description='정리된 조회 조건과 표시 이름')
+    total: int | None = Field(description='기간(분석 기간 전체 또는 고른 연도) 소비금액(원)')
+    by_type: list[int | None] = Field(description='기간 안 방문객 유형 3개 순서의 소비금액(원)')
+    years: list[YearAmount] = Field(description='연도별 방문객 유형 소비금액(연도를 골라도 모든 연도). 마지막 해는 자료가 있는 달까지만')
+    full: PeriodBlock | None = Field(description='분석 기간 전체일 때: 12개월이 모두 있는 해들의 묶음(예: 2020~2025년). 연도를 고르면 null')
+    partial: PeriodBlock | None = Field(description='분석 기간 전체일 때: 12개월이 안 되는 마지막 해(예: 2026년 1~9월). 모든 해가 12개월이거나 연도를 고르면 null')
+    selected: PeriodBlock | None = Field(default=None, description='연도를 골랐을 때 그 해(전년 같은 달 대비 포함). 분석 기간 전체면 null')
+    monthly: list[YearAmount] | None = Field(default=None, description='연도를 골랐을 때 그 해의 월별 방문객 유형 소비금액. 분석 기간 전체면 null')
+    map: MapResult = Field(description='기간 합계의 제주 지도(지역 조건과 상관없이 제주 전체, 업종 조건은 적용, 고른 지역은 inScope)')
