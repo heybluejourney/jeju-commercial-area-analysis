@@ -8,7 +8,7 @@
 import { initLayout } from '../common/layout.js';
 import { api } from '../common/api.js';
 import { initChat } from '../common/chat.js';
-import { renderInsight, formatWon, formatYm, debounce } from '../common/utils.js';
+import { renderInsight, formatWon, debounce } from '../common/utils.js';
 
 const COLOR = {
   real: '#7c3aed',      // sub5 주제색: 실질 증감
@@ -99,11 +99,6 @@ const renderKpis = (data) => {
   setKpi(1, arrow(kpi.nominalPct), `${kpi.year}년 카드 이용금액, 전년 대비`, tone(kpi.nominalPct));
   setKpi(2, arrow(kpi.pricePct), isNum(kpi.pricePct) ? `${kpi.year}년 소비자물가지수, 전년 대비` : `${kpi.year}년은 물가지수가 없습니다`, tone(kpi.pricePct));
   setKpi(3, arrow(kpi.realPct), isNum(kpi.realPct) ? '명목에서 물가 효과를 뺀 값' : '물가지수가 없어 계산하지 않았습니다', tone(kpi.realPct));
-  setKpi(
-    4,
-    isNum(kpi.consumerSentiment) ? kpi.consumerSentiment.toFixed(1) : '-',
-    isNum(kpi.consumerSentiment) ? `${formatYm(kpi.consumerSentimentMonth)} · 100보다 크면 낙관` : '값이 없습니다',
-  );
 };
 
 /* ───────── 차트 공통 ───────── */
@@ -249,6 +244,28 @@ const strength = (r) => {
   return `${direction}강함`;
 };
 
+// 소비자심리지수 값이 없는 달을 연도별로 묶어 문장으로 만든다. (예: 2023년 3~8월·10~12월)
+const gapNotice = (points) => {
+  const missing = {};
+  points.filter((p) => !isNum(p.consumerSentiment)).forEach((p) => {
+    const year = p.yearMonth.slice(0, 4);
+    (missing[year] = missing[year] || []).push(Number(p.yearMonth.slice(4)));
+  });
+  const ranges = (months) => {
+    const out = [];
+    months.forEach((month) => {
+      const last = out[out.length - 1];
+      if (last && last[1] === month - 1) last[1] = month;
+      else out.push([month, month]);
+    });
+    return out.map(([from, to]) => (from === to ? `${from}월` : `${from}~${to}월`)).join('·');
+  };
+  const years = Object.keys(missing).sort();
+  if (!years.length) return '';
+  const shown = points.filter((p) => isNum(p.consumerSentiment)).length;
+  return `소비자동향 자료가 없는 달은 차트에 표시하지 않았습니다(값이 있는 달 ${shown}개월). 없는 달: ${years.map((year) => (missing[year].length === 12 ? `${year}년 전체` : `${year}년 ${ranges(missing[year])}`)).join(', ')}.`;
+};
+
 const renderSurvey = (data) => {
   $('survey-error').hidden = true;
   const labels = data.points.map((point) => `${point.yearMonth.slice(2, 4)}.${point.yearMonth.slice(4)}`);
@@ -259,11 +276,22 @@ const renderSurvey = (data) => {
     backgroundColor: color,
     borderWidth: 2,
     borderDash: dash || [],
-    pointRadius: 2,
+    pointRadius: 3,
     tension: 0.2,
     spanGaps: false,
     yAxisID: axis,
   });
+  // 왼쪽 축의 0%와 오른쪽 축의 100(심리지수 기준선)이 같은 가로줄에 오도록 두 축을 위아래 대칭으로 맞춘다.
+  // 눈금도 양쪽 모두 위·아래로 2칸씩(총 4칸)만 두어 눈금 줄이 서로 어긋나지 않게 한다.
+  const reach = (values, base) => Math.max(0, ...values.filter(isNum).map((value) => Math.abs(value - base)));
+  const niceAxis = (value) => {
+    const step = [1, 2, 5, 10, 20, 25, 50].find((candidate) => candidate * 2 >= value + 1) || 50; // +1: 끝점이 테두리에 잘리지 않게 여유
+    return { step, half: step * 2 };
+  };
+  const card = niceAxis(reach(data.points.map((p) => p.residentCardYoyPct), 0));
+  const index = niceAxis(
+    Math.max(reach(data.points.map((p) => p.consumerSentiment), 100), reach(data.points.map((p) => p.spendingOutlook), 100)),
+  );
   redraw('survey', 'chart-survey', {
     type: 'line',
     data: {
@@ -281,11 +309,21 @@ const renderSurvey = (data) => {
       plugins: { legend: { position: 'bottom', labels: { color: COLOR.text, usePointStyle: true } } },
       scales: {
         x: { grid: { display: false }, ticks: { color: COLOR.muted, maxTicksLimit: 14 } },
-        y: { ...percentScale(), position: 'left' },
-        y1: { position: 'right', grid: { drawOnChartArea: false }, border: { display: false }, ticks: { color: COLOR.muted } },
+        y: { ...percentScale(), ticks: { ...percentScale().ticks, stepSize: card.step }, position: 'left', min: -card.half, max: card.half, title: { display: true, text: '도민 카드 소비 (전년 동월 대비 %)', color: COLOR.muted } },
+        y1: {
+          position: 'right',
+          min: 100 - index.half,
+          max: 100 + index.half,
+          grid: { drawOnChartArea: false },
+          border: { display: false },
+          ticks: { color: COLOR.muted, stepSize: index.step },
+          title: { display: true, text: '소비자동향 지수 (100 = 기준)', color: COLOR.muted },
+        },
       },
     },
   });
+
+  $('survey-gap').textContent = gapNotice(data.points);
 
   const rs = data.correlations.filter((item) => isNum(item.r)).map((item) => Math.abs(item.r));
   $('survey-lead').textContent = !rs.length

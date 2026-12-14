@@ -87,11 +87,6 @@
         <p class="kpi-card__value" id="kpi3-value">-</p>
         <p class="kpi-card__sub" id="kpi3-sub"></p>
       </article>
-      <article class="kpi-card" aria-labelledby="kpi4-label">
-        <h2 class="kpi-card__label" id="kpi4-label">소비자심리지수</h2>
-        <p class="kpi-card__value" id="kpi4-value">-</p>
-        <p class="kpi-card__sub" id="kpi4-sub"></p>
-      </article>
     </section>
 
     <!-- 차트 1행: 연도별 분해 + 방문객 유형별 -->
@@ -140,7 +135,7 @@
     <section class="panel" style="margin-top: 1.5rem" aria-labelledby="c5-title">
       <div class="panel__head">
         <h2 class="panel__title" id="c5-title">소비자동향과 도민 카드 소비</h2>
-        <span class="panel__unit">도민 카드: 전년 동월 대비 % · 소비자동향: 지수</span>
+        <span class="panel__unit">도민 카드: 전년 동월 대비 %(왼쪽) · 소비자동향: 지수(오른쪽, 0%와 100을 같은 줄에 맞춤)</span>
       </div>
       <p class="panel__caption" id="survey-lead"></p>
       <div class="state state--error" id="survey-error" role="alert" hidden>
@@ -148,6 +143,7 @@
         <button type="button" class="button button--outline" id="survey-retry">다시 시도</button>
       </div>
       <div class="chart-box"><canvas id="chart-survey" role="img" aria-label="월별 도민 카드 소비 증감률과 소비자동향 지수 선 차트"></canvas></div>
+      <p class="panel__caption survey-gap" id="survey-gap"></p>
       <table class="corr" aria-label="소비자동향과 도민 카드 소비의 상관">
         <thead>
           <tr>
