@@ -64,6 +64,12 @@
       <button type="button" class="button button--outline" id="summary-retry">다시 시도</button>
     </div>
 
+    <!-- 한 줄 결론: 물가를 빼면 결론이 달라지는지 -->
+    <section class="sub5-headline" id="headline" aria-label="한 줄 결론" aria-live="polite" hidden>
+      <p class="sub5-headline__title" id="headline-title"></p>
+      <p class="sub5-headline__text" id="headline-text"></p>
+    </section>
+
     <!-- KPI -->
     <section class="kpi-row kpi-row--sub5" aria-label="핵심 지표">
       <article class="kpi-card" aria-labelledby="kpi1-label">
@@ -136,6 +142,7 @@
         <h2 class="panel__title" id="c5-title">소비자동향과 도민 카드 소비</h2>
         <span class="panel__unit">도민 카드: 전년 동월 대비 % · 소비자동향: 지수</span>
       </div>
+      <p class="panel__caption" id="survey-lead"></p>
       <div class="state state--error" id="survey-error" role="alert" hidden>
         <span id="survey-error-text">소비자동향을 불러오지 못했습니다.</span>
         <button type="button" class="button button--outline" id="survey-retry">다시 시도</button>

@@ -6,6 +6,12 @@
 /* KPI 카드 상단 띠 색: sub5 주제색 */
 .kpi-row--sub5 { --kpi-color: var(--color-topic-sub5); }
 
+/* 한 줄 결론: KPI 위에서 가장 먼저 읽히는 해석 */
+.sub5-headline { margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--color-topic-sub5); box-shadow: var(--shadow); }
+.sub5-headline[hidden] { display: none; }
+.sub5-headline__title { font-size: 1.125rem; font-weight: 700; }
+.sub5-headline__text { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--color-text-muted); }
+
 /* 막대가 적은 비교 차트(방문객 유형 3개, 업종 5개)는 낮게 */
 .chart-box--short { height: 15rem; }
 
