@@ -164,17 +164,22 @@ const renderYearChart = (data) => {
 
 /* ───────── 그룹별 비교 (방문객 유형·업종·읍면동) ───────── */
 
-const drawGroup = (key, canvasId, items, selected) => {
+/** 물가지수가 없는 해는 실질 증감이 모두 비어 있다. 그때는 명목 증감으로 대신 그린다. */
+const valueOf = (item, nominalOnly) => (nominalOnly ? item.nominalPct : item.realPct);
+
+const drawGroup = (key, canvasId, items, selected, nominalOnly) => {
+  const metric = nominalOnly ? '명목 증감' : '실질 증감';
   const colors = items.map((item) => {
     if (selected && item.name === selected) return COLOR.price;
-    return isNum(item.realPct) && item.realPct < 0 ? COLOR.down : COLOR.real;
+    const value = valueOf(item, nominalOnly);
+    return isNum(value) && value < 0 ? COLOR.down : COLOR.real;
   });
   redraw(key, canvasId, {
     type: 'bar',
     data: {
       labels: items.map((item) => item.name),
       datasets: [{
-        data: items.map((item) => (isNum(item.realPct) ? item.realPct : null)),
+        data: items.map((item) => (isNum(valueOf(item, nominalOnly)) ? valueOf(item, nominalOnly) : null)),
         backgroundColor: colors,
         borderRadius: 4,
         maxBarThickness: 22,
@@ -192,10 +197,11 @@ const drawGroup = (key, canvasId, items, selected) => {
               const item = items[ctx[0].dataIndex];
               return item.sigungu ? `${item.sigungu} ${item.name}` : item.name;
             },
-            label: (ctx) => `실질 증감: ${signed(ctx.parsed.x)}`,
+            label: (ctx) => `${metric}: ${signed(ctx.parsed.x)}`,
             afterLabel: (ctx) => {
               const item = items[ctx.dataIndex];
-              return `명목 증감: ${signed(item.nominalPct)} · 이용금액 ${formatWon(item.nominalAmount)}`;
+              const nominal = nominalOnly ? '' : `명목 증감: ${signed(item.nominalPct)} · `;
+              return `${nominal}이용금액 ${formatWon(item.nominalAmount)}`;
             },
           },
         },
@@ -210,19 +216,25 @@ const drawGroup = (key, canvasId, items, selected) => {
 
 const renderGroups = (data) => {
   const year = data.byVisitorType.year;
-  drawGroup('visitor', 'chart-visitor', data.byVisitorType.items, state.visitorType);
-  $('c2-title').textContent = `방문객 유형별 실질 증감 (${year}년)`;
-  $('c2-caption').textContent = '선택한 방문객 유형과 상관없이 세 유형을 모두 보여 줍니다. 외국인 관광객은 코로나로 줄었던 작은 규모에서 회복한 효과가 큽니다.';
+  const nominalOnly = data.byVisitorType.items.every((item) => !isNum(item.realPct));
+  const metric = nominalOnly ? '명목 증감' : '실질 증감';
+  const noPriceNote = nominalOnly ? ` ${year}년은 물가지수가 없어 실질 대신 명목 증감을 보여 줍니다.` : '';
 
-  drawGroup('industry', 'chart-industry', data.byIndustry.items, state.industry);
-  $('c3-title').textContent = `업종별 실질 증감 (${year}년)`;
-  $('c3-caption').textContent = `${scopeLabel()} · ${visitorLabel()} 기준. 선택한 업종과 상관없이 모든 업종을 보여 줍니다.`;
+  drawGroup('visitor', 'chart-visitor', data.byVisitorType.items, state.visitorType, nominalOnly);
+  $('c2-title').textContent = `방문객 유형별 ${metric} (${year}년)`;
+  $('c2-caption').textContent = `선택한 방문객 유형과 상관없이 세 유형을 모두 보여 줍니다. 외국인 관광객은 코로나로 줄었던 작은 규모에서 회복한 효과가 큽니다.${noPriceNote}`;
+
+  drawGroup('industry', 'chart-industry', data.byIndustry.items, state.industry, nominalOnly);
+  $('c3-title').textContent = `업종별 ${metric} (${year}년)`;
+  $('c3-caption').textContent = `${scopeLabel()} · ${visitorLabel()} 기준. 선택한 업종과 상관없이 모든 업종을 보여 줍니다.${noPriceNote}`;
 
   const all = data.byDong.items;
   const shown = all.length > DONG_SHOWN * 2 ? [...all.slice(0, DONG_SHOWN), ...all.slice(-DONG_SHOWN)] : all;
-  drawGroup('dong', 'chart-dong', shown, state.dong);
-  $('c4-title').textContent = `읍면동별 실질 증감 상위·하위 ${DONG_SHOWN} (${year}년)`;
-  $('c4-caption').textContent = `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${all.length}개 읍면동 중 실질 증감이 큰 순입니다. 물가는 제주 전체 값을 똑같이 적용해서 순위 차이는 명목 금액 차이와 같습니다.`;
+  drawGroup('dong', 'chart-dong', shown, state.dong, nominalOnly);
+  $('c4-title').textContent = `읍면동별 ${metric} 상위·하위 ${DONG_SHOWN} (${year}년)`;
+  $('c4-caption').textContent = nominalOnly
+    ? `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${all.length}개 읍면동 중 명목 증감이 큰 순입니다.${noPriceNote}`
+    : `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${all.length}개 읍면동 중 실질 증감이 큰 순입니다. 물가는 제주 전체 값을 똑같이 적용해서 순위 차이는 명목 금액 차이와 같습니다.`;
 };
 
 /* ───────── 소비자동향과 도민 소비 ───────── */
