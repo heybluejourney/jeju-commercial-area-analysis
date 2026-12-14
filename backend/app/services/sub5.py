@@ -39,6 +39,7 @@ SENTIMENT = '소비자심리지수'
 OUTLOOK = '소비지출전망CSI'
 SURVEY_INDICATORS = [SENTIMENT, OUTLOOK]
 COVID_YEARS = ('2020', '2021')
+MIN_SENTIMENT_MONTHS = 6  # 연도별 소비자심리 평균은 값이 있는 달이 이만큼 이상일 때만 낸다
 MIN_PAIRS = 10          # 상관계수를 내려면 두 값이 모두 있는 달이 이만큼은 있어야 한다
 DEFAULT_FROM_YEAR = 2021
 DEFAULT_TO_YEAR = 2024
@@ -50,14 +51,15 @@ FOCUS = [
     '명목 증감을 물가 효과와 실질 증감으로 나눠서 설명한다.',
     '그룹 간 실질 증감 차이는 물가가 아니라 명목 금액 차이다. 읍면동·업종·방문객 유형에는 제주 전체 물가를 똑같이 적용했다.',
     '외국인 관광객의 큰 증감률은 코로나로 줄었던 작은 기저에서 회복한 효과일 수 있다.',
-    '도민 소비와 소비자심리의 관계는 뚜렷하지 않다. 상관은 참고값이고 원인으로 단정하지 않는다.',
+    '소비자심리는 보조 근거로만 쓴다. 도민 소비와의 관계는 뚜렷하지 않고, 상관은 참고값이며 원인으로 단정하지 않는다.',
+    '소비자심리 연도별 값은 \'평균\'이 있는 해만 언급하고, 평균이 없는 해(자료가 적음)는 심리 상태를 말하지 않는다. 시점이 다른 값을 한 문장에 섞지 않는다.',
     '이상치(outlier)를 제외한 기준임을 밝힌다.',
 ]
 LIMITS = [
     '이상치(outlier) 행을 제외한 값이다.',
     '물가지수는 연 단위 제주 전체 값 하나뿐이라 모든 방문객 유형·업종·읍면동에 똑같이 적용했다.',
     '카드 이용금액은 업체 매출이 아니라 제주에서 결제된 BC카드 금액이다(현금·계좌이체·도외 결제 제외).',
-    '소비자동향조사는 값이 있는 달이 45개월뿐이고, 상관은 인과가 아니다.',
+    '소비자동향조사(제주)는 값이 있는 달이 45개월뿐이고 2023년 이후는 결측이 많아 해석에 쓰기 어렵다. 상관은 인과가 아니다.',
 ]
 
 
@@ -358,7 +360,22 @@ def _group_rows(comparison: GroupComparison, limit: int | None = None) -> list[d
     ]
 
 
-def build_insight_summary(summary: SummaryResult, survey: SurveyResult) -> dict:
+def sentiment_yearly(values: dict[str, float], years: list[str], min_months: int = MIN_SENTIMENT_MONTHS) -> list[dict]:
+    """연도별 소비자심리지수 요약. 값이 있는 달이 min_months 보다 적으면 평균을 내지 않는다."""
+    rows = []
+    for year in years:
+        months = [value for year_month, value in values.items() if year_month[:4] == year]
+        enough = len(months) >= min_months
+        rows.append({
+            '연도': year,
+            '값이 있는 달 수': len(months),
+            '평균': round(sum(months) / len(months), 1) if enough else None,
+            '비고': '' if enough else f'값이 있는 달이 {len(months)}개월뿐이라 평균을 내지 않음',
+        })
+    return rows
+
+
+def build_insight_summary(summary: SummaryResult, survey: SurveyResult, sentiment: dict[str, float] | None = None) -> dict:
     """AI 프롬프트에 넣을 집계값. 원본 행 없이 증감률·그룹별 값·상관만 담는다."""
     return {
         '카드 자료': summary.source,
@@ -374,7 +391,7 @@ def build_insight_summary(summary: SummaryResult, survey: SurveyResult) -> dict:
         '방문객 유형별': _group_rows(summary.by_visitor_type),
         '업종별': _group_rows(summary.by_industry),
         '읍면동별(실질 증감률 상위·하위 각 3곳)': _group_rows(summary.by_dong, limit=3),
-        '소비자심리지수 최근값': {'월': summary.kpi.consumer_sentiment_month, '값': summary.kpi.consumer_sentiment},
+        '소비자심리지수 연도별(값이 있는 달 기준, 100=장기 평균)': sentiment_yearly(sentiment or {}, [year.year for year in summary.years]),
         '도민 소비와 소비자동향 상관(참고, 인과 아님)': [
             {'지표': c.indicator, '범위': c.scope, '월 수': c.n, '상관계수': c.r} for c in survey.correlations
         ],
@@ -383,10 +400,14 @@ def build_insight_summary(summary: SummaryResult, survey: SurveyResult) -> dict:
 
 
 async def get_insight(session: Session, cond: Sub5Condition) -> dict:
-    summary = build_insight_summary(calc_summary(session, cond), get_survey(session))
+    summary = build_insight_summary(
+        calc_summary(session, cond), get_survey(session), repo.survey_values(session, SENTIMENT)
+    )
     return await create_insight(ROLE, TOPIC, summary, _conditions(cond), FOCUS)
 
 
 async def get_chat(session: Session, cond: Sub5Condition, messages: list[ChatMessage]) -> str:
-    summary = build_insight_summary(calc_summary(session, cond), get_survey(session))
+    summary = build_insight_summary(
+        calc_summary(session, cond), get_survey(session), repo.survey_values(session, SENTIMENT)
+    )
     return await create_chat_answer(ROLE, TOPIC, summary, [message.model_dump() for message in messages], _conditions(cond))
