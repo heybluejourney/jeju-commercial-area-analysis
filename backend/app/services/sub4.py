@@ -4,6 +4,8 @@
 - 연도(year)를 월 목록(months)으로 바꿔 repository 에 넘긴다.
 - 비율·정렬·KPI 계산은 모두 여기서 한 번만 한다 (calc_summary). 화면은 받은 값을 그리기만 한다.
 - 금액은 백만원 그대로, ratio 는 0~100(%) 소수 2자리, 지수는 소수 1자리.
+- 이용자 구분은 팀 기준 3개(도민·내국인 관광객·외국인 관광객)로 묶는다. 법인은 DB 조회에서 빼고,
+  비율은 모두 법인을 뺀 합계를 기준으로 한다.
 """
 
 from collections import defaultdict
@@ -22,12 +24,24 @@ from app.schemas.sub4 import (
     UserAgeItem,
 )
 
-# 표시 순서. 원본 값은 바꾸지 않고 순서만 정한다 (이용자 유형은 원본 7개 그대로).
+# 원본 이용자 유형(7개) → 팀 공통 이용자 구분(3개, sub1 과 같은 기준)
+USER_GROUP_MAP = {
+    '제주도민': '도민',
+    '내국인': '내국인 관광객',
+    '일본': '외국인 관광객',
+    '중국': '외국인 관광객',
+    '동남아': '외국인 관광객',
+    '기타외국': '외국인 관광객',
+}
+# 분석에서 빼는 원본 이용자 유형. repository 가 DB 조회 단계에서 거른다
+EXCLUDED_USER_TYPES = ('법인',)
+
+# 표시 순서
 TIME_ORDER = ('오전', '점심', '오후', '저녁', '밤')
-USER_ORDER = ('제주도민', '내국인', '법인', '중국', '일본', '동남아', '기타외국')
+USER_ORDER = ('도민', '내국인 관광객', '외국인 관광객')
 AGE_ORDER = ('10대', '20대', '30대', '40대', '50대', '60대', '70대 이상', '알수없음')
 UNKNOWN_AGE = '알수없음'
-RESIDENT = '제주도민'
+RESIDENT = '도민'
 MANY_HOLIDAYS = 2   # 평일 공휴일이 이 값 이상이면 "공휴일 많은 달"
 FEW_HOLIDAYS = 0    # 평일 공휴일이 이 값이면 "공휴일 적은 달"
 
@@ -44,11 +58,11 @@ def year_to_months(year: str | None) -> list[str] | None:
 
 
 def get_summary(session: Session, year: str | None = None) -> Sub4Summary:
-    """연도(비우면 전체 기간)의 시간대·이용자 유형·연령대·월별 추이와 KPI 를 한 번에 돌려준다."""
+    """연도(비우면 전체 기간)의 시간대·이용자 구분·연령대·월별 추이와 KPI 를 한 번에 돌려준다 (법인 제외)."""
     months = year_to_months(year)
-    time_rows = repository.sum_by_time(session, months)
-    user_age_rows = repository.sum_by_user_age(session, months)
-    trend_rows = repository.monthly_trend_with_holiday(session, months)
+    time_rows = repository.sum_by_time(session, months, EXCLUDED_USER_TYPES)
+    user_age_rows = repository.sum_by_user_age(session, months, EXCLUDED_USER_TYPES)
+    trend_rows = repository.monthly_trend_with_holiday(session, months, EXCLUDED_USER_TYPES)
     if not time_rows:
         raise NoDataError(f'{year}년 데이터가 없습니다.' if year else '데이터가 없습니다.')
     return calc_summary(time_rows, user_age_rows, trend_rows)
@@ -65,14 +79,34 @@ def _order_key(order: tuple[str, ...], value: str) -> int:
     return order.index(value) if value in order else len(order)
 
 
+def group_user_age_rows(user_age_rows: list[dict]) -> list[dict]:
+    """원본 이용자 유형 행을 3개 구분으로 묶어 (구분, 연령대)별로 다시 더한다.
+
+    - 제외 목록(법인)은 repository 에서 이미 빠지지만, 여기서도 한 번 더 거른다.
+    - 매핑표에 없는 새 유형은 원래 이름을 그대로 둔다 (정렬에서 맨 뒤로 간다).
+    - 원본에 없는 조합은 만들지 않는다 (외국인 관광객은 '알수없음' 한 행뿐).
+    """
+    grouped: dict[tuple[str, str], int] = defaultdict(int)
+    for row in user_age_rows:
+        if row['user_type'] in EXCLUDED_USER_TYPES:
+            continue
+        group = USER_GROUP_MAP.get(row['user_type'], row['user_type'])
+        grouped[(group, row['age_range'])] += int(row['amount_million'])
+    return [{'user_type': user, 'age_range': age, 'amount_million': amount}
+            for (user, age), amount in grouped.items()]
+
+
 def calc_summary(time_rows: list[dict], user_age_rows: list[dict], trend_rows: list[dict]) -> Sub4Summary:
     """repository 가 준 합계 행으로 응답 전체를 만든다.
 
-    time_rows:     [{time_type, amount_million}]
-    user_age_rows: [{user_type, age_range, amount_million}]  (원본에 없는 조합은 행이 없다 → 그대로 뺀다)
-    trend_rows:    [{year_month, amount_million, holiday_count, weekday_holiday_count}]
+    time_rows:     [{time_type, amount_million}]  (법인 제외 합계)
+    user_age_rows: [{user_type, age_range, amount_million}]  원본 유형 그대로 → 여기서 3개 구분으로 묶는다
+                   (원본에 없는 조합은 행이 없다 → 그대로 뺀다)
+    trend_rows:    [{year_month, amount_million, holiday_count, weekday_holiday_count}]  (법인 제외 합계)
+    ratio 의 분모는 time_rows 합계(법인 제외 전체)다.
     """
     total = sum(int(row['amount_million']) for row in time_rows)
+    user_age_rows = group_user_age_rows(user_age_rows)
 
     hourly = [
         HourlyItem(time_type=row['time_type'], amount_million=int(row['amount_million']),
@@ -105,7 +139,7 @@ def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[T
     for row in user_age_rows:
         by_age[row['age_range']] += int(row['amount_million'])
         by_user[row['user_type']] += int(row['amount_million'])
-    # 최다 연령대는 '알수없음'(법인·외국인 결제 대부분)을 빼고 고른다
+    # 최다 연령대는 '알수없음'(외국인 관광객 결제 대부분)을 빼고 고른다
     known_ages = [age for age in by_age if age != UNKNOWN_AGE]
     top_age = max(known_ages, key=lambda age: (by_age[age], -_order_key(AGE_ORDER, age)), default=None)
 

@@ -3,6 +3,7 @@
 CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 camelCase 로 내보낸다.
 응답 모양은 frontend/js/sub4/sampleData.js 의 한 응답({hourly, userAge, trend, kpi})과 같다.
 금액은 백만원(원본 단위 그대로), ratio 는 0~100(%).
+이용자 구분은 3개(도민·내국인 관광객·외국인 관광객)이고 법인 카드 사용분은 모든 값에서 뺀다.
 """
 
 from pydantic import Field
@@ -13,19 +14,19 @@ from app.schemas.common import CamelModel
 class HourlyItem(CamelModel):
     time_type: str = Field(description='시간대: 오전·점심·오후·저녁·밤')
     amount_million: int = Field(description='이용금액 합계 (백만원)')
-    ratio: float | None = Field(description='전체 이용금액 대비 비율 (0~100, %). 전체가 0 이면 null')
+    ratio: float | None = Field(description='전체 이용금액(법인 제외) 대비 비율 (0~100, %). 전체가 0 이면 null')
 
 
 class UserAgeItem(CamelModel):
-    user_type: str = Field(description='이용자 유형 (원본 7개): 제주도민·내국인·법인·중국·일본·동남아·기타외국')
+    user_type: str = Field(description='이용자 구분 (3개): 도민·내국인 관광객·외국인 관광객 (외국인 관광객 = 일본·중국·동남아·기타외국, 법인 제외)')
     age_range: str = Field(description='연령대: 10대~70대 이상, 알수없음')
     amount_million: int = Field(description='이용금액 합계 (백만원)')
-    ratio: float | None = Field(description='전체 이용금액 대비 비율 (0~100, %)')
+    ratio: float | None = Field(description='전체 이용금액(법인 제외) 대비 비율 (0~100, %)')
 
 
 class TrendItem(CamelModel):
     year_month: str = Field(description='연월 (YYYYMM)')
-    amount_million: int = Field(description='그 달 이용금액 합계 (백만원)')
+    amount_million: int = Field(description='그 달 이용금액 합계 (백만원, 법인 제외)')
     holiday_count: int = Field(description='그 달 공휴일 수 (주말과 겹친 날 포함)')
     weekday_holiday_count: int = Field(description='그 달 평일 공휴일 수')
 
@@ -53,15 +54,15 @@ class HolidayGap(CamelModel):
 class Sub4Kpi(CamelModel):
     top_time: TopTime | None = Field(description='최다 시간대')
     top_age: TopAge | None = Field(description="최다 연령대 ('알수없음' 제외)")
-    unknown_age_ratio: float | None = Field(description="연령 '알수없음' 비율 (0~100, %). 법인·외국인은 연령 정보가 없어 모두 여기에 들어간다")
-    resident_ratio: float | None = Field(description='제주도민 결제 비율 (0~100, %)')
+    unknown_age_ratio: float | None = Field(description="연령 '알수없음' 비율 (0~100, %). 외국인 관광객은 연령 정보가 없어 모두 여기에 들어간다")
+    resident_ratio: float | None = Field(description='도민 결제 비율 (0~100, %, 법인 제외 합계 기준)')
     holiday_gap: HolidayGap = Field(description='공휴일 많은 달과 적은 달의 소비 지수 차이')
 
 
 class Sub4Summary(CamelModel):
     hourly: list[HourlyItem] = Field(description='시간대별 이용금액과 비율 (오전 → 밤 순서)')
     user_age: list[UserAgeItem] = Field(
-        description='이용자 유형 × 연령대별 이용금액과 비율. 원본에 없는 조합(연령 미제공)은 행을 빼고 보낸다',
+        description='이용자 구분(3개) × 연령대별 이용금액과 비율. 원본에 없는 조합(연령 미제공)은 행을 빼고 보낸다',
     )
     trend: list[TrendItem] = Field(description='월별 이용금액과 공휴일 수 (연월 순서)')
     kpi: Sub4Kpi = Field(description='핵심 지표')
