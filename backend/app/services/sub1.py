@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common.chat import create_chat_answer
+from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
 from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
 from app.repositories import sub1 as repo
@@ -77,6 +77,8 @@ FOCUS = [
     '해석 주의: 외국인 숙박업에는 카지노·리조트 결제가 섞일 수 있다',
     '해석 주의: 2020-02~2022-12 는 코로나 기간이라 외국인 증감률이 크게 흔들린다',
     '해석 주의: 방문객 수는 SKT 방문 추정치(연인원)라 1인당 소비가 아니다. 상관을 원인으로 단정하지 않는다',
+    # AI 서버는 긴 답을 중간에 자른다(잘리면 JSON 이 깨져 parsed=false). 분량을 정해 준다
+    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다',
 ]
 
 
@@ -627,49 +629,78 @@ def _pct(value: float | None) -> float | None:
     return None if value is None else round(value, 1)
 
 
+# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400). 집계값은 '이름 값 / 이름 값' 한 줄 문자열로 줄여
+# 공통 build_prompt 의 JSON 들여쓰기에 드는 글자를 아낀다. 숫자와 항목은 줄이지 않는다.
+PROMPT_MAX_CHARS = 4000
+
+
+def _signed(value: float | None) -> str:
+    return '증감률 없음' if value is None else f'{value:+.1f}%'
+
+
+def _pairs(items) -> str:
+    """[(이름, 값), ...] → '이름 값 / 이름 값'. 값이 None 이면 '없음'."""
+    return ' / '.join(f'{name} {"없음" if value is None else value}' for name, value in items)
+
+
+def _types_with_growth(by_type) -> str:
+    """방문객 유형별 '도민 19324.0억(+0.7%) / ...'."""
+    return ' / '.join(f'{t.visitor_type} {_eok(t.amount)}억({_signed(_pct(t.growth))})' for t in by_type)
+
+
+def _month(value) -> str | None:
+    return value and f'{value.year_month} {_eok(value.amount)}억'
+
+
 def build_insight_summary(s: SummaryResult) -> dict:
     """프롬프트에 넣을 집계값 (원본 행 금지, 팀 공통 규칙 2). 금액은 억 원으로 줄여 AI 가 단위를 헷갈리지 않게 한다."""
+    latest = s.takeaways.latest
     data = {
         '소비금액_억원': _eok(s.kpi.total),
         '전년_같은_기간_대비_증감률_퍼센트': _pct(s.kpi.growth),
-        '방문객_유형별': [{'유형': t.visitor_type, '소비금액_억원': _eok(t.amount), '증감률_퍼센트': _pct(t.growth)} for t in s.kpi.by_type],
+        '방문객_유형별_억원_증감률': _types_with_growth(s.kpi.by_type),
         '관광객_소비_비중_퍼센트': _pct(s.kpi.tourist_share),
-        '기준월_전체_소비': {'월': s.takeaways.latest.year_month, '억원': _eok(s.takeaways.latest.amount),
-                        '전년_같은_달_대비_퍼센트': _pct(s.takeaways.latest.growth)},
-        '가장_많이_쓴_달': s.takeaways.peak and {'월': s.takeaways.peak.year_month, '억원': _eok(s.takeaways.peak.amount)},
-        '가장_적게_쓴_달': s.takeaways.low and {'월': s.takeaways.low.year_month, '억원': _eok(s.takeaways.low.amount)},
-        '소비_상위_읍면동': [{'읍면동': row.dong, '억원': _eok(row.cells[-1].amount)} for row in s.table[:5]],
-        '제주_구역별_소비_억원': [{'구역': zone.name, '억원': _eok(zone.total)} for zone in s.map.zones],
-        '방문_대비_소비_지수_상위_내국인': [{'읍면동': item.name, '지수': round(item.value)} for item in s.index.domestic.items[:3]],
+        # 기준월은 고른 연도와 상관없이 자료의 마지막 달, 구역은 지역 조건과 상관없이 제주 전체다(키 이름에 밝혀 AI 가 헷갈리지 않게 한다)
+        '자료_기준월_소비(고른_연도와_무관)': f'{latest.year_month} {_eok(latest.amount)}억, 전년 같은 달 대비 {_signed(_pct(latest.growth))}',
+        '가장_많이_쓴_달': _month(s.takeaways.peak),
+        '가장_적게_쓴_달': _month(s.takeaways.low),
+        '소비_상위_읍면동_억원': _pairs((row.dong, _eok(row.cells[-1].amount)) for row in s.table[:5]),
+        '제주_전체_구역별_소비_억원(지역_조건과_무관)': _pairs((zone.name, _eok(zone.total)) for zone in s.map.zones),
+        '방문_대비_소비_지수_상위_내국인': _pairs((item.name, round(item.value)) for item in s.index.domestic.items[:3]),
         '단발성_고액_결제_의심_셀_수': s.outlier_in_scope,
     }
     if s.kpi.top_industry:
-        data['최다_업종'] = {'업종': s.kpi.top_industry.name, '비중_퍼센트': _pct(s.kpi.top_industry.share)}
+        data['최다_업종'] = f'{s.kpi.top_industry.name} {_pct(s.kpi.top_industry.share)}%'
     if not s.index.foreign.blocked:
-        data['방문_대비_소비_지수_상위_외국인'] = [{'읍면동': item.name, '지수': round(item.value)} for item in s.index.foreign.items[:3]]
+        data['방문_대비_소비_지수_상위_외국인'] = _pairs((item.name, round(item.value)) for item in s.index.foreign.items[:3])
     return data
 
 
-def build_overview_summary(o: OverviewResult) -> dict:
-    """분석 기간 전체의 집계값(연도별 합계, 완결된 해 묶음, 진행 중인 해와 전년 같은 기간 비교). 억 원 단위."""
+def build_overview_summary(o: OverviewResult, detail_year_label: str | None = None) -> dict:
+    """분석 기간 전체의 집계값(연도별 합계, 완결된 해 묶음, 진행 중인 해와 전년 같은 기간 비교). 억 원 단위.
+
+    detail_year_label: 상세 연도가 진행 중인 해와 같으면 같은 숫자를 두 번 넣지 않고 상세_연도를 가리킨다.
+    """
     def by_type(values):
-        return {t: _eok(v) for t, v in zip(VISITOR_TYPES, values)}
+        return _pairs(zip(VISITOR_TYPES, (_eok(v) for v in values)))
 
     data = {
         '분석_기간': o.scope.period_label,
         '전체_소비금액_억원': _eok(o.total),
         '방문객_유형별_전체_억원': by_type(o.by_type),
-        '연도별_소비_억원': [{'연도': y.label, **by_type(y.by_type), '합계': _eok(y.total)} for y in o.years],
+        '연도별_소비_억원': {y.label: f'{by_type(y.by_type)} / 합계 {_eok(y.total)}' for y in o.years},
     }
     if o.full:
-        data['완결된_해_상위_읍면동'] = {t: [item.name for item in items[:3]] for t, items in zip(VISITOR_TYPES, o.full.top_dongs)}
+        data['완결된_해_상위_읍면동'] = {t: ', '.join(item.name for item in items[:3]) for t, items in zip(VISITOR_TYPES, o.full.top_dongs)}
         data['상위_읍면동_순위_범위'] = f'{o.scope.compare_area} 안' if o.scope.compare_area else f'{o.scope.label} 안'
     if o.partial:
-        data['진행_중인_해'] = {
-            '기간': o.partial.label, '비교_기간': o.partial.prev_label, '소비금액_억원': _eok(o.partial.total),
-            '전년_같은_기간_대비_증감률_퍼센트': _pct(o.partial.growth),
-            '방문객_유형별': [{'유형': t.visitor_type, '억원': _eok(t.amount), '증감률_퍼센트': _pct(t.growth)} for t in o.partial.by_type],
-        }
+        if o.partial.label == detail_year_label:
+            data['진행_중인_해'] = f'{o.partial.label}(비교 {o.partial.prev_label}), 수치는 상세_연도와 같음'
+        else:
+            data['진행_중인_해'] = (
+                f'{o.partial.label} {_eok(o.partial.total)}억, {o.partial.prev_label} 대비 {_signed(_pct(o.partial.growth))}'
+                f' | 유형별 {_types_with_growth(o.partial.by_type)}'
+            )
     return data
 
 
@@ -683,8 +714,16 @@ def _prompt_data(session: Session, cond: Sub1Condition) -> tuple[dict, dict]:
     summary = calc_summary(session, cond)
     # 분석 기간 전체는 연도를 빼고 부른다(Sub1Condition 의 year 를 넘기면 그 해만 계산된다)
     overview = calc_overview(session, Sub1RegionCondition(sigungu=cond.sigungu, area=cond.area, dong=cond.dong, industry=cond.industry))
-    data = {'분석_기간_전체': build_overview_summary(overview), '상세_연도': build_insight_summary(summary)}
+    data = {'분석_기간_전체': build_overview_summary(overview, summary.scope.year_label), '상세_연도': build_insight_summary(summary)}
     return data, _conditions(summary, overview)
+
+
+def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> list[dict]:
+    """질문하기 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 오래된 대화부터 덜어낸다. 마지막 질문은 늘 남긴다."""
+    messages = list(messages)
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, data, messages, conditions)) > PROMPT_MAX_CHARS:
+        messages.pop(0)
+    return messages
 
 
 async def get_insight(session: Session, cond: Sub1Condition) -> dict:
@@ -694,4 +733,5 @@ async def get_insight(session: Session, cond: Sub1Condition) -> dict:
 
 async def get_chat(session: Session, cond: Sub1Condition, messages: list[ChatMessage]) -> str:
     data, conditions = _prompt_data(session, cond)
-    return await create_chat_answer(ROLE, TOPIC, data, [message.model_dump() for message in messages], conditions)
+    fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
+    return await create_chat_answer(ROLE, TOPIC, data, fitted, conditions)
