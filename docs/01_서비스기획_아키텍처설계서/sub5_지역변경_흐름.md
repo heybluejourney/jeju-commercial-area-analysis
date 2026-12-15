@@ -1,9 +1,13 @@
-# sub5 지역 변경 시 화면 · 백엔드 · DB 흐름
+# sub5 지역 변경 시 화면 · 백엔드 · DB · AI 흐름
 
-사용자가 sub5 화면에서 지역 버튼(제주 전체 / 제주시 / 서귀포시)을 눌렀을 때 실행되는 함수와 요청을 정리한다.
-전체 실행 흐름은 `sub5_실행흐름.md`, 설계는 `sub5.md`를 본다. 경로는 `AICommericalAreaAnalysis/` 기준이다.
+사용자가 sub5 화면에서 지역 버튼(제주 전체 / 제주시 / 서귀포시)을 눌렀을 때 실행되는 함수와 요청, 그 뒤 AI 인사이트·질문하기가 만들어지는 과정을 정리한다.
+전체 실행 흐름은 `sub5_실행흐름.md`, 설계는 `sub5.md`, 실행·검증은 `02_구축운영가이드/05_sub5_서버실행_검증가이드.md`를 본다. 경로는 `AICommericalAreaAnalysis/` 기준이다.
 
 ## 1. 전체 흐름
+
+![sub5 지역 변경 시퀀스](../images/sub5_지역변경_시퀀스.png)
+
+(벡터 원본: `docs/images/sub5_지역변경_시퀀스.svg`)
 
 ```mermaid
 sequenceDiagram
@@ -15,37 +19,42 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant AI as AI 서버
 
+    Note over U,FE: ① 지역 버튼 클릭
     U->>FE: 지역 버튼 클릭 (예: 제주시)
     Note over FE: region-group click 핸들러<br/>state.region = '제주시', 버튼 active·aria-pressed 변경
-    FE->>FE: fillDongSelect() (읍면동 목록을 그 시·군으로 교체)
-    FE->>FE: render() (summarySeq 증가)
+    Note over FE: fillDongSelect() 읍면동 목록을 그 시·군으로 교체<br/>render() summarySeq 증가
 
+    Note over FE,DB: ② 조건에 따라 바뀌는 집계 (summary)
     FE->>R: GET /api/sub5/summary?fromYear&toYear&visitorType&industry&region&dong
     R->>S: calc_summary(session, cond)
     S->>Repo: get_complete_card_years()
     Repo->>DB: sub1 카드에서 12개월이 모두 있는 연도
-    S->>S: _check_years() (없으면 404)
+    Note over S: _check_years() 없으면 404
     S->>Repo: list_regions()
     Repo->>DB: SELECT common_region (43행)
-    S->>S: _resolve_filters() (없는 시·군/읍면동 404)<br/>region → 그 시·군 행정동 코드 목록(dong_codes)
+    Note over S: _resolve_filters() 없는 시·군/읍면동 404<br/>region → 그 시·군 행정동 코드 목록(dong_codes)
     S->>Repo: get_price_index()
     S->>Repo: card_yearly(전체, dong_codes)
     Repo->>DB: 연 합계 (WHERE 행정동 코드 IN dong_codes, 이상치 제외)
-    S->>S: build_year_rows() 명목·물가·실질 증감
+    Note over S: build_year_rows() 명목·물가·실질 증감
     S->>Repo: card_yearly(방문객 유형별 / 업종별, dong_codes)
     S->>Repo: card_yearly(읍면동별, dong_codes 없음)
     Repo->>DB: 그룹별 연 합계 3번
-    S->>S: build_group_items() 증감률 계산·정렬
+    Note over S: build_group_items() 증감률 계산·정렬
     S-->>R: SummaryResult
     R-->>FE: JSON (camelCase)
-    FE->>FE: renderHeadline / Kpis / YearChart / Groups, chat.reset()
+    Note over FE: renderHeadline / Kpis / YearChart / Groups, chat.reset()
 
-    FE->>FE: refreshInsight() (debounce 250ms) → loadInsight()
+    Note over U,AI: ③ AI 인사이트 (summary가 성공하면 자동, 디바운스 250ms)
+    Note over FE: refreshInsight() → loadInsight()
     FE->>R: GET /api/sub5/insight?(같은 조건)
-    R->>S: get_insight() → calc_summary() + get_survey() 다시 실행
-    S->>DB: (같은 집계 조회 반복)
-    S->>AI: create_insight(집계값, 조건, FOCUS)
-    AI-->>S: summary / risks / actions
+    R->>S: get_insight() → calc_summary() + get_survey() + survey_values()
+    S->>Repo: (같은 집계 조회 반복)
+    Repo->>DB: 같은 쿼리 다시 실행
+    Note over S: build_insight_summary() 집계값만 프롬프트용으로 축약
+    S->>AI: create_insight() → build_prompt() → ai_client.generate()
+    AI-->>S: {"result": "…"}
+    Note over S: parse_ai_result() summary / risks / actions
     S-->>FE: InsightResult → renderInsight()
 ```
 
@@ -54,28 +63,32 @@ sequenceDiagram
 | 단계 | 내용 |
 |---|---|
 | ① 클릭 | `region-group` 클릭 핸들러가 `state.region`을 바꾸고 버튼 active 표시를 갱신한다. `fillDongSelect()`가 읍면동 드롭다운을 그 시·군 동네로 교체하고, 맞지 않는 선택은 '전체'로 돌린다. 이어서 `render()`를 호출한다. |
-| ② summary | `GET /api/sub5/summary`로 연도별 명목·물가·실질 증감, 방문객 유형·업종·읍면동별 비교를 한 번에 받아 렌더링한다. `summarySeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. |
-| ③ insight | summary 성공 뒤 250ms 디바운스로 `GET /api/sub5/insight`를 부른다. 인사이트가 실패해도 차트는 유지된다. 조건이 바뀌었으므로 `chat.reset()`으로 대화도 새로 시작한다. |
+| ② summary | `GET /api/sub5/summary`로 연도별 명목·물가·실질 증감, 방문객 유형·업종·읍면동별 비교를 한 번에 받아 렌더링한다. `summarySeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. 실패(404/422/503)하면 오류 박스와 「다시 시도」를 보이고 인사이트는 부르지 않는다. |
+| ③ insight | summary 성공 뒤 250ms 디바운스로 `GET /api/sub5/insight`를 **자동으로** 부른다. 인사이트가 실패해도 차트는 유지된다. 조건이 바뀌었으므로 `chat.reset()`으로 대화도 새로 시작한다. 새 요청이 나가면 이전 응답은 `insightSeq`로 버린다. |
 | (안 하는 일) | `/options`와 `/survey`는 다시 부르지 않는다. 읍면동 목록은 진입 때 받아 둔 `options.dongs`를 재사용하고, 소비자동향 차트는 지역과 무관하다. |
 
 ## 2. calc_summary 안에서 region이 쓰이는 방식
 
+![calc_summary 흐름](../images/sub5_지역변경_calc_summary.png)
+
+(벡터 원본: `docs/images/sub5_지역변경_calc_summary.svg`)
+
 ```mermaid
 flowchart TD
-    A["_resolve_filters()<br/>region·dong → 행정동 코드 목록 dong_codes"] --> B{"region/dong 검증<br/>region ∈ 전체/제주시/서귀포시?<br/>dong이 그 시·군에 속하는가?"}
-    B -- 아니오 --> E404["HTTP 404"]
-    B -- 예 --> C{"dong 선택?"}
-    C -- "예" --> D1["dong_codes = [그 읍면동 코드 1개]"]
-    C -- "아니오, region이 시·군" --> D2["dong_codes = 그 시·군의 읍면동 코드 전부"]
-    C -- "아니오, region이 전체" --> D3["dong_codes = None (제한 없음)"]
-    D1 --> M["연도별 전체 (card_yearly)<br/>→ 명목·물가·실질, KPI, 한 줄 결론"]
+    A["_resolve_filters()<br/>region·dong → 행정동 코드 목록 dong_codes"] --> B{"region·dong 검증"}
+    B -- "없는 시·군, 또는<br/>그 시·군에 없는 읍면동" --> E404["HTTP 404"]
+    B -- 통과 --> C{"dong 선택?"}
+    C -- "예" --> D1["dong_codes = 그 읍면동 코드 1개"]
+    C -- "아니오 + region이 시·군" --> D2["dong_codes = 그 시·군의 읍면동 코드 전부"]
+    C -- "아니오 + region이 전체" --> D3["dong_codes = None (제한 없음)"]
+    D1 --> M["연도별 전체<br/>명목·물가·실질, KPI, 한 줄 결론"]
     D2 --> M
     D3 --> M
-    D1 --> V["방문객 유형별 / 업종별 비교"]
+    D1 --> V["방문객 유형별 · 업종별 비교"]
     D2 --> V
     D3 --> V
-    X["읍면동별 비교<br/>dong_codes 를 쓰지 않음<br/>항상 43개 읍면동 전체"] --> G["상위·하위 5곳 차트<br/>선택한 읍면동은 강조색"]
-    P["물가지수 (제주 전체 하나)<br/>region과 무관, 고정"] -.모든 그룹에 같은 물가.-> M
+    A -.dong_codes 를 넘기지 않음.-> X["읍면동별 비교<br/>항상 43개 읍면동 전체<br/>상위·하위 5곳, 선택한 읍면동은 강조색"]
+    P["물가지수: 제주 전체 하나<br/>region과 무관, 모든 그룹에 같은 물가"] -.-> M
     P -.-> V
     P -.-> X
 ```
@@ -86,34 +99,99 @@ flowchart TD
 - **연도별 차트·KPI·한 줄 결론·방문객 유형별·업종별 비교는 지역에 따라 바뀐다.**
 - **읍면동별 비교 차트는 지역을 바꿔도 43개 전체의 상위·하위 5곳이 그대로다.** 순위를 시·군 안으로 좁히지 않는 것은 의도한 동작이다(`calc_summary`에서 읍면동 비교에는 `dong_codes`를 넘기지 않음). 선택한 읍면동만 강조색으로 보인다.
 - **물가지수는 지역과 무관하다.** 제주 전체 하나뿐이라 어떤 지역을 골라도 같은 물가가 적용된다. 그래서 같은 조건 안에서 그룹 사이의 실질 증감 순위는 명목 순위와 같다.
-- 없는 시·군이거나 선택한 읍면동이 그 시·군에 속하지 않으면 404를 돌려주고, 화면은 오류 박스와 "다시 시도" 버튼을 보여 준다.
+- 없는 시·군이거나 선택한 읍면동이 그 시·군에 속하지 않으면 404를 돌려주고, 화면은 오류 박스와 「다시 시도」 버튼을 보여 준다.
 
-## 3. 함수·동작 일람
+## 3. AI 인사이트 · 질문하기 프롬프트 흐름
+
+![sub5 AI 프롬프트 흐름](../images/sub5_AI_프롬프트_흐름.png)
+
+(벡터 원본: `docs/images/sub5_AI_프롬프트_흐름.svg`)
+
+```mermaid
+flowchart TD
+    A["GET /api/sub5/insight<br/>get_insight()"] --> P["근거 집계 (같은 조건)<br/>calc_summary + get_survey<br/>+ survey_values('소비자심리지수')"]
+    B["POST /api/sub5/chat<br/>get_chat()"] --> P
+    P --> DB[("PostgreSQL")]
+    P --> S["build_insight_summary()<br/>연도별·그룹별 증감, 소비자심리 연도별 평균,<br/>상관, 한계 (집계값만)"]
+    S --> D["근거 + _conditions()"]
+    D -- 인사이트 --> BP["create_insight() → build_prompt()<br/>ROLE · TOPIC · FOCUS 7줄"]
+    D -- 질문하기 --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 대화 전체"]
+    BP --> L{"프롬프트 4000자 이하?"}
+    CP --> L
+    L -- "아니오 (현재 인사이트 약 4,020~4,450자)" --> X["AI 서버 400 → 백엔드 502"]
+    L -- 예 --> G["ai_client.generate()<br/>X-Team-Token"]
+    G -. 실패 .-> E["502 (detail 한국어)"]
+    G -- 인사이트 --> PR["parse_ai_result()<br/>parsed true/false"] --> FE1["renderInsight()"]
+    G -- 질문하기 --> ANS["ChatResult { answer }"] --> FE2["말풍선"]
+```
+
+핵심
+
+- **근거는 조건 하나로 만든다**: 인사이트와 질문하기 모두 `calc_summary`(조건에 따른 연도별·그룹별 증감) + `get_survey`(도민 소비와 소비자동향 상관) + 소비자심리지수 월별 값으로 같은 근거(`build_insight_summary`)를 만든다. 화면이 이미 부른 집계가 한 번 더 계산된다.
+- **집계값만 보낸다**: 원본 행은 보내지 않는다. 금액은 억 원, 증감률은 %로 줄이고, 읍면동은 실질 증감률 상위·하위 각 3곳만 넣는다.
+- **소비자심리는 연도별 평균으로만 보낸다**: 값이 있는 달이 6개월 미만인 해는 평균을 내지 않고 "평균을 내지 않음"이라고 적어 보낸다(`MIN_SENTIMENT_MONTHS`). 최근 값 한 달만 보내면 시점이 달라 오해를 부르기 때문이다(S5-09).
+- **기준 문구는 고정이다**: `FOCUS`(물가를 빼면 결론이 달라지는 해를 먼저 짚기, 상관은 원인으로 단정하지 않기 등)와 `LIMITS`(이상치 제외, 물가는 제주 전체 하나, BC카드 금액 등)가 늘 프롬프트에 들어간다.
+- **실패 처리**: 토큰 없음·401·429·400·연결 실패·시간 초과는 모두 502로 바꾸고 `detail`에 한국어로 담는다. 프론트는 인사이트가 실패해도 차트를 그대로 둔다. 지금은 팀 토큰이 `.env`에 비어 있어 인사이트·질문하기가 502다(S5-10).
+- ⚠️ **프롬프트 길이가 AI 서버 한도(4000자)를 넘는다**: 아래 4절 참고.
+
+## 4. 함수·동작 일람
 
 | 계층 | 위치 | 함수 / 동작 | 역할 |
 |---|---|---|---|
 | 화면 | `frontend/js/sub5/main.js:441` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active·`aria-pressed` 갱신 |
 | 화면 | `main.js:399` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체, 맞지 않는 선택은 '전체' |
-| 화면 | `main.js:415` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기 |
+| 화면 | `main.js:415` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `refreshInsight()`와 `chat.reset()` |
 | 화면 | `main.js:68-121` | `renderHeadline` / `renderKpis` / `renderYearChart` | 한 줄 결론, KPI 3개, 연도별 차트 |
 | 화면 | `main.js:212` | `renderGroups()` | 방문객·업종·읍면동 그룹 차트(물가 없으면 명목 증감으로 대체) |
-| 화면 | `main.js:370`, `main.js:356` | `refreshInsight()`, `loadInsight()` | 인사이트 재요청(디바운스 250ms), 실패해도 차트 유지 |
-| 화면 | `main.js:415` 안 | `chat.reset()` | 대화 초기화 |
+| 화면 | `main.js:356` / `:370` | `loadInsight()` / `refreshInsight()` | `/insight` 호출·`insightSeq`로 옛 응답 폐기, 디바운스 250ms, 실패해도 차트 유지 |
+| 화면 | `main.js:374` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
+| 공통(프론트) | `frontend/js/common/api.js:69` / `:70` / `:72` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
+| 공통(프론트) | `frontend/js/common/chat.js:100` | `send()` | 대화 전체를 보내고 말풍선 추가 |
 | 라우터 | `backend/app/routers/sub5.py:29` | `get_summary` | 쿼리를 `Sub5Condition`으로 받아 서비스 호출 |
 | 라우터 | `routers/sub5.py:43` | `get_insight` | 서비스 `get_insight` 호출 |
+| 라우터 | `routers/sub5.py:49` | `post_chat` | 서비스 `get_chat` 호출 |
 | 서비스 | `services/sub5.py:220` | `calc_summary` | 집계·필터·증감 계산·그룹 비교 |
-| 서비스 | `services/sub5.py:168` | `_resolve_filters` | 없는 이름은 404, 시·군/읍면동 → 행정동 코드 목록 |
-| 서비스 | `services/sub5.py:162` | `_check_years` | 12개월 자료가 없는 연도는 404 |
-| 서비스 | `services/sub5.py:96`, `116` | `build_year_rows`, `build_group_items` | 명목·물가·실질 증감률 계산 |
-| 서비스 | `services/sub5.py:398` | `get_insight` | `calc_summary`·`get_survey` 후 `create_insight`로 AI 호출 |
+| 서비스 | `services/sub5.py:168` / `:162` | `_resolve_filters` / `_check_years` | 없는 이름·연도는 404, 시·군/읍면동 → 행정동 코드 목록 |
+| 서비스 | `services/sub5.py:96` / `:116` | `build_year_rows` / `build_group_items` | 명목·물가·실질 증감률 계산 |
+| 서비스 | `services/sub5.py:291` | `get_survey` | 도민 카드 전년 동월 대비와 소비자동향 상관 |
+| 서비스 | `services/sub5.py:359` / `:374` | `sentiment_yearly()` / `build_insight_summary()` | 소비자심리 연도별 평균, 프롬프트용 집계값 |
+| 서비스 | `services/sub5.py:334` | `_conditions` | 프롬프트에 적을 조회 조건 |
+| 서비스 | `services/sub5.py:398` / `:405` | `get_insight()` / `get_chat()` | 근거를 만든 뒤 공통 AI 함수 호출 |
+| 공통(백엔드) | `app/common/insight.py:20` | `create_insight()` | `build_prompt()` → `generate()` → `parse_ai_result()` |
+| 공통(백엔드) | `app/common/prompt.py:19` / `:45` | `build_prompt()` / `parse_ai_result()` | 프롬프트 생성, JSON 파싱(실패면 `parsed=false`) |
+| 공통(백엔드) | `app/common/chat.py:29` / `:59` | `build_chat_prompt()` / `create_chat_answer()` | 질문하기 프롬프트, 답변 |
+| 공통(백엔드) | `app/common/ai_client.py:17` | `generate()` | AI 서버 호출, 실패는 502 |
 | 리포지토리 | `repositories/sub5.py:68` | `card_yearly` | 카드 연 합계(핵심 쿼리, `dong_codes`로 지역 제한) |
 | 리포지토리 | `repositories/sub5.py:42` | `get_complete_card_years` | 12개월이 모두 있는 연도 |
-| 리포지토리 | `repositories/sub5.py:36`, `63` | `get_price_index`, `list_regions` | 연도별 물가, 읍면동 43개 |
-| DB | | `sub1_card_consumption_monthly`(읽기만), `sub5_price_index_yearly`, `common_region` | 카드 소비, 물가지수, 읍면동·시·군 |
+| 리포지토리 | `repositories/sub5.py:36` / `:63` | `get_price_index` / `list_regions` | 연도별 물가, 읍면동 43개 |
+| DB | | `sub1_card_consumption_monthly`(읽기만), `sub5_price_index_yearly`, `sub5_consumer_survey_monthly`, `common_region` | 카드 소비, 물가지수, 소비자동향, 읍면동·시·군 |
 
-## 4. 참고 사항
+줄 번호는 작성 시점(2026-12-15) 기준이라 코드가 바뀌면 어긋날 수 있다.
 
-- **집계 조회 중복**: 지역을 한 번 바꾸면 `/summary`와 `/insight`가 각각 `calc_summary`를 실행해 같은 카드 집계 쿼리가 나간다. 인사이트는 여기에 `get_survey`(월별 도민 카드·소비자동향)까지 더한다. 연 단위로 줄인 집계라 부담은 작다.
+## 5. 참고 사항
+
+- **집계 조회 중복 (캐시하지 않음)**: 지역을 한 번 바꾸면 `/summary`와 `/insight`가 각각 `calc_summary`를 실행해 같은 카드 집계 쿼리가 나가고, 인사이트는 `get_survey`와 소비자심리 조회까지 더한다. 실제 DB를 읽기 전용으로 재 본 값(2026-12-15, 5회 중앙값, AI 호출은 가짜 함수로 대체)은 아래와 같다. 연 단위로 줄인 집계라 부담은 작고, 실제 병목은 AI 응답이다.
+
+  | 요청 | 시간 | DB 쿼리 |
+  |---|---|---|
+  | `/options` | 26ms | 6 |
+  | `/summary` (기본 / 제주시 / 서귀포시·음식점업·도민) | 73ms / 65ms / 49ms | 7 / 7 / 9 |
+  | `/survey` | 9ms | 3 |
+  | `/insight` (집계만) | 약 75~81ms | 11 |
+  | `/chat` (집계만) | 약 79ms | 11 |
+
+- ⚠️ **프롬프트 길이가 4000자를 넘는다 (아직 해결 안 됨)**: sub1·sub2 문서에 따르면 AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400, 백엔드는 502). 같은 방식으로 재 본 sub5 인사이트 프롬프트 길이는 다음과 같다.
+
+  | 조건 | 프롬프트 길이 |
+  |---|---|
+  | 기본(2021~2024년, 전체) | 4,020자 |
+  | 2020~2025년 | 4,442자 |
+  | 지역 3 × 방문객 유형 4, 2020~2025년 중 최대 | 4,447자 |
+  | 질문하기(질문 1개, 기본 조건) | 3,635자 (대화가 길어지면 넘는다) |
+
+  실제 AI 서버로는 아직 호출하지 못해(토큰 없음) 400을 직접 확인한 것은 아니다. 토큰을 넣고 실제 호출하기 전에 줄여야 하며, 줄이는 후보는 JSON 들여쓰기 대신 한 줄 문자열로 만들기(sub1 방식), 읍면동·업종 행 줄이기, `FOCUS`·`LIMITS` 문장 줄이기다. 질문하기는 sub1의 `fit_chat_messages()`처럼 오래된 대화부터 덜어내는 처리도 필요하다.
+- ⚠️ **조건이 바뀔 때마다 AI를 자동 호출한다**: 지금 sub5는 summary가 성공하면 250ms 디바운스 뒤 인사이트를 자동으로 만든다. sub1은 AI 서버가 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰기 때문에 2026-12-15부터 「AI 인사이트 만들기」 버튼을 눌렀을 때만 호출하도록 바꿨다. 토큰을 넣으면 sub5도 칩 몇 번에 호출이 쌓여 다른 팀원 호출까지 429로 막을 수 있다. 같은 방식으로 바꿀지는 아직 정하지 않았다(`sub5.md` 확인 필요 항목에 추가 필요).
+- **`/options` 호출 시점**: 페이지 진입 때 한 번만 부른다. 지역 변경에서는 이미 받아 둔 `options.dongs`를 재사용한다.
 - **`/survey`는 지역과 무관**: 소비자동향조사는 제주 전체 설문이고 도민 카드 소비도 지역을 구분하지 않고 합쳐 비교하므로, 지역을 바꿔도 이 차트는 변하지 않는다.
 - **연도 선택과 지역 선택의 독립성**: 연도 상자는 시작≤끝만 고를 수 있게 `fillYearSelects()`가 막는다. 지역 변경은 연도를 건드리지 않는다.
 - 읍면동 하나까지 좁히면 카드 이용 건수가 적어 증감률이 크게 흔들릴 수 있다. 현재 이용건수 기준(30건·10건)은 적용하지 않는다(`sub5.md` 확인 필요 #9).

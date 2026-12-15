@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1420" viewBox="0 0 1400 1420" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker><marker id="ae" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/></marker></defs>
+<rect width="1400" height="1420" fill="#ffffff"/>
+<text x="700.0" y="38.0" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub5 AI 인사이트 · 질문하기 프롬프트 흐름</text>
+<text x="700.0" y="64.0" text-anchor="middle" font-size="14" fill="#64748b">집계 → 프롬프트 조립(4000자 이하) → AI 서버 → 파싱. 원본 행은 보내지 않고 집계값만 보낸다</text>
+<rect x="120.0" y="100.0" width="360.0" height="60.0" rx="8" fill="#dbeafe" stroke="#64748b" stroke-width="1.6"/>
+<text x="300.0" y="126.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">GET /api/sub5/insight</text>
+<text x="300.0" y="143.0" text-anchor="middle" font-size="11.5" fill="#334155">get_insight(session, cond)</text>
+<rect x="920.0" y="100.0" width="360.0" height="60.0" rx="8" fill="#dbeafe" stroke="#64748b" stroke-width="1.6"/>
+<text x="1100.0" y="126.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">POST /api/sub5/chat</text>
+<text x="1100.0" y="143.0" text-anchor="middle" font-size="11.5" fill="#334155">get_chat(session, cond, messages)</text>
+<rect x="470.0" y="210.0" width="460.0" height="70.0" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="700.0" y="241.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">근거 집계 (같은 조건)</text>
+<text x="700.0" y="258.0" text-anchor="middle" font-size="11.5" fill="#334155">인사이트·질문하기가 같은 근거를 쓴다</text>
+<line x1="300.0" y1="160.0" x2="560.0" y2="210.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1100.0" y1="160.0" x2="840.0" y2="210.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="40.0" y="340.0" width="400.0" height="76.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="240.0" y="365.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">calc_summary(cond)</text>
+<text x="240.0" y="382.5" text-anchor="middle" font-size="11.5" fill="#334155">조건에 따른 연도별·그룹별 증감</text>
+<text x="240.0" y="399.5" text-anchor="middle" font-size="11.5" fill="#334155">(방문객 유형·업종·읍면동)</text>
+<rect x="480.0" y="340.0" width="440.0" height="76.0" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+<text x="700.0" y="365.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">PostgreSQL</text>
+<text x="700.0" y="382.5" text-anchor="middle" font-size="10.5" fill="#334155">sub1_card_consumption_monthly(읽기만)</text>
+<text x="700.0" y="399.5" text-anchor="middle" font-size="10.5" fill="#334155">sub5_price_index_yearly · sub5_consumer_survey_monthly · common_region</text>
+<rect x="960.0" y="340.0" width="400.0" height="76.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1160.0" y="365.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">get_survey() + survey_values()</text>
+<text x="1160.0" y="382.5" text-anchor="middle" font-size="11.5" fill="#334155">도민 카드 ↔ 소비자동향 상관</text>
+<text x="1160.0" y="399.5" text-anchor="middle" font-size="11.5" fill="#334155">소비자심리지수 월별 값</text>
+<line x1="600.0" y1="280.0" x2="240.0" y2="340.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="700.0" y1="280.0" x2="700.0" y2="340.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="800.0" y1="280.0" x2="1160.0" y2="340.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="40.0" y="470.0" width="520.0" height="96.0" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="300.0" y="497.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">build_insight_summary()</text>
+<text x="300.0" y="514.0" text-anchor="middle" font-size="11" fill="#334155">연도별 명목·물가·실질 증감, 방문객·업종·읍면동(상·하위 3곳) 값</text>
+<text x="300.0" y="531.0" text-anchor="middle" font-size="11" fill="#334155">소비자심리 연도별 평균(값이 있는 달 6개 미만이면 평균 없음)</text>
+<text x="300.0" y="548.0" text-anchor="middle" font-size="11" fill="#334155">상관(참고, 인과 아님), 한계(LIMITS)</text>
+<rect x="760.0" y="470.0" width="600.0" height="96.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1060.0" y="514.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">_conditions()</text>
+<text x="1060.0" y="531.0" text-anchor="middle" font-size="11.5" fill="#334155">기간 · 방문객 유형 · 업종 · 시·군 · 읍면동</text>
+<line x1="240.0" y1="416.0" x2="300.0" y2="470.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1160.0" y1="416.0" x2="1060.0" y2="470.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="470.0" y="620.0" width="460.0" height="66.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="700.0" y="649.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">근거 = 집계값 + 조건</text>
+<text x="700.0" y="666.0" text-anchor="middle" font-size="11.5" fill="#334155">원본 행 없이 집계값만</text>
+<line x1="300.0" y1="566.0" x2="600.0" y2="620.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1060.0" y1="566.0" x2="800.0" y2="620.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60.0" y="760.0" width="560.0" height="96.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="340.0" y="795.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">create_insight() → build_prompt()</text>
+<text x="340.0" y="812.5" text-anchor="middle" font-size="11.5" fill="#334155">common/insight.py · common/prompt.py</text>
+<text x="340.0" y="829.5" text-anchor="middle" font-size="11.5" fill="#334155">ROLE · TOPIC · FOCUS 7줄 · LIMITS · JSON 형식 강제</text>
+<rect x="780.0" y="760.0" width="560.0" height="96.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1060.0" y="795.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">create_chat_answer() → build_chat_prompt()</text>
+<text x="1060.0" y="812.5" text-anchor="middle" font-size="11.5" fill="#334155">common/chat.py</text>
+<text x="1060.0" y="829.5" text-anchor="middle" font-size="11.5" fill="#334155">근거 + 대화 전체 (AI 서버는 대화를 기억하지 못함)</text>
+<line x1="600.0" y1="686.0" x2="340.0" y2="760.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="430.0" y="717.0" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">인사이트</text>
+<line x1="800.0" y1="686.0" x2="1060.0" y2="760.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="970.0" y="717.0" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">질문하기</text>
+<rect x="380.0" y="910.0" width="640.0" height="92.0" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+<text x="700.0" y="943.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">프롬프트 4000자 이하여야 함 (AI 서버 한도)</text>
+<text x="700.0" y="960.5" text-anchor="middle" font-size="11" fill="#334155">현재 인사이트 4,020 ~ 4,450자 → 한도 초과 (줄이기 필요)</text>
+<text x="700.0" y="977.5" text-anchor="middle" font-size="11" fill="#334155">질문하기는 3,635자(질문 1개), 대화가 길어지면 초과</text>
+<line x1="340.0" y1="856.0" x2="600.0" y2="910.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1060.0" y1="856.0" x2="800.0" y2="910.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="380.0" y="1060.0" width="640.0" height="70.0" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="1.6"/>
+<text x="700.0" y="1091.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ai_client.generate(prompt)</text>
+<text x="700.0" y="1108.0" text-anchor="middle" font-size="11.5" fill="#334155">POST /ai/generate · X-Team-Token (.env AI_TEAM_TOKEN)</text>
+<line x1="700.0" y1="1002.0" x2="700.0" y2="1060.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1090.0" y="1054.0" width="290.0" height="82.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1235.0" y="1082.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">502 (detail 한국어)</text>
+<text x="1235.0" y="1099.5" text-anchor="middle" font-size="10.5" fill="#334155">400 길이·내용 · 401 토큰 · 429 분당 10회</text>
+<text x="1235.0" y="1116.5" text-anchor="middle" font-size="10.5" fill="#334155">연결 실패 · 시간 초과 · 토큰 없음</text>
+<line x1="1020.0" y1="1095.0" x2="1090.0" y2="1095.0" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ae)"/>
+<text x="1055.0" y="1089.0" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">실패</text>
+<rect x="60.0" y="1200.0" width="560.0" height="70.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="340.0" y="1231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">parse_ai_result(raw)</text>
+<text x="340.0" y="1248.0" text-anchor="middle" font-size="11.5" fill="#334155">JSON이면 parsed=true, 아니면 원문을 summary에 (parsed=false)</text>
+<rect x="780.0" y="1200.0" width="560.0" height="70.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1060.0" y="1231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">답변 문자열 그대로</text>
+<text x="1060.0" y="1248.0" text-anchor="middle" font-size="11.5" fill="#334155">ChatResult { answer }</text>
+<line x1="600.0" y1="1130.0" x2="340.0" y2="1200.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="430.0" y="1159.0" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">인사이트</text>
+<line x1="800.0" y1="1130.0" x2="1060.0" y2="1200.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="970.0" y="1159.0" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">질문하기</text>
+<rect x="60.0" y="1320.0" width="560.0" height="64.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+<text x="340.0" y="1348.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">renderInsight() (화면)</text>
+<text x="340.0" y="1365.0" text-anchor="middle" font-size="11.5" fill="#334155">summary · risks · actions, 실패해도 차트는 유지</text>
+<rect x="780.0" y="1320.0" width="560.0" height="64.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1060.0" y="1348.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">말풍선 (js/common/chat.js)</text>
+<text x="1060.0" y="1365.0" text-anchor="middle" font-size="11.5" fill="#334155">대화는 저장하지 않음</text>
+<line x1="340.0" y1="1270.0" x2="340.0" y2="1320.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1060.0" y1="1270.0" x2="1060.0" y2="1320.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>
