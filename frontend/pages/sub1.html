@@ -96,8 +96,10 @@
       <section class="panel" aria-labelledby="insight-title">
         <div class="insight-head">
           <h2 class="insight-head__title" id="insight-title">AI 인사이트</h2>
-          <button type="button" class="button button--ghost" id="insight-refresh">다시 생성</button>
+          <!-- AI 서버는 팀 토큰당 1분 10회라서 조건을 바꿀 때마다 부르지 않고, 이 버튼을 누를 때만 만든다 -->
+          <button type="button" class="button" id="insight-refresh">AI 인사이트 만들기</button>
         </div>
+        <p class="insight-basis" id="insight-basis" hidden></p>
         <div id="insight-area" aria-live="polite"></div>
       </section>
 

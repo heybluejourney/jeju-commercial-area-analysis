@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2478" viewBox="0 0 1800 2478" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2518" viewBox="0 0 1800 2518" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker></defs>
-<rect width="1800" height="2478" fill="#ffffff"/>
+<rect width="1800" height="2518" fill="#ffffff"/>
 <text x="900.0" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub1 화면 · 백엔드 · DB · AI 실행 흐름</text>
 <text x="900.0" y="64" text-anchor="middle" font-size="14" fill="#64748b">지역별 도민·내국인 관광객·외국인 관광객 소비 동향 · 페이지 진입부터 질문하기까지 실행되는 함수와 요청</text>
-<line x1="120" y1="120" x2="120" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="120" y1="120" x2="120" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="20" y="84" width="200" height="50" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>
 <text x="120" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">사용자</text>
-<line x1="345" y1="120" x2="345" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="345" y1="120" x2="345" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="245" y="84" width="200" height="50" rx="8" fill="#ccfbf1" stroke="#94a3b8"/>
 <text x="345" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">화면</text>
 <text x="345" y="124" text-anchor="middle" font-size="12" fill="#64748b">js/sub1/main.js</text>
-<line x1="570" y1="120" x2="570" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="570" y1="120" x2="570" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="470" y="84" width="200" height="50" rx="8" fill="#ccfbf1" stroke="#94a3b8"/>
 <text x="570" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">데이터 공급·공통</text>
 <text x="570" y="124" text-anchor="middle" font-size="12" fill="#64748b">data.js · api.js · chat.js</text>
-<line x1="795" y1="120" x2="795" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="795" y1="120" x2="795" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="695" y="84" width="200" height="50" rx="8" fill="#dbeafe" stroke="#94a3b8"/>
 <text x="795" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">router</text>
 <text x="795" y="124" text-anchor="middle" font-size="12" fill="#64748b">routers/sub1.py</text>
-<line x1="1020" y1="120" x2="1020" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="1020" y1="120" x2="1020" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="920" y="84" width="200" height="50" rx="8" fill="#dbeafe" stroke="#94a3b8"/>
 <text x="1020" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">service</text>
 <text x="1020" y="124" text-anchor="middle" font-size="12" fill="#64748b">services/sub1.py</text>
-<line x1="1245" y1="120" x2="1245" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="1245" y1="120" x2="1245" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="1145" y="84" width="200" height="50" rx="8" fill="#dbeafe" stroke="#94a3b8"/>
 <text x="1245" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">repository</text>
 <text x="1245" y="124" text-anchor="middle" font-size="12" fill="#64748b">repositories/sub1.py</text>
-<line x1="1470" y1="120" x2="1470" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="1470" y1="120" x2="1470" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="1370" y="84" width="200" height="50" rx="8" fill="#fef3c7" stroke="#94a3b8"/>
 <text x="1470" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">PostgreSQL</text>
 <text x="1470" y="124" text-anchor="middle" font-size="12" fill="#64748b">공용 DB</text>
-<line x1="1695" y1="120" x2="1695" y2="2458" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<line x1="1695" y1="120" x2="1695" y2="2498" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
 <rect x="1595" y="84" width="200" height="50" rx="8" fill="#fce7f3" stroke="#94a3b8"/>
 <text x="1695" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">AI 서버</text>
 <text x="1695" y="124" text-anchor="middle" font-size="12" fill="#64748b">172.18.31.50:8001</text>
@@ -125,68 +125,71 @@
 <rect x="305" y="1192" width="275.03999999999996" height="20" fill="#f59e0b"/>
 <text x="311" y="1207" font-size="12" font-weight="700" fill="#ffffff">opt · 「연도별 자세히 보기」를 펼쳤을 때만</text>
 <rect x="20" y="1480" width="1760" height="34" rx="6" fill="#f1f5f9"/>
-<text x="34" y="1502" font-size="15" font-weight="700" fill="#0f766e">④ AI 인사이트: overview 성공 뒤</text>
+<text x="34" y="1502" font-size="15" font-weight="700" fill="#0f766e">④ AI 인사이트: 「AI 인사이트 만들기」 버튼을 눌렀을 때만 (팀 토큰 1분 10회 절약)</text>
 <path d="M351,1546 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="388.0" y="1525.0" width="337.6" height="40.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="393.0" y="1540.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">refreshAi(): refreshInsight() (디바운스 250ms)</text>
-<text x="393.0" y="1558.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">+ chat.reset() (조건이 바뀌면 대화 새로 시작)</text>
-<line x1="351" y1="1622" x2="564" y2="1622" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="311.4" y="1600.0" width="292.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="457.5" y="1615.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">loadInsight() → api.getInsight() (40초)</text>
-<line x1="576" y1="1662" x2="789" y2="1662" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="561.0" y="1640.0" width="243.0" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="682.5" y="1655.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">GET /api/sub1/insight?(같은 조건)</text>
-<line x1="801" y1="1702" x2="1014" y2="1702" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="807.9" y="1680.0" width="199.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="907.5" y="1695.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">get_insight(session, cond)</text>
-<path d="M1026,1732 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="1063.0" y="1711.0" width="403.1" height="40.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1068.0" y="1726.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data(): calc_summary + calc_overview(연도 없이)</text>
-<text x="1068.0" y="1744.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">→ 집계값을 한 줄 문자열로 (프롬프트 4000자 이하)</text>
-<line x1="1026" y1="1808" x2="1464" y2="1808" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="1170.8" y="1786.0" width="148.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1245.0" y="1801.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">(위와 같은 집계 조회)</text>
-<line x1="1026" y1="1866" x2="1689" y2="1866" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="1205.1" y="1826.0" width="304.8" height="40.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1357.5" y="1841.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">create_insight() → build_prompt()</text>
-<text x="1357.5" y="1859.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">→ ai_client.generate()  헤더 X-Team-Token</text>
-<line x1="1689" y1="1906" x2="1026" y2="1906" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<rect x="1183.2" y="1884.0" width="348.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1357.5" y="1899.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">{&quot;result&quot;: &quot;…&quot;}  (400·401·429·시간 초과는 502로)</text>
-<path d="M1026,1936 h34 v16 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="1063.0" y="1933.0" width="403.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1068.0" y="1948.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">parse_ai_result() → summary · risks · actions · parsed</text>
-<line x1="1014" y1="1994" x2="351" y2="1994" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<rect x="479.1" y="1972.0" width="406.8" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="682.5" y="1987.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">InsightResult → renderInsight()  (실패해도 차트는 그대로)</text>
-<rect x="20" y="2008" width="1760" height="34" rx="6" fill="#f1f5f9"/>
-<text x="34" y="2030" font-size="15" font-weight="700" fill="#0f766e">⑤ AI에게 질문하기 (공통 컴포넌트)</text>
-<line x1="126" y1="2084" x2="339" y2="2084" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="169.3" y="2062.0" width="126.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="232.5" y="2077.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">질문 입력 · Enter</text>
-<line x1="351" y1="2124" x2="564" y2="2124" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="380.6" y="2102.0" width="153.8" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="457.5" y="2117.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">initChat() 의 send()</text>
-<line x1="576" y1="2164" x2="789" y2="2164" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="501.0" y="2142.0" width="363.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="682.5" y="2157.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">POST /api/sub1/chat  { 조건, messages(대화 전체) }</text>
-<line x1="801" y1="2204" x2="1014" y2="2204" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="782.4" y="2182.0" width="250.2" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="907.5" y="2197.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">get_chat(session, body, messages)</text>
-<path d="M1026,2234 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="1063.0" y="2213.0" width="273.9" height="40.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1068.0" y="2228.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data() → fit_chat_messages()</text>
-<text x="1068.0" y="2246.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">(4000자를 넘으면 오래된 대화부터 덜어냄)</text>
-<line x1="1026" y1="2310" x2="1689" y2="2310" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="1152.3" y="2288.0" width="410.4" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1357.5" y="2303.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">create_chat_answer() → build_chat_prompt() → generate()</text>
-<line x1="1689" y1="2350" x2="1026" y2="2350" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<rect x="1317.0" y="2328.0" width="81.0" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="1357.5" y="2343.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">답변 문자열</text>
-<line x1="1014" y1="2390" x2="576" y2="2390" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<rect x="713.6" y="2368.0" width="162.9" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="795.0" y="2383.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">ChatResult { answer }</text>
-<path d="M576,2420 h34 v16 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="613.0" y="2417.0" width="186.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
-<text x="618.0" y="2432.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">말풍선 추가 (저장하지 않음)</text>
+<rect x="388.0" y="1525.0" width="643.4" height="40.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="393.0" y="1540.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">조건이 바뀌면 render() 안에서 resetInsight(): AI는 부르지 않고 옛 인사이트를 지운 뒤 버튼 안내</text>
+<text x="393.0" y="1558.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">+ 데이터를 불러오면 chat.reset() (대화 새로 시작)</text>
+<line x1="126" y1="1622" x2="339" y2="1622" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="139.2" y="1600.0" width="186.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="232.5" y="1615.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">「AI 인사이트 만들기」 클릭</text>
+<line x1="351" y1="1662" x2="564" y2="1662" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="311.4" y="1640.0" width="292.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="457.5" y="1655.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">loadInsight() → api.getInsight() (40초)</text>
+<line x1="576" y1="1702" x2="789" y2="1702" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="561.0" y="1680.0" width="243.0" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="682.5" y="1695.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">GET /api/sub1/insight?(같은 조건)</text>
+<line x1="801" y1="1742" x2="1014" y2="1742" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="807.9" y="1720.0" width="199.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="907.5" y="1735.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">get_insight(session, cond)</text>
+<path d="M1026,1772 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1063.0" y="1751.0" width="403.1" height="40.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1068.0" y="1766.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data(): calc_summary + calc_overview(연도 없이)</text>
+<text x="1068.0" y="1784.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">→ 집계값을 한 줄 문자열로 (프롬프트 4000자 이하)</text>
+<line x1="1026" y1="1848" x2="1464" y2="1848" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1170.8" y="1826.0" width="148.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1245.0" y="1841.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">(위와 같은 집계 조회)</text>
+<line x1="1026" y1="1906" x2="1689" y2="1906" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1205.1" y="1866.0" width="304.8" height="40.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1357.5" y="1881.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">create_insight() → build_prompt()</text>
+<text x="1357.5" y="1899.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">→ ai_client.generate()  헤더 X-Team-Token</text>
+<line x1="1689" y1="1946" x2="1026" y2="1946" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<rect x="1183.2" y="1924.0" width="348.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1357.5" y="1939.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">{&quot;result&quot;: &quot;…&quot;}  (400·401·429·시간 초과는 502로)</text>
+<path d="M1026,1976 h34 v16 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1063.0" y="1973.0" width="403.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1068.0" y="1988.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">parse_ai_result() → summary · risks · actions · parsed</text>
+<line x1="1014" y1="2034" x2="351" y2="2034" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<rect x="380.8" y="2012.0" width="603.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="682.5" y="2027.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">InsightResult → renderInsight() + &quot;기준: 지역 · 기간 · 업종&quot;  (실패해도 차트는 그대로)</text>
+<rect x="20" y="2048" width="1760" height="34" rx="6" fill="#f1f5f9"/>
+<text x="34" y="2070" font-size="15" font-weight="700" fill="#0f766e">⑤ AI에게 질문하기 (공통 컴포넌트)</text>
+<line x1="126" y1="2124" x2="339" y2="2124" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="169.3" y="2102.0" width="126.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="232.5" y="2117.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">질문 입력 · Enter</text>
+<line x1="351" y1="2164" x2="564" y2="2164" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="380.6" y="2142.0" width="153.8" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="457.5" y="2157.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">initChat() 의 send()</text>
+<line x1="576" y1="2204" x2="789" y2="2204" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="501.0" y="2182.0" width="363.1" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="682.5" y="2197.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">POST /api/sub1/chat  { 조건, messages(대화 전체) }</text>
+<line x1="801" y1="2244" x2="1014" y2="2244" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="782.4" y="2222.0" width="250.2" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="907.5" y="2237.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">get_chat(session, body, messages)</text>
+<path d="M1026,2274 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1063.0" y="2253.0" width="273.9" height="40.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1068.0" y="2268.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data() → fit_chat_messages()</text>
+<text x="1068.0" y="2286.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">(4000자를 넘으면 오래된 대화부터 덜어냄)</text>
+<line x1="1026" y1="2350" x2="1689" y2="2350" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1152.3" y="2328.0" width="410.4" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1357.5" y="2343.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">create_chat_answer() → build_chat_prompt() → generate()</text>
+<line x1="1689" y1="2390" x2="1026" y2="2390" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<rect x="1317.0" y="2368.0" width="81.0" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="1357.5" y="2383.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">답변 문자열</text>
+<line x1="1014" y1="2430" x2="576" y2="2430" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<rect x="713.6" y="2408.0" width="162.9" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="795.0" y="2423.0" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">ChatResult { answer }</text>
+<path d="M576,2460 h34 v16 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="613.0" y="2457.0" width="186.5" height="22.0" fill="#ffffff" fill-opacity=".92"/>
+<text x="618.0" y="2472.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">말풍선 추가 (저장하지 않음)</text>
 </svg>

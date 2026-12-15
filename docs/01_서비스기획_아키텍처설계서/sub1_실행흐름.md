@@ -49,8 +49,9 @@ sequenceDiagram
         S-->>FE: SummaryResult → drawAll()
     end
 
-    Note over FE,AI: ④ AI 인사이트: overview 성공 뒤
-    FE->>FE: refreshAi(): refreshInsight() (디바운스 250ms) + chat.reset()
+    Note over U,AI: ④ AI 인사이트: 「AI 인사이트 만들기」 버튼을 눌렀을 때만
+    FE->>FE: 조건이 바뀌면 render() 안에서 resetInsight() (AI 호출 없이 옛 인사이트 지움) + chat.reset()
+    U->>FE: 「AI 인사이트 만들기」 클릭
     FE->>R: loadInsight() → GET /api/sub1/insight
     R->>S: get_insight(session, cond)
     S->>S: _prompt_data(): calc_summary + calc_overview(연도 없이), 4000자 이하로 압축
@@ -74,7 +75,7 @@ sequenceDiagram
 | ① 진입 | `createSource()`가 `/options`를 불러 선택지(기간 81개월, 업종 5개, 권역, 읍면동 43곳)를 받는다. 백엔드가 꺼져 있으면 샘플 자료(`sampleData.js`)로 바꾸고 화면에 배지를 띄운다(`?data=api`면 바꾸지 않고 오류 표시). 이어서 칩을 그리고 이벤트를 연결한 뒤 `render()`를 처음 호출한다. |
 | ② 조건 변경 | 칩·지역 경로·지도·상위 읍면동 클릭을 이벤트 위임으로 받아 `setRegion()`(읍면동을 고르면 권역·시를 맞춰 채움)·`setPeriod()`·업종 변경 후 `render()`를 부른다. 차트 보기 전환(합계/유형별/같은 달, 지수 종류)은 다시 요청하지 않고 그 차트만 다시 그린다. |
 | ③ overview | 기간 칩이 「전체 기간」이면 `year` 없이, 연도를 고르면 그 해로 `/overview`를 부른다. 「연도별 자세히 보기」가 펼쳐져 있으면 `/summary`도 동시에 부르고, 접혀 있으면 펼칠 때 부른다. `overviewSeq`·`summarySeq`·`renderSeq`로 늦게 온 옛 응답은 버린다. |
-| ④ 인사이트 | overview가 성공했을 때만 250ms 디바운스로 `/insight`를 부르고, 조건이 바뀌었으므로 `chat.reset()`으로 대화를 새로 시작한다. 인사이트가 실패해도 차트는 그대로이고 오류 코드와 「다시 시도」 버튼을 보인다. |
+| ④ 인사이트 | **「AI 인사이트 만들기」 버튼을 누를 때만** `/insight`를 부른다(2026-12-15). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로, 조건을 바꿀 때마다 부르면 다른 팀원 호출까지 429로 막힌다. 조건이 바뀌면 `render()`가 `resetInsight()`로 보이던 인사이트를 지우고(만들던 응답은 `insightSeq`로 버림) "조회 조건이 바뀌었습니다" 안내를 보인다. 만드는 중에는 버튼을 막아 호출이 쌓이지 않게 하고, 다 만들면 인사이트 위에 "기준: 지역 · 기간 · 업종"을 표시한다. 데이터를 불러오면 `chat.reset()`으로 대화를 새로 시작한다. 인사이트가 실패해도 차트는 그대로이고 오류 코드와 「다시 시도」 버튼을 보인다. |
 | ⑤ 질문하기 | 공통 컴포넌트(`initChat`)가 대화 전체를 보낸다. AI 서버는 대화를 기억하지 못하고, 답변은 저장하지 않는다. |
 
 ## 2. AI 인사이트 · 질문하기 프롬프트 흐름
@@ -121,13 +122,13 @@ flowchart TD
 | 화면 | `main.js:182` | `setRegion()` | 지역 변경, 아래 단계를 고르면 위 단계 채움 |
 | 화면 | `main.js:281` | `setPeriod()` | 기간 칩 변경, 상세 연도(`state.year`) 맞춤 |
 | 화면 | `main.js:256` | `syncRegionUi()` | 칩(맨 위·지도 위)과 지역 경로 다시 그림 |
-| 화면 | `main.js:1477` | `render()` | overview(+ 펼쳐진 상세) 호출, 성공하면 AI 새로 고침 |
-| 화면 | `main.js:1436` | `loadOverview()` | `/overview` 호출 → `drawOverview()` |
-| 화면 | `main.js:1453` | `loadDetail()` | `/summary` 호출 → `drawAll()` (펼쳤을 때만) |
-| 화면 | `main.js:1470` | `refreshAi()` | `refreshInsight()`(디바운스 250ms) + `chat.reset()` |
-| 화면 | `main.js:1379` | `loadInsight()` | `/insight` 호출 → `renderInsight()`, 실패 시 오류 코드·다시 시도 |
-| 화면 | `main.js:1401` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub1/chat'`) |
-| 화면 | `main.js:1488` | `bindEvents()` | 칩·지도·지역 경로·보기 전환 이벤트 위임 |
+| 화면 | `main.js:1507` | `render()` | `resetInsight()` 후 overview(+ 펼쳐진 상세) 호출, 성공하면 `chat.reset()` |
+| 화면 | `main.js:1471` | `loadOverview()` | `/overview` 호출 → `drawOverview()` |
+| 화면 | `main.js:1488` | `loadDetail()` | `/summary` 호출 → `drawAll()` (펼쳤을 때만) |
+| 화면 | `main.js:1430` / `:1388` | `resetInsight()` / `showInsightIdle()` | 조건이 바뀌면 옛 인사이트를 지우고 「AI 인사이트 만들기」 안내 (AI 호출 없음) |
+| 화면 | `main.js:1400` | `loadInsight()` | 버튼을 눌렀을 때만 `/insight` 호출 → `renderInsight()` + 기준 표시, 실패 시 오류 코드·다시 시도 |
+| 화면 | `main.js:1438` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub1/chat'`) |
+| 화면 | `main.js:1519` | `bindEvents()` | 칩·지도·지역 경로·보기 전환·인사이트 버튼 이벤트 |
 | 공통(프론트) | `frontend/js/common/api.js:68` | `api.get` / `api.getInsight` / `api.post` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
 | 공통(프론트) | `frontend/js/common/chat.js:100` | `send()` | 대화 전체를 보내고 말풍선 추가 |
 | 라우터 | `backend/app/routers/sub1.py:24` | `get_options` | 선택지와 기준 정보 |
@@ -156,7 +157,16 @@ flowchart TD
 
 ## 4. 참고 사항
 
-- **집계 조회 중복**: 조건을 한 번 바꾸면 `/overview`, (펼쳐져 있으면) `/summary`, `/insight`가 각각 집계를 실행한다. `/insight`는 `calc_summary`와 `calc_overview`를 다시 계산하므로 같은 쿼리가 두 번 나간다.
+- **집계 조회 중복 (캐시하지 않기로 함)**: `/insight`·`/chat`은 `calc_summary`와 `calc_overview`를 다시 계산하므로 화면이 이미 부른 집계 쿼리가 한 번 더 나간다. 실제 DB로 잰 값(2026-12-15, AI 제외 중앙값)은 아래와 같다. 중복으로 더 드는 시간은 약 0.1초로 AI 응답(약 10초)의 1% 정도이고, 캐시를 두면 `load.py`로 다시 적재했을 때 옛 값이 남을 위험이 있어 그대로 둔다.
+
+  | 요청 | 시간 | DB 쿼리 |
+  |---|---|---|
+  | `/options` | 8ms | 3 |
+  | `/overview` (전체 기간 / 연도) | 73ms / 27ms | 10 / 7 |
+  | `/summary` | 37ms | 14 |
+  | `/insight`, `/chat` (집계만) | 약 104ms | 24 |
+
+- **AI 호출 횟수 (버튼으로 바꿈)**: 실제 병목은 DB가 아니라 AI 서버의 팀당 1분 10회 제한이다. 전에는 조건을 바꿀 때마다(디바운스 250ms) 인사이트를 만들어 칩 몇 번에 호출이 쌓였다. 브라우저에서 옛 요청을 버려도 서버의 AI 호출은 이미 나간 뒤라 횟수가 줄지 않으므로, 버튼을 누를 때만 만들도록 바꿨다.
 - **`/options` 호출 시점**: 페이지 진입 때 한 번만 부른다. 칩 판(지역·기간·업종)은 받아 둔 `options`로 그린다.
 - **샘플 모드**: 백엔드 없이도 화면이 돌도록 `sampleAdapter.js`가 백엔드와 같은 규칙으로 계산한다(872개 조건 API와 일치 확인). 인사이트·질문은 샘플일 때 집계값으로 문장을 조립한다.
 - **질문하기 현황(2026-12-15)**: 실제 AI 서버의 내용 필터가 공통 `chat.py` 답변 규칙 한 줄을 거절해 질문하기는 아직 502다(S1-11 남은 문제).

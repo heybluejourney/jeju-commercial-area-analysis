@@ -23,7 +23,7 @@
 
 import { initLayout } from '../common/layout.js';
 import { initChat } from '../common/chat.js';
-import { renderInsight, formatNumber, formatWon, formatPercent, debounce } from '../common/utils.js';
+import { renderInsight, formatNumber, formatWon, formatPercent } from '../common/utils.js';
 import { createSource } from './data.js';
 import { JEJU_MAP } from './jejuMap.js';
 
@@ -1375,25 +1375,62 @@ const drawOverview = () => {
 
 const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 502: '오류 · 502', 503: '오류 · 503' };
 
+// AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 조건을 바꿀 때마다 부르면 다른 팀원 호출까지 429 로 막히므로,
+// 인사이트는 「AI 인사이트 만들기」 버튼을 누를 때만 만든다. 조건이 바뀌면 옛 인사이트를 지우고 다시 누르라고 안내한다.
+const INSIGHT_BUTTON = { idle: 'AI 인사이트 만들기', done: '다시 만들기', loading: '만드는 중…' };
+const setInsightButton = (mode) => {
+  const button = $('insight-refresh');
+  button.textContent = INSIGHT_BUTTON[mode];
+  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
+};
+const insightBasisText = () => (OV ? `${OV.scope.label} · ${state.period === ALL ? `${periodAllText}(상세 ${yearLabelOf(state.year)})` : yearLabelOf(state.year)} · ${OV.scope.industryLabel}` : '');
+
+const showInsightIdle = (changed) => {
+  $('insight-error').hidden = true;
+  $('insight-basis').hidden = true;
+  insightArea.setAttribute('aria-busy', 'false');
+  insightArea.innerHTML = `<p class="insight-card__status">${changed ? '조회 조건이 바뀌었습니다. ' : ''}`
+    + '「AI 인사이트 만들기」를 누르면 지금 조건(지역 · 기간 · 업종)으로 AI가 분석합니다.</p>'
+    + '<p class="insight-card__notice">AI 서버는 팀 전체가 1분에 10회까지 쓸 수 있어, 누를 때만 만듭니다. 응답까지 10초 안팎 걸립니다.</p>';
+  setInsightButton('idle');
+};
+
 let insightSeq = 0;
+let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
 const loadInsight = async () => {
   const seq = ++insightSeq;
+  const basis = insightBasisText();
   $('insight-error').hidden = true;
+  $('insight-basis').hidden = true;
+  setInsightButton('loading');
   renderInsight(insightArea, { state: 'loading' });
   try {
     if (new URLSearchParams(location.search).get('insight') === 'error') {
       throw Object.assign(new Error('AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'), { status: 502 });
     }
     const data = await source.getInsight(requestParams());
-    if (seq !== insightSeq) return;   // 더 새로운 요청이 있으면 버린다
+    if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
+    $('insight-basis').textContent = `기준: ${basis}`;
+    $('insight-basis').hidden = !basis;
+    insightShown = true;
+    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     // 공통 renderInsight 의 오류 상태(role=alert, aria-busy=false)로 그리고, 아래 안내 줄에 상태 코드와 다시 시도 버튼을 둔다.
     renderInsight(insightArea, { state: 'error', message: error.message });
     $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
     $('insight-error').hidden = false;
+    insightShown = true;
+    setInsightButton('idle');
   }
+};
+
+// 조건이 바뀌면: 만들던 인사이트는 버리고(insightSeq 증가), 보이던 인사이트는 지운 뒤 다시 누르라고 안내한다.
+const resetInsight = () => {
+  insightSeq += 1;
+  showInsightIdle(insightShown);
+  insightShown = false;
 };
 
 /* ───────── 질문하기 (공통 컴포넌트 js/common/chat.js) ───────── */
@@ -1401,15 +1438,13 @@ const loadInsight = async () => {
 const chat = initChat($('chat-area'), {
   endpoint: '/api/sub1/chat',
   getContext: requestParams,
-  getContextLabel: () => (OV ? `${OV.scope.label} · ${state.period === ALL ? `${periodAllText}(상세 ${yearLabelOf(state.year)})` : yearLabelOf(state.year)} · ${OV.scope.industryLabel}` : ''),
+  getContextLabel: insightBasisText,
   suggestions: ['소비 흐름을 요약해줘', '소비가 가장 많은 곳은 어디야?', '외국인 관광객 소비는 어때?', '주의할 위험 요인은 뭐야?'],
   placeholder: '예: 애월읍 소비는 얼마야? (Enter 보내기, Shift+Enter 줄바꿈)',
   sampleAnswer: source.sampleAnswer,   // 백엔드에 연결되면 null 이라 실제 API 로 묻는다
 });
 
 /* ───────── 그리기·이벤트 ───────── */
-
-const refreshInsight = debounce(loadInsight, 250);
 
 const drawAll = () => {
   renderKpis();
@@ -1466,23 +1501,19 @@ const loadDetail = async () => {
   }
 };
 
-// 인사이트·질문하기는 분석 기간 전체 + 고른 연도를 근거로 쓰므로, 어느 조건이 바뀌어도 새로 만든다.
-const refreshAi = () => {
-  refreshInsight();
-  chat.reset();   // 조건이 바뀌면 근거 데이터가 달라지므로 대화를 새로 시작한다
-};
-
 // 늦게 끝난 옛 render 가 새 대화를 지우거나 로딩 표시를 끄지 않도록 번호로 가린다.
+// 인사이트·질문하기는 분석 기간 전체 + 고른 연도를 근거로 쓰므로, 조건이 바뀌면 옛 결과를 지운다.
 let renderSeq = 0;
 const render = async () => {
   const seq = ++renderSeq;
   const main = document.querySelector('main');
   main.setAttribute('aria-busy', 'true');
   detailStale = true;
+  resetInsight();   // AI 는 부르지 않고 「AI 인사이트 만들기」 안내로 돌린다(옛 조건의 인사이트가 남지 않게 바로)
   const [overviewOk] = await Promise.all([loadOverview(), detailOpen() ? loadDetail() : null]);
   if (seq !== renderSeq) return;
   main.setAttribute('aria-busy', 'false');
-  if (overviewOk) refreshAi();   // 조건이 틀렸거나 DB 가 꺼져 데이터가 없으면 AI 도 부르지 않는다
+  if (overviewOk) chat.reset();   // 데이터를 불러왔을 때만 대화를 새로 시작한다(못 불러오면 그대로 둔다, S1-06)
 };
 
 const bindEvents = () => {

@@ -68,7 +68,8 @@
 .region-path__current { padding: 0.25rem 0.5rem; font-weight: 700; color: var(--color-text); }
 
 /* 데이터 기준 표시와 공통 주석 (기준월, 내려받은 날, 결제 기준) */
-.data-basis { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.insight-basis { margin: -0.25rem 0 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }   /* 인사이트를 만든 조건 */
+.data-basis {display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
 .data-basis__item strong { font-weight: 600; color: var(--color-text); }
 .data-note { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 3px solid var(--color-primary); background: #f0fdfa; font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.7; }
 
