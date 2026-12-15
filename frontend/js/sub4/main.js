@@ -2,7 +2,7 @@
  * sub4 상세 대시보드 (시간대·연령대별 소비 패턴) — MVP 의 Presenter.
  * - View(pages/sub4.html, css/sub4.css)는 모양만 갖고, 이 파일이 데이터를 받아 화면에 채운다.
  * - 데이터는 fetchData() 하나로만 받는다. 샘플(sampleData.js)도 그 함수 안에서만 쓴다.
- *     GET /api/sub4/summary?year= → {
+ *     GET /api/sub4/summary?year=&visitorType= → {
  *       hourly:  [{timeType, amountMillion, ratio}],
  *       userAge: [{userType, ageRange, amountMillion, ratio}],   (원본에 없는 조합은 행이 없다)
  *       userTime: [{userType, timeType, amountMillion, ratio}],  (ratio 는 그 구분 안에서의 비율, 구분마다 합 100)
@@ -10,7 +10,9 @@
  *       trend:   [{yearMonth, amountMillion, holidayCount, weekdayHolidayCount}],
  *       kpi:     {topTime, secondTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
  *     }
- *   year 를 비우면 전체 기간. 금액은 백만원(amountMillion), ratio 는 0~100(%).
+ *   year 를 비우면 전체 기간, visitorType(방문객 유형, sub5 와 같은 이름)을 비우거나 '전체'면 모든 방문객.
+ *   한 유형을 고르면 모든 값과 ratio 가 그 유형 합계 기준이고, 전체에서의 비중은 kpi.visitorShare 다.
+ *   금액은 백만원(amountMillion), ratio 는 0~100(%).
  *   이용자 구분은 3개(도민·내국인 관광객·외국인 관광객), 법인 카드 사용분은 백엔드에서 모든 값에서 뺀다.
  * - KPI 와 핵심 한 줄은 화면에서 계산하지 않고 응답의 kpi 를 그대로 그린다.
  *   화면이 하는 일은 kpi 두 값의 차이를 SIMILAR_THRESHOLD_P 와 비교해 "거의 비슷"을 붙이는 것뿐이다.
@@ -43,6 +45,8 @@ const USER_WORDS = [
 const AGE_ORDER = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상', '알수없음'];
 const AGE_KEYS = ['age-10', 'age-20', 'age-30', 'age-40', 'age-50', 'age-60', 'age-70', 'age-unknown'];
 const UNKNOWN_AGE = '알수없음';
+const ALL_VISITORS = '전체';
+const VISITOR_TYPES = [ALL_VISITORS, ...USER_ORDER];   // 방문객 유형 선택지 (백엔드 VISITOR_TYPES 와 같다)
 const KNOWN_AGES = AGE_ORDER.filter((age) => age !== UNKNOWN_AGE);   // 히트맵 세로축 (10대 → 70대 이상)
 const CHART_FONT = 'Pretendard, "Noto Sans KR", sans-serif';
 // 평일 공휴일 수 구간: 0일, 1일, 2일, 3일 이상 (KPI 의 "많은 달"은 2일 이상, "적은 달"은 0일)
@@ -82,26 +86,36 @@ const USER_COLORS = {
 
 const $ = (id) => document.getElementById(id);
 const insightArea = $('insight-area');
-const state = { year: '' };   // '' = 전체 기간
+const state = { year: '', visitorType: ALL_VISITORS };   // year '' = 전체 기간, visitorType '전체' = 모든 방문객
 const charts = {};
 
 /* ───────── 데이터 공급 (Model 연결 지점: 화면 데이터는 모두 여기를 거친다) ───────── */
 
 /**
- * 화면에 필요한 응답 6가지를 한 번에 받는다. 연도를 비우면 전체 기간.
+ * 화면에 필요한 응답 6가지를 한 번에 받는다. 연도를 비우면 전체 기간, 방문객 유형 '전체'면 모든 방문객.
  * 돌려주는 모양: { hourly, userAge, userTime, ageTime, trend, kpi } (키는 camelCase)
  */
-const fetchData = async (year) => {
+const fetchData = async (year, visitorType = ALL_VISITORS) => {
   if (USE_SAMPLE) {
     // 실제 API 처럼 약간 늦게 돌려준다 (로딩 처리를 미리 확인하려고)
     await new Promise((resolve) => setTimeout(resolve, 150));
-    const sample = SAMPLE_RESPONSES[year || 'all'];
-    if (!sample) throw new Error(`${year}년 샘플 데이터가 없습니다.`);
+    const sample = (SAMPLE_RESPONSES[year || 'all'] || {})[visitorType];
+    if (!sample) throw new Error(`${year || '전체 기간'} · ${visitorType} 샘플 데이터가 없습니다.`);
     return sample;
   }
   // 백엔드가 여섯 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
-  return api.get('/api/sub4/summary', year ? { year } : {});
+  return api.get('/api/sub4/summary', conditionParams(year, visitorType));
 };
+
+/** 조회 조건 → 쿼리 파라미터. 기본값(전체 기간, 전체 방문객)은 보내지 않는다 */
+function conditionParams(year = state.year, visitorType = state.visitorType) {
+  const params = {};
+  if (year) params.year = year;
+  if (visitorType && visitorType !== ALL_VISITORS) params.visitorType = visitorType;
+  return params;
+}
+
+const isAllVisitors = () => state.visitorType === ALL_VISITORS;
 
 /* ───────── 표시 형식 (금액·비율 변환은 여기서만) ───────── */
 
@@ -114,6 +128,14 @@ const formatAmount = (amountMillion, { withUnit = true } = {}) => {
 };
 /** 비율(0~100) 표시: 28.21 → '28.2%' */
 const formatRatio = (ratio, digits = 1) => (ratio === null || ratio === undefined ? '-' : `${Number(ratio).toFixed(digits)}%`);
+/** 0 보다 크고 0.1% 미만이면 '0.1% 미만' (0.0% 로 보이면 없는 것처럼 읽히므로). 그 밖에는 formatRatio 와 같다 */
+const formatSmallRatio = (ratio, digits = 1) => (ratio !== null && ratio !== undefined && ratio > 0 && ratio < 0.1
+  ? '0.1% 미만' : formatRatio(ratio, digits));
+/** 연령 '알수없음' 덧붙임 문구: 정확히 0 이면 빈 문자열(언급하지 않음) */
+const unknownAgeNote = (ratio, format) => (ratio ? format(formatSmallRatio(ratio)) : '');
+// 외국인 관광객: 연령 정보가 없고 금액이 작아 지수가 크게 흔들린다
+const FOREIGN_VISITORS = '외국인 관광객';
+const HOLIDAY_CAUTION = '금액이 작고 연도별 변화가 커서 지수가 크게 흔들릴 수 있습니다. 공휴일 효과로 단정할 수 없습니다.';
 /** 지수 차이(%p) 표시: 5.2 → '▲ 5.2p' */
 const formatGap = (gap) => (gap === null || gap === undefined ? '-' : `${gap > 0 ? '▲ ' : gap < 0 ? '▼ ' : ''}${Math.abs(gap).toFixed(1)}p`);
 
@@ -212,6 +234,16 @@ const periodLabel = (year = state.year) => {
   return count === 12 || count === 0 ? `${year}년` : `${year}년 1~${count}월`;
 };
 
+const visitorLabel = () => (isAllVisitors() ? '모든 방문객' : state.visitorType);
+const scopeLabel = () => `${periodLabel()} · ${visitorLabel()}`;
+/** 비율의 분모 이름: 전체면 '전체 이용금액', 한 유형이면 '도민 합계' 처럼 */
+const baseLabel = () => (isAllVisitors() ? '전체 이용금액' : `${state.visitorType} 합계`);
+
+const fillVisitorSelect = () => {
+  $('visitor-select').innerHTML = VISITOR_TYPES.map((name) => `<option value="${esc(name)}">${esc(name === ALL_VISITORS ? '전체' : name)}</option>`).join('');
+  $('visitor-select').value = state.visitorType;
+};
+
 const fillYearSelect = () => {
   const years = [...new Set(allTrend.map((row) => row.yearMonth.slice(0, 4)))].reverse();
   $('year-select').innerHTML = [`<option value="">${esc(periodLabel(''))}</option>`,
@@ -224,7 +256,7 @@ const renderBasis = () => {
   $('data-basis').innerHTML = [
     `<span class="data-basis__item">데이터 기준월 <strong>${last ? ymLabel(last) : '-'}</strong></span>`,
     `<span class="data-basis__item">금액 단위 <strong>${AMOUNT_UNIT}</strong></span>`,
-    '<span class="data-basis__item">비율은 선택한 기간 전체 이용금액 대비</span>',
+    '<span class="data-basis__item">비율은 선택한 기간·방문객 유형의 합계 대비 (법인 제외)</span>',
   ].join('');
   $('c5-unit').textContent = `선: ${AMOUNT_UNIT} · 막대: 일`;
 };
@@ -245,13 +277,24 @@ const setKpi = (n, value, sub, tone = '', badge = '') => {
 const nameWithRatio = (item) => `${item.timeType}(${formatRatio(item.ratio)})${hasFinal(item.timeType) ? '과' : '와'}`;
 
 const renderKpis = (kpi) => {
-  const { topTime, topAge, unknownAgeRatio, residentRatio, holidayGap } = kpi || {};
+  const { topTime, topAge, unknownAgeRatio, residentRatio, visitorShare, holidayGap } = kpi || {};
   const close = isTopTimeClose(kpi);
+  const base = isAllVisitors() ? '전체' : state.visitorType;
   setKpi(1, topTime ? topTime.timeType : '-', topTime
-    ? `전체의 ${formatRatio(topTime.ratio)} · ${periodLabel()}${close ? ` · ${nameWithRatio(kpi.secondTime)} 거의 비슷` : ''}` : '자료 없음');
-  setKpi(2, topAge ? topAge.ageRange : '-', topAge
-    ? `전체의 ${formatRatio(topAge.ratio)} · 알수없음(${formatRatio(unknownAgeRatio)}) 제외 순위` : '자료 없음');
-  setKpi(3, formatRatio(residentRatio), '전체 이용금액(법인 제외) 중 도민 결제 비중');
+    ? `${base}의 ${formatRatio(topTime.ratio)} · ${periodLabel()}${close ? ` · ${nameWithRatio(kpi.secondTime)} 거의 비슷` : ''}` : '자료 없음');
+  if (topAge) {
+    setKpi(2, topAge.ageRange, `${base}의 ${formatRatio(topAge.ratio)}${unknownAgeNote(unknownAgeRatio, (text) => ` · 알수없음(${text}) 제외 순위`)}`);
+  } else {
+    setKpi(2, '-', isAllVisitors() ? '자료 없음' : `${state.visitorType}은 연령 정보가 없습니다`);
+  }
+  if (isAllVisitors()) {
+    $('kpi3-label').textContent = '도민 소비 비중';
+    setKpi(3, formatRatio(residentRatio), '전체 이용금액(법인 제외) 중 도민 결제 비중');
+  } else {
+    // 한 유형만 고르면 도민 비중 대신 그 유형이 전체에서 차지하는 비중 (응답의 kpi.visitorShare)
+    $('kpi3-label').textContent = `${state.visitorType} 소비 비중`;
+    setKpi(3, formatRatio(visitorShare), `${periodLabel()} · 전체 이용금액(법인 제외) 중 ${state.visitorType} 비중`);
+  }
   if (!holidayGap || holidayGap.gap === null || holidayGap.gap === undefined) {
     setKpi(4, '-', '비교할 달이 부족합니다 (평일 공휴일 2일 이상인 달 또는 0일인 달이 없음)');
   } else {
@@ -263,27 +306,41 @@ const renderKpis = (kpi) => {
     } else {
       setKpi(4, formatGap(holidayGap.gap), sub, holidayGap.gap > 0 ? 'tone--up' : 'tone--down');
     }
+    // 계산은 그대로 두고, 외국인 관광객일 때만 해석 주의 문구를 붙인다
+    if (state.visitorType === FOREIGN_VISITORS) {
+      $('kpi4-sub').insertAdjacentHTML('beforeend', `<span class="kpi-caution"><strong>주의</strong> ${esc(HOLIDAY_CAUTION)}</span>`);
+    }
   }
 };
 
-/* ───────── 핵심 한 줄 (응답의 kpi 만 쓴다) ───────── */
+/* ───────── 핵심 한 줄 카드 (응답의 kpi 만 쓴다, sub5 와 같은 모양) ───────── */
 
-const renderKeyLine = (kpi) => {
-  const { topTime, secondTime, topAge, residentRatio } = kpi || {};
-  const parts = [];
-  if (topTime) {
-    parts.push(isTopTimeClose(kpi)
-      ? `${josa(topTime.timeType, '과', '와')} ${secondTime.timeType}에 가장 많이 쓰고`
-      : `${topTime.timeType}(${formatRatio(topTime.ratio)})에 가장 많이 쓰고`);
+const isNum = (value) => value !== null && value !== undefined;
+
+const renderHeadline = (kpi) => {
+  const { topTime, secondTime, topAge, residentRatio, visitorShare } = kpi || {};
+  const box = $('headline');
+  if (!topTime) { box.hidden = true; return; }
+  const subject = isAllVisitors() ? '' : `${josa(state.visitorType, '은', '는')} `;
+  const time = isTopTimeClose(kpi)
+    ? `${subject}${josa(topTime.timeType, '과', '와')} ${secondTime.timeType}에 가장 많이 쓰고`
+    : `${subject}${topTime.timeType}(${formatRatio(topTime.ratio)})에 가장 많이 쓰고`;
+  // 전체: 도민 비중 / 한 유형: 그 유형이 전체에서 차지하는 비중
+  const share = isAllVisitors()
+    ? (isNum(residentRatio) ? `도민이 ${formatRatio(residentRatio)}` : '')
+    : (isNum(visitorShare) ? `전체의 ${formatRatio(visitorShare)}를 차지하며` : '');
+  let sentence;
+  if (topAge) {
+    sentence = [time, share, `${josa(topAge.ageRange, '이', '가')} 가장 많이 씁니다.`].filter(Boolean).join(', ');
+  } else if (share) {
+    // 연령 정보가 없으면(외국인 관광객) 비중으로 문장을 끝낸다
+    sentence = `${time}, ${isAllVisitors() ? `${share}입니다.` : share.replace('차지하며', '차지합니다.')}`;
+  } else {
+    sentence = `${time.replace(/쓰고$/, '씁니다.')}`;
   }
-  if (residentRatio !== null && residentRatio !== undefined) parts.push(`도민이 ${formatRatio(residentRatio)}`);
-  if (topAge) parts.push(`${josa(topAge.ageRange, '이', '가')} 가장 많이 씁니다.`);
-  const el = $('key-line');
-  if (!parts.length) { el.hidden = true; return; }
-  const joined = parts.join(', ');
-  const sentence = joined.endsWith('.') ? joined : `${joined}.`;   // 연령대가 없을 때만 마침표를 붙인다
-  el.innerHTML = `${esc(sentence)}<span class="key-line__period">${esc(periodLabel())} · 법인 제외</span>`;
-  el.hidden = false;
+  $('headline-title').textContent = sentence;
+  $('headline-text').textContent = `${scopeLabel()} · 법인 제외${topAge ? '' : ' · 연령 정보 없음'}`;
+  box.hidden = false;
 };
 
 /* ───────── 차트 공통 ───────── */
@@ -304,11 +361,29 @@ const barValueLabel = {
     ctx.textAlign = 'center';
     chart.getDatasetMeta(0).data.forEach((bar, index) => {
       const value = chart.data.datasets[0].data[index];
-      if (value !== null) ctx.fillText(formatRatio(value), bar.x, bar.y - 6);
+      if (value !== null) ctx.fillText(formatSmallRatio(value), bar.x, bar.y - 6);
     });
     ctx.restore();
   },
 };
+
+/**
+ * 막대 위 숫자가 빡빡하지 않게: 세로축 맨 위를 "최댓값보다 한 눈금(5%p) 이상 위"로 잡는다.
+ * 최댓값을 5 단위로 올린 뒤 한 눈금을 더한다 → 28.2% → 35%, 24.8% → 30%, 25.0% → 30%.
+ * 모든 막대그래프가 이 함수를 쓰므로 유형·연도를 바꿔도 같은 규칙이다.
+ */
+const AXIS_STEP_P = 5;
+const BAR_PADDING_TOP = 20;   // 그래도 캔버스 위쪽에 숫자 들어갈 자리를 남긴다
+const axisMaxFor = (values) => {
+  const top = Math.max(0, ...values.filter((value) => Number.isFinite(value)));
+  return (Math.ceil(top / AXIS_STEP_P) + 1) * AXIS_STEP_P;
+};
+/** 비율 막대그래프 공통 세로축 (0 ~ axisMaxFor, 5%p 눈금) */
+const ratioYAxis = (values) => ({
+  beginAtZero: true, min: 0, max: axisMaxFor(values),
+  grid: { color: COLOR.grid }, border: { display: false },
+  ticks: { color: COLOR.muted, stepSize: AXIS_STEP_P, callback: (value) => `${value}%` },
+});
 
 /** 비율 막대 차트 (y축 %). colors 는 막대별 색, amounts 는 툴팁에 보일 금액 */
 const ratioBarConfig = (labels, values, colors, amounts) => ({
@@ -317,13 +392,14 @@ const ratioBarConfig = (labels, values, colors, amounts) => ({
   options: {
     maintainAspectRatio: false,
     animation: { duration: 250 },
+    layout: { padding: { top: BAR_PADDING_TOP } },
     plugins: {
       legend: { display: false },
       tooltip: { callbacks: { label: (ctx) => `${formatRatio(ctx.parsed.y)} · ${formatAmount(amounts[ctx.dataIndex])}` } },
     },
     scales: {
       x: { grid: { display: false }, ticks: { color: COLOR.muted } },
-      y: { beginAtZero: true, grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (v) => `${v}%` } },
+      y: ratioYAxis(values),
     },
   },
   plugins: [barValueLabel],
@@ -336,7 +412,7 @@ const renderHourly = (v) => {
   const top = v.kpi && v.kpi.topTime ? v.kpi.topTime.timeType : null;
   const colors = v.hourly.map((item) => (item.name === top ? COLOR.accent : COLOR.topic));
   draw('hourly', 'chart-hourly', ratioBarConfig(v.hourly.map((item) => item.name), v.hourly.map((item) => item.ratio), colors, v.hourly.map((item) => item.amount)));
-  $('c1-caption').textContent = `${periodLabel()} · 합계 ${formatAmount(v.total)} · 감귤색 막대가 가장 많이 쓰는 시간대입니다.`;
+  $('c1-caption').textContent = `${scopeLabel()} · 합계 ${formatAmount(v.total)} · 감귤색 막대가 가장 많이 쓰는 시간대입니다.`;
 };
 
 /* ───────── 2. 이용자 유형별 비율 ───────── */
@@ -385,7 +461,7 @@ const renderUserTime = (v) => {
       },
       scales: {
         x: { grid: { display: false }, ticks: { color: COLOR.muted } },
-        y: { beginAtZero: true, grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (value) => `${value}%` } },
+        y: ratioYAxis(datasets.flatMap((dataset) => dataset.data)),
       },
     },
   });
@@ -397,11 +473,33 @@ const renderUserTime = (v) => {
 
 /* ───────── 3. 연령대별 비율 ───────── */
 
+/** 고른 방문객 유형에 연령 정보가 없는지 (외국인 관광객: 연령이 모두 '알수없음'이라 ageTime 이 비어 온다) */
+const hasNoAge = (v) => !isAllVisitors() && v.ageTime.length === 0;
+const noAgeText = () => `${state.visitorType}은 연령 정보가 없습니다.`;
+
+/** 연령 정보가 없으면 차트 상자를 숨기고 안내를 보인다. 안내를 보였으면 true */
+const toggleNoAge = (v, chartBoxId, emptyId) => {
+  const noAge = hasNoAge(v);
+  $(chartBoxId).hidden = noAge;
+  $(emptyId).hidden = !noAge;
+  if (noAge) $(emptyId).textContent = noAgeText();
+  return noAge;
+};
+
 const renderAges = (v) => {
+  if (toggleNoAge(v, 'age-chart-box', 'age-empty')) {
+    if (charts.age) { charts.age.destroy(); delete charts.age; }
+    $('c3-caption').textContent = `${scopeLabel()} · 연령대별 비율을 낼 수 없습니다.`;
+    return;
+  }
   // 막대는 주제색 하나로 그리고, 알수없음만 회색으로 구분한다 (연령대 색 8개는 오른쪽 구성비 막대에서 쓴다)
-  const colors = v.ages.map((item) => (item.name === UNKNOWN_AGE ? COLOR.unknown : COLOR.topic));
-  draw('age', 'chart-age', ratioBarConfig(v.ages.map((item) => item.name), v.ages.map((item) => item.ratio), colors, v.ages.map((item) => item.amount)));
-  $('c3-caption').textContent = `${periodLabel()} · 전체 이용금액 대비 비율 · "알수없음" ${formatRatio(v.kpi && v.kpi.unknownAgeRatio)} (회색 막대)`;
+  // 알수없음 금액이 정확히 0 이면(예: 도민) 막대와 캡션에서 뺀다
+  const ages = v.ages.filter((item) => item.name !== UNKNOWN_AGE || item.amount > 0);
+  const colors = ages.map((item) => (item.name === UNKNOWN_AGE ? COLOR.unknown : COLOR.topic));
+  draw('age', 'chart-age', ratioBarConfig(ages.map((item) => item.name), ages.map((item) => item.ratio), colors, ages.map((item) => item.amount)));
+  const unknown = ages.find((item) => item.name === UNKNOWN_AGE);
+  $('c3-caption').textContent = `${scopeLabel()} · ${baseLabel()} 대비 비율`
+    + `${unknown ? ` · "알수없음" ${formatSmallRatio(unknown.ratio)} (회색 막대)` : ''}`;
 };
 
 /* ───────── 4. 이용자 유형별 연령대 구성 ───────── */
@@ -433,6 +531,17 @@ let ageTimeChart = null;
 
 const renderAgeTime = (v) => {
   const box = $('chart-age-time');
+  const noAge = toggleNoAge(v, 'chart-age-time', 'age-time-empty');
+  // 노란 안내: 전체는 기본 문장, 도민·내국인 관광객은 그 유형 기준, 연령 정보가 없으면(외국인) 숨긴다
+  const note = $('age-time-note');
+  note.hidden = noAge;
+  note.textContent = isAllVisitors()
+    ? '연령 정보가 있는 도민·내국인 관광객 기준, 연령대 안에서의 비율입니다. 10대는 금액이 작아 비율이 크게 흔들릴 수 있습니다.'
+    : `${state.visitorType} 기준, 연령대 안에서의 비율입니다. 10대는 금액이 작아 비율이 크게 흔들릴 수 있습니다.`;
+  if (noAge) {
+    $('c8-caption').textContent = `${scopeLabel()} · 히트맵을 그릴 연령 정보가 없습니다.`;
+    return;
+  }
   if (typeof echarts === 'undefined') {   // CDN 을 못 불러오면 이 영역만 안내하고 나머지는 그대로 둔다
     box.innerHTML = '<p class="heatmap-box__error">히트맵을 불러오지 못했습니다. 네트워크(CDN) 연결을 확인해 주세요.</p>';
     $('c8-caption').textContent = '';
@@ -476,8 +585,9 @@ const renderAgeTime = (v) => {
     }],
   }, true);
   $('c8-caption').textContent = v.ageTime.length
-    ? `${periodLabel()} · 색이 진할수록 그 연령대 안에서 비율이 높습니다. 색 단계는 이 표의 최저 ${min}% ~ 최고 ${max}% 기준입니다.`
-    : `${periodLabel()} · 표시할 자료가 없습니다.`;
+    ? `${scopeLabel()} · 색이 진할수록 그 연령대 안에서 비율이 높습니다. 색 단계는 이 표의 최저 ${min}% ~ 최고 ${max}% 기준입니다.`
+    : `${scopeLabel()} · 표시할 자료가 없습니다.`;
+  ageTimeChart.resize();   // 안내 상태에서 다시 보이게 된 경우 크기를 맞춘다
 };
 
 // 창 크기가 바뀌면 히트맵 크기도 맞춘다 (Chart.js 차트는 스스로 맞춘다)
@@ -522,7 +632,7 @@ const renderTrend = (v) => {
       },
     },
   });
-  $('c5-caption').textContent = `${periodLabel()} · 막대 높이가 그 달 공휴일 수입니다(평일 + 주말과 겹친 날). 소비 규모는 계절·코로나 영향도 함께 받습니다.`;
+  $('c5-caption').textContent = `${scopeLabel()} · 막대 높이가 그 달 공휴일 수입니다(평일 + 주말과 겹친 날). 소비 규모는 계절·코로나 영향도 함께 받습니다.`;
 };
 
 /* ───────── 6. 평일 공휴일 수별 소비 지수 ───────── */
@@ -548,24 +658,29 @@ const renderHolidayIndex = (v) => {
 
 // 샘플 인사이트: 응답의 kpi 로 문장을 조립한다. 백엔드 연결 후에는 AI 응답(summary/risks/actions)으로 대체된다.
 const buildSampleInsight = (v) => {
-  const { topTime, topAge, unknownAgeRatio, residentRatio, holidayGap } = v.kpi;
+  const { topTime, topAge, unknownAgeRatio, residentRatio, visitorShare, holidayGap } = v.kpi;
   const night = v.hourly.find((item) => item.name === '밤');
   const gap = holidayGap ? holidayGap.gap : null;
-  const summary = `${periodLabel()} 제주 카드 소비는 ${topTime.timeType} 시간대가 ${formatRatio(topTime.ratio)}로 가장 많고, `
-    + `연령대는 ${topAge.ageRange}(${formatRatio(topAge.ratio)}), 도민 결제 비중은 ${formatRatio(residentRatio)}입니다(법인 제외).`
+  const ageText = topAge ? `연령대는 ${topAge.ageRange}(${formatRatio(topAge.ratio)})` : '연령 정보는 없고';
+  const shareText = isAllVisitors() ? `도민 결제 비중은 ${formatRatio(residentRatio)}` : `전체에서 차지하는 비중은 ${formatRatio(visitorShare)}`;
+  const summary = `${scopeLabel()} 제주 카드 소비는 ${topTime.timeType} 시간대가 ${formatRatio(topTime.ratio)}로 가장 많고, `
+    + `${ageText}, ${shareText}입니다(법인 제외).`
     + `${gap === null ? '' : ` 평일 공휴일이 2일 이상인 달의 소비 지수는 0일인 달보다 ${Math.abs(gap).toFixed(1)}p ${gap >= 0 ? '높습니다' : '낮습니다'}(그 해 월평균=100).`}`;
   const risks = [];
   if (unknownAgeRatio > 10) risks.push(`연령 "알수없음"이 ${formatRatio(unknownAgeRatio)}라 연령대 비율은 개인 결제 일부만 반영합니다.`);
+  if (!isAllVisitors() && isNum(visitorShare) && visitorShare < 5) risks.push(`${state.visitorType}은 전체의 ${formatRatio(visitorShare)}로 금액이 작아 비율이 크게 흔들릴 수 있습니다.`);
   if (gap !== null) risks.push('공휴일이 많은 달은 명절·휴가철과 겹쳐, 차이를 공휴일 효과로만 해석하면 안 됩니다.');
   if (!state.year) risks.push('전체 기간에는 코로나 기간(2020~2022)이 포함되어 관광객 비중이 크게 흔들렸습니다.');
   const actions = [];
   if (night) actions.push(`밤 시간대 비중이 ${formatRatio(night.ratio)}로 낮아, 야간 상권 활성화 정책의 기준선으로 활용할 수 있습니다.`);
-  actions.push(`도민 비중(${formatRatio(residentRatio)})을 연도별로 비교해 관광 의존도 변화를 확인합니다.`);
+  actions.push(isAllVisitors()
+    ? `도민 비중(${formatRatio(residentRatio)})을 연도별로 비교해 관광 의존도 변화를 확인합니다.`
+    : `${state.visitorType} 비중(${formatRatio(visitorShare)})을 연도별로 비교해 변화를 확인합니다.`);
   actions.push('물가를 반영한 실질 소비(sub5)와 함께 보면 금액 변화의 원인을 더 나눠 볼 수 있습니다.');
   return { summary, risks, actions, parsed: true };
 };
 
-const requestParams = () => (state.year ? { year: state.year } : {});
+const requestParams = () => conditionParams();
 
 let insightSeq = 0;
 const loadInsight = async (v) => {
@@ -602,19 +717,24 @@ const answerSample = (question) => {
   if (!v) return '데이터를 불러오는 중입니다. 잠시 후 다시 물어보세요.';
   // 이용자 구분 낱말이 들어 있으면 그 구분 이야기를 먼저 한다 (예: "내국인 관광객은 어느 연령대가 많아?")
   const word = USER_WORDS.find((item) => item.test.test(question));
+  if (word && !isAllVisitors() && word.name !== state.visitorType) {
+    return `지금은 방문객 유형을 ${state.visitorType}(으)로 골라 두어 ${word.name} 값은 없습니다. 방문객 유형을 '전체'나 ${word.name}(으)로 바꿔 물어보세요.`;
+  }
   const user = word && v.users.find((item) => item.name === word.name);
   if (user) {
     const ua = v.userAges.find((item) => item.name === user.name);
     const top = topPart(ua.parts.filter((part) => part.name !== UNKNOWN_AGE));
-    return `${josa(user.name, '은', '는')} ${periodLabel()} 전체 이용금액의 ${formatRatio(user.ratio)}(${formatAmount(user.amount)})입니다.`
+    const userShare = isAllVisitors() ? user.ratio : v.kpi.visitorShare;   // 한 유형만 골랐으면 응답의 비중을 쓴다
+    return `${josa(user.name, '은', '는')} ${periodLabel()} 전체 이용금액의 ${formatRatio(userShare)}(${formatAmount(user.amount)})입니다.`
       + `${top && top.ratio ? ` 그 안에서는 ${josa(top.name, '이', '가')} ${formatRatio(top.ratio)}로 가장 많습니다.` : ' 연령 정보는 거의 없습니다.'}`
       + `${topUserTime(user.name)}`;
   }
   if (/시간|언제|오전|점심|오후|저녁|밤/.test(question)) {
-    return `${periodLabel()} 시간대별 비율은 ${v.hourly.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 가장 많이 쓰는 시간대는 ${v.kpi.topTime.timeType}입니다.`;
+    return `${scopeLabel()} 시간대별 비율은 ${v.hourly.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 가장 많이 쓰는 시간대는 ${v.kpi.topTime.timeType}입니다.`;
   }
   if (/연령|나이|세대/.test(question)) {
-    return `${periodLabel()} 연령대별 비율은 ${v.ages.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 알수없음을 빼면 ${josa(v.kpi.topAge.ageRange, '이', '가')} 가장 많습니다.`;
+    if (!v.kpi.topAge) return noAgeText();
+    return `${scopeLabel()} 연령대별 비율은 ${v.ages.map((item) => `${item.name} ${formatRatio(item.ratio)}`).join(', ')}입니다. 알수없음을 빼면 ${josa(v.kpi.topAge.ageRange, '이', '가')} 가장 많습니다.`;
   }
   if (/공휴일|휴일|연휴|명절/.test(question)) {
     return `${periodLabel()} 평일 공휴일 수별 소비 지수(그 해 월평균=100)는 ${v.holiday.map((g) => `${g.label} ${g.index === null ? '-' : formatNumber(g.index, 1)}(${g.months}개월)`).join(', ')}입니다. 계절 영향이 섞여 있어 참고용입니다.`;
@@ -627,11 +747,38 @@ const answerSample = (question) => {
 const chat = initChat($('chat-area'), {
   endpoint: '/api/sub4/chat',
   getContext: requestParams,
-  getContextLabel: () => periodLabel(),
+  getContextLabel: () => scopeLabel(),
   suggestions: ['소비 특징을 요약해줘', '언제 가장 많이 써?', '공휴일이 많은 달은 어때?', '주의할 위험 요인은 뭐야?'],
   placeholder: '예: 내국인 관광객은 어느 연령대가 많아? (Enter 보내기, Shift+Enter 줄바꿈)',
   sampleAnswer: USE_SAMPLE ? answerSample : null,   // API 연동 후에는 USE_SAMPLE 을 false 로
 });
+
+/* ───────── 방문객 유형을 하나 골랐을 때: 유형끼리 비교하는 패널 3개 숨김 ───────── */
+
+const panelOf = (titleId) => $(titleId).closest('section');
+
+const toggleComparePanels = () => {
+  const single = !isAllVisitors();
+  // 1행: 이용자 구분별 소비 비율(c2) 숨김 → 시간대(c1)가 전체 폭
+  panelOf('c2-title').hidden = single;
+  panelOf('c2-title').parentElement.classList.toggle('grid--single', single);
+  // 2행: 이용자 구분별 연령대 구성(c4) 숨김 → 연령대(c3)가 전체 폭
+  panelOf('c4-title').hidden = single;
+  panelOf('c4-title').parentElement.classList.toggle('grid--single', single);
+  // 이용자 구분별 시간대(c7)는 혼자 한 행이라 행째 숨김
+  panelOf('c7-title').parentElement.hidden = single;
+};
+
+/* ───────── 패널 단위 표시·연령 안내 (방문객 유형에 맞춰) ───────── */
+
+const renderUnits = () => {
+  // 전체: '전체 이용금액 대비 %' / 한 유형: '내국인 관광객 합계 대비 %'
+  ['c1-unit', 'c2-unit', 'c3-unit'].forEach((id) => { $(id).textContent = `${baseLabel()} 대비 %`; });
+  // 연령대 그래프 아래 안내도 같은 기준으로 (외국인 관광객은 원래 문장이 그대로 맞다)
+  $('age-note').textContent = isAllVisitors() || state.visitorType === FOREIGN_VISITORS
+    ? '외국인 관광객은 연령 정보가 없어 연령 분석은 도민·내국인 관광객 기준입니다. 법인 카드 사용분은 제외했습니다.'
+    : `${state.visitorType} 기준 연령대별 비율입니다. 법인 카드 사용분은 제외했습니다.`;
+};
 
 /* ───────── 그리기·이벤트 ───────── */
 
@@ -641,13 +788,17 @@ const refreshInsight = debounce(() => loadInsight(current), 250);
 
 const paint = (data) => {
   current = toView(data);
-  renderKeyLine(current.kpi);
+  toggleComparePanels();   // 숨김·전체 폭을 먼저 정하고 그린다 (Chart.js 가 바뀐 폭으로 그리게)
+  renderUnits();
+  renderHeadline(current.kpi);
   renderKpis(current.kpi);
   renderHourly(current);
-  renderUsers(current);
-  renderUserTime(current);
+  if (isAllVisitors()) {
+    renderUsers(current);
+    renderUserTime(current);
+    renderUserAges(current);
+  }
   renderAges(current);
-  renderUserAges(current);
   renderAgeTime(current);
   renderTrend(current);
   renderHolidayIndex(current);
@@ -664,7 +815,7 @@ const render = async () => {
   const seq = ++loadSeq;
   $('data-error').hidden = true;
   try {
-    const data = await fetchData(state.year);
+    const data = await fetchData(state.year, state.visitorType);
     if (seq !== loadSeq) return;   // 그사이 조건이 바뀌었으면 버린다
     paint(data);
   } catch (error) {
@@ -677,18 +828,20 @@ const init = async () => {
   const seq = ++loadSeq;
   $('data-error').hidden = true;
   try {
-    const data = await fetchData('');
+    const data = await fetchData('', ALL_VISITORS);
     if (seq !== loadSeq) return;
     allTrend = data.trend;
     renderBasis();
     fillYearSelect();
-    if (state.year) render(); else paint(data);
+    fillVisitorSelect();
+    if (state.year || !isAllVisitors()) render(); else paint(data);
   } catch (error) {
     if (seq === loadSeq) showDataError(error);
   }
 };
 
 $('year-select').addEventListener('change', (event) => { state.year = event.target.value; render(); });
+$('visitor-select').addEventListener('change', (event) => { state.visitorType = event.target.value; render(); });
 $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
 $('data-retry').addEventListener('click', () => (allTrend.length ? render() : init()));
 $('insight-refresh').addEventListener('click', () => loadInsight(current));
