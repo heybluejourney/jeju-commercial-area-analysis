@@ -14,7 +14,10 @@ from collections import defaultdict
 
 from sqlalchemy.orm import Session
 
+from app.common.chat import build_chat_prompt, create_chat_answer
+from app.common.insight import create_insight
 from app.repositories import sub4 as repository
+from app.schemas.common import ChatMessage
 from app.schemas.sub4 import (
     AgeTimeItem,
     HolidayGap,
@@ -50,6 +53,27 @@ ALL_VISITORS = '전체'
 VISITOR_TYPES = (ALL_VISITORS, *USER_ORDER)   # 방문객 유형 선택지 (sub5 의 visitorType 과 같은 값)
 MANY_HOLIDAYS = 2   # 평일 공휴일이 이 값 이상이면 "공휴일 많은 달"
 FEW_HOLIDAYS = 0    # 평일 공휴일이 이 값이면 "공휴일 적은 달"
+
+# AI 인사이트 프롬프트 (공통 build_prompt 가 역할·주제·조건·집계값·관점·JSON 형식을 조립한다)
+ROLE = '제주 카드 소비 데이터 분석가'
+TOPIC = '제주 카드 이용금액의 시간대·연령대·이용자 구분(도민·내국인 관광객·외국인 관광객)별 소비 패턴과 공휴일 수의 관계'
+FOCUS = [
+    '주어진 집계 데이터의 숫자만 쓰고, 없는 숫자는 만들거나 추정하지 않는다.',
+    '왜 그런 패턴이 나타나는지 이유를 말할 때는 "~일 수 있다"처럼 가설로만 말하고 원인으로 단정하지 않는다.',
+    '가장 많이 쓰는 시간대와 그 비율, 두 번째 시간대와의 차이를 먼저 짚는다.',
+    '이용자 구분·연령대별로 시간대 비율이 어떻게 다른지 비교한다.',
+    '공휴일 많은 달과 적은 달의 소비 지수 차이는 명절·휴가철 같은 계절 영향이 섞여 있어 참고값으로만 쓴다.',
+    # 공통 파서는 문자열 속 줄바꿈·따옴표에서 JSON 해석에 실패한다(parsed=false). 형식을 지시해 줄인다
+    'JSON 문자열 값 안에서는 줄을 바꾸지 말고 한 줄로 쓰며, 큰따옴표 대신 「」를 쓴다. '
+    'summary 는 문자열 하나, risks·actions 는 문자열 목록으로 쓴다.',
+    # AI 서버는 긴 답을 중간에 자른다(잘리면 JSON 이 깨진다). 분량을 정해 준다 (sub1 과 같은 방식)
+    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 2~3개로 항목마다 한 문장(80자 안팎)으로 쓴다.',
+]
+LIMITS = '법인 카드 제외 / 외국인 관광객은 연령 정보 없음(연령대 값은 도민·내국인 관광객 기준) / 요일 정보 없음 / 지역·업종 구분 없는 제주 전체 값'
+
+# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400 → 502). 집계값은 '이름 값 / 이름 값' 한 줄 문자열로 줄여
+# 공통 build_prompt 의 JSON 들여쓰기에 드는 글자를 아낀다(sub1 과 같은 방식). 숫자 항목은 줄이지 않는다.
+PROMPT_MAX_CHARS = 4000
 
 
 class NoDataError(Exception):
@@ -95,7 +119,117 @@ def get_summary(session: Session, year: str | None = None, visitor_type: str | N
                         visitor_type=None if include is None else visitor_type, visitor_share=visitor_share)
 
 
+async def get_insight(session: Session, year: str | None = None, visitor_type: str | None = ALL_VISITORS) -> dict:
+    """/summary 와 같은 조건으로 집계한 뒤, 줄인 집계값만 AI 에 보내 요약·위험·행동을 받는다.
+    데이터가 없으면 NoDataError(라우터가 404), AI 서버 실패는 공통 ai_client 가 502 로 바꾼다.
+    응답이 JSON 이 아니면(목업 등) 공통 parse_ai_result 가 원문을 summary 에 넣고 parsed=False 로 준다."""
+    data, conditions = _prompt_data(session, year, visitor_type)
+    return await create_insight(ROLE, TOPIC, data, conditions, FOCUS)
+
+
+async def get_chat(session: Session, year: str | None, visitor_type: str | None, messages: list[ChatMessage]) -> str:
+    """인사이트와 같은 줄인 집계값 + 대화로 질문에 답한다. 프롬프트가 4000자를 넘으면 오래된 대화부터 덜어낸다."""
+    data, conditions = _prompt_data(session, year, visitor_type)
+    fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
+    return await create_chat_answer(ROLE, TOPIC, data, fitted, conditions)
+
+
+def _prompt_data(session: Session, year: str | None, visitor_type: str | None) -> tuple[dict, dict]:
+    """/summary 와 같은 조건으로 집계해 프롬프트용 집계값과 조건을 만든다. 데이터가 없으면 NoDataError."""
+    summary = get_summary(session, year, visitor_type)
+    conditions = {'기간': f'{year}년' if year else '전체 기간', '방문객 유형': visitor_type or ALL_VISITORS}
+    return build_insight_summary(summary, year), conditions
+
+
+def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> list[dict]:
+    """질문하기 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 오래된 대화부터 덜어낸다. 마지막 질문은 늘 남긴다."""
+    messages = list(messages)
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, data, messages, conditions)) > PROMPT_MAX_CHARS:
+        messages.pop(0)
+    return messages
+
+
 # ───────── 계산 (DB 없이 테스트할 수 있게 순수 함수로 둔다) ─────────
+
+def build_insight_summary(summary: Sub4Summary, year: str | None = None) -> dict:
+    """AI 프롬프트에 넣을 집계값 (원본 행 금지, 팀 공통 규칙 2).
+
+    AI 서버 한도(4000자) 때문에 값은 '이름 값 / 이름 값' 한 줄 문자열로 줄인다. 비율은 소수 1자리(%), 금액은 백만원.
+    """
+    kpi = summary.kpi
+    second = f', 2위 {_pct_text(kpi.second_time.time_type, kpi.second_time.ratio)}' if kpi.second_time else ''
+    data: dict = {
+        '합계_백만원': sum(item.amount_million for item in summary.hourly),
+        '시간대별_비율(%)': _pairs((item.time_type, item.ratio) for item in summary.hourly),
+        '최다_시간대': f'{_pct_text(kpi.top_time.time_type, kpi.top_time.ratio)}{second}' if kpi.top_time else None,
+    }
+
+    # 이용자 구분별 비중: 전체면 구분끼리 비교, 한 구분만 골랐으면 그 구분의 전체 대비 비중
+    if kpi.visitor_type:
+        data['선택한_유형의_전체_대비_비중(%)'] = _pct1(kpi.visitor_share)
+    else:
+        by_user: dict[str, float] = defaultdict(float)
+        for item in summary.user_age:
+            by_user[item.user_type] += item.ratio or 0
+        data['이용자_구분별_비중(%)'] = _pairs(by_user.items())
+    data['이용자_구분별_시간대_비율(%,구분마다_합100)'] = _nested_pairs(summary.user_time, 'user_type')
+
+    # 연령대: '알수없음'을 빼고 비율만, 연령대 × 시간대는 연령대마다 합 100
+    by_age: dict[str, float] = defaultdict(float)
+    for item in summary.user_age:
+        if item.age_range != UNKNOWN_AGE:
+            by_age[item.age_range] += item.ratio or 0
+    data['연령대별_비율(%,알수없음_제외)'] = _pairs((age, by_age[age]) for age in AGE_ORDER if age in by_age) or None
+    data['연령_알수없음_비율(%)'] = _pct1(kpi.unknown_age_ratio)
+    data['연령대별_시간대_비율(%,연령대마다_합100)'] = _nested_pairs(summary.age_time, 'age_range') or None
+
+    gap = kpi.holiday_gap
+    data['공휴일_비교(그해_월평균=100_지수)'] = (
+        f'평일공휴일 2일 이상 달 {_none_text(gap.many_index)}({gap.many_months}개월) / '
+        f'0일 달 {_none_text(gap.few_index)}({gap.few_months}개월) / 차이 {_none_text(gap.gap)}%p'
+    )
+
+    # 기간 흐름: 연도를 골랐으면 월별, 전체 기간이면 연도별 합계(월 수 포함, 진행 중인 해를 구분하려고)
+    if year:
+        data['월별_백만원(평일공휴일수)'] = ' / '.join(
+            f'{item.year_month[4:]}월 {item.amount_million}({item.weekday_holiday_count})' for item in summary.trend
+        )
+    else:
+        yearly: dict[str, list[int]] = defaultdict(list)
+        for item in summary.trend:
+            yearly[item.year_month[:4]].append(item.amount_million)
+        data['연도별_백만원(개월수)'] = ' / '.join(
+            f'{y} {sum(amounts)}({len(amounts)})' for y, amounts in sorted(yearly.items())
+        )
+
+    data['한계'] = LIMITS
+    return data
+
+
+def _pct1(value: float | None) -> float | None:
+    return None if value is None else round(value, 1)
+
+
+def _none_text(value) -> str:
+    return '없음' if value is None else str(value)
+
+
+def _pct_text(name: str, ratio: float | None) -> str:
+    return f'{name} {"없음" if ratio is None else f"{_pct1(ratio)}%"}'
+
+
+def _pairs(items) -> str:
+    """[(이름, 비율), ...] → '이름 12.3 / 이름 45.6'. 값이 None 이면 '없음'."""
+    return ' / '.join(f'{name} {_none_text(_pct1(value))}' for name, value in items)
+
+
+def _nested_pairs(items, key: str) -> dict[str, str]:
+    """[{key, time_type, ratio}] → {key 값: '오전 12.3 / 점심 ...'}. 입력 순서(이미 정렬됨)를 그대로 둔다."""
+    grouped: dict[str, list] = {}
+    for item in items:
+        grouped.setdefault(getattr(item, key), []).append((item.time_type, item.ratio))
+    return {name: _pairs(pairs) for name, pairs in grouped.items()}
+
 
 def _ratio(part: int, total: int) -> float | None:
     return round(part / total * 100, 2) if total else None

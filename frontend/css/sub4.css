@@ -125,3 +125,6 @@
 /* KPI 아래 주의 문구 (예: 외국인 관광객 공휴일 지수) */
 .kpi-caution { display: block; margin-top: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); line-height: 1.5; }
 .kpi-caution strong { color: var(--color-text); font-weight: 600; }
+
+/* AI 인사이트를 만든 조건 (예: 기준: 2025년 · 도민) */
+.insight-basis { margin: -0.25rem 0 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
