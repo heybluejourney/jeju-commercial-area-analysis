@@ -889,12 +889,13 @@ const buildMapBase = () => {
   svg.innerHTML = [
     svgEl('rect', { class: 'jeju-map__sea', x: 0, y: 0, width: w, height: h, rx: 10 }),
     svgEl('rect', { class: 'jeju-map__inset', x: inset.x, y: inset.y, width: inset.w, height: inset.h, rx: 6 }),
-    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + 14}">추자면(${esc(inset.label)})</text>`,
-    `<text class="jeju-map__note" x="${inset.x + 8}" y="${inset.y + inset.h - 7}">실제는 북쪽 약 45km</text>`,
     '<g id="map-dongs">',
     ...O.dongs.map((dong) => svgEl('path', { class: 'jeju-map__dong', d: JEJU_MAP.dongs[dong.name], 'data-dong': dong.name, 'data-zone': ZONE_OF.get(dong.name).name })),
     '</g>',
     '<g id="map-scope"></g>',
+    // 추자도 상자 글자는 섬(읍면동 그림)보다 뒤에 그려야 섬에 가려지지 않는다
+    `<text class="jeju-map__note jeju-map__note--inset" x="${inset.x + 8}" y="${inset.y + 14}">추자면(${esc(inset.label)})</text>`,
+    `<text class="jeju-map__note jeju-map__note--inset" x="${inset.x + 8}" y="${inset.y + inset.h - 7}">실제는 북쪽 약 45km</text>`,
     svgEl('path', { class: 'jeju-map__peak', d: `M${px - 6},${py + 5}L${px},${py - 6}L${px + 6},${py + 5}Z` }),
     `<text class="jeju-map__note" x="${px + 9}" y="${py + 4}">한라산</text>`,
     '<g id="map-labels"></g>',

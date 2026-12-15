@@ -198,6 +198,8 @@
 .jeju-map__scope--active { stroke-width: 2.4; }
 .jeju-map__inset { fill: #f3f8fa; stroke: #c9d2da; stroke-dasharray: 4 3; }
 .jeju-map__note { font-size: 10px; fill: var(--color-text-muted); }
+/* 추자도 상자 글자: 섬 위에 겹쳐도 읽히게 흰 테두리, 글자 때문에 섬 클릭·툴팁이 막히지 않게 한다 */
+.jeju-map__note--inset { paint-order: stroke; stroke: #f3f8fa; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .jeju-map__peak { fill: #52606d; }
 .jeju-map__leader { stroke: var(--color-basalt); stroke-width: 0.8; opacity: 0.55; }
 .jeju-map__anchor { fill: var(--color-basalt); }
