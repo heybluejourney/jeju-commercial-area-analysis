@@ -16,7 +16,7 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common.chat import create_chat_answer
+from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
 from app.models.sub1 import INDUSTRIES as CARD_INDUSTRIES
 from app.models.sub2 import JEJU_REGION_CODE
@@ -96,9 +96,25 @@ ALL = '전체'
 SIGUNGUS = [ALL, '제주시', '서귀포시']
 TOURIST, RESIDENT = '관광객', '도민'
 
+AI_PROMPT_MAX = 4000   # AI 서버가 받는 프롬프트 최대 글자 수 (넘으면 400)
 ROLE = '제주 관광·외식 소비 데이터 분석가'
 TOPIC = ('제주 읍면동별 관광객·도민 유입 패턴(내비 도착)과 유입 대비 카드 소비, 도민 외식 세부업종 구성, '
          '외식물가와 외식 소비의 관계')
+# AI 인사이트 (2026-12-15 개편): 읽는 사람 = 외식업을 준비하거나 운영 중인 제주도민.
+# 처음 프롬프트는 '설명할 항목' 5개를 줘서 차트 숫자를 나열하고, risks 는 데이터 한계, actions 는 분석가 할 일로 채워졌다.
+# 그래서 '답할 질문'과 '쓰지 말 것'을 정해 두 영역 이상을 엮은 해석과 도민이 할 수 있는 행동이 나오게 한다.
+INSIGHT_ROLE = '제주 외식 상권 데이터를 읽어 제주도민 외식업 창업 예정자와 기존 사장님에게 조언하는 상권 컨설턴트'
+INSIGHT_TOPIC = '제주 도민 외식업 창업 예정자·기존 사장님이 어디서·무엇을·언제·얼마에 팔지 정하는 데 도움이 되는 조언'
+# 2026-12-15 실제 AI 전환 후: '답할 질문 3개 + 두 영역 이상을 엮어라' 요구가 생각할 거리를 늘려 답이 짧게 잘리는 일이 잦았다
+# (AI 서버가 약 10초·일정 분량에서 답을 끊음). 그래서 질문을 없애고 summary·risks·actions 에 쓸 내용을 바로 정해 준다.
+INSIGHT_FOCUS = [
+    'summary 2문장: ① 어느 동이 손님(도착) 대비 음식점이 적거나 많은지와 계절 출렁임 ② 늘고 줄어드는 도민 외식 업종과 제주 메뉴 가격 수준',
+    'risks 3개: 도민 사장님의 사업 위험(비수기 공백, 음식점 밀집 경쟁, 줄어드는 업종, 가격 부담). 데이터 한계는 쓰지 마',
+    'actions 3개: 사장님이 직접 할 일(입지 후보, 업종·메뉴, 계절 운영, 가격). "추가 분석하라"는 쓰지 마',
+    '단정하지 말고 "~로 보인다"로 써. 1건당 소비는 순위 근거로 쓰지 마',
+    # AI 서버 답이 약 850자에서 잘려 JSON 이 안 닫힌 적이 있어(2026-12-15) 전체 답을 짧게 제한한다.
+    '전체 답 600자 이내, 문장마다 80자 이내. 바로 JSON 으로 답하고 끝까지 닫아',
+]
 LIMITS = [
     '내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임',
     '도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴',
@@ -144,7 +160,7 @@ def calc_summary(session: Session, cond: Sub2Condition) -> SummaryResult:
     period = [m for m in months if ym_from <= m <= ym_to]
     dong_codes = _resolve_dongs(session, cond.sigungu, cond.dong)
 
-    inflow, tourist_kpi, top_dong = _calc_inflow(session, months, period, dong_codes)
+    inflow, tourist_kpi, resident_kpi, top_dong = _calc_inflow(session, months, period, dong_codes)
     dining, spend_kpi, spend_rows = _calc_dining(session, months, period)
     price, priciest = _calc_price(session, period)
     combined, top_spend = _calc_combined(session, period, dong_codes)
@@ -154,7 +170,8 @@ def calc_summary(session: Session, cond: Sub2Condition) -> SummaryResult:
 
     return SummaryResult(
         ym_from=ym_from, ym_to=ym_to, sigungu=cond.sigungu, dong=cond.dong,
-        kpi=Kpi(tourist_arrivals=tourist_kpi, top_tourist_share_dong=top_dong,
+        kpi=Kpi(tourist_arrivals=tourist_kpi, resident_arrivals=resident_kpi,
+                tourist_dining_spend=_tourist_dining_kpi(session, period, dong_codes), top_tourist_share_dong=top_dong,
                 dining_spend=spend_kpi, priciest_menu=priciest, top_spend_per_arrival_dong=top_spend),
         inflow=inflow, dining=dining, price=price, combined=combined, supply=supply, notes=LIMITS,
     )
@@ -173,6 +190,7 @@ def _calc_inflow(session, months, period, dong_codes):
             year_month=ym, tourist=tourist, resident=resident,
             resident_share=_ratio(resident, tourist + resident), note=NAV_MONTH_NOTES.get(ym)))
     tourist_kpi = _month_value(months, period[-1], {ym: v[TOURIST] for ym, v in by_month.items()})
+    resident_kpi = _month_value(months, period[-1], {ym: v[RESIDENT] for ym, v in by_month.items()})
 
     # 읍면동별 관광객 비중 (기간 합계)
     dongs: dict[str, dict] = {}
@@ -226,7 +244,23 @@ def _calc_inflow(session, months, period, dong_codes):
 
     inflow = InflowSection(monthly=monthly, by_dong=by_dong, seasonality=seasonality[:SEASONALITY_TOP],
                            seasonality_min_arrivals=SEASONALITY_MIN_ARRIVALS, tourist_share_jeju=share_jeju)
-    return inflow, tourist_kpi, top_dong
+    return inflow, tourist_kpi, resident_kpi, top_dong
+
+
+def _tourist_dining_kpi(session, period, dong_codes) -> MonthValue | None:
+    """KPI 3. 관광객 외식 소비: sub1 내국인 관광객 음식점업 카드 소비의 끝 월 값과 전월 대비.
+
+    내비 '관광객'(국내 내비)과 같은 기준으로 내국인 관광객만 본다. sub1 자료가 2026-09까지라
+    조회 끝 월이 그보다 늦으면 sub1 마지막 월 값을 쓴다. 이상치는 sub1 규칙대로 합계에 넣는다.
+    """
+    card_months = repo.list_card_months(session)
+    usable = [m for m in period if m in card_months]
+    if not usable:
+        return None
+    values = {row['year_month']: row['amount'] for row in
+              repo.sum_card(session, by=('year_month', 'industry_name'), visitor_type=NAV_TO_CARD_VISITOR[TOURIST],
+                            dong_codes=dong_codes) if row['industry_name'] == RESTAURANT}
+    return _month_value(card_months, usable[-1], values)
 
 
 def _calc_dining(session, months, period):
@@ -566,14 +600,8 @@ def _fmt_ym(ym: str) -> str:
 async def get_insight(session: Session, cond: Sub2Condition) -> dict:
     summary = calc_summary(session, cond)
     return await create_insight(
-        role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
-        focus=[
-            '관광객이 몰리는 읍면동(관광지형)과 도민 생활권, 성수기에 집중되는 지역의 특징',
-            '도민 외식에서 비중이 큰 업종과 기간 중 늘거나 줄어든 업종',
-            '제주 외식물가가 다른 시도보다 비싼 메뉴와 기간 중 제주 가격이 바뀐 메뉴(가격이 그대로인 메뉴가 많다는 점도 함께)',
-            '관광객 도착 1건당 소비가 높은 읍면동과 낮은 읍면동. 차량 의존도가 낮은 곳(도보·대중교통 방문)은 1건당 소비가 부풀려지므로 함께 해석',
-            '관광객이 많은데 도착 대비 음식점이 적은 읍면동과 음식점이 몰린 읍면동(한 달 스냅샷, 원인으로 단정하지 말 것)',
-        ],
+        role=INSIGHT_ROLE, topic=INSIGHT_TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
+        focus=INSIGHT_FOCUS,
     )
 
 
@@ -581,8 +609,12 @@ async def get_chat(session: Session, request) -> str:
     cond = Sub2Condition.model_validate(request.model_dump(include=set(Sub2Condition.model_fields)))
     summary = calc_summary(session, cond)
     messages = [{'role': m.role, 'content': m.content} for m in request.messages]
+    ai_summary, conditions = _ai_summary(summary), _conditions(summary)
+    # AI 서버는 프롬프트를 4,000자까지만 받는다. 넘치면 오래된 대화부터 뺀다(마지막 질문은 남김).
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, ai_summary, messages, conditions)) > AI_PROMPT_MAX:
+        messages = messages[1:]
     return await create_chat_answer(
-        role=ROLE, topic=TOPIC, summary=_ai_summary(summary), messages=messages, conditions=_conditions(summary))
+        role=ROLE, topic=TOPIC, summary=ai_summary, messages=messages, conditions=conditions)
 
 
 def _conditions(s: SummaryResult) -> dict:
@@ -592,93 +624,130 @@ def _conditions(s: SummaryResult) -> dict:
 
 
 def _ai_summary(s: SummaryResult) -> dict:
-    """AI 에 보낼 집계값 (sub2.md 6.3 1단계). 원본 행 없이 합계·상위·하위만 넣고 비율은 %로 바꾼다."""
-    pct = lambda v: None if v is None else round(v * 100, 1)
+    """AI 에 보낼 집계값 (sub2.md 6.3 1단계). 원본 행 없이 합계·상위·하위만 넣는다.
+
+    AI 서버는 프롬프트를 4,000자까지만 받는다(2026-12-15 실제 모드 전환 때 확인, 넘으면 400).
+    공통 _to_json 이 들여쓰기를 하므로 목록은 dict 배열 대신 '이름 값, 이름 값' 한 줄 문자열로 만들어 길이를 줄인다.
+    월별 도착 10개월 목록은 빼고 최대·최소 달과 끝 월 전월 대비만 남긴다.
+    """
     inflow, dining, price = s.inflow, s.dining, s.price
     ranked = [d for d in inflow.by_dong if d.tourist_share is not None]
+    tourist = {m.year_month: m.tourist for m in inflow.monthly}
+    resident = {m.year_month: m.resident for m in inflow.monthly}
+    k = s.kpi
+    unchanged = [c.name for c in price.changes if not c.changed_months]
+    changed = [c for c in price.changes if c.changed_months]
+    excluded = [d.dong for d in inflow.by_dong if d.excluded_reason]
     return {
-        '유입(내비 도착)': {
-            '기간 관광객 도착 합계': sum(m.tourist for m in inflow.monthly),
-            '기간 도민 도착 합계': sum(m.resident for m in inflow.monthly),
-            f'{s.kpi.tourist_arrivals.year_month} 관광객 도착': s.kpi.tourist_arrivals.value,
-            '관광객 도착 전월 대비(%)': pct(s.kpi.tourist_arrivals.change_rate),
-            '월별 도착': [{'월': m.year_month, '관광객': m.tourist, '도민': m.resident, '주의': m.note}
-                       for m in inflow.monthly],
-            '관광객 비중 상위 5개 읍면동(%)': [{'읍면동': d.dong, '관광객 비중': pct(d.tourist_share)} for d in ranked[:5]],
-            '관광객 비중 하위 5개 읍면동(%)': [{'읍면동': d.dong, '관광객 비중': pct(d.tourist_share)} for d in ranked[-5:]],
-            '계절 변동폭 상위 3개(최대 월 ÷ 최소 월)': [
-                {'읍면동': x.dong, '배수': round(x.ratio, 2), '최대 월': x.max_month, '최소 월': x.min_month}
-                for x in inflow.seasonality[:3]],
-            '순위에서 뺀 읍면동': [d.dong for d in inflow.by_dong if d.excluded_reason],
+        '유입(내비 도착, 건)': {
+            '기간 합계': f'관광객 {_num(sum(tourist.values()))}, 도민 {_num(sum(resident.values()))}',
+            '끝 월(전월 대비)': (f'{k.tourist_arrivals.year_month} 관광객 {_num(k.tourist_arrivals.value)}'
+                            f'({_pct(k.tourist_arrivals.change_rate, sign=True)}), '
+                            f'도민 {_num(k.resident_arrivals.value)}({_pct(k.resident_arrivals.change_rate, sign=True)})'),
+            '최대·최소 달': f'관광객 {_max_min(tourist)} / 도민 {_max_min(resident)}',
+            '관광객 비중 상위 5': _join(f'{d.dong} {_pct(d.tourist_share)}' for d in ranked[:5]),
+            '관광객 비중 하위 5': _join(f'{d.dong} {_pct(d.tourist_share)}' for d in ranked[-5:]),
+            '계절 변동폭 상위 3(최대 월÷최소 월)': _join(
+                f'{x.dong} {x.ratio:.1f}배({_mon(x.max_month)} 최대, {_mon(x.min_month)} 최소)' for x in inflow.seasonality[:3]),
+            **({'순위 제외': _join(excluded)} if excluded else {}),
         },
         '도민 외식 소비(제주 전체)': {
-            f'{s.kpi.dining_spend.year_month} 외식 소비(원)': s.kpi.dining_spend.value,
-            '전월 대비(%)': pct(s.kpi.dining_spend.change_rate),
-            '세부업종 구성비 상위 5개(%)': [{'업종': i.name, '구성비': pct(i.share)} for i in dining.composition[:5]],
-            '시작 월 대비 증가 상위 3개(%)': [{'업종': c.name, '증감률': pct(c.change_rate)} for c in dining.increases[:3]],
-            '시작 월 대비 감소 상위 3개(%)': [{'업종': c.name, '증감률': pct(c.change_rate)} for c in dining.decreases[:3]],
-            '증감 순위 기준': f'기간 구성비 {pct(dining.min_share_for_rank)}% 이상 업종만',
+            '끝 월': f'{k.dining_spend.year_month} {_won(k.dining_spend.value)}(전월 {_pct(k.dining_spend.change_rate, sign=True)})',
+            '구성비 상위 5': _join(f'{i.name} {_pct(i.share)}' for i in dining.composition[:5]),
+            '시작 월 대비 증가 상위 3': _join(f'{c.name} {_pct(c.change_rate, sign=True)}' for c in dining.increases[:3]),
+            '시작 월 대비 감소 상위 3': _join(f'{c.name} {_pct(c.change_rate, sign=True)}' for c in dining.decreases[:3]),
         },
-        '외식물가(제주 vs 다른 시도 15개 평균)': {
-            '메뉴별 비교(끝 월)': [
-                {'메뉴': c.name, '제주 가격(원)': c.jeju_price, '다른 시도 평균(원)': round(c.others_avg),
-                 '제주/평균(%)': pct(c.price_ratio), '16개 시도 중 순위': c.rank}
-                for c in price.compare],
-            '메뉴별 제주 가격 변화(시작 월 → 끝 월)': [
-                {'메뉴': c.name, '시작 월 가격(원)': c.price_first, '끝 월 가격(원)': c.price_last,
-                 '증감(%)': pct(c.change_rate), '가격이 바뀐 달': c.changed_months}
-                for c in price.changes],
-            '비교에서 뺀 메뉴': [{'메뉴': e.name, '사유': e.reason} for e in price.excluded_menus],
+        '외식물가(끝 월, 제주 vs 다른 시도 15개 평균)': {
+            '메뉴별 제주/평균(16개 시도 중 순위, 1=가장 비쌈)': _join(
+                f'{c.name} {_num(c.jeju_price)}원/{_num(round(c.others_avg))}원({_pct(c.price_ratio)}, {c.rank}위)'
+                for c in price.compare),
+            '기간 중 제주 가격이 바뀐 메뉴': _join(
+                f'{c.name} {_num(c.price_first)}→{_num(c.price_last)}원({_pct(c.change_rate, sign=True)})' for c in changed) or '없음',
+            '가격이 그대로인 메뉴': _join(unchanged) or '없음',
+            # 사유 원문은 길어서(약 200자) 이름만 넣는다. 삼겹살은 판매 단위가 달라 '환산 후'로만 비교한다는 점은 AI_LIMITS 에 있다.
+            **({'비교에서 뺀 메뉴': _join(e.name for e in price.excluded_menus)} if price.excluded_menus else {}),
         },
-        '유입 대비 소비(sub1 결합)': _ai_combined(s, pct),
-        '상권 공급(sub3 결합, 한 달 스냅샷)': _ai_supply(s, pct),
-        '데이터 한계': LIMITS,
+        '유입 대비 소비(sub1 결합)': _ai_combined(s),
+        '상권 공급(sub3 결합, 한 달 스냅샷)': _ai_supply(s),
+        '데이터 한계': AI_LIMITS,
     }
 
 
 SUPPLY_TYPE_NAMES = {'tourist_short': '관광객 많음·음식점 적음', 'tourist_dense': '관광객 많음·음식점 많음',
                      'local_short': '도민 많음·음식점 적음', 'local_dense': '도민 많음·음식점 많음'}
+# AI 용 데이터 한계 요약: 화면 푸터(LIMITS)는 길어서 4,000자 제한에 맞게 핵심만 한 줄로 줄였다.
+AI_LIMITS = ('삼겹살은 판매 단위가 달라 200g 환산 후로만 비교, 내비 도착은 표본이라 상대 비교만 가능(도민은 내비를 덜 써 관광객 비중이 높게 나옴), '
+             '2026-10 도민 급증 원인 미확인, 외식 소비·외식물가는 제주 전체 값, 10개월이라 계절 영향 섞임, 상관은 인과 아님')
 
 
-def _ai_supply(s: SummaryResult, pct) -> dict:
+def _ai_supply(s: SummaryResult) -> dict:
     p = s.supply
     if not p.available:
         return {'안내': p.note}
     density = [d for d in p.dongs if d.store_density is not None]   # 이미 도착 1만 건당 음식점 적은 순
     per_store = sorted((d for d in p.dongs if d.spend_per_store is not None), key=lambda d: -d.spend_per_store)
-    item = lambda d: {'읍면동': d.dong, '유형': SUPPLY_TYPE_NAMES.get(d.type), '음식점 수': d.food_stores,
-                      '도착 1만 건당 음식점 수': d.store_density}
+    counts = {name: sum(d.type == code for d in p.dongs) for code, name in SUPPLY_TYPE_NAMES.items()}
     return {
         '기준월': p.year_month,
-        '기준선(섬 제외 제주 전체)': {'관광객 비중(%)': pct(p.tourist_share_jeju), '도착 1만 건당 음식점 수': p.store_density_jeju},
-        '유형별 읍면동 수': {name: sum(d.type == code for d in p.dongs) for code, name in SUPPLY_TYPE_NAMES.items()},
-        '도착 대비 음식점이 적은 5곳': [item(d) for d in density[:5]],
-        '도착 대비 음식점이 많은 5곳': [item(d) for d in density[-5:]],
-        '음식점 1곳당 관광객 음식점 소비 상위 5곳(원)': [{'읍면동': d.dong, '소비': round(d.spend_per_store)} for d in per_store[:5]],
-        '주의': ['sub3 점포 수는 한 시점 스냅샷이고, 내비·카드도 같은 한 달 값이다',
-                 '용담2동은 제주공항이 있어 도착이 많아 음식점 수가 적게 나온다',
-                 '1곳당 소비는 내국인 관광객 BC카드만이라 실제 매출이 아니다'],
+        '제주 기준선(섬 제외)': f'관광객 비중 {_pct(p.tourist_share_jeju)}, 도착 1만 건당 음식점 {p.store_density_jeju:.0f}곳',
+        '유형별 읍면동 수': _join(f'{name} {n}' for name, n in counts.items()),
+        '도착 1만 건당 음식점 수 적은 5곳': _join(f'{d.dong} {d.store_density:.0f}' for d in density[:5]),
+        '도착 1만 건당 음식점 수 많은 5곳': _join(f'{d.dong} {d.store_density:.0f}' for d in density[-5:]),
+        '음식점 1곳당 관광객 음식점 소비 상위 3': _join(f'{d.dong} {_won(d.spend_per_store)}' for d in per_store[:3]),
+        '주의': '점포 수·내비·카드 모두 같은 한 달 값, 용담2동은 공항이라 도착이 많음, 1곳당 소비는 내국인 관광객 BC카드만',
     }
 
 
-def _ai_combined(s: SummaryResult, pct) -> dict:
+def _ai_combined(s: SummaryResult) -> dict:
     c = s.combined
     if not c.available:
         return {'안내': c.period_note}
     ranked = [d for d in c.dongs if d.ranked]
-    item = lambda d: {'읍면동': d.dong, '1건당 소비(원)': round(d.spend_per_arrival),
-                      '방문객 1,000명당 내비 도착': d.vehicle_dependency, '차량 의존도 낮음': d.low_vehicle}
-    resident = [i for i in s.dining.composition if i.share_of_resident_total is not None][:5]
+    item = lambda d: f'{d.dong} {_won(d.spend_per_arrival)}' + ('*' if d.low_vehicle else '')
+    resident = [i for i in s.dining.composition if i.share_of_resident_total is not None][:3]
     return {
-        '기간': f'{c.ym_from}~{c.ym_to}', '기간 안내': c.period_note,
-        '관광객 도착 1건당 내국인 관광객 카드 소비 상위 5개': [item(d) for d in ranked[:5]],
-        '하위 5개': [item(d) for d in ranked[-5:]],
-        '차량 의존도 낮음 기준(제주 전체 하위 25%)': c.low_vehicle_threshold,
-        '순위에서 뺀 읍면동': [{'읍면동': d.dong, '사유': d.rank_note} for d in c.dongs if not d.ranked],
+        '기간': f'{c.ym_from}~{c.ym_to}',
+        '관광객 도착 1건당 내국인 관광객 카드 소비 상위 5(*=차량 의존도 낮음)': _join(item(d) for d in ranked[:5]),
+        '하위 5': _join(item(d) for d in ranked[-5:]),
         # 도민 음식점업 비중 추이는 2026-12-15 화면에서 빼면서 AI 근거에서도 뺐다(응답 필드는 유지)
-        '세부업종 ÷ 도민 전체 카드 소비 상위 5개(%)': [
-            {'업종': i.name, '비중': pct(i.share_of_resident_total)} for i in resident],
+        '세부업종 ÷ 도민 전체 카드 소비 상위 3': _join(f'{i.name} {_pct(i.share_of_resident_total)}' for i in resident),
     }
+
+
+def _mon(ym: str) -> str:
+    return f'{ym[2:4]}년{int(ym[4:])}월'   # 202601 → 26년1월 (프롬프트 길이를 줄이려고 짧게)
+
+
+def _join(items) -> str:
+    return ', '.join(items)
+
+
+def _num(value) -> str:
+    return '자료 없음' if value is None else f'{round(value):,}'
+
+
+def _won(value) -> str:
+    """원 단위를 읽기 쉬운 억·만 원으로 줄인다 (AI 프롬프트 길이를 줄이려고)."""
+    if value is None:
+        return '자료 없음'
+    if abs(value) >= 1e8:
+        return f'{value / 1e8:,.1f}억원'
+    if abs(value) >= 1e4:
+        return f'{value / 1e4:,.1f}만원'
+    return f'{round(value):,}원'
+
+
+def _pct(value, sign=False) -> str:
+    if value is None:
+        return '자료 없음'
+    return f'{value * 100:+.1f}%' if sign else f'{value * 100:.1f}%'
+
+
+def _max_min(values: dict[str, int]) -> str:
+    if not values:
+        return '자료 없음'
+    hi, lo = max(values, key=values.get), min(values, key=values.get)
+    return f'{_mon(hi)} 최대 {_num(values[hi])}, {_mon(lo)} 최소 {_num(values[lo])}'
 
 
 # ---------------------------------------------------------------- 조건 확인

@@ -4,6 +4,8 @@
 실행 (저장소 루트): python -m pytest backend/tests/sub2 -v
 """
 
+import asyncio
+
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -50,6 +52,10 @@ def test_summary_default_period_and_kpi(session):
     s = service.calc_summary(session, Sub2Condition())
     assert (s.ym_from, s.ym_to) == ('202601', '202610')
     assert s.kpi.tourist_arrivals.value == 736_797 and s.kpi.tourist_arrivals.prev_value == 726_708
+    assert s.kpi.resident_arrivals.value == 972_492 and s.kpi.resident_arrivals.prev_value == 692_243
+    # 관광객 외식 소비: sub1 카드가 2026-09까지라 끝 월(10월)이 아니라 9월 값
+    assert s.kpi.tourist_dining_spend.year_month == '202609' and s.kpi.tourist_dining_spend.value == 62_770_718_239
+    assert s.kpi.dining_spend.year_month == '202610'
     assert s.kpi.top_tourist_share_dong.dong == '중앙동'
     assert s.kpi.priciest_menu.name == '칼국수'
     assert s.notes == service.LIMITS
@@ -246,3 +252,37 @@ def test_supply_store_groups(session):
     assert sum(g.stores_jeju for g in s.groups[1:]) == whole.stores_jeju == 19232
     cafe = next(g for g in s.groups if g.code == 'cafe')
     assert cafe.stores_jeju == 2958 and cafe.store_density_jeju == pytest.approx(20.56, abs=0.01)
+
+
+# ---------------------------------------------------------------- AI 프롬프트 길이 (AI 서버 제한 4,000자, 넘으면 400)
+
+def _insight_prompt(session, cond):
+    from app.common.prompt import build_prompt
+    s = service.calc_summary(session, cond)
+    return build_prompt(service.INSIGHT_ROLE, service.INSIGHT_TOPIC, service._ai_summary(s), service._conditions(s),
+                        service.INSIGHT_FOCUS)
+
+
+def test_insight_prompt_fits_ai_limit(session):
+    """시 전체·시별·읍면동 43개 모두 4,000자 안에 들어가고, 데이터가 조금 바뀌어도 넘지 않게 200자 여유를 둔다."""
+    options = service.get_options(session)
+    conds = [Sub2Condition(), Sub2Condition(sigungu='제주시'), Sub2Condition(sigungu='서귀포시')]
+    conds += [Sub2Condition(sigungu=d.sigungu, dong=d.name) for d in options.dongs]
+    longest = max(len(_insight_prompt(session, c)) for c in conds)
+    assert longest <= service.AI_PROMPT_MAX - 200, longest
+
+
+def test_chat_prompt_drops_old_history_to_fit(session, monkeypatch):
+    """긴 대화(약 500자 × 11개, 요청 한 메시지 최대 500자)를 보내도 오래된 대화부터 빼서 4,000자 안으로 보내고, 마지막 질문은 남긴다."""
+    from app.schemas.sub2 import Sub2ChatRequest
+    sent = []
+
+    async def fake_generate(prompt):
+        sent.append(prompt)
+        return '답변'
+
+    monkeypatch.setattr('app.common.ai_client.generate', fake_generate)
+    messages = [{'role': 'user' if i % 2 == 0 else 'assistant', 'content': f'{i}번' + '가' * 490} for i in range(11)]
+    asyncio.run(service.get_chat(session, Sub2ChatRequest(messages=messages)))
+    assert len(sent[0]) <= service.AI_PROMPT_MAX
+    assert '10번' in sent[0]
