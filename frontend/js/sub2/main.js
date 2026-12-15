@@ -77,35 +77,28 @@ const setKpi = (n, value, subHtml) => {
 };
 
 const renderKpis = (data) => {
+  // 카드 4개 모두 '끝 월 값 + 전월 대비'. 도착(1·2)과 관광객 외식(3)은 지역 조건을 따르고, 도민 외식(4)은 원본에 지역이 없어 제주 전체.
   const { kpi } = data;
-  const tourist = kpi.touristArrivals;
-  setKpi(1, `${formatNumber(tourist.value)}건`,
-    `${formatYm(tourist.yearMonth)} · 전월 대비 ${changeHtml(tourist.changeRate)} · ${esc(scopeLabel())}`);
+  const scope = esc(scopeLabel());
+  const monthCard = (n, mv, unitFormat, note) => {
+    setKpi(n, unitFormat(mv.value), `${formatYm(mv.yearMonth)} · 전월 대비 ${changeHtml(mv.changeRate)} · ${note}`);
+  };
+  const count = (v) => `${formatNumber(v)}건`;
+  // 끝 월에 내비 주의 표시가 있으면(2026-10 도민 도착 급증) 카드에도 알린다
+  const endMonth = data.inflow.monthly.find((m) => m.yearMonth === kpi.residentArrivals.yearMonth);
+  const warn = endMonth && endMonth.note ? '<br>⚠ 이 달은 주의 표시 달(월별 추이 참고)' : '';
+  monthCard(1, kpi.touristArrivals, count, scope);
+  monthCard(2, kpi.residentArrivals, count, `${scope}${warn}`);
 
-  // 2단계: sub1 결합이 가능하면 '도착 1건당 소비 1위', 아니면(2026-10만 고른 경우 등) 1단계 '관광객 비중 1위'
-  const spendTop = kpi.topSpendPerArrivalDong;
-  const top = kpi.topTouristShareDong;
-  if (spendTop) {
-    $('kpi2-label').textContent = '관광객 도착 1건당 소비 1위';
-    const vehicle = spendTop.lowVehicle ? '<br>차량 의존도가 낮아 부풀려질 수 있음' : '';
-    setKpi(2, spendTop.dong, `${manwon(spendTop.spendPerArrival)} · ${esc(spendTop.sigungu)}${vehicle}`);
-  } else if (top) {
-    $('kpi2-label').textContent = '관광객 비중 1위 읍면동';
-    setKpi(2, top.dong, `관광객 비중 ${pct(top.touristShare)} · ${esc(top.sigungu)} · ${periodLabel(data)}`);
+  const touristSpend = kpi.touristDiningSpend;
+  if (touristSpend) {
+    // sub1 카드가 끝 월보다 먼저 끝나면(지금 9월) 그 달 값임을 밝힌다
+    const cut = touristSpend.yearMonth !== data.ymTo ? ` · 카드 자료가 ${monthLabel(touristSpend.yearMonth)}까지` : '';
+    monthCard(3, touristSpend, formatWon, `${scope}<br>내국인 관광객 음식점업${cut}`);
   } else {
-    $('kpi2-label').textContent = '관광객 비중 1위 읍면동';
-    setKpi(2, '-', '비중을 계산할 읍면동이 없습니다(섬 지역은 제외)');
+    setKpi(3, '-', '이 기간에는 sub1 카드 자료가 없습니다(2026-09까지)');
   }
-
-  const spend = kpi.diningSpend;
-  setKpi(3, formatWon(spend.value), `${formatYm(spend.yearMonth)} · 전월 대비 ${changeHtml(spend.changeRate)} · 제주 전체`);
-
-  const menu = kpi.priciestMenu;
-  if (menu) {
-    setKpi(4, menu.name, `다른 시도 평균의 ${pct(menu.priceRatio)} · ${formatNumber(menu.jejuPrice)}원 vs ${formatNumber(menu.othersAvg)}원`);
-  } else {
-    setKpi(4, '-', '비교할 메뉴가 없습니다');
-  }
+  monthCard(4, kpi.diningSpend, formatWon, '제주 전체');
 };
 
 /* ───────── 차트 공통 ───────── */
