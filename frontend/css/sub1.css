@@ -68,7 +68,8 @@
 .region-path__current { padding: 0.25rem 0.5rem; font-weight: 700; color: var(--color-text); }
 
 /* 데이터 기준 표시와 공통 주석 (기준월, 내려받은 날, 결제 기준) */
-.data-basis { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
+.insight-basis { margin: -0.25rem 0 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }   /* 인사이트를 만든 조건 */
+.data-basis {display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
 .data-basis__item strong { font-weight: 600; color: var(--color-text); }
 .data-note { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 3px solid var(--color-primary); background: #f0fdfa; font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.7; }
 
@@ -197,6 +198,8 @@
 .jeju-map__scope--active { stroke-width: 2.4; }
 .jeju-map__inset { fill: #f3f8fa; stroke: #c9d2da; stroke-dasharray: 4 3; }
 .jeju-map__note { font-size: 10px; fill: var(--color-text-muted); }
+/* 추자도 상자 글자: 섬 위에 겹쳐도 읽히게 흰 테두리, 글자 때문에 섬 클릭·툴팁이 막히지 않게 한다 */
+.jeju-map__note--inset { paint-order: stroke; stroke: #f3f8fa; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .jeju-map__peak { fill: #52606d; }
 .jeju-map__leader { stroke: var(--color-basalt); stroke-width: 0.8; opacity: 0.55; }
 .jeju-map__anchor { fill: var(--color-basalt); }

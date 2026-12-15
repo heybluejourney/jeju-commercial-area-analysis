@@ -64,6 +64,21 @@ def test_index_excludes_small_and_zero_visitors():
     assert result[0][1] == pytest.approx(100 / 10 / (400 / 20) * 100)      # 제주 평균은 방문객이 있는 읍면동 전체 기준
 
 
+def test_fit_chat_messages_trims_old_history_only():
+    """AI 서버 한도(4000자): 넘으면 오래된 대화부터 덜고, 마지막 질문은 남긴다. 넘지 않으면 그대로."""
+    data, conditions = {'소비금액_억원': 1.0}, {'지역': '제주 전체'}
+    short = [{'role': 'user', 'content': '질문'}]
+    assert service.fit_chat_messages(data, conditions, short) == short
+
+    long_chat = [{'role': 'user' if i % 2 == 0 else 'assistant', 'content': f'{i}' * 500} for i in range(10)]
+    long_chat.append({'role': 'user', 'content': '마지막 질문'})
+    fitted = service.fit_chat_messages(data, conditions, long_chat)
+    assert fitted[-1] == long_chat[-1]
+    assert fitted == long_chat[-len(fitted):]
+    assert len(fitted) < len(long_chat)
+    assert len(service.build_chat_prompt(service.ROLE, service.TOPIC, data, fitted, conditions)) <= service.PROMPT_MAX_CHARS
+
+
 # ---------------------------------------------------------------- API 계약 (실제 DB)
 
 @pytest.fixture(scope='module')
@@ -258,6 +273,21 @@ def test_overview_year_matches_summary(client, year):
     assert sum(m['total'] or 0 for m in data['monthly']) == data['total']
     assert sum(zone['total'] or 0 for zone in data['map']['zones']) == data['total']
     assert [y['year'] for y in data['years']] == client.get('/api/sub1/options').json()['years']   # 연도를 골라도 연도별 목록은 모두 준다
+
+
+@pytest.mark.parametrize('params', [{}, {'year': '2023'}, {'dong': '봉개동', 'year': '2020'}])
+def test_insight_prompt_within_ai_limit(client, params):
+    """AI 서버는 4000자 넘는 프롬프트를 400 으로 거절한다. AI 를 부르지 않고 프롬프트 길이만 확인."""
+    from app.common.prompt import build_prompt
+    from app.core import database
+    from app.schemas.sub1 import Sub1Condition
+
+    session = database.SessionLocal()
+    try:
+        data, conditions = service._prompt_data(session, Sub1Condition(**params))
+    finally:
+        session.close()
+    assert len(build_prompt(service.ROLE, service.TOPIC, data, conditions, service.FOCUS)) <= service.PROMPT_MAX_CHARS
 
 
 def test_overview_year_unknown_or_bad(client):
