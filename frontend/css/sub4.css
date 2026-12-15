@@ -96,9 +96,19 @@
 .user-swatch--domestic { background: var(--color-user-domestic); }
 .user-swatch--foreign { background: var(--color-user-foreign); }
 
-/* 제목 밑 핵심 한 줄 (KPI 보다 위) */
-.key-line { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 4px solid var(--color-topic-sub4); background: #fefce8; font-size: 1.0625rem; font-weight: 600; color: var(--color-text); line-height: 1.6; }
-.key-line__period { margin-left: 0.5rem; font-size: 0.8125rem; font-weight: 400; color: var(--color-text-muted); }
+/* 핵심 한 줄 카드 (필터 아래, KPI 위). sub5-headline 과 같은 모양, 왼쪽 줄만 sub4 주제색 */
+.sub4-headline { margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--color-topic-sub4); box-shadow: var(--shadow); }
+.sub4-headline[hidden] { display: none; }
+.sub4-headline__title { font-size: 1.125rem; font-weight: 700; }
+.sub4-headline__text { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--color-text-muted); }
+
+/* 방문객 유형을 하나 고르면 유형 비교 패널을 숨기고, 짝이 빈 행은 남은 패널이 전체 폭을 쓴다 */
+.grid--single { grid-template-columns: 1fr; }
+.grid[hidden], .panel[hidden] { display: none; }   /* 공통 .grid 가 display: grid 라 hidden 속성이 먹도록 */
+
+/* 연령 정보가 없는 유형을 골랐을 때 차트 자리에 보이는 안내 */
+.empty-note { display: flex; align-items: center; justify-content: center; min-height: 12rem; padding: 1rem; border: 1px dashed var(--color-border); border-radius: 0.5rem; font-size: 0.9375rem; color: var(--color-text-muted); }
+.empty-note[hidden] { display: none; }
 
 /* "거의 비슷": 차이가 기준(main.js SIMILAR_THRESHOLD_P)보다 작을 때. 화살표 강조 대신 회색 */
 .tone--similar { color: var(--color-text-muted); }
@@ -111,3 +121,7 @@
 /* 연령대 × 시간대 히트맵 (ECharts 가 이 영역에 그린다) */
 .heatmap-box { height: 20rem; }
 .heatmap-box__error { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 0.875rem; color: var(--color-text-muted); }
+
+/* KPI 아래 주의 문구 (예: 외국인 관광객 공휴일 지수) */
+.kpi-caution { display: block; margin-top: 0.375rem; font-size: 0.75rem; color: var(--color-text-muted); line-height: 1.5; }
+.kpi-caution strong { color: var(--color-text); font-weight: 600; }

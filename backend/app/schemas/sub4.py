@@ -4,6 +4,7 @@ CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 ca
 응답 모양은 frontend/js/sub4/sampleData.js 의 한 응답({hourly, userAge, userTime, ageTime, trend, kpi})과 같다.
 금액은 백만원(원본 단위 그대로), ratio 는 0~100(%).
 이용자 구분은 3개(도민·내국인 관광객·외국인 관광객)이고 법인 카드 사용분은 모든 값에서 뺀다.
+방문객 유형(visitorType)으로 한 구분만 고르면 모든 값이 그 구분 기준이고, ratio 의 분모도 그 구분 합계다.
 """
 
 from pydantic import Field
@@ -74,7 +75,15 @@ class Sub4Kpi(CamelModel):
     second_time: TopTime | None = Field(description='두 번째로 많이 쓰는 시간대 (1위와 비교해 "거의 비슷" 여부를 화면에서 표시)')
     top_age: TopAge | None = Field(description="최다 연령대 ('알수없음' 제외)")
     unknown_age_ratio: float | None = Field(description="연령 '알수없음' 비율 (0~100, %). 외국인 관광객은 연령 정보가 없어 모두 여기에 들어간다")
-    resident_ratio: float | None = Field(description='도민 결제 비율 (0~100, %, 법인 제외 합계 기준)')
+    resident_ratio: float | None = Field(
+        description='도민 결제 비율 (0~100, %, 법인 제외 합계 기준). 방문객 유형을 한 구분으로 고르면 null',
+    )
+    visitor_type: str | None = Field(
+        description='조회한 방문객 유형 (도민·내국인 관광객·외국인 관광객). 전체면 null',
+    )
+    visitor_share: float | None = Field(
+        description='고른 방문객 유형이 그 기간 법인 제외 전체 이용금액에서 차지하는 비중 (0~100, %). 전체면 null',
+    )
     holiday_gap: HolidayGap = Field(description='공휴일 많은 달과 적은 달의 소비 지수 차이')
 
 

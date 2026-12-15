@@ -4,7 +4,7 @@
 
 1. 순수 계산: 가짜 합계 행으로 calc_summary 의 비율·정렬·KPI·이용자 구분 × 시간대·연령대 × 시간대를 확인한다 (DB 필요 없음).
 2. 샘플 일치: data/processed/sub4 CSV 로 계산한 결과가 화면 샘플(sampleData.js)과 같은지 확인한다.
-3. 실제 DB: 법인 제외 전체 기간 시간대 합계 13,566,435(백만원), 최근 월 202609 를 확인한다.
+3. 실제 DB: 법인 제외 전체 기간 시간대 합계 13,566,435(백만원), 최근 월 202609, 방문객 유형별 합계를 확인한다.
    (원본 전체 18,904,041 - 법인 5,337,606 = 13,566,435)
    DATABASE_URL 이 없거나 DB 에 연결할 수 없으면 건너뛴다(접속 정보는 출력하지 않는다).
 """
@@ -219,9 +219,10 @@ def test_get_summary_passes_months_to_repository(monkeypatch):
     called = {}
 
     def fake(name, rows):
-        def inner(session, months=None, exclude_user_types=None):
+        def inner(session, months=None, exclude_user_types=None, include_user_types=None):
             called[name] = months
             called[f'{name}_exclude'] = exclude_user_types
+            called[f'{name}_include'] = include_user_types
             return rows
         return inner
 
@@ -238,28 +239,107 @@ def test_get_summary_passes_months_to_repository(monkeypatch):
     assert (called['time_exclude'] == called['user_age_exclude'] == called['trend_exclude']
             == called['user_time_exclude'] == called['age_time_exclude'] == ('법인',))
 
+    # 방문객 유형 '전체'면 좁히지 않는다
+    assert called['time_include'] is None and called['age_time_include'] is None
+
     service.get_summary(session=None, year=None)
     assert called['time'] is None and called['trend'] is None
 
 
+QUERY_NAMES = ('sum_by_time', 'sum_by_user_age', 'monthly_trend_with_holiday', 'sum_by_user_time', 'sum_by_age_time')
+
+
+def test_visitor_to_user_types():
+    assert service.visitor_to_user_types(None) is None
+    assert service.visitor_to_user_types('전체') is None
+    assert service.visitor_to_user_types('도민') == ('제주도민',)
+    assert service.visitor_to_user_types('내국인 관광객') == ('내국인',)
+    assert service.visitor_to_user_types('외국인 관광객') == ('일본', '중국', '동남아', '기타외국')
+    with pytest.raises(service.UnknownVisitorTypeError):
+        service.visitor_to_user_types('법인')   # 법인은 선택지가 아니다
+    assert issubclass(service.UnknownVisitorTypeError, service.NoDataError)   # 라우터가 404 로 바꾼다
+
+
+def test_get_summary_visitor_type_narrows_all_queries(monkeypatch):
+    called = {}
+
+    def fake(name):
+        def inner(session, months=None, exclude_user_types=None, include_user_types=None):
+            called[name] = (exclude_user_types, include_user_types)
+            return TIME_ROWS if name == 'sum_by_time' else []
+        return inner
+
+    for name in QUERY_NAMES:
+        monkeypatch.setattr(service.repository, name, fake(name))
+    # 원본 유형별 합계: 제주도민 600 / 내국인 300 / 일본 60 / 중국 40 (법인은 혹시 들어와도 빠져야 한다)
+    monkeypatch.setattr(service.repository, 'sum_by_user_type', lambda session, months=None, exclude_user_types=None: [
+        {'user_type': '제주도민', 'amount_million': 600}, {'user_type': '내국인', 'amount_million': 300},
+        {'user_type': '일본', 'amount_million': 60}, {'user_type': '중국', 'amount_million': 40},
+        {'user_type': '법인', 'amount_million': 999},
+    ])
+
+    result = service.get_summary(session=None, visitor_type='외국인 관광객')
+    # 다섯 조회 모두: 법인 제외 + 외국인 4개 유형만
+    assert {called[name] for name in QUERY_NAMES} == {(('법인',), ('일본', '중국', '동남아', '기타외국'))}
+    assert result.kpi.visitor_type == '외국인 관광객'
+    assert result.kpi.visitor_share == 10.0      # (60 + 40) / 1,000
+    assert result.kpi.resident_ratio is None     # 한 구분만 고르면 도민 비중은 의미가 없다
+
+    assert service.get_summary(session=None, visitor_type='도민').kpi.visitor_share == 60.0
+    total = service.get_summary(session=None, visitor_type='전체').kpi
+    assert total.visitor_type is None and total.visitor_share is None
+
+    with pytest.raises(service.UnknownVisitorTypeError):
+        service.get_summary(session=None, visitor_type='관광객')
+
+
+def test_calc_visitor_share():
+    rows = [{'user_type': '제주도민', 'amount_million': 75}, {'user_type': '내국인', 'amount_million': 25},
+            {'user_type': '법인', 'amount_million': 100}]
+    assert service.calc_visitor_share(rows, None) is None
+    assert service.calc_visitor_share(rows, ('제주도민',)) == 75.0   # 법인은 분모에서도 뺀다
+    assert service.calc_visitor_share([], ('제주도민',)) is None
+
+
+def test_foreign_has_no_age_data():
+    # repository 가 외국인 관광객 원본 유형으로 좁혀 준 행: 연령은 모두 '알수없음'
+    user_age = [{'user_type': '일본', 'age_range': '알수없음', 'amount_million': 400},
+                {'user_type': '중국', 'age_range': '알수없음', 'amount_million': 600}]
+    age_time = [{'age_range': '알수없음', 'time_type': '점심', 'amount_million': 1000}]
+    user_time = [{'user_type': '일본', 'time_type': '점심', 'amount_million': 1000}]
+    result = service.calc_summary(TIME_ROWS, user_age, TREND_ROWS, user_time, age_time,
+                                  visitor_type='외국인 관광객', visitor_share=2.8)
+    assert result.age_time == []                       # 히트맵 자료 없음
+    assert result.kpi.top_age is None                  # 최다 연령대 없음
+    assert result.kpi.unknown_age_ratio == 100.0
+    assert [(item.user_type, item.age_range) for item in result.user_age] == [('외국인 관광객', '알수없음')]
+    assert [item.user_type for item in result.user_time] == ['외국인 관광객']
+    assert result.kpi.visitor_share == 2.8 and result.kpi.resident_ratio is None
+
+
 def test_get_summary_raises_when_no_data(monkeypatch):
-    monkeypatch.setattr(service.repository, 'sum_by_time', lambda session, months=None, exclude_user_types=None: [])
-    monkeypatch.setattr(service.repository, 'sum_by_user_age', lambda session, months=None, exclude_user_types=None: [])
-    monkeypatch.setattr(service.repository, 'monthly_trend_with_holiday', lambda session, months=None, exclude_user_types=None: [])
-    monkeypatch.setattr(service.repository, 'sum_by_user_time', lambda session, months=None, exclude_user_types=None: [])
-    monkeypatch.setattr(service.repository, 'sum_by_age_time', lambda session, months=None, exclude_user_types=None: [])
+    for name in ('sum_by_time', 'sum_by_user_age', 'monthly_trend_with_holiday', 'sum_by_user_time', 'sum_by_age_time'):
+        monkeypatch.setattr(service.repository, name,
+                            lambda session, months=None, exclude_user_types=None, include_user_types=None: [])
     with pytest.raises(service.NoDataError):
         service.get_summary(session=None, year='2030')
 
 
 # ───────── 2. 화면 샘플과 같은 값인지 ─────────
 
-def _rows_from_processed_csv(year=None):
-    """가공 CSV 를 repository 가 돌려주는 모양(법인 제외 GROUP BY 합계, 원본 유형 그대로)으로 만든다."""
+def _read_card(year=None):
+    """가공 CSV 에서 그 연도(비우면 전체 기간)의 법인 제외 행만 읽는다."""
     with open(PROCESSED_DIR / 'card_time.csv', encoding='utf-8-sig') as file:
-        card = [row for row in csv.DictReader(file)
+        return [row for row in csv.DictReader(file)
                 if (year is None or row['year_month'].startswith(year))
                 and row['user_type'] not in service.EXCLUDED_USER_TYPES]
+
+
+def _rows_from_processed_csv(year=None, visitor_type=None):
+    """가공 CSV 를 repository 가 돌려주는 모양(법인 제외 GROUP BY 합계, 원본 유형 그대로)으로 만든다.
+    visitor_type 을 주면 repository 의 include_user_types 처럼 그 구분의 원본 유형만 남긴다."""
+    include = service.visitor_to_user_types(visitor_type)
+    card = [row for row in _read_card(year) if include is None or row['user_type'] in include]
     with open(PROCESSED_DIR / 'holidays_monthly.csv', encoding='utf-8-sig') as file:
         holidays = {row['year_month']: row for row in csv.DictReader(file)}
 
@@ -283,18 +363,58 @@ def _rows_from_processed_csv(year=None):
     return time_rows, user_age_rows, trend_rows, user_time_rows, age_time_rows
 
 
+def _csv_summary(year=None, visitor_type=None):
+    """가공 CSV 로 get_summary 와 같은 순서(좁힌 행 → 비중 → calc_summary)로 응답을 만든다. 샘플 생성에도 쓴다."""
+    include = service.visitor_to_user_types(visitor_type)
+    by_type = Counter()
+    for row in _read_card(year):
+        by_type[row['user_type']] += int(row['amount_million'])
+    share = service.calc_visitor_share([{'user_type': k, 'amount_million': v} for k, v in by_type.items()], include)
+    return service.calc_summary(*_rows_from_processed_csv(year, visitor_type),
+                                visitor_type=None if include is None else visitor_type, visitor_share=share)
+
+
 def _load_sample():
     text_js = SAMPLE_JS.read_text(encoding='utf-8')
     start = text_js.index('export const SAMPLE_RESPONSES = ') + len('export const SAMPLE_RESPONSES = ')
     return json.loads(text_js[start:].rstrip().rstrip(';'))
 
 
-@pytest.mark.skipif(not (PROCESSED_DIR / 'card_time.csv').exists(), reason='data/processed/sub4 가공 파일이 없습니다.')
+NEED_CSV = pytest.mark.skipif(not (PROCESSED_DIR / 'card_time.csv').exists(), reason='data/processed/sub4 가공 파일이 없습니다.')
+
+
+@NEED_CSV
 @pytest.mark.parametrize('year', [None, '2025', '2026'])
-def test_matches_frontend_sample(year):
-    sample = _load_sample()[year or 'all']
-    result = service.calc_summary(*_rows_from_processed_csv(year)).model_dump(by_alias=True)
-    assert result == sample
+@pytest.mark.parametrize('visitor_type', ['전체', '도민', '외국인 관광객'])
+def test_matches_frontend_sample(year, visitor_type):
+    # 샘플 구조: SAMPLE_RESPONSES[연도 | 'all'][방문객 유형]
+    sample = _load_sample()[year or 'all'][visitor_type]
+    assert _csv_summary(year, visitor_type).model_dump(by_alias=True) == sample
+
+
+@NEED_CSV
+@pytest.mark.parametrize('year', [None, '2025'])
+def test_visitor_type_totals_and_ratios_from_csv(year):
+    card = _read_card(year)
+    shares = []
+    for visitor in service.USER_ORDER:
+        include = service.visitor_to_user_types(visitor)
+        expected = sum(int(row['amount_million']) for row in card if row['user_type'] in include)
+        result = _csv_summary(year, visitor)
+        # 그 구분 합계 = 원본 유형 합, 비율의 분모도 그 구분 합계 (합 100)
+        assert sum(item.amount_million for item in result.hourly) == expected
+        assert sum(item.amount_million for item in result.trend) == expected
+        assert sum(item.ratio for item in result.hourly) == pytest.approx(100, abs=0.02)
+        assert {item.user_type for item in result.user_time} == {visitor}
+        shares.append(result.kpi.visitor_share)
+    assert sum(shares) == pytest.approx(100, abs=0.02)   # 세 구분 비중 합 = 100
+
+
+@NEED_CSV
+def test_foreign_has_no_age_data_from_csv():
+    result = _csv_summary(None, '외국인 관광객')
+    assert result.age_time == [] and result.kpi.top_age is None
+    assert {item.age_range for item in result.user_age} == {service.UNKNOWN_AGE}
 
 
 # ───────── 3. 실제 DB ─────────
@@ -333,6 +453,21 @@ def test_db_total_and_latest_month(db_session):
     assert {item.age_range for item in result.age_time} == known_ages
     assert sum(item.amount_million for item in result.age_time) == sum(
         item.amount_million for item in result.user_age if item.age_range != service.UNKNOWN_AGE)
+
+
+def test_db_visitor_types(db_session):
+    results = {visitor: service.get_summary(db_session, visitor_type=visitor) for visitor in service.USER_ORDER}
+    # 세 구분 합계를 더하면 법인 제외 전체와 같다
+    assert sum(sum(item.amount_million for item in r.hourly) for r in results.values()) == EXPECTED_TOTAL
+    assert sum(r.kpi.visitor_share for r in results.values()) == pytest.approx(100, abs=0.02)
+    for visitor, r in results.items():
+        assert r.kpi.visitor_type == visitor and r.kpi.resident_ratio is None
+        assert {item.user_type for item in r.user_age} == {visitor}
+    # 외국인 관광객은 연령 정보가 없다
+    foreign = results['외국인 관광객']
+    assert foreign.age_time == [] and foreign.kpi.top_age is None
+    with pytest.raises(service.UnknownVisitorTypeError):
+        service.get_summary(db_session, visitor_type='법인')
 
 
 def test_db_year_filter(db_session):

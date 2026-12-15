@@ -6,6 +6,8 @@
 - 금액은 백만원 그대로, ratio 는 0~100(%) 소수 2자리, 지수는 소수 1자리.
 - 이용자 구분은 팀 기준 3개(도민·내국인 관광객·외국인 관광객)로 묶는다. 법인은 DB 조회에서 빼고,
   비율은 모두 법인을 뺀 합계를 기준으로 한다.
+- 방문객 유형(visitor_type, sub5 와 같은 이름)으로 한 구분만 고르면 모든 조회를 그 구분의 원본 유형으로 좁힌다.
+  이때 비율의 분모는 그 구분 합계이고, 그 구분이 전체에서 차지하는 비중은 kpi.visitor_share 로 따로 준다.
 """
 
 from collections import defaultdict
@@ -44,12 +46,28 @@ USER_ORDER = ('도민', '내국인 관광객', '외국인 관광객')
 AGE_ORDER = ('10대', '20대', '30대', '40대', '50대', '60대', '70대 이상', '알수없음')
 UNKNOWN_AGE = '알수없음'
 RESIDENT = '도민'
+ALL_VISITORS = '전체'
+VISITOR_TYPES = (ALL_VISITORS, *USER_ORDER)   # 방문객 유형 선택지 (sub5 의 visitorType 과 같은 값)
 MANY_HOLIDAYS = 2   # 평일 공휴일이 이 값 이상이면 "공휴일 많은 달"
 FEW_HOLIDAYS = 0    # 평일 공휴일이 이 값이면 "공휴일 적은 달"
 
 
 class NoDataError(Exception):
     """조회 조건에 맞는 데이터가 없을 때. 라우터가 404 로 바꾼다."""
+
+
+class UnknownVisitorTypeError(NoDataError):
+    """없는 방문객 유형을 골랐을 때. 라우터가 404 로 바꾼다."""
+
+
+def visitor_to_user_types(visitor_type: str | None) -> tuple[str, ...] | None:
+    """방문객 유형 → 원본 이용자 유형 목록. '전체'(또는 비움)면 None(좁히지 않음).
+    예: '외국인 관광객' → ('일본', '중국', '동남아', '기타외국')"""
+    if not visitor_type or visitor_type == ALL_VISITORS:
+        return None
+    if visitor_type not in USER_ORDER:
+        raise UnknownVisitorTypeError(f"방문객 유형 '{visitor_type}'은(는) 없습니다. 선택지: {', '.join(VISITOR_TYPES)}")
+    return tuple(user_type for user_type, group in USER_GROUP_MAP.items() if group == visitor_type)
 
 
 def year_to_months(year: str | None) -> list[str] | None:
@@ -59,23 +77,39 @@ def year_to_months(year: str | None) -> list[str] | None:
     return [f'{year}{month:02d}' for month in range(1, 13)]
 
 
-def get_summary(session: Session, year: str | None = None) -> Sub4Summary:
-    """연도(비우면 전체 기간)의 시간대·이용자 구분·연령대·월별 추이와 KPI 를 한 번에 돌려준다 (법인 제외)."""
+def get_summary(session: Session, year: str | None = None, visitor_type: str | None = ALL_VISITORS) -> Sub4Summary:
+    """연도(비우면 전체 기간)·방문객 유형(전체면 모두)의 시간대·이용자 구분·연령대·월별 추이와 KPI 를
+    한 번에 돌려준다 (법인 제외)."""
+    include = visitor_to_user_types(visitor_type)   # 없는 유형이면 여기서 UnknownVisitorTypeError
     months = year_to_months(year)
-    time_rows = repository.sum_by_time(session, months, EXCLUDED_USER_TYPES)
-    user_age_rows = repository.sum_by_user_age(session, months, EXCLUDED_USER_TYPES)
-    trend_rows = repository.monthly_trend_with_holiday(session, months, EXCLUDED_USER_TYPES)
-    user_time_rows = repository.sum_by_user_time(session, months, EXCLUDED_USER_TYPES)
-    age_time_rows = repository.sum_by_age_time(session, months, EXCLUDED_USER_TYPES)
+    args = (session, months, EXCLUDED_USER_TYPES)
+    time_rows = repository.sum_by_time(*args, include_user_types=include)
+    user_age_rows = repository.sum_by_user_age(*args, include_user_types=include)
+    trend_rows = repository.monthly_trend_with_holiday(*args, include_user_types=include)
+    user_time_rows = repository.sum_by_user_time(*args, include_user_types=include)
+    age_time_rows = repository.sum_by_age_time(*args, include_user_types=include)
     if not time_rows:
         raise NoDataError(f'{year}년 데이터가 없습니다.' if year else '데이터가 없습니다.')
-    return calc_summary(time_rows, user_age_rows, trend_rows, user_time_rows, age_time_rows)
+    visitor_share = calc_visitor_share(repository.sum_by_user_type(*args), include) if include else None
+    return calc_summary(time_rows, user_age_rows, trend_rows, user_time_rows, age_time_rows,
+                        visitor_type=None if include is None else visitor_type, visitor_share=visitor_share)
 
 
 # ───────── 계산 (DB 없이 테스트할 수 있게 순수 함수로 둔다) ─────────
 
 def _ratio(part: int, total: int) -> float | None:
     return round(part / total * 100, 2) if total else None
+
+
+def calc_visitor_share(type_rows: list[dict], include: tuple[str, ...] | None) -> float | None:
+    """고른 구분(원본 유형 목록 include)이 법인 제외 전체에서 차지하는 비중 (0~100). 전체(None)면 None.
+    type_rows: [{user_type, amount_million}]  원본 유형별 합계 (제외 목록은 여기서도 한 번 더 거른다)"""
+    if not include:
+        return None
+    rows = [row for row in type_rows if row['user_type'] not in EXCLUDED_USER_TYPES]
+    all_total = sum(int(row['amount_million']) for row in rows)
+    selected = sum(int(row['amount_million']) for row in rows if row['user_type'] in include)
+    return _ratio(selected, all_total)
 
 
 def _order_key(order: tuple[str, ...], value: str) -> int:
@@ -133,7 +167,7 @@ def _calc_age_time(age_time_rows: list[dict]) -> list[AgeTimeItem]:
 
 def calc_summary(
     time_rows: list[dict], user_age_rows: list[dict], trend_rows: list[dict], user_time_rows: list[dict],
-    age_time_rows: list[dict],
+    age_time_rows: list[dict], visitor_type: str | None = None, visitor_share: float | None = None,
 ) -> Sub4Summary:
     """repository 가 준 합계 행으로 응답 전체를 만든다.
 
@@ -143,7 +177,9 @@ def calc_summary(
     trend_rows:    [{year_month, amount_million, holiday_count, weekday_holiday_count}]  (법인 제외 합계)
     user_time_rows: [{user_type, time_type, amount_million}]  원본 유형 그대로 → 여기서 3개 구분으로 묶는다
     age_time_rows: [{age_range, time_type, amount_million}]  ('알수없음'은 여기서 뺀다)
-    ratio 의 분모는 time_rows 합계(법인 제외 전체)다.
+    visitor_type:  한 구분만 골랐으면 그 이름(전체면 None). 위 행들은 이미 그 구분으로 좁혀져 있다
+    visitor_share: 그 구분이 법인 제외 전체에서 차지하는 비중 (전체면 None)
+    ratio 의 분모는 time_rows 합계(법인 제외 전체, 구분을 골랐으면 그 구분 합계)다.
     단, userTime 의 ratio 는 그 구분 합계, ageTime 의 ratio 는 그 연령대 합계가 분모다.
     """
     total = sum(int(row['amount_million']) for row in time_rows)
@@ -168,12 +204,15 @@ def calc_summary(
         for row in sorted(trend_rows, key=lambda row: row['year_month'])
     ]
 
-    kpi = _calc_kpi(hourly, user_age_rows, trend, total)
+    kpi = _calc_kpi(hourly, user_age_rows, trend, total, visitor_type, visitor_share)
     return Sub4Summary(hourly=hourly, user_age=user_age, user_time=_calc_user_time(user_time_rows),
                        age_time=_calc_age_time(age_time_rows), trend=trend, kpi=kpi)
 
 
-def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[TrendItem], total: int) -> Sub4Kpi:
+def _calc_kpi(
+    hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[TrendItem], total: int,
+    visitor_type: str | None = None, visitor_share: float | None = None,
+) -> Sub4Kpi:
     # 금액 큰 순서. 같으면 시간대 순서(오전 → 밤)를 따른다 (sorted 는 안정 정렬)
     ranked = sorted(hourly, key=lambda item: -item.amount_million)
     top_time = ranked[0] if ranked else None
@@ -193,7 +232,10 @@ def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[T
         second_time=TopTime(time_type=second_time.time_type, ratio=second_time.ratio) if second_time and total else None,
         top_age=TopAge(age_range=top_age, ratio=_ratio(by_age[top_age], total)) if top_age and total else None,
         unknown_age_ratio=_ratio(by_age.get(UNKNOWN_AGE, 0), total),
-        resident_ratio=_ratio(by_user.get(RESIDENT, 0), total),
+        # 한 구분만 고르면 도민 비중은 100% 또는 0% 라 의미가 없으므로 null, 대신 visitor_share 를 준다
+        resident_ratio=None if visitor_type else _ratio(by_user.get(RESIDENT, 0), total),
+        visitor_type=visitor_type,
+        visitor_share=visitor_share,
         holiday_gap=_calc_holiday_gap(trend),
     )
 
