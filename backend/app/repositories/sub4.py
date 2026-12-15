@@ -65,6 +65,19 @@ def sum_by_user_time(
     return [dict(row) for row in session.execute(stmt).mappings()]
 
 
+def sum_by_age_time(
+    session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
+) -> list[dict]:
+    """연령대·시간대별 금액 합계 (백만원). '알수없음'을 빼는 일은 service 가 한다."""
+    stmt = select(
+        Card.age_range,
+        Card.time_type,
+        func.sum(Card.amount_million).label('amount_million'),
+    ).group_by(Card.age_range, Card.time_type)
+    stmt = _filter(stmt, months, exclude_user_types)
+    return [dict(row) for row in session.execute(stmt).mappings()]
+
+
 def monthly_trend_with_holiday(
     session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
 ) -> list[dict]:

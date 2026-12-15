@@ -123,6 +123,19 @@
       </section>
     </div>
 
+    <!-- 연령대 × 시간대 히트맵 (연령대마다 합 100%) -->
+    <div class="grid">
+      <section class="panel" aria-labelledby="c8-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="c8-title">연령대별 시간대 소비 비율</h2>
+          <span class="panel__unit">연령대 안에서의 비율 %</span>
+        </div>
+        <div class="heatmap-box" id="chart-age-time" role="img" aria-label="연령대(세로) × 시간대(가로) 소비 비율 히트맵" aria-describedby="age-time-note"></div>
+        <p class="age-note" id="age-time-note">연령 정보가 있는 도민·내국인 관광객 기준, 연령대 안에서의 비율입니다. 10대는 금액이 작아 비율이 크게 흔들릴 수 있습니다.</p>
+        <p class="panel__caption" id="c8-caption"></p>
+      </section>
+    </div>
+
     <!-- 3행: 월별 추이 + 공휴일 수 -->
     <div class="grid grid--2-1">
       <section class="panel" aria-labelledby="c5-title">
@@ -181,6 +194,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <!-- 연령대 × 시간대 히트맵 전용 (sub4 에서만 ECharts 사용, 버전 고정) -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
   <script type="module" src="../js/sub4/main.js"></script>
 </body>
 </html>

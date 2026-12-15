@@ -6,6 +6,7 @@
  *       hourly:  [{timeType, amountMillion, ratio}],
  *       userAge: [{userType, ageRange, amountMillion, ratio}],   (원본에 없는 조합은 행이 없다)
  *       userTime: [{userType, timeType, amountMillion, ratio}],  (ratio 는 그 구분 안에서의 비율, 구분마다 합 100)
+ *       ageTime: [{ageRange, timeType, amountMillion, ratio}],   (ratio 는 그 연령대 안에서의 비율, '알수없음' 제외)
  *       trend:   [{yearMonth, amountMillion, holidayCount, weekdayHolidayCount}],
  *       kpi:     {topTime, secondTime, topAge, unknownAgeRatio, residentRatio, holidayGap},
  *     }
@@ -15,6 +16,7 @@
  *   화면이 하는 일은 kpi 두 값의 차이를 SIMILAR_THRESHOLD_P 와 비교해 "거의 비슷"을 붙이는 것뿐이다.
  * - 금액 표시는 formatAmount() 한 곳에서만 한다 (단위가 바뀌면 그 함수만 고친다).
  * - 차트와 인사이트는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
+ * - 차트는 Chart.js, 연령대 × 시간대 히트맵만 ECharts 로 그린다 (CDN 이 실패해도 다른 차트는 그대로 보인다).
  */
 
 import { initLayout } from '../common/layout.js';
@@ -41,6 +43,8 @@ const USER_WORDS = [
 const AGE_ORDER = ['10대', '20대', '30대', '40대', '50대', '60대', '70대 이상', '알수없음'];
 const AGE_KEYS = ['age-10', 'age-20', 'age-30', 'age-40', 'age-50', 'age-60', 'age-70', 'age-unknown'];
 const UNKNOWN_AGE = '알수없음';
+const KNOWN_AGES = AGE_ORDER.filter((age) => age !== UNKNOWN_AGE);   // 히트맵 세로축 (10대 → 70대 이상)
+const CHART_FONT = 'Pretendard, "Noto Sans KR", sans-serif';
 // 평일 공휴일 수 구간: 0일, 1일, 2일, 3일 이상 (KPI 의 "많은 달"은 2일 이상, "적은 달"은 0일)
 const HOLIDAY_GROUPS = [
   { label: '0일', test: (n) => n === 0 },
@@ -55,6 +59,8 @@ const COLOR = {
   accent: cssVar('--color-accent'),
   grid: cssVar('--color-grid'),
   muted: cssVar('--color-text-muted'),
+  text: cssVar('--color-text'),
+  surface: cssVar('--color-surface'),
   unknown: cssVar('--color-age-unknown'),
   weekday: cssVar('--color-holiday-weekday'),
   weekend: cssVar('--color-holiday-weekend'),
@@ -82,8 +88,8 @@ const charts = {};
 /* ───────── 데이터 공급 (Model 연결 지점: 화면 데이터는 모두 여기를 거친다) ───────── */
 
 /**
- * 화면에 필요한 응답 5가지를 한 번에 받는다. 연도를 비우면 전체 기간.
- * 돌려주는 모양: { hourly, userAge, userTime, trend, kpi } (키는 camelCase)
+ * 화면에 필요한 응답 6가지를 한 번에 받는다. 연도를 비우면 전체 기간.
+ * 돌려주는 모양: { hourly, userAge, userTime, ageTime, trend, kpi } (키는 camelCase)
  */
 const fetchData = async (year) => {
   if (USE_SAMPLE) {
@@ -93,7 +99,7 @@ const fetchData = async (year) => {
     if (!sample) throw new Error(`${year}년 샘플 데이터가 없습니다.`);
     return sample;
   }
-  // 백엔드가 다섯 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
+  // 백엔드가 여섯 부분을 한 번에 계산해 돌려준다 (backend/app/services/sub4.py calc_summary)
   return api.get('/api/sub4/summary', year ? { year } : {});
 };
 
@@ -186,6 +192,10 @@ const toView = (data) => ({
       amounts: TIME_ORDER.map((time) => (find(time) ? Number(find(time).amountMillion) : null)),
     };
   }),
+  // 연령대 × 시간대 히트맵 칸: [시간대 위치, 연령대 위치, 비율, 금액]. 비율은 응답 값 그대로, 원본에 없는 칸은 뺀다
+  ageTime: (data.ageTime || [])
+    .filter((row) => KNOWN_AGES.includes(row.ageRange) && TIME_ORDER.includes(row.timeType) && row.ratio !== null)
+    .map((row) => [TIME_ORDER.indexOf(row.timeType), KNOWN_AGES.indexOf(row.ageRange), Number(row.ratio), Number(row.amountMillion)]),
   trend: data.trend,
   holiday: holidayGroups(data.trend),
 });
@@ -417,6 +427,62 @@ const renderUserAges = (v) => {
   $('c4-caption').textContent = `${periodLabel()} · 막대 하나가 그 구분의 100%입니다. 오른쪽 숫자는 알수없음을 뺀 가장 큰 연령대입니다. 외국인 관광객은 연령 정보가 없습니다.`;
 };
 
+/* ───────── 4-1. 연령대 × 시간대 히트맵 (ECharts) ───────── */
+
+let ageTimeChart = null;
+
+const renderAgeTime = (v) => {
+  const box = $('chart-age-time');
+  if (typeof echarts === 'undefined') {   // CDN 을 못 불러오면 이 영역만 안내하고 나머지는 그대로 둔다
+    box.innerHTML = '<p class="heatmap-box__error">히트맵을 불러오지 못했습니다. 네트워크(CDN) 연결을 확인해 주세요.</p>';
+    $('c8-caption').textContent = '';
+    return;
+  }
+  const ratios = v.ageTime.map((cell) => cell[2]);
+  // 색 단계는 지금 보이는 칸들의 최저~최고 비율 기준 (그리기 위한 범위일 뿐, 지표 계산이 아니다)
+  const min = ratios.length ? Math.floor(Math.min(...ratios)) : 0;
+  const max = ratios.length ? Math.ceil(Math.max(...ratios)) : 100;
+  ageTimeChart = echarts.getInstanceByDom(box) || echarts.init(box);
+  ageTimeChart.setOption({
+    animationDuration: 250,
+    textStyle: { fontFamily: CHART_FONT },
+    grid: { left: 72, right: 96, top: 8, bottom: 28 },
+    tooltip: {
+      formatter: (p) => `${esc(KNOWN_AGES[p.value[1]])} · ${esc(TIME_ORDER[p.value[0]])}<br>`
+        + `연령대 안 비율 <strong>${formatRatio(p.value[2])}</strong> · ${esc(formatAmount(p.value[3]))}`,
+    },
+    xAxis: {
+      type: 'category', data: TIME_ORDER, position: 'bottom',
+      axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: COLOR.muted },
+    },
+    yAxis: {
+      type: 'category', data: KNOWN_AGES, inverse: true,   // 10대를 맨 위에
+      axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: COLOR.muted },
+    },
+    // 주제색 한 가지에 투명도만 바꿔 진하기를 나타낸다 (새 색을 정하지 않음)
+    visualMap: {
+      type: 'continuous', dimension: 2, min, max, calculable: false,
+      orient: 'vertical', right: 8, top: 'middle', itemHeight: 160, itemWidth: 12,
+      text: ['높음', '낮음'], textStyle: { color: COLOR.muted },
+      formatter: (value) => `${Math.round(value)}%`,
+      inRange: { color: [COLOR.topic], colorAlpha: [0.12, 1] },
+    },
+    series: [{
+      type: 'heatmap',
+      data: v.ageTime,
+      label: { show: true, color: COLOR.text, fontSize: 12, formatter: (p) => formatRatio(p.value[2]) },
+      itemStyle: { borderColor: COLOR.surface, borderWidth: 2, borderRadius: 3 },
+      emphasis: { itemStyle: { borderColor: COLOR.text, borderWidth: 1 } },
+    }],
+  }, true);
+  $('c8-caption').textContent = v.ageTime.length
+    ? `${periodLabel()} · 색이 진할수록 그 연령대 안에서 비율이 높습니다. 색 단계는 이 표의 최저 ${min}% ~ 최고 ${max}% 기준입니다.`
+    : `${periodLabel()} · 표시할 자료가 없습니다.`;
+};
+
+// 창 크기가 바뀌면 히트맵 크기도 맞춘다 (Chart.js 차트는 스스로 맞춘다)
+window.addEventListener('resize', debounce(() => { if (ageTimeChart) ageTimeChart.resize(); }, 150));
+
 /* ───────── 5. 월별 추이 + 공휴일 수 ───────── */
 
 const renderTrend = (v) => {
@@ -582,6 +648,7 @@ const paint = (data) => {
   renderUserTime(current);
   renderAges(current);
   renderUserAges(current);
+  renderAgeTime(current);
   renderTrend(current);
   renderHolidayIndex(current);
   refreshInsight();

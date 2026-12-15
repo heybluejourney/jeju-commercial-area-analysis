@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.repositories import sub4 as repository
 from app.schemas.sub4 import (
+    AgeTimeItem,
     HolidayGap,
     HourlyItem,
     Sub4Kpi,
@@ -65,9 +66,10 @@ def get_summary(session: Session, year: str | None = None) -> Sub4Summary:
     user_age_rows = repository.sum_by_user_age(session, months, EXCLUDED_USER_TYPES)
     trend_rows = repository.monthly_trend_with_holiday(session, months, EXCLUDED_USER_TYPES)
     user_time_rows = repository.sum_by_user_time(session, months, EXCLUDED_USER_TYPES)
+    age_time_rows = repository.sum_by_age_time(session, months, EXCLUDED_USER_TYPES)
     if not time_rows:
         raise NoDataError(f'{year}년 데이터가 없습니다.' if year else '데이터가 없습니다.')
-    return calc_summary(time_rows, user_age_rows, trend_rows, user_time_rows)
+    return calc_summary(time_rows, user_age_rows, trend_rows, user_time_rows, age_time_rows)
 
 
 # ───────── 계산 (DB 없이 테스트할 수 있게 순수 함수로 둔다) ─────────
@@ -112,8 +114,26 @@ def _calc_user_time(user_time_rows: list[dict]) -> list[UserTimeItem]:
     ]
 
 
+def _calc_age_time(age_time_rows: list[dict]) -> list[AgeTimeItem]:
+    """연령대 × 시간대 금액과, 그 연령대 합계 대비 시간대 비율 (연령대마다 합이 100%).
+
+    '알수없음'은 뺀다 (외국인 관광객 전부와 내국인 일부). 그래서 연령 정보가 있는 도민·내국인 관광객 기준이 된다.
+    """
+    rows = [row for row in age_time_rows if row['age_range'] != UNKNOWN_AGE]
+    age_total: dict[str, int] = defaultdict(int)
+    for row in rows:
+        age_total[row['age_range']] += int(row['amount_million'])
+    return [
+        AgeTimeItem(age_range=row['age_range'], time_type=row['time_type'], amount_million=int(row['amount_million']),
+                    ratio=_ratio(int(row['amount_million']), age_total[row['age_range']]))
+        for row in sorted(rows, key=lambda row: (_order_key(AGE_ORDER, row['age_range']),
+                                                 _order_key(TIME_ORDER, row['time_type'])))
+    ]
+
+
 def calc_summary(
     time_rows: list[dict], user_age_rows: list[dict], trend_rows: list[dict], user_time_rows: list[dict],
+    age_time_rows: list[dict],
 ) -> Sub4Summary:
     """repository 가 준 합계 행으로 응답 전체를 만든다.
 
@@ -122,7 +142,9 @@ def calc_summary(
                    (원본에 없는 조합은 행이 없다 → 그대로 뺀다)
     trend_rows:    [{year_month, amount_million, holiday_count, weekday_holiday_count}]  (법인 제외 합계)
     user_time_rows: [{user_type, time_type, amount_million}]  원본 유형 그대로 → 여기서 3개 구분으로 묶는다
-    ratio 의 분모는 time_rows 합계(법인 제외 전체)다. 단, userTime 의 ratio 는 그 구분 합계가 분모다.
+    age_time_rows: [{age_range, time_type, amount_million}]  ('알수없음'은 여기서 뺀다)
+    ratio 의 분모는 time_rows 합계(법인 제외 전체)다.
+    단, userTime 의 ratio 는 그 구분 합계, ageTime 의 ratio 는 그 연령대 합계가 분모다.
     """
     total = sum(int(row['amount_million']) for row in time_rows)
     user_age_rows = group_user_rows(user_age_rows, 'age_range')
@@ -147,7 +169,8 @@ def calc_summary(
     ]
 
     kpi = _calc_kpi(hourly, user_age_rows, trend, total)
-    return Sub4Summary(hourly=hourly, user_age=user_age, user_time=_calc_user_time(user_time_rows), trend=trend, kpi=kpi)
+    return Sub4Summary(hourly=hourly, user_age=user_age, user_time=_calc_user_time(user_time_rows),
+                       age_time=_calc_age_time(age_time_rows), trend=trend, kpi=kpi)
 
 
 def _calc_kpi(hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[TrendItem], total: int) -> Sub4Kpi:

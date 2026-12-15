@@ -1,7 +1,7 @@
 """sub4 시간대·연령대별 소비 패턴 API 응답 모델.
 
 CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 camelCase 로 내보낸다.
-응답 모양은 frontend/js/sub4/sampleData.js 의 한 응답({hourly, userAge, userTime, trend, kpi})과 같다.
+응답 모양은 frontend/js/sub4/sampleData.js 의 한 응답({hourly, userAge, userTime, ageTime, trend, kpi})과 같다.
 금액은 백만원(원본 단위 그대로), ratio 는 0~100(%).
 이용자 구분은 3개(도민·내국인 관광객·외국인 관광객)이고 법인 카드 사용분은 모든 값에서 뺀다.
 """
@@ -30,6 +30,15 @@ class UserTimeItem(CamelModel):
     amount_million: int = Field(description='이용금액 합계 (백만원)')
     ratio: float | None = Field(
         description='그 이용자 구분 합계 대비 시간대 비율 (0~100, %). 구분마다 5개 시간대 합이 100 이다. 구분 합계가 0 이면 null',
+    )
+
+
+class AgeTimeItem(CamelModel):
+    age_range: str = Field(description="연령대: 10대~70대 이상 ('알수없음' 제외)")
+    time_type: str = Field(description='시간대: 오전·점심·오후·저녁·밤')
+    amount_million: int = Field(description='이용금액 합계 (백만원)')
+    ratio: float | None = Field(
+        description='그 연령대 합계 대비 시간대 비율 (0~100, %). 연령대마다 5개 시간대 합이 100 이다. 연령대 합계가 0 이면 null',
     )
 
 
@@ -76,6 +85,12 @@ class Sub4Summary(CamelModel):
     )
     user_time: list[UserTimeItem] = Field(
         description='이용자 구분 × 시간대별 이용금액과 구분 안에서의 비율 (구분 → 오전~밤 순서). 원본에 없는 조합은 행을 빼고 보낸다',
+    )
+    age_time: list[AgeTimeItem] = Field(
+        description=(
+            "연령대 × 시간대별 이용금액과 연령대 안에서의 비율 (10대 → 70대 이상, 오전~밤 순서). "
+            "'알수없음'은 빼므로 연령 정보가 있는 도민·내국인 관광객 기준이다. 원본에 없는 조합은 행을 빼고 보낸다"
+        ),
     )
     trend: list[TrendItem] = Field(description='월별 이용금액과 공휴일 수 (연월 순서)')
     kpi: Sub4Kpi = Field(description='핵심 지표')

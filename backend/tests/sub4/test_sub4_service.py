@@ -2,7 +2,7 @@
 
 실행 (저장소 루트에서): python -m pytest backend/tests/sub4 -v
 
-1. 순수 계산: 가짜 합계 행으로 calc_summary 의 비율·정렬·KPI·이용자 구분 × 시간대를 확인한다 (DB 필요 없음).
+1. 순수 계산: 가짜 합계 행으로 calc_summary 의 비율·정렬·KPI·이용자 구분 × 시간대·연령대 × 시간대를 확인한다 (DB 필요 없음).
 2. 샘플 일치: data/processed/sub4 CSV 로 계산한 결과가 화면 샘플(sampleData.js)과 같은지 확인한다.
 3. 실제 DB: 법인 제외 전체 기간 시간대 합계 13,566,435(백만원), 최근 월 202609 를 확인한다.
    (원본 전체 18,904,041 - 법인 5,337,606 = 13,566,435)
@@ -70,6 +70,15 @@ USER_TIME_ROWS = [   # 원본 유형 그대로, 순서를 섞어 둔다. 도민 
     {'user_type': '기타외국', 'time_type': '오전', 'amount_million': 50},
     {'user_type': '내국인', 'time_type': '오후', 'amount_million': 150},
 ]
+AGE_TIME_ROWS = [   # 순서를 섞어 둔다. '알수없음'은 히트맵에서 빠져야 한다
+    {'age_range': '50대', 'time_type': '오후', 'amount_million': 150},
+    {'age_range': '알수없음', 'time_type': '오전', 'amount_million': 350},
+    {'age_range': '20대', 'time_type': '저녁', 'amount_million': 140},
+    {'age_range': '30대', 'time_type': '저녁', 'amount_million': 250},
+    {'age_range': '50대', 'time_type': '오전', 'amount_million': 90},
+    {'age_range': '20대', 'time_type': '오후', 'amount_million': 60},
+    {'age_range': '50대', 'time_type': '점심', 'amount_million': 60},
+]
 TREND_ROWS = [   # 2025년 월평균 100 → 지수 = 금액
     _trend('202502', 90, 0),
     _trend('202501', 120, 2),
@@ -80,6 +89,17 @@ TREND_ROWS = [   # 2025년 월평균 100 → 지수 = 금액
 ]
 
 
+def _summary(time=None, user_age=None, trend=None, user_time=None, age_time=None):
+    """calc_summary 를 가짜 행으로 부른다. 넘기지 않은 인자는 위의 기본 가짜 행을 쓴다."""
+    return service.calc_summary(
+        TIME_ROWS if time is None else time,
+        USER_AGE_ROWS if user_age is None else user_age,
+        TREND_ROWS if trend is None else trend,
+        USER_TIME_ROWS if user_time is None else user_time,
+        AGE_TIME_ROWS if age_time is None else age_time,
+    )
+
+
 def test_year_to_months():
     assert service.year_to_months(None) is None
     assert service.year_to_months('') is None
@@ -88,7 +108,7 @@ def test_year_to_months():
 
 
 def test_hourly_order_and_ratio():
-    result = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS)
+    result = _summary()
     assert [item.time_type for item in result.hourly] == ['오전', '점심', '오후', '저녁', '밤']
     assert [item.ratio for item in result.hourly] == [20.0, 10.0, 40.0, 20.0, 10.0]
     assert sum(item.ratio for item in result.hourly) == pytest.approx(100)
@@ -103,7 +123,7 @@ def test_user_group_map_covers_source_types():
 
 
 def test_user_age_groups_into_three_and_sorts():
-    result = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS)
+    result = _summary()
     # 3개 구분으로 묶고 법인은 뺀다. 원본에 없는 조합을 채우지 않는다. 구분 → 연령 순서로 정렬
     assert [(item.user_type, item.age_range) for item in result.user_age] == [
         ('도민', '20대'), ('도민', '50대'), ('내국인 관광객', '30대'), ('외국인 관광객', '알수없음'),
@@ -118,12 +138,12 @@ def test_user_age_groups_into_three_and_sorts():
 def test_unmapped_user_type_kept_and_sorted_last():
     rows = [{'user_type': '신규유형', 'age_range': '알수없음', 'amount_million': 10},
             {'user_type': '제주도민', 'age_range': '30대', 'amount_million': 10}]
-    result = service.calc_summary(TIME_ROWS, rows, TREND_ROWS, USER_TIME_ROWS)
+    result = _summary(user_age=rows)
     assert [item.user_type for item in result.user_age] == ['도민', '신규유형']
 
 
 def test_user_time_groups_and_ratio_within_group():
-    result = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS)
+    result = _summary()
     # 구분 → 시간대(오전~밤) 순서, 원본에 없는 조합은 채우지 않는다, 법인은 빠진다
     assert [(item.user_type, item.time_type, item.ratio) for item in result.user_time] == [
         ('도민', '오전', 20.0), ('도민', '오후', 50.0), ('도민', '저녁', 30.0),
@@ -140,16 +160,30 @@ def test_user_time_groups_and_ratio_within_group():
     assert sum(item.amount_million for item in result.user_time) == 1000
 
 
+def test_age_time_excludes_unknown_and_ratio_within_age():
+    result = _summary()
+    # 연령대(10대 → 70대 이상) → 시간대(오전~밤) 순서, '알수없음'은 빠진다, 원본에 없는 조합은 채우지 않는다
+    assert [(item.age_range, item.time_type, item.ratio) for item in result.age_time] == [
+        ('20대', '오후', 30.0), ('20대', '저녁', 70.0),
+        ('30대', '저녁', 100.0),
+        ('50대', '오전', 30.0), ('50대', '점심', 20.0), ('50대', '오후', 50.0),
+    ]
+    assert service.UNKNOWN_AGE not in {item.age_range for item in result.age_time}
+    for age in {item.age_range for item in result.age_time}:
+        assert sum(item.ratio for item in result.age_time if item.age_range == age) == pytest.approx(100)
+    assert sum(item.amount_million for item in result.age_time) == 750   # 알수없음 350 제외
+
+
 def test_second_time():
-    kpi = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS).kpi
+    kpi = _summary().kpi
     # 오전·저녁이 200 으로 같으면 시간대 순서상 앞선 오전이 2위
     assert kpi.second_time.time_type == '오전' and kpi.second_time.ratio == 20.0
-    one = service.calc_summary([{'time_type': '밤', 'amount_million': 10}], [], [], []).kpi
+    one = _summary(time=[{'time_type': '밤', 'amount_million': 10}], user_age=[], trend=[], user_time=[], age_time=[]).kpi
     assert one.top_time.time_type == '밤' and one.second_time is None
 
 
 def test_kpi():
-    kpi = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS).kpi
+    kpi = _summary().kpi
     assert kpi.top_time.time_type == '오후' and kpi.top_time.ratio == 40.0
     # 알수없음(35%)이 가장 크지만 최다 연령대에서는 뺀다
     assert kpi.top_age.age_range == '50대' and kpi.top_age.ratio == 30.0
@@ -158,7 +192,7 @@ def test_kpi():
 
 
 def test_holiday_gap():
-    gap = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS).kpi.holiday_gap
+    gap = _summary().kpi.holiday_gap
     assert gap.many_months == 2 and gap.many_index == 115.0   # 120, 110
     assert gap.few_months == 3 and gap.few_index == 90.0      # 90, 80, 100
     assert gap.gap == 25.0
@@ -166,13 +200,14 @@ def test_holiday_gap():
 
 def test_holiday_gap_none_when_group_empty():
     trend = [_trend('202501', 100, 1), _trend('202502', 100, 0)]
-    gap = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, trend, USER_TIME_ROWS).kpi.holiday_gap
+    gap = _summary(trend=trend).kpi.holiday_gap
     assert gap.many_index is None and gap.gap is None and gap.few_months == 1
 
 
 def test_response_is_camel_case():
-    body = service.calc_summary(TIME_ROWS, USER_AGE_ROWS, TREND_ROWS, USER_TIME_ROWS).model_dump(by_alias=True)
-    assert set(body) == {'hourly', 'userAge', 'userTime', 'trend', 'kpi'}
+    body = _summary().model_dump(by_alias=True)
+    assert set(body) == {'hourly', 'userAge', 'userTime', 'ageTime', 'trend', 'kpi'}
+    assert set(body['ageTime'][0]) == {'ageRange', 'timeType', 'amountMillion', 'ratio'}
     assert set(body['hourly'][0]) == {'timeType', 'amountMillion', 'ratio'}
     assert set(body['userTime'][0]) == {'userType', 'timeType', 'amountMillion', 'ratio'}
     assert set(body['kpi']['secondTime']) == {'timeType', 'ratio'}
@@ -194,12 +229,14 @@ def test_get_summary_passes_months_to_repository(monkeypatch):
     monkeypatch.setattr(service.repository, 'sum_by_user_age', fake('user_age', USER_AGE_ROWS))
     monkeypatch.setattr(service.repository, 'monthly_trend_with_holiday', fake('trend', TREND_ROWS))
     monkeypatch.setattr(service.repository, 'sum_by_user_time', fake('user_time', USER_TIME_ROWS))
+    monkeypatch.setattr(service.repository, 'sum_by_age_time', fake('age_time', AGE_TIME_ROWS))
 
     service.get_summary(session=None, year='2025')
-    assert called['time'] == called['user_age'] == called['trend'] == called['user_time'] == service.year_to_months('2025')
-    # 네 조회 모두 법인 제외 목록을 받는다
+    assert (called['time'] == called['user_age'] == called['trend'] == called['user_time'] == called['age_time']
+            == service.year_to_months('2025'))
+    # 다섯 조회 모두 법인 제외 목록을 받는다
     assert (called['time_exclude'] == called['user_age_exclude'] == called['trend_exclude']
-            == called['user_time_exclude'] == ('법인',))
+            == called['user_time_exclude'] == called['age_time_exclude'] == ('법인',))
 
     service.get_summary(session=None, year=None)
     assert called['time'] is None and called['trend'] is None
@@ -210,6 +247,7 @@ def test_get_summary_raises_when_no_data(monkeypatch):
     monkeypatch.setattr(service.repository, 'sum_by_user_age', lambda session, months=None, exclude_user_types=None: [])
     monkeypatch.setattr(service.repository, 'monthly_trend_with_holiday', lambda session, months=None, exclude_user_types=None: [])
     monkeypatch.setattr(service.repository, 'sum_by_user_time', lambda session, months=None, exclude_user_types=None: [])
+    monkeypatch.setattr(service.repository, 'sum_by_age_time', lambda session, months=None, exclude_user_types=None: [])
     with pytest.raises(service.NoDataError):
         service.get_summary(session=None, year='2030')
 
@@ -225,12 +263,13 @@ def _rows_from_processed_csv(year=None):
     with open(PROCESSED_DIR / 'holidays_monthly.csv', encoding='utf-8-sig') as file:
         holidays = {row['year_month']: row for row in csv.DictReader(file)}
 
-    by_time, by_user_age, by_month, by_user_time = Counter(), Counter(), Counter(), Counter()
+    by_time, by_user_age, by_month, by_user_time, by_age_time = Counter(), Counter(), Counter(), Counter(), Counter()
     for row in card:
         amount = int(row['amount_million'])
         by_time[row['time_type']] += amount
         by_user_age[(row['user_type'], row['age_range'])] += amount
         by_user_time[(row['user_type'], row['time_type'])] += amount
+        by_age_time[(row['age_range'], row['time_type'])] += amount
         by_month[row['year_month']] += amount
     time_rows = [{'time_type': key, 'amount_million': value} for key, value in by_time.items()]
     user_age_rows = [{'user_type': u, 'age_range': a, 'amount_million': value} for (u, a), value in by_user_age.items()]
@@ -240,7 +279,8 @@ def _rows_from_processed_csv(year=None):
         for ym, value in by_month.items() if ym in holidays
     ]
     user_time_rows = [{'user_type': u, 'time_type': t, 'amount_million': value} for (u, t), value in by_user_time.items()]
-    return time_rows, user_age_rows, trend_rows, user_time_rows
+    age_time_rows = [{'age_range': a, 'time_type': t, 'amount_million': value} for (a, t), value in by_age_time.items()]
+    return time_rows, user_age_rows, trend_rows, user_time_rows, age_time_rows
 
 
 def _load_sample():
@@ -288,6 +328,11 @@ def test_db_total_and_latest_month(db_session):
     assert {item.user_type for item in result.user_age} == set(service.USER_ORDER)
     assert {item.user_type for item in result.user_time} == set(service.USER_ORDER)
     assert sum(item.amount_million for item in result.user_time) == EXPECTED_TOTAL
+    # 히트맵은 알려진 연령대 7개만, 금액 합 = userAge 에서 '알수없음'을 뺀 합
+    known_ages = set(service.AGE_ORDER) - {service.UNKNOWN_AGE}
+    assert {item.age_range for item in result.age_time} == known_ages
+    assert sum(item.amount_million for item in result.age_time) == sum(
+        item.amount_million for item in result.user_age if item.age_range != service.UNKNOWN_AGE)
 
 
 def test_db_year_filter(db_session):
