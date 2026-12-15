@@ -5,7 +5,9 @@
  */
 
 // 백엔드 주소. 다른 주소로 띄울 때는 페이지에서 window.API_BASE 를 먼저 지정한다.
-const API_BASE = window.API_BASE || 'http://localhost:8000';
+// 기본값은 페이지를 연 주소(location.origin)라서 localhost 와 127.0.0.1 어느 쪽으로 접속해도 CORS 없이 동작한다.
+// file:// 로 열면 origin 이 'null' 이라 쓸 수 없으므로 그때만 localhost:8000 으로 되돌린다.
+const API_BASE = window.API_BASE || (location.protocol.startsWith('http') ? location.origin : 'http://localhost:8000');
 const DEFAULT_TIMEOUT_MS = 10000;
 const INSIGHT_TIMEOUT_MS = 40000; // AI 인사이트는 느릴 수 있다 (서버 AI_TIMEOUT_SECONDS 보다 길게).
 
