@@ -9,7 +9,25 @@ CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 ca
 
 from pydantic import Field
 
-from app.schemas.common import CamelModel
+from app.schemas.common import CamelModel, ChatRequest
+
+
+# ───────── 요청 ─────────
+
+class Sub4Condition(CamelModel):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름(year, visitorType)을 쓴다."""
+
+    year: str | None = Field(default=None, pattern=r'^(\d{4})?$', description='조회 연도 (예: 2025). 비우면 전체 기간')
+    visitor_type: str = Field(
+        default='전체', description='방문객 유형: 전체 / 도민 / 내국인 관광객 / 외국인 관광객 (sub5 와 같은 이름·값)',
+    )
+
+
+class Sub4ChatRequest(ChatRequest, Sub4Condition):
+    """「AI에게 질문하기」 요청: 공통 대화 필드(messages) + 조회 조건(year, visitorType)."""
+
+
+# ───────── 응답 ─────────
 
 
 class HourlyItem(CamelModel):
