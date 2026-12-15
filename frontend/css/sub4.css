@@ -107,3 +107,7 @@
 /* 이용자 구분 × 시간대 차트 범례 (그래프 위) */
 .user-time-legend { margin-top: 0; margin-bottom: 0.75rem; }
 .user-time-legend .user-swatch { margin-right: 0; }
+
+/* 연령대 × 시간대 히트맵 (ECharts 가 이 영역에 그린다) */
+.heatmap-box { height: 20rem; }
+.heatmap-box__error { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 0.875rem; color: var(--color-text-muted); }
