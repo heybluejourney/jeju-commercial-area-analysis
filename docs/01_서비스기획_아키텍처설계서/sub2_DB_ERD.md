@@ -1,6 +1,6 @@
 # sub2 DB 설계서 (ERD)
 
-- 작성일: 2026-12-10
+- 작성일: 2026-12-10 (2026-12-15 분석 6 상권 분석의 sub3 결합 4.2 추가)
 - 대상: sub2 도민 외식·유입 대비 소비 (내비게이션 도착, 제주 소비 음식점 세부, 행정안전부 외식물가)
 - 상위 문서: `sub2.md`(주제 설계), `00_공통설계서.md` 5.3 DB 설계 원칙
 - 상태: 마이그레이션 `202612101426__sub2__create_tables.sql` 공용 DB 적용·데이터 적재 완료(2026-12-10, 8장 검증 기준 모두 통과). 팀 합의는 아직입니다. `⚠️ 확인 필요`는 확정 전 항목입니다. `preprocess.py`·`load.py`는 이 설계에 맞춰 고쳤습니다(2026-12-10).
@@ -18,8 +18,9 @@
 | 2. 차량 의존도 | 〃 | `sub2_nav_arrival_monthly` | `sub1_visitors_monthly` |
 | 3. 도민 외식 비중·구성 | 월 × 세부업종 도민 외식 소비 | `sub2_dining_spend_monthly` | `sub1_card_consumption_monthly` (도민) |
 | 4. 외식물가 대비 소비 | 월 × 시도 × 메뉴 가격, 메뉴 → 업종 연결 | `sub2_dining_price_monthly`, `sub2_dining_spend_monthly` (연결은 `backend/app/services/sub2.py`의 `MENU_INDUSTRY`) | 없음 (sub2만) |
+| 6. 상권 분석 (2026-12-15) | 읍면동 관광객·도민 도착 수(스냅샷 월) | `sub2_nav_arrival_monthly` | `sub3_snapshot`, `sub3_store_count`, `sub3_industry` (음식 대분류 I2), `sub1_card_consumption_monthly` (내국인 관광객 음식점업) |
 
-- 분석 1~3의 결합 결과는 테이블이나 뷰로 저장하지 않고 조회할 때 계산합니다(`sub2.md` 2.2).
+- 분석 1~3·6의 결합 결과는 테이블이나 뷰로 저장하지 않고 조회할 때 계산합니다(`sub2.md` 2.2).
 - 읍면동 코드표는 만들지 않고 팀 공통 코드표 `common_region`을 참조합니다.
 
 ## 2. 가공 데이터 특성 (설계 근거)
@@ -121,6 +122,34 @@ erDiagram
 | 1 | `nav.visitor_type = '관광객'` ↔ `card.visitor_type = '내국인 관광객'`, 같은 `year_month`·`adm_dong_code` | 2026-01 ~ 09 (sub1 적재 범위) |
 | 2 | `nav.visitor_type = '관광객'` ↔ `visitors.domestic_visitors` | 2026-01 ~ 09 |
 | 3 | `sub2_dining_spend_monthly` 월 합계 ↔ `card.visitor_type = '도민'` 월 합계 (읍면동 없음) | 2026-01 ~ 09 |
+
+### 4.2 sub3 테이블과의 결합 (조회 단계, 2026-12-15)
+
+sub3 테이블도 FK 없이 읽기만 합니다. sub3에 가공·테이블을 더하지 않고, 음식점 세부업종 19개 ↔ sub3 소분류 연결표도 만들지 않습니다.
+
+```mermaid
+erDiagram
+    common_region ||--o{ sub3_store_count : "adm_dong_code"
+    sub3_snapshot ||--o{ sub3_store_count : "year_month"
+    sub3_industry ||--o{ sub3_store_count : "scls_code"
+
+    sub3_store_count {
+        char6 year_month "스냅샷 기준월 (지금 202609)"
+        char10 adm_dong_code
+        varchar scls_code
+        int store_count
+    }
+    sub3_industry {
+        varchar scls_code
+        varchar mcls_code "업종 칩 묶음 (I201 한식 등)"
+        varchar lcls_code "I2 = 음식"
+    }
+```
+
+| 결합 | 조건 | 기간 |
+| --- | --- | --- |
+| 음식점 수 | `sub3_industry.lcls_code = 'I2'`인 점포 수를 읍면동별로 합산, `adm_dong_code`로 내비 도착과 연결 | `sub3_snapshot`의 가장 최근 `year_month` 한 달 |
+| 관광객 음식점 소비 | 같은 월 `card.visitor_type = '내국인 관광객'`, `industry_name = '음식점업'` | 〃 (내비·sub1 카드에 그 월이 없으면 상권 분석은 `available: false`) |
 
 ## 5. 테이블 정의
 

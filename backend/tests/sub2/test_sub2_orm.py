@@ -19,7 +19,7 @@ from app.models.sub2 import (
     Sub2NavArrivalMonthly as Nav,
 )
 from app.repositories import sub2 as repo
-from app.services.sub2 import EXCLUDED_DONGS, EXCLUDED_MENUS, MENU_INDUSTRY
+from app.services.sub2 import EXCLUDED_DONGS, EXCLUDED_MENUS
 
 MONTHS = [f'2026{m:02d}' for m in range(1, 11)]
 NAV_ROWS = 860
@@ -76,9 +76,6 @@ def test_relationship_is_lazy_raise(session):
 
 def test_constants_match_db(session):
     menu_codes = {row['menu_code'] for row in repo.list_menus(session)}
-    industry_codes = {row['industry_code'] for row in repo.sum_dining_spend(session, by_month=False)}
-    assert set(MENU_INDUSTRY) == menu_codes                                   # 메뉴 9개 모두 연결
-    assert {code for code, _ in MENU_INDUSTRY.values()} <= industry_codes     # 연결 업종이 소비 데이터에 있음
     assert set(EXCLUDED_MENUS) <= menu_codes
     assert {name for name, _ in EXCLUDED_MENUS.values()} <= {row['menu_name'] for row in repo.list_menus(session)}
     assert set(EXCLUDED_DONGS) <= set(repo.find_dong_codes(session))

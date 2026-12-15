@@ -19,11 +19,11 @@
       <div class="page__title-row">
         <h1 id="page-title" class="page__title">도민 외식·유입 패턴</h1>
       </div>
-      <p class="page__lead">관광객과 도민이 어느 읍면동으로 언제 들어오는지(내비 도착), 도민이 외식에 무엇을 쓰는지,
-        제주 외식물가가 다른 시도와 비교해 어떤지 살펴봅니다.</p>
+      <p class="page__lead">관광객과 도민이 어느 읍면동으로 언제 들어오는지(내비 도착), 들어온 만큼 그 동네에서 쓰는지(sub1 카드 소비 결합),
+        도민이 외식에 무엇을 쓰는지, 제주 외식물가가 다른 시도와 비교해 어떤지 살펴봅니다.</p>
     </section>
 
-    <!-- 조회 조건: 시·읍면동은 유입 패턴(내비)에만 적용된다 -->
+    <!-- 조회 조건: 시·읍면동은 유입 패턴(내비)과 유입 대비 소비(sub1 결합)에만 적용된다 -->
     <section class="filter panel" style="margin-top: 1.5rem" aria-label="조회 조건">
       <form id="filter-form" class="filter__form">
         <div class="filter__field">
@@ -35,11 +35,11 @@
           <select id="to-select" class="filter__select"></select>
         </div>
         <div class="filter__field">
-          <span class="filter__label" id="sigungu-label">시 <small>(유입 패턴에만 적용)</small></span>
+          <span class="filter__label" id="sigungu-label">시 <small>(유입·유입 대비 소비에 적용)</small></span>
           <div class="segmented" role="group" aria-labelledby="sigungu-label" id="sigungu-group"></div>
         </div>
         <div class="filter__field">
-          <label class="filter__label" for="dong-select">읍면동 <small>(유입 패턴에만 적용)</small></label>
+          <label class="filter__label" for="dong-select">읍면동 <small>(유입·유입 대비 소비에 적용)</small></label>
           <select id="dong-select" class="filter__select"></select>
         </div>
         <button type="submit" class="button">조회</button>
@@ -78,91 +78,221 @@
 
     <!-- 1. 유입 패턴 (내비 도착) -->
     <h2 class="section-title">유입 패턴 <span class="section-title__scope" id="inflow-scope"></span></h2>
-    <div class="grid grid--2">
-      <section class="panel" aria-labelledby="c1-title">
+    <div class="grid">
+      <section class="panel" aria-labelledby="c1-title" aria-describedby="c1-question">
         <div class="panel__head">
           <h3 class="panel__title" id="c1-title">관광객·도민 도착 월별 추이</h3>
           <span class="panel__unit">단위: 건</span>
         </div>
-        <div class="chart-box"><canvas id="chart-nav-month" role="img" aria-label="관광객·도민 도착 월별 꺾은선 차트"></canvas></div>
+        <p class="panel__question" id="c1-question">관광객과 도민은 언제 많이 들어오나요?<br>성수기·비수기가 언제인지, 두 집단이 같은 달에 함께 늘고 주는지 봅니다.</p>
+        <div class="chart-box chart-box--wide"><canvas id="chart-nav-month" role="img" aria-label="관광객·도민 도착 월별 꺾은선 차트"></canvas></div>
+        <p class="panel__insight" id="c1-insight"></p>
         <p class="panel__caption" id="c1-caption"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="c2-title">
-        <div class="panel__head">
-          <h3 class="panel__title" id="c2-title">읍면동별 관광객 비중</h3>
-          <div class="segmented segmented--small" role="group" aria-label="정렬" id="share-order">
-            <button type="button" class="segmented__btn segmented__btn--active" data-order="high" aria-pressed="true">높은 곳</button>
-            <button type="button" class="segmented__btn" data-order="low" aria-pressed="false">낮은 곳</button>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="chart-share" role="img" aria-label="읍면동별 관광객 비중 막대 차트"></canvas></div>
-        <p class="panel__caption" id="c2-caption"></p>
       </section>
     </div>
 
     <div class="grid grid--2">
-      <section class="panel" aria-labelledby="c3-title">
+      <section class="panel" aria-labelledby="c2-title" aria-describedby="c2-question">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c2-title">읍면동별 관광객 비중 (제주 전체 대비)</h3>
+          <span class="panel__unit">단위: %p</span>
+        </div>
+        <p class="panel__question" id="c2-question">어느 동네가 관광객이 주로 찾는 관광지형이고, 어디가 도민이 주로 다니는 생활권형인가요?</p>
+        <div class="chart-box"><canvas id="chart-share" role="img" aria-label="읍면동별 관광객 비중과 제주 전체 비중의 차이 막대 차트. 높은 곳과 낮은 곳 상위"></canvas></div>
+        <ul class="chart-legend" aria-label="막대 색: 제주 전체 관광객 비중보다 높은지 낮은지">
+          <li class="chart-legend__item chart-legend__item--up">관광지형 (제주 전체보다 관광객 비중 높음)</li>
+          <li class="chart-legend__item chart-legend__item--down">생활권형 (제주 전체보다 낮음)</li>
+        </ul>
+        <p class="panel__insight" id="c2-insight"></p>
+        <p class="panel__caption" id="c2-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c3-title" aria-describedby="c3-question">
         <div class="panel__head">
           <h3 class="panel__title" id="c3-title">계절 변동폭 상위</h3>
           <span class="panel__unit">최대 월 ÷ 최소 월</span>
         </div>
+        <p class="panel__question" id="c3-question">관광객이 특정 계절에만 몰리는 동네는 어디인가요?<br>값이 클수록 성수기와 비수기 차이가 큽니다.</p>
         <ol class="bar-list" id="season-list"></ol>
+        <ul class="chart-legend" aria-label="막대 색: 관광객 도착이 가장 많은 달의 계절">
+          <li class="chart-legend__item chart-legend__item--winter">겨울형 (12~2월 최대)</li>
+          <li class="chart-legend__item chart-legend__item--summer">여름형 (6~8월 최대)</li>
+          <li class="chart-legend__item chart-legend__item--other">그 밖의 달</li>
+        </ul>
+        <p class="panel__insight" id="c3-insight"></p>
         <p class="panel__caption" id="c3-caption"></p>
       </section>
+    </div>
 
-      <section class="panel" aria-labelledby="c4-title">
+    <!-- 2. 유입 대비 소비 (sub1 결합: 관광객 카드 소비·방문객) -->
+    <h2 class="section-title">유입 대비 소비 <span class="section-title__scope" id="combined-scope"></span></h2>
+    <div class="notice" id="combined-notice" role="note" hidden></div>
+    <div class="grid grid--2" id="combined-grid">
+      <section class="panel" aria-labelledby="c9-title" aria-describedby="c9-question">
         <div class="panel__head">
-          <h3 class="panel__title" id="c4-title">월 도민 외식 소비</h3>
-          <span class="panel__unit">단위: 억 원</span>
+          <h3 class="panel__title" id="c9-title">관광객 도착 1건당 소비 (높은 곳·낮은 곳)</h3>
+          <span class="panel__unit">단위: 만 원</span>
         </div>
-        <div class="chart-box chart-box--short"><canvas id="chart-spend-month" role="img" aria-label="월 도민 외식 소비 막대 차트"></canvas></div>
+        <p class="panel__question" id="c9-question">관광객이 들어온 만큼 그 동네에서 돈을 쓰나요?<br>차 없이 오는 곳(회색 빗금)은 1건당 소비가 부풀려질 수 있어 따로 표시합니다.</p>
+        <div class="chart-box"><canvas id="chart-combined" role="img" aria-label="읍면동별 관광객 도착 1건당 소비 순위 막대 차트. 높은 곳과 낮은 곳 상위, 차량 의존도 낮은 곳은 빗금"></canvas></div>
+        <p class="panel__insight" id="c9-insight"></p>
+        <p class="panel__caption" id="c9-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c10-title" aria-describedby="c10-question">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c10-title">읍면동별 세부 (차량 의존도·업종 비중)</h3>
+          <div class="segmented segmented--small" role="group" aria-label="1건당 소비 정렬" id="spend-order">
+            <button type="button" class="segmented__btn segmented__btn--up segmented__btn--active" data-order="high" aria-pressed="true">높은 곳</button>
+            <button type="button" class="segmented__btn segmented__btn--down" data-order="low" aria-pressed="false">낮은 곳</button>
+          </div>
+        </div>
+        <p class="panel__question" id="c10-question">1건당 소비가 많은 동네는 숙박과 음식점 중 어디에 쓰나요?<br>높은 곳·낮은 곳 6곳을 차량 의존도·업종 비중과 함께 봅니다.</p>
+        <div>
+          <table class="change-table spend-table spend-table--high" id="spend-table">
+            <thead><tr>
+              <th scope="col" class="num">순위</th><th scope="col">읍면동</th><th scope="col" class="num spend-col" id="spend-col" aria-sort="descending">1건당 소비 ▼</th>
+              <th scope="col" class="num">차량 의존도</th><th scope="col" class="num">숙박 비중</th><th scope="col" class="num">음식점 비중</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="panel__insight" id="c10-insight"></p>
+        <p class="panel__caption" id="c10-caption"></p>
+      </section>
+    </div>
+
+    <!-- 2-2. 상권 분석 (sub3 결합: 상가정보 음식점 수). 세 자료가 모두 있는 한 달(스냅샷)로 묶는다 -->
+    <h2 class="section-title">상권 분석 <span class="section-title__scope" id="supply-scope"></span></h2>
+    <div class="notice" id="supply-notice" role="note" hidden></div>
+    <div id="supply-grid">
+      <div class="grid">
+        <section class="panel" aria-labelledby="c12-title" aria-describedby="c12-question">
+          <div class="panel__head">
+            <h3 class="panel__title" id="c12-title">읍면동 유형 지도 (관광객 비중 × 음식점 수)</h3>
+            <span class="panel__unit" id="c12-unit"></span>
+          </div>
+          <p class="panel__question" id="c12-question">관광객이 많이 오는 동네에 음식점도 충분한가요?<br>관광객이 많은 동네와 도민이 많은 동네를 버튼으로 나누고, 그 안에서 도착 1만 건당 음식점이 제주 전체보다 많은지 적은지 칠합니다.</p>
+          <div class="segmented supply-chips" role="group" aria-label="동네 구분" id="supply-side">
+            <button type="button" class="segmented__btn segmented__btn--active" data-side="tourist" aria-pressed="true">관광객이 많은 동네</button>
+            <button type="button" class="segmented__btn" data-side="local" aria-pressed="false">도민이 많은 동네</button>
+          </div>
+          <div class="segmented segmented--small supply-chips" role="group" aria-label="음식점 업종(지도와 도착 대비 막대에 적용)" id="supply-group"></div>
+          <div class="supply-map">
+            <svg class="supply-map__svg" id="supply-map" role="img" aria-label="제주 읍면동 유형 지도. 읍면동별 값은 아래 막대 차트에도 있습니다"></svg>
+            <div class="supply-map__tip" id="supply-tip" role="status" hidden></div>
+          </div>
+        <ul class="chart-legend chart-legend--wrap" id="supply-legend-map" aria-label="막대·지도 색: 고른 쪽의 음식점 많음·적음"></ul>
+          <p class="panel__insight" id="c12-insight"></p>
+          <p class="panel__caption" id="c12-caption"></p>
+        </section>
+      </div>
+      <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c13-title" aria-describedby="c13-question">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c13-title">도착 대비 음식점 수</h3>
+          <span class="panel__unit">단위: 도착 1만 건당 곳</span>
+        </div>
+        <p class="panel__question" id="c13-question">관광객·도민 차량이 들어오는 만큼 음식점이 있나요?<br>위 버튼으로 고른 동네만 도착 1만 건당 음식점 수 순서로 봅니다.</p>
+        <div class="chart-box chart-box--tall"><canvas id="chart-supply-density" role="img" aria-label="읍면동별 도착 1만 건당 음식점 수 막대 차트. 많은 곳과 적은 곳, 점선은 제주 전체"></canvas></div>
+        <ul class="chart-legend chart-legend--wrap" id="supply-legend-density" aria-label="막대·지도 색: 고른 쪽의 음식점 많음·적음"></ul>
+        <p class="panel__insight" id="c13-insight"></p>
+        <p class="panel__caption" id="c13-caption"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="c14-title" aria-describedby="c14-question">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c14-title">음식점 1곳당 관광객 소비</h3>
+          <span class="panel__unit">단위: 만 원 · 한 달</span>
+        </div>
+        <p class="panel__question" id="c14-question">음식점 하나가 관광객에게서 받는 돈이 큰 동네는 어디인가요?<br>위 버튼으로 고른 동네만, 내국인 관광객 음식점 카드 소비를 음식점 수로 나눠 봅니다.</p>
+        <div class="chart-box chart-box--tall"><canvas id="chart-supply-store" role="img" aria-label="읍면동별 음식점 1곳당 내국인 관광객 음식점 소비 막대 차트. 큰 곳과 작은 곳"></canvas></div>
+        <ul class="chart-legend chart-legend--wrap" id="supply-legend-store" aria-label="막대·지도 색: 고른 쪽의 음식점 많음·적음"></ul>
+        <p class="panel__insight" id="c14-insight"></p>
+        <p class="panel__caption" id="c14-caption"></p>
+      </section>
+      </div>
+    </div>
+
+    <!-- 3. 도민 외식 구성 (제주 전체) -->
+    <h2 class="section-title">도민 외식 구성 <span class="section-title__scope" id="dining-scope"></span></h2>
+    <div class="grid">
+      <section class="panel" aria-labelledby="c4-title" aria-describedby="c4-question">
+        <div class="panel__head">
+          <h3 class="panel__title" id="c4-title">월 도민 외식 소비 (기간 월평균 대비)</h3>
+          <span class="panel__unit">단위: %</span>
+        </div>
+        <p class="panel__question" id="c4-question">도민 외식 소비는 어느 달에 평소보다 많고 적은가요?<br>기간 월평균과 비교합니다.</p>
+        <div class="chart-box chart-box--short"><canvas id="chart-spend-month" role="img" aria-label="월 도민 외식 소비의 기간 월평균 대비 차이 막대 차트"></canvas></div>
+        <ul class="chart-legend" aria-label="막대 색: 기간 월평균보다 많은지 적은지">
+          <li class="chart-legend__item chart-legend__item--up">월평균보다 많음</li>
+          <li class="chart-legend__item chart-legend__item--down">월평균보다 적음</li>
+        </ul>
+        <p class="panel__insight" id="c4-insight"></p>
         <p class="panel__caption" id="c4-caption"></p>
       </section>
     </div>
 
-    <!-- 2. 도민 외식 구성 (제주 전체) -->
-    <h2 class="section-title">도민 외식 구성 <span class="section-title__scope" id="dining-scope"></span></h2>
-    <div class="grid grid--3-2">
-      <section class="panel" aria-labelledby="c5-title">
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c5-title" aria-describedby="c5-question">
         <div class="panel__head">
           <h3 class="panel__title" id="c5-title">세부업종 구성비</h3>
           <span class="panel__unit">단위: %</span>
         </div>
+        <p class="panel__question" id="c5-question">도민은 외식비를 어떤 음식점에 가장 많이 쓰나요?<br>세부업종 19개가 기간 합계에서 차지하는 비중을 봅니다.</p>
         <div class="chart-box chart-box--tall"><canvas id="chart-composition" role="img" aria-label="음식점 세부업종 구성비 막대 차트"></canvas></div>
+        <ul class="chart-legend" aria-label="막대 색: 구성비 1위 업종과 나머지">
+          <li class="chart-legend__item chart-legend__item--accent">구성비 1위</li>
+          <li class="chart-legend__item chart-legend__item--primary">그 밖의 업종</li>
+        </ul>
+        <p class="panel__insight" id="c5-insight"></p>
         <p class="panel__caption" id="c5-caption"></p>
       </section>
 
-      <section class="panel" aria-labelledby="c6-title">
+      <section class="panel" aria-labelledby="c6-title" aria-describedby="c6-question">
         <div class="panel__head">
           <h3 class="panel__title" id="c6-title">업종별 소비 증감</h3>
           <span class="panel__unit" id="c6-unit"></span>
         </div>
+        <p class="panel__question" id="c6-question">기간 처음과 끝을 비교하면 어떤 업종 소비가 늘고 줄었나요?<br>시작 월과 끝 월의 업종별 소비 증감률을 봅니다.</p>
         <div id="change-tables"></div>
+        <p class="panel__insight" id="c6-insight"></p>
         <p class="panel__caption" id="c6-caption"></p>
       </section>
     </div>
 
-    <!-- 3. 외식물가 대비 소비 (제주 전체) -->
-    <h2 class="section-title">외식물가 대비 외식 소비 <span class="section-title__scope" id="price-scope"></span></h2>
+
+    <!-- 4. 외식물가 (제주 전체) -->
+    <h2 class="section-title">외식물가 <span class="section-title__scope" id="price-scope"></span></h2>
     <div class="notice" id="excluded-menu-notice" role="note" hidden></div>
-    <div class="grid grid--3-2">
-      <section class="panel" aria-labelledby="c7-title">
+    <div class="grid grid--2">
+      <section class="panel" aria-labelledby="c7-title" aria-describedby="c7-question">
         <div class="panel__head">
-          <h3 class="panel__title" id="c7-title">메뉴 가격 지수와 연결 업종 소비 지수</h3>
-          <label class="visually-hidden" for="menu-select">메뉴 선택</label>
-          <select id="menu-select" class="filter__select filter__select--small"></select>
+          <h3 class="panel__title" id="c7-title">메뉴별 제주 가격 변화</h3>
+          <span class="panel__unit" id="c7-unit"></span>
         </div>
-        <div class="chart-box"><canvas id="chart-price" role="img" aria-label="메뉴 가격 지수와 업종 소비 지수 꺾은선 차트"></canvas></div>
+        <p class="panel__question" id="c7-question">기간 동안 제주에서 값이 바뀐 메뉴는 무엇인가요?<br>가운데 선(변동 없음)에서 오른쪽은 오른 메뉴, 왼쪽은 내린 메뉴입니다.</p>
+        <ol class="bar-list bar-list--diverging" id="price-change-list"></ol>
+        <ul class="chart-legend" aria-label="막대 색: 기간 중 제주 가격이 올랐는지 내렸는지">
+          <li class="chart-legend__item chart-legend__item--up">올랐음</li>
+          <li class="chart-legend__item chart-legend__item--down">내렸음</li>
+        </ul>
+        <p class="panel__insight" id="c7-insight"></p>
         <p class="panel__caption" id="c7-caption"></p>
       </section>
 
-      <section class="panel" aria-labelledby="c8-title">
+      <section class="panel" aria-labelledby="c8-title" aria-describedby="c8-question">
         <div class="panel__head">
           <h3 class="panel__title" id="c8-title">제주 vs 다른 시도 평균</h3>
           <span class="panel__unit" id="c8-unit"></span>
         </div>
-        <ol class="bar-list bar-list--ratio" id="compare-list"></ol>
+        <p class="panel__question" id="c8-question">제주 외식 메뉴는 다른 시도보다 비싼가요, 싼가요?<br>다른 시도 15개 평균을 가운데 선으로 두고 메뉴별 차이를 봅니다.</p>
+        <ol class="bar-list bar-list--diverging" id="compare-list"></ol>
+        <ul class="chart-legend" aria-label="막대 색: 제주 가격이 다른 시도 평균보다 비싼지 싼지">
+          <li class="chart-legend__item chart-legend__item--up">제주가 비쌈</li>
+          <li class="chart-legend__item chart-legend__item--down">제주가 쌈</li>
+        </ul>
+        <p class="panel__insight" id="c8-insight"></p>
         <p class="panel__caption" id="c8-caption"></p>
       </section>
     </div>
@@ -187,7 +317,7 @@
     </div>
 
     <footer class="page__footer">
-      <p id="foot-source">출처: 제주관광빅데이터플랫폼(내비게이션 도착, 제주 소비 음식점 세부·BC카드), 행정안전부 지방물가정보(외식비, 원출처 국가데이터처)</p>
+      <p id="foot-source">출처: 제주관광빅데이터플랫폼(내비게이션 도착, 제주 소비 음식점 세부·지역별 소비 BC카드, 지역별 방문객 SKT), 행정안전부 지방물가정보(외식비, 원출처 국가데이터처)</p>
       <ul class="note-list" id="foot-notes"></ul>
     </footer>
   </main>
