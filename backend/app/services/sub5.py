@@ -247,8 +247,6 @@ def calc_summary(session: Session, cond: Sub5Condition) -> SummaryResult:
             items=build_group_items(groups, price, complete, cond.to_year, describe),
         )
 
-    sentiment = repo.survey_values(session, SENTIMENT)
-    latest_month = max(sentiment) if sentiment else None
     last = year_indicators[-1]
     return SummaryResult(
         outlier_excluded=True,
@@ -259,8 +257,6 @@ def calc_summary(session: Session, cond: Sub5Condition) -> SummaryResult:
             nominal_pct=last.nominal_pct,
             price_pct=last.price_pct,
             real_pct=last.real_pct,
-            consumer_sentiment=sentiment[latest_month] if latest_month else None,
-            consumer_sentiment_month=latest_month,
         ),
         by_visitor_type=compare('visitorType', None, filters.industry, filters.dong_codes, lambda key: (key, None)),
         by_industry=compare('industry', filters.visitor_type, None, filters.dong_codes, lambda key: (key, None)),

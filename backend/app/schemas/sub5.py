@@ -74,8 +74,6 @@ class Kpi(CamelModel):
     nominal_pct: float | None = Field(description='명목 증감률(%)')
     price_pct: float | None = Field(description='물가 상승률(%)')
     real_pct: float | None = Field(description='실질 증감률(%)')
-    consumer_sentiment: float | None = Field(description='가장 최근 값이 있는 달의 소비자심리지수(원자료, 100 기준)')
-    consumer_sentiment_month: str | None = Field(description='소비자심리지수 기준 월(YYYYMM)')
 
 
 class GroupItem(CamelModel):
