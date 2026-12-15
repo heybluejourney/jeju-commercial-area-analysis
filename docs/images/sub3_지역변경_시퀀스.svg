@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1717" viewBox="0 0 1600 1717" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker></defs>
+<rect width="1600" height="1717" fill="#ffffff"/>
+<text x="800.0" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub3 지역 변경 시 화면 · 백엔드 · DB 흐름</text>
+<text x="800.0" y="64" text-anchor="middle" font-size="14" fill="#64748b">지역 버튼(전체 / 제주시 / 서귀포시) 클릭 이후 실행되는 함수와 요청</text>
+<line x1="90" y1="135" x2="90" y2="1697" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="10" y="87" width="160" height="46" rx="8" fill="#64748b"/>
+<text x="90" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">사용자</text>
+<line x1="300" y1="135" x2="300" y2="1697" stroke="#2563eb" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="220" y="87" width="160" height="46" rx="8" fill="#2563eb"/>
+<text x="300" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">화면</text>
+<text x="300" y="124" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">main.js</text>
+<line x1="540" y1="135" x2="540" y2="1697" stroke="#7c3aed" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="460" y="87" width="160" height="46" rx="8" fill="#7c3aed"/>
+<text x="540" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">router</text>
+<text x="540" y="124" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">routers/sub3.py</text>
+<line x1="800" y1="135" x2="800" y2="1697" stroke="#059669" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="720" y="87" width="160" height="46" rx="8" fill="#059669"/>
+<text x="800" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">service</text>
+<text x="800" y="124" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">services/sub3.py</text>
+<line x1="1070" y1="135" x2="1070" y2="1697" stroke="#d97706" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="990" y="87" width="160" height="46" rx="8" fill="#d97706"/>
+<text x="1070" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">repository</text>
+<text x="1070" y="124" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">repositories/sub3.py</text>
+<line x1="1290" y1="135" x2="1290" y2="1697" stroke="#dc2626" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="1210" y="87" width="160" height="46" rx="8" fill="#dc2626"/>
+<text x="1290" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PostgreSQL</text>
+<line x1="1480" y1="135" x2="1480" y2="1697" stroke="#475569" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="1400" y="87" width="160" height="46" rx="8" fill="#475569"/>
+<text x="1480" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">AI 서버</text>
+<rect x="20" y="169" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34" y="188" font-size="14" font-weight="700" fill="#0f172a">① 지역 버튼 클릭 → 화면 상태 갱신</text>
+<line x1="90" y1="223" x2="298" y2="223" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="195.0" y="216" text-anchor="middle" font-size="12.5" fill="#0f172a">지역 버튼 클릭 (예: 제주시)</text>
+<rect x="140.6" y="267" width="318.8" height="47" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="287" text-anchor="middle" font-size="12.5" fill="#0f172a">region-group click 핸들러</text>
+<text x="300" y="304" text-anchor="middle" font-size="12.5" fill="#0f172a">state.region = '제주시', 버튼 active 변경</text>
+<rect x="173.8" y="354" width="252.4" height="64" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="374" text-anchor="middle" font-size="12.5" fill="#0f172a">fillDongSelect()</text>
+<text x="300" y="391" text-anchor="middle" font-size="12.5" fill="#0f172a">읍면동 목록을 sigungu로 걸러 교체</text>
+<text x="300" y="408" text-anchor="middle" font-size="12.5" fill="#0f172a">(맞지 않는 동은 '전체'로)</text>
+<rect x="204.6" y="458" width="190.8" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="478" text-anchor="middle" font-size="12.5" fill="#0f172a">render()  summarySeq++</text>
+<rect x="20" y="522" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34" y="541" font-size="14" font-weight="700" fill="#0f172a">② /summary: 차트·KPI 데이터</text>
+<line x1="300" y1="576" x2="538" y2="576" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="420.0" y="569" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub3/summary?segment&amp;region&amp;industry&amp;dong</text>
+<line x1="540" y1="620" x2="798" y2="620" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670.0" y="613" text-anchor="middle" font-size="12.5" fill="#0f172a">calc_summary(session, cond)</text>
+<line x1="800" y1="664" x2="1068" y2="664" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="935.0" y="657" text-anchor="middle" font-size="12.5" fill="#0f172a">get_latest_snapshot()</text>
+<line x1="1070" y1="708" x2="1288" y2="708" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1180.0" y="701" text-anchor="middle" font-size="12.5" fill="#0f172a">SELECT sub3_snapshot ... LIMIT 1</text>
+<line x1="1290" y1="752" x2="1072" y2="752" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="1180.0" y="745" text-anchor="middle" font-size="12.5" fill="#64748b">기준월(ym)</text>
+<line x1="800" y1="796" x2="1068" y2="796" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="935.0" y="789" text-anchor="middle" font-size="12.5" fill="#0f172a">count_by_dong_view(ym, segment)</text>
+<line x1="1070" y1="857" x2="1288" y2="857" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1180.0" y="833" text-anchor="middle" font-size="12.5" fill="#0f172a">store_count JOIN common_region JOIN sub3_industry</text>
+<text x="1180.0" y="850" text-anchor="middle" font-size="12.5" fill="#0f172a">GROUP BY 읍면동·시군·업종묶음  (region 조건 없음)</text>
+<line x1="1290" y1="901" x2="1072" y2="901" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="1180.0" y="894" text-anchor="middle" font-size="12.5" fill="#64748b">약 300행</text>
+<line x1="800" y1="945" x2="1068" y2="945" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="935.0" y="938" text-anchor="middle" font-size="12.5" fill="#0f172a">list_dongs(ym)</text>
+<rect x="651.6" y="989" width="296.8" height="47" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+<text x="800" y="1009" text-anchor="middle" font-size="12.5" fill="#0f172a">_validate() → in_region / scope 필터</text>
+<text x="800" y="1026" text-anchor="middle" font-size="12.5" fill="#0f172a">KPI·차트·히트맵·쏠림 지수 계산 (Python)</text>
+<line x1="800" y1="1076" x2="1068" y2="1076" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="935.0" y="1069" text-anchor="middle" font-size="12.5" fill="#0f172a">[업종 선택 시만] count_by_dong_mcls()</text>
+<line x1="800" y1="1120" x2="542" y2="1120" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="670.0" y="1113" text-anchor="middle" font-size="12.5" fill="#64748b">SummaryResult</text>
+<line x1="540" y1="1164" x2="302" y2="1164" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="420.0" y="1157" text-anchor="middle" font-size="12.5" fill="#64748b">JSON (camelCase)</text>
+<rect x="111.1" y="1208" width="377.8" height="47" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="1228" text-anchor="middle" font-size="12.5" fill="#0f172a">seq 확인 → renderKpis / Charts / Heatmap / Rank</text>
+<text x="300" y="1245" text-anchor="middle" font-size="12.5" fill="#0f172a">푸터 갱신, chat.reset()</text>
+<rect x="20" y="1289" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34" y="1308" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (차트와 별도, 실패해도 차트 유지)</text>
+<rect x="109.29999999999998" y="1343" width="381.40000000000003" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="1363" text-anchor="middle" font-size="12.5" fill="#0f172a">refreshInsight() debounce 250ms → loadInsight()</text>
+<line x1="300" y1="1413" x2="538" y2="1413" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="420.0" y="1406" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub3/insight?(같은 조건)</text>
+<line x1="540" y1="1457" x2="798" y2="1457" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670.0" y="1450" text-anchor="middle" font-size="12.5" fill="#0f172a">get_insight() → calc_summary() 한 번 더 실행</text>
+<line x1="800" y1="1501" x2="1288" y2="1501" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1045.0" y="1494" text-anchor="middle" font-size="12.5" fill="#0f172a">(②와 같은 집계 조회 반복)</text>
+<line x1="800" y1="1545" x2="1478" y2="1545" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1140.0" y="1538" text-anchor="middle" font-size="12.5" fill="#0f172a">create_insight(_ai_summary, _conditions)</text>
+<line x1="1480" y1="1589" x2="802" y2="1589" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="1140.0" y="1582" text-anchor="middle" font-size="12.5" fill="#64748b">summary / risks / actions</text>
+<line x1="800" y1="1633" x2="302" y2="1633" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="550.0" y="1626" text-anchor="middle" font-size="12.5" fill="#64748b">InsightResult  → renderInsight()</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker></defs>
+<rect width="1500" height="860" fill="#fff"/>
+<text x="750.0" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">calc_summary 안에서 region이 쓰이는 방식</text>
+<text x="750.0" y="64" text-anchor="middle" font-size="14" fill="#64748b">DB는 제주 전체를 집계해 가져오고, 지역 필터는 Python(service)에서 적용한다</text>
+<rect x="520" y="90" width="460" height="62" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="750.0" y="117.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">① repo.count_by_dong_view(ym, segment)</text>
+<text x="750.0" y="135.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">region 조건 없이 제주 전체 읍면동 × 업종 점포 수</text>
+<line x1="750" y1="152" x2="750" y2="186" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="520" y="186" width="460" height="62" rx="9" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="750.0" y="213.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">② counts / sigungu / view_total / seg_total 구성</text>
+<text x="750.0" y="231.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">view_total ÷ seg_total = 제주 전체 업종 비중(고정)</text>
+<line x1="750" y1="248" x2="750" y2="272" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<polygon points="750.0,272 1010,337.0 750.0,402 490,337.0" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="750.0" y="324.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">③ _validate</text>
+<text x="750.0" y="342.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">region ∈ {전체, 제주시, 서귀포시}?</text>
+<text x="750.0" y="360.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">industry·dong 존재? dong이 region에 속함?</text>
+<line x1="1010" y1="337" x2="1120" y2="337" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1065.0" y="337.0" font-size="12" font-weight="700" fill="#b91c1c">아니오</text>
+<rect x="1120" y="307" width="200" height="60" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1220.0" y="333.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HTTP 404</text>
+<text x="1220.0" y="351.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">detail에 한국어 사유</text>
+<line x1="750" y1="402" x2="750" y2="432" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760.0" y="421.0" font-size="12" font-weight="700" fill="#b91c1c">예</text>
+<rect x="500" y="432" width="500" height="62" rx="9" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="750.0" y="459.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">④ in_region = region이 전체이거나 sigungu[동]==region 인 동</text>
+<text x="750.0" y="477.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">scope = dong이 전체면 in_region, 아니면 [dong]</text>
+<path d="M750,494 C750,540 170,520 170,570" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="170" y="530" text-anchor="middle" font-size="11" fill="#64748b" transform="translate(0,0)">scope</text>
+<rect x="30" y="570" width="280" height="110" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="170.0" y="603.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">KPI</text>
+<text x="170.0" y="621.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">total (scope 합계)</text>
+<text x="170.0" y="639.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">top_dong (in_region 1위)</text>
+<text x="170.0" y="657.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">top_item</text>
+<path d="M750,494 C750,540 460,520 460,570" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="460" y="530" text-anchor="middle" font-size="11" fill="#64748b" transform="translate(0,0)">scope</text>
+<rect x="320" y="570" width="280" height="110" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="460.0" y="603.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">업종 차트</text>
+<text x="460.0" y="621.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">scope 합계 _sum_by</text>
+<text x="460.0" y="639.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">업종 선택 시 세부업종</text>
+<text x="460.0" y="657.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">(_detail_counts)</text>
+<path d="M750,494 C750,540 750,520 750,570" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="710" y="530" text-anchor="middle" font-size="11" fill="#64748b" transform="translate(0,0)">in_region</text>
+<rect x="610" y="570" width="280" height="110" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="750.0" y="612.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">읍면동 차트</text>
+<text x="750.0" y="630.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">in_region 점포 수</text>
+<text x="750.0" y="648.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">내림차순 상위 10</text>
+<path d="M750,494 C750,540 1040,520 1040,570" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1040" y="530" text-anchor="middle" font-size="11" fill="#64748b" transform="translate(0,0)">in_region</text>
+<rect x="900" y="570" width="280" height="110" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1040.0" y="603.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">히트맵</text>
+<text x="1040.0" y="621.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">in_region 중 점포 많은</text>
+<text x="1040.0" y="639.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">상위 10개 동 × 업종</text>
+<text x="1040.0" y="657.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">비중 / 지수</text>
+<path d="M750,494 C750,540 1330,520 1330,570" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1330" y="530" text-anchor="middle" font-size="11" fill="#64748b" transform="translate(0,0)">scope</text>
+<rect x="1190" y="570" width="280" height="110" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1330.0" y="603.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">쏠림 지수 목록</text>
+<text x="1330.0" y="621.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">scope × 업종</text>
+<text x="1330.0" y="639.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">최소 점포 수 미만 제외</text>
+<text x="1330.0" y="657.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">지수 순 상위 10</text>
+<line x1="750" y1="680" x2="750" y2="720" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="460" y="720" width="580" height="70" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="750.0" y="751.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">⑤ SummaryResult 반환 → router → JSON(camelCase) → 화면 렌더링</text>
+<text x="750.0" y="769.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">쏠림 지수의 분모는 region과 무관한 '제주 전체 비중'이라 지역을 바꿔도 고정</text>
+</svg>
