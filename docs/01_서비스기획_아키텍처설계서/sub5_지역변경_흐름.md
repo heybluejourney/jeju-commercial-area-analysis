@@ -140,35 +140,35 @@ flowchart TD
 
 | 계층 | 위치 | 함수 / 동작 | 역할 |
 |---|---|---|---|
-| 화면 | `frontend/js/sub5/main.js:441` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active·`aria-pressed` 갱신 |
-| 화면 | `main.js:399` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체, 맞지 않는 선택은 '전체' |
+| 화면 | `frontend/js/sub5/main.js` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active·`aria-pressed` 갱신 |
+| 화면 | `main.js` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체, 맞지 않는 선택은 '전체' |
 | 화면 | `main.js` `render()` | `render()` | 시작에서 `resetInsight()`(AI 호출 없음), summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `chat.reset()` |
-| 화면 | `main.js:68-121` | `renderHeadline` / `renderKpis` / `renderYearChart` | 한 줄 결론, KPI 3개, 연도별 차트 |
-| 화면 | `main.js:212` | `renderGroups()` | 방문객·업종·읍면동 그룹 차트(물가 없으면 명목 증감으로 대체) |
+| 화면 | `main.js` | `renderHeadline` / `renderKpis` / `renderYearChart` | 한 줄 결론, KPI 3개, 연도별 차트 |
+| 화면 | `main.js` | `renderGroups()` | 방문객·업종·읍면동 그룹 차트(물가 없으면 명목 증감으로 대체) |
 | 화면 | `main.js` | `loadInsight()` / `resetInsight()` | 버튼을 눌렀을 때만 `/insight` 호출, `insightSeq`로 옛 응답 폐기, 만든 조건(기준) 표시, 실패해도 차트 유지. 조건이 바뀌면 `resetInsight()`가 안내로 되돌림 |
-| 화면 | `main.js:374` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
-| 공통(프론트) | `frontend/js/common/api.js:69` / `:70` / `:72` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
-| 공통(프론트) | `frontend/js/common/chat.js:100` | `send()` | 대화 전체를 보내고 말풍선 추가 |
-| 라우터 | `backend/app/routers/sub5.py:29` | `get_summary` | 쿼리를 `Sub5Condition`으로 받아 서비스 호출 |
-| 라우터 | `routers/sub5.py:43` | `get_insight` | 서비스 `get_insight` 호출 |
-| 라우터 | `routers/sub5.py:49` | `post_chat` | 서비스 `get_chat` 호출 |
-| 서비스 | `services/sub5.py:220` | `calc_summary` | 집계·필터·증감 계산·그룹 비교 |
-| 서비스 | `services/sub5.py:168` / `:162` | `_resolve_filters` / `_check_years` | 없는 이름·연도는 404, 시·군/읍면동 → 행정동 코드 목록 |
-| 서비스 | `services/sub5.py:96` / `:116` | `build_year_rows` / `build_group_items` | 명목·물가·실질 증감률 계산 |
-| 서비스 | `services/sub5.py:291` | `get_survey` | 도민 카드 전년 동월 대비와 소비자동향 상관 |
-| 서비스 | `services/sub5.py:359` / `:374` | `sentiment_yearly()` / `build_insight_summary()` | 소비자심리 연도별 평균, 프롬프트용 집계값 |
-| 서비스 | `services/sub5.py:334` | `_conditions` | 프롬프트에 적을 조회 조건 |
-| 서비스 | `services/sub5.py:398` / `:405` | `get_insight()` / `get_chat()` | 근거를 만든 뒤 공통 AI 함수 호출 |
-| 공통(백엔드) | `app/common/insight.py:20` | `create_insight()` | `build_prompt()` → `generate()` → `parse_ai_result()` |
-| 공통(백엔드) | `app/common/prompt.py:19` / `:45` | `build_prompt()` / `parse_ai_result()` | 프롬프트 생성, JSON 파싱(실패면 `parsed=false`) |
-| 공통(백엔드) | `app/common/chat.py:29` / `:59` | `build_chat_prompt()` / `create_chat_answer()` | 질문하기 프롬프트, 답변 |
-| 공통(백엔드) | `app/common/ai_client.py:17` | `generate()` | AI 서버 호출, 실패는 502 |
-| 리포지토리 | `repositories/sub5.py:68` | `card_yearly` | 카드 연 합계(핵심 쿼리, `dong_codes`로 지역 제한) |
-| 리포지토리 | `repositories/sub5.py:42` | `get_complete_card_years` | 12개월이 모두 있는 연도 |
-| 리포지토리 | `repositories/sub5.py:36` / `:63` | `get_price_index` / `list_regions` | 연도별 물가, 읍면동 43개 |
+| 화면 | `main.js` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
+| 공통(프론트) | `frontend/js/common/api.js` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
+| 공통(프론트) | `frontend/js/common/chat.js` | `send()` | 대화 전체를 보내고 말풍선 추가 |
+| 라우터 | `backend/app/routers/sub5.py` | `get_summary` | 쿼리를 `Sub5Condition`으로 받아 서비스 호출 |
+| 라우터 | `routers/sub5.py` | `get_insight` | 서비스 `get_insight` 호출 |
+| 라우터 | `routers/sub5.py` | `post_chat` | 서비스 `get_chat` 호출 |
+| 서비스 | `services/sub5.py` | `calc_summary` | 집계·필터·증감 계산·그룹 비교 |
+| 서비스 | `services/sub5.py` | `_resolve_filters` / `_check_years` | 없는 이름·연도는 404, 시·군/읍면동 → 행정동 코드 목록 |
+| 서비스 | `services/sub5.py` | `build_year_rows` / `build_group_items` | 명목·물가·실질 증감률 계산 |
+| 서비스 | `services/sub5.py` | `get_survey` | 도민 카드 전년 동월 대비와 소비자동향 상관 |
+| 서비스 | `services/sub5.py` | `sentiment_yearly()` / `build_insight_summary()` | 소비자심리 연도별 평균, 프롬프트용 집계값 |
+| 서비스 | `services/sub5.py` | `_conditions` | 프롬프트에 적을 조회 조건 |
+| 서비스 | `services/sub5.py` | `get_insight()` / `get_chat()` | 근거를 만든 뒤 공통 AI 함수 호출 |
+| 공통(백엔드) | `app/common/insight.py` | `create_insight()` | `build_prompt()` → `generate()` → `parse_ai_result()` |
+| 공통(백엔드) | `app/common/prompt.py` | `build_prompt()` / `parse_ai_result()` | 프롬프트 생성, JSON 파싱(실패면 `parsed=false`) |
+| 공통(백엔드) | `app/common/chat.py` | `build_chat_prompt()` / `create_chat_answer()` | 질문하기 프롬프트, 답변 |
+| 공통(백엔드) | `app/common/ai_client.py` | `generate()` | AI 서버 호출, 실패는 502 |
+| 리포지토리 | `repositories/sub5.py` | `card_yearly` | 카드 연 합계(핵심 쿼리, `dong_codes`로 지역 제한) |
+| 리포지토리 | `repositories/sub5.py` | `get_complete_card_years` | 12개월이 모두 있는 연도 |
+| 리포지토리 | `repositories/sub5.py` | `get_price_index` / `list_regions` | 연도별 물가, 읍면동 43개 |
 | DB | | `sub1_card_consumption_monthly`(읽기만), `sub5_price_index_yearly`, `sub5_consumer_survey_monthly`, `common_region` | 카드 소비, 물가지수, 소비자동향, 읍면동·시·군 |
 
-줄 번호는 작성 시점(2026-12-15) 기준이라 코드가 바뀌면 어긋날 수 있다.
+줄 번호는 코드를 고칠 때마다 밀려서 적지 않고, 파일과 함수 이름으로만 표시한다(2026-12-16 정리).
 
 ## 5. 참고 사항
 
