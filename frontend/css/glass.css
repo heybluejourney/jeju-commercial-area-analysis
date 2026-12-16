@@ -1,0 +1,112 @@
+/* ==========================================================================
+   검토용 시안: 주제별 배경 틴트 + 아주 약한 「리퀴드 글래스」
+   - js/common/layout.js 의 initLayout() 이 이 파일을 붙이고 body 에 data-topic · data-glass 를 단다.
+   - 주소 끝에 ?glass=off 를 붙이면 이 시안 없이(기존 화면) 볼 수 있다.
+   - 확정하면 각 HTML 의 <link> 로 옮기고, 버리면 이 파일과 layout.js 의 applyTheme 만 지운다.
+   ========================================================================== */
+
+body[data-glass] {
+  --page-tint: transparent;
+  --glass-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+  --glass-edge: rgba(255, 255, 255, 0.78);            /* 유리 가장자리(밝은 테두리) */
+  --glass-line: rgba(15, 31, 56, 0.07);               /* 바깥 얇은 윤곽 */
+  --glass-blur: blur(14px) saturate(160%);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),          /* 윗면 하이라이트 */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px var(--glass-line),
+    0 10px 28px rgba(15, 31, 56, 0.07);
+}
+
+/* ---------- 주제별 배경: 메인 「주제별 인사이트 요약」의 대표색(--color-topic-subN)을 옅게 ---------- */
+body[data-glass][data-topic='sub1'] { --page-tint: var(--color-topic-sub1); }
+body[data-glass][data-topic='sub2'] { --page-tint: var(--color-topic-sub2); }
+body[data-glass][data-topic='sub3'] { --page-tint: var(--color-topic-sub3); }
+body[data-glass][data-topic='sub4'] { --page-tint: var(--color-topic-sub4); }
+body[data-glass][data-topic='sub5'] { --page-tint: var(--color-topic-sub5); }
+
+body[data-glass][data-topic^='sub'] {
+  background-color: color-mix(in srgb, var(--page-tint) 7%, #f7f8fa);
+  background-image:
+    radial-gradient(56rem 34rem at 6% -6%, color-mix(in srgb, var(--page-tint) 22%, transparent), transparent 70%),
+    radial-gradient(46rem 30rem at 98% 18%, color-mix(in srgb, var(--page-tint) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 28rem at 40% 108%, color-mix(in srgb, var(--page-tint) 12%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* ---------- 상단 헤더: 스크롤하면 뒤 내용이 비치는 유리 ---------- */
+body[data-glass] .site-header {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 0 var(--glass-line), 0 6px 20px rgba(15, 31, 56, 0.04);
+}
+body[data-glass][data-topic^='sub'] .site-header__link--active {
+  color: color-mix(in srgb, var(--page-tint) 80%, #0f1f38);
+  background: color-mix(in srgb, var(--page-tint) 14%, rgba(255, 255, 255, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px color-mix(in srgb, var(--page-tint) 22%, transparent);
+}
+
+/* ---------- 유리 면: 패널 · 지표 카드 · 인사이트 · 주제별 카드 ---------- */
+body[data-glass] .panel,
+body[data-glass] .kpi-card,
+body[data-glass] .insight-card,
+body[data-glass] .insight-panel,
+body[data-glass] .insight-board__toggle,
+body[data-glass] .type-col,
+body[data-glass] .partial__cell,
+body[data-glass] .detail__summary,
+body[data-glass] .sub4-headline,
+body[data-glass] .sub5-headline {
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  /* 위쪽 주제색 띠(border-top)는 그대로 두고 나머지 테두리만 유리 가장자리로 */
+  border-right-color: var(--glass-edge);
+  border-bottom-color: var(--glass-edge);
+  border-left-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+body[data-glass] .panel,
+body[data-glass] .insight-card { border-top-color: var(--glass-edge); }
+
+/* 패널 안의 패널은 겹쳐 흐려지지 않게 더 옅게 */
+body[data-glass] .panel .panel,
+body[data-glass] .panel .kpi-card,
+body[data-glass] .panel .partial__cell {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 마우스를 올리면 유리가 살짝 떠오른다 */
+body[data-glass] .kpi-card,
+body[data-glass] .type-col,
+body[data-glass] .insight-panel { transition: transform 0.2s, box-shadow 0.2s; }
+body[data-glass] .kpi-card:hover,
+body[data-glass] .type-col:hover,
+body[data-glass] .insight-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px var(--glass-line), 0 16px 34px rgba(15, 31, 56, 0.1);
+}
+
+/* ---------- 작은 조작 요소: 세그먼트 · 외곽선 버튼 · 칩 · 말풍선 ---------- */
+body[data-glass] .segmented {
+  background: rgba(15, 31, 56, 0.05);
+  box-shadow: inset 0 1px 2px rgba(15, 31, 56, 0.06);
+}
+body[data-glass] .segmented__btn--active {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(15, 31, 56, 0.1), 0 0 0 1px rgba(15, 31, 56, 0.04);
+}
+body[data-glass] .button--outline,
+body[data-glass] .chat__bubble--assistant {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--glass-line);
+}
+body[data-glass] .chat__log { background: rgba(255, 255, 255, 0.4); }
+body[data-glass] .button:not(.button--outline):not(.button--ghost) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(15, 31, 56, 0.12);
+}
