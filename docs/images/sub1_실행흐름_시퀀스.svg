@@ -145,7 +145,7 @@
 <path d="M1026,1772 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="1063.0" y="1751.0" width="403.1" height="40.0" fill="#ffffff" fill-opacity=".92"/>
 <text x="1068.0" y="1766.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data(): calc_summary + calc_overview(연도 없이)</text>
-<text x="1068.0" y="1784.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">→ 집계값을 한 줄 문자열로 (프롬프트 4000자 이하)</text>
+<text x="1068.0" y="1784.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">→ 집계값을 한 줄 문자열로 (입력 3800자 이하)</text>
 <line x1="1026" y1="1848" x2="1464" y2="1848" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="1170.8" y="1826.0" width="148.3" height="22.0" fill="#ffffff" fill-opacity=".92"/>
 <text x="1245.0" y="1841.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">(위와 같은 집계 조회)</text>
@@ -179,7 +179,7 @@
 <path d="M1026,2274 h34 v34 h-30" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="1063.0" y="2253.0" width="273.9" height="40.0" fill="#ffffff" fill-opacity=".92"/>
 <text x="1068.0" y="2268.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">_prompt_data() → fit_chat_messages()</text>
-<text x="1068.0" y="2286.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">(4000자를 넘으면 오래된 대화부터 덜어냄)</text>
+<text x="1068.0" y="2286.0" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a">(3800자를 넘으면 오래된 대화부터 덜어냄)</text>
 <line x1="1026" y1="2350" x2="1689" y2="2350" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="1152.3" y="2328.0" width="410.4" height="22.0" fill="#ffffff" fill-opacity=".92"/>
 <text x="1357.5" y="2343.0" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a">create_chat_answer() → build_chat_prompt() → generate()</text>

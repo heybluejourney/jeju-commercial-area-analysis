@@ -65,7 +65,7 @@ def test_index_excludes_small_and_zero_visitors():
 
 
 def test_fit_chat_messages_trims_old_history_only():
-    """AI 서버 한도(4000자): 넘으면 오래된 대화부터 덜고, 마지막 질문은 남긴다. 넘지 않으면 그대로."""
+    """sub1 입력 상한(3800자, AI 서버 한도 4000자): 넘으면 오래된 대화부터 덜고, 마지막 질문은 남긴다. 넘지 않으면 그대로."""
     data, conditions = {'소비금액_억원': 1.0}, {'지역': '제주 전체'}
     short = [{'role': 'user', 'content': '질문'}]
     assert service.fit_chat_messages(data, conditions, short) == short
@@ -78,6 +78,44 @@ def test_fit_chat_messages_trims_old_history_only():
     assert len(fitted) < len(long_chat)
     assert len(service.build_chat_prompt(service.ROLE, service.TOPIC, data, fitted, conditions)) <= service.PROMPT_MAX_CHARS
 
+
+def test_input_output_limits_are_3800():
+    """입력·출력 모두 3800자 이내(2026-12-16). AI 서버 한도 4000자보다 여유를 둔다."""
+    assert service.PROMPT_MAX_CHARS == 3800
+    assert service.OUTPUT_MAX_CHARS == 3800
+
+
+def test_fit_insight_output_keeps_short_and_cuts_long():
+    """출력(summary + risks + actions 합계)이 3800자를 넘으면 자르고, 넘지 않으면 그대로 둔다."""
+    short = {'summary': '요약', 'risks': ['위험'], 'actions': ['제안'], 'parsed': True}
+    assert service.fit_insight_output(short) == short
+
+    long = {'summary': '가' * 3000, 'risks': ['나' * 600, '다' * 600], 'actions': ['라' * 600], 'parsed': False}
+    fitted = service.fit_insight_output(long)
+    total = len(fitted['summary']) + sum(map(len, fitted['risks'])) + sum(map(len, fitted['actions']))
+    assert total <= service.OUTPUT_MAX_CHARS
+    assert fitted['summary'] == long['summary']          # 앞에서부터 남긴다
+    assert fitted['risks'][0] == long['risks'][0]
+    assert fitted['risks'][1].endswith('…')
+    assert fitted['actions'] == []
+    assert fitted['parsed'] is False
+
+    raw = service.fit_insight_output({'summary': '가' * 5000, 'risks': [], 'actions': [], 'parsed': False})
+    assert len(raw['summary']) == service.OUTPUT_MAX_CHARS and raw['summary'].endswith('…')
+
+
+def test_chat_answer_cut_to_output_limit(monkeypatch):
+    """질문 답변도 3800자 이내로 자른다(AI 는 부르지 않고 공통 함수를 바꿔 끼움)."""
+    import asyncio
+
+    async def fake_answer(*args, **kwargs):
+        return '답' * 5000
+
+    monkeypatch.setattr(service, '_prompt_data', lambda session, cond: ({'소비금액_억원': 1.0}, {'지역': '제주 전체'}))
+    monkeypatch.setattr(service, 'create_chat_answer', fake_answer)
+    from app.schemas.common import ChatMessage
+    answer = asyncio.run(service.get_chat(None, None, [ChatMessage(role='user', content='질문')]))
+    assert len(answer) == service.OUTPUT_MAX_CHARS and answer.endswith('…')
 
 # ---------------------------------------------------------------- API 계약 (실제 DB)
 
@@ -277,7 +315,7 @@ def test_overview_year_matches_summary(client, year):
 
 @pytest.mark.parametrize('params', [{}, {'year': '2023'}, {'dong': '봉개동', 'year': '2020'}])
 def test_insight_prompt_within_ai_limit(client, params):
-    """AI 서버는 4000자 넘는 프롬프트를 400 으로 거절한다. AI 를 부르지 않고 프롬프트 길이만 확인."""
+    """AI 서버는 4000자 넘는 프롬프트를 400 으로 거절한다. sub1 은 3800자 이내로 맞춘다. AI 를 부르지 않고 프롬프트 길이만 확인."""
     from app.common.prompt import build_prompt
     from app.core import database
     from app.schemas.sub1 import Sub1Condition

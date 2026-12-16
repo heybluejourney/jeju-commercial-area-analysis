@@ -78,7 +78,7 @@ FOCUS = [
     '해석 주의: 2020-02~2022-12 는 코로나 기간이라 외국인 증감률이 크게 흔들린다',
     '해석 주의: 방문객 수는 SKT 방문 추정치(연인원)라 1인당 소비가 아니다. 상관을 원인으로 단정하지 않는다',
     # AI 서버는 긴 답을 중간에 자른다(잘리면 JSON 이 깨져 parsed=false). 분량을 정해 준다
-    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다',
+    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다. 답변 전체는 3800자를 넘기지 않는다',
 ]
 
 
@@ -629,9 +629,10 @@ def _pct(value: float | None) -> float | None:
     return None if value is None else round(value, 1)
 
 
-# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400). 집계값은 '이름 값 / 이름 값' 한 줄 문자열로 줄여
-# 공통 build_prompt 의 JSON 들여쓰기에 드는 글자를 아낀다. 숫자와 항목은 줄이지 않는다.
-PROMPT_MAX_CHARS = 4000
+# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400). sub1 은 여유를 두고 입력·출력 모두 3800자 이내로 맞춘다(2026-12-16).
+# 집계값은 '이름 값 / 이름 값' 한 줄 문자열로 줄여 공통 build_prompt 의 JSON 들여쓰기에 드는 글자를 아낀다. 숫자와 항목은 줄이지 않는다.
+PROMPT_MAX_CHARS = 3800   # 입력(프롬프트) 상한
+OUTPUT_MAX_CHARS = 3800   # 출력(인사이트 summary + risks + actions 합계, 질문 답변) 상한
 
 
 def _signed(value: float | None) -> str:
@@ -726,12 +727,42 @@ def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> lis
     return messages
 
 
+def _cut(text: str, limit: int) -> str:
+    """limit 자를 넘으면 잘라 끝에 '…' 를 붙인다(결과도 limit 자 이내)."""
+    text = text or ''
+    if len(text) <= limit:
+        return text
+    return text[:limit - 1] + '…' if limit > 0 else ''
+
+
+def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
+    """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
+
+    FOCUS 로 분량을 정해 두어 보통은 수백 자라 그대로 돌려준다. JSON 이 아니어서 원문이 summary 에 들어온 경우
+    (parsed=false) 등 길게 온 답만 summary → risks → actions 순서로 남은 글자 안에서 자른다.
+    """
+    budget = limit
+    summary = _cut(result.get('summary', ''), budget)
+    budget -= len(summary)
+    fitted = {}
+    for key in ('risks', 'actions'):
+        items = []
+        for item in result.get(key, []):
+            if budget <= 0:
+                break
+            item = _cut(item, budget)
+            items.append(item)
+            budget -= len(item)
+        fitted[key] = items
+    return {**result, 'summary': summary, **fitted}
+
+
 async def get_insight(session: Session, cond: Sub1Condition) -> dict:
     data, conditions = _prompt_data(session, cond)
-    return await create_insight(ROLE, TOPIC, data, conditions, FOCUS)
+    return fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))
 
 
 async def get_chat(session: Session, cond: Sub1Condition, messages: list[ChatMessage]) -> str:
     data, conditions = _prompt_data(session, cond)
     fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
-    return await create_chat_answer(ROLE, TOPIC, data, fitted, conditions)
+    return _cut(await create_chat_answer(ROLE, TOPIC, data, fitted, conditions), OUTPUT_MAX_CHARS)
