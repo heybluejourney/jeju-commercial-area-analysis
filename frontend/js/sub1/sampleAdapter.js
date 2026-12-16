@@ -2,7 +2,8 @@
  * sub1 샘플 어댑터: sampleData.js(data/processed/sub1 집계, 원·명 단위)로 백엔드 API 와 "같은 모양"의 응답을 만든다.
  * - 백엔드가 꺼져 있거나 ?data=sample 일 때만 쓴다. 화면(main.js)은 어느 쪽에서 왔는지 모른다.
  * - 계산 규칙은 backend/app/services/sub1.py 와 한 줄씩 대응한다. 한쪽을 고치면 다른 쪽도 고친다.
- *   (같은 조건이면 /api/sub1/summary 응답과 값이 똑같아야 한다. 확인: docs/prompt_retro/sub1_보완작업기록.md 7단계)
+ *   (같은 조건이면 /api/sub1/summary·/overview 응답과 값이 똑같아야 한다. 확인: docs/prompt_retro/sub1_보완작업기록.md 7단계,
+ *    sub1.md 5.7 — summary 2,184개·overview 872개 조건 일치)
  * - 응답 키는 카멜케이스, 금액은 원, 인원은 명, 자료가 없으면 null (sub1.md 5.7 API 계약).
  */
 

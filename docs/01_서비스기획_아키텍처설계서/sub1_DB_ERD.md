@@ -1,9 +1,9 @@
 # sub1 DB 설계서 (ERD)
 
-- 작성일: 2026-12-10
+- 작성일: 2026-12-10 (최종 수정 2026-12-16: 9장을 구현된 API 기준으로 갱신)
 - 대상: sub1 지역별(읍/면/동) 도민·내국인 관광객·외국인 관광객 소비 동향 (BC카드 개인 결제 소비, SKT 방문객 추정치)
 - 상위 문서: `sub1.md`(주제 설계·품질 검토·결정 Q1~Q13), `00_공통설계서.md` 5.3 DB 설계 원칙
-- 상태: 마이그레이션 `202612101051__sub1__create_tables.sql`, `202612101125__sub1__use_common_region.sql` 공용 DB(`3TEAM_JEJU_Commerical`) 적용·데이터 적재 완료(2026-12-10, 8장 검증 기준 모두 통과). 9장 조회 쿼리는 **제안**이며 API는 아직 구현 전입니다. `⚠️ 확인 필요`는 확정 전 항목입니다.
+- 상태: 마이그레이션 `202612101051__sub1__create_tables.sql`, `202612101125__sub1__use_common_region.sql` 공용 DB(`3TEAM_JEJU_Commerical`) 적용·데이터 적재 완료(2026-12-10, 8장 검증 기준 모두 통과). 이후 스키마 변경은 없습니다. API 5개(`options`·`overview`·`summary`·`insight`·`chat`)는 구현과 화면 연동을 마쳤고, 9장에 API별 조회 함수와 측정한 쿼리 수·응답 시간을 적었습니다. `⚠️ 확인 필요`는 확정 전 항목입니다.
 - 이 문서의 숫자는 공용 DB에 적재된 값을 직접 집계한 결과입니다(가공 결과 `data/processed/sub1/`와 행 수·합계 일치).
 
 ---
@@ -212,13 +212,29 @@ data/raw/sub1/  ──preprocess.py──▶  data/processed/sub1/*.csv  ──l
 
 ## 9. 조회 쿼리와 API 대응
 
-API는 아직 구현 전이며, 아래는 `sub1.md` 반영 목록 5.3·5.4를 기준으로 한 **제안**입니다.
+API는 구현을 마쳤습니다(2026-12-11, 2026-12-14 분석 기간 전체 중심으로 개편). 조회는 `backend/app/repositories/sub1.py`의 SQLAlchemy ORM 함수로 하고, 증감률·구성비·지수 계산과 아래 규칙 적용은 `backend/app/services/sub1.py`에서 합니다. 요청부터 DB·AI까지의 함수 흐름은 `sub1_실행흐름.md`에 그림으로 정리했습니다.
 
-| API (제안) | 쿼리 | 사용 테이블 |
+| API | 서비스 함수 | 주요 조회 함수 (repository) | 사용 테이블 |
+| --- | --- | --- | --- |
+| `GET /api/sub1/options` | `get_options` | `list_regions`, `list_year_months`, `latest_year_month` | `common_region`, `sub1_card_consumption_monthly` |
+| `GET /api/sub1/overview` | `calc_overview` (분석 기간 전체 또는 한 해의 연도별 추이·유형별 상위 읍면동·지도) | `find_dong_codes`, `sum_card`, `sum_card_by_dong`, `list_outlier_cells` | 카드 + `common_region` |
+| `GET /api/sub1/summary` | `calc_summary` (고른 연도 상세: 월별 추이·업종 구성·읍면동 순위·방문객·방문 대비 소비 지수) | 위 함수 + `sum_visitors` | sub1 테이블 2개 + `common_region` |
+| `GET /api/sub1/insight` | `get_insight` → `calc_summary` + `calc_overview` 집계값을 프롬프트로 | 위와 동일 | 위와 동일 |
+| `POST /api/sub1/chat` | `get_chat` → 인사이트와 같은 집계값 + 대화 기록 (`fit_chat_messages`로 입력 3,800자 안에 맞춤, 답변도 3,800자 이내) | 위와 동일 | 위와 동일 |
+
+- 조회 조건: 지역(`sigungu` → `area` → `dong`, `find_dong_codes`가 행정동 코드 목록으로 바꿈), 연도(`year`), 업종(`industry`).
+- 인사이트·질문 답변은 DB에 저장하지 않습니다(요청마다 생성). 화면에서는 「AI 인사이트 만들기」 버튼을 누를 때만 `insight`를 부릅니다(2026-12-15).
+
+**측정한 조회 비용** (공용 DB, 2026-12-15, AI 호출 제외, 중앙값)
+
+| API | 쿼리 수 | 응답 시간 |
 | --- | --- | --- |
-| `GET /api/sub1/options` | 기간 범위, 시·권역·읍면동 목록, 관광객구분·업종 목록 | `common_region`, `sub1_card_consumption_monthly` |
-| `GET /api/sub1/summary` | 요약 카드, 분석 1~5 | sub1 테이블 2개 + `common_region` |
-| `GET /api/sub1/insight`, `POST /api/sub1/chat` | `summary`와 같은 집계값(`calc_summary`)을 프롬프트에 넣음 | 위와 동일 |
+| `options` | 3 | 8 ms |
+| `overview` | 전체 기간 10 / 한 해 7 | 73 ms / 27 ms |
+| `summary` | 14 | 37 ms |
+| `insight`, `chat` (AI 호출 전까지) | 24 | 약 104 ms |
+
+- `insight`·`chat`은 `overview`·`summary`와 같은 집계를 다시 하지만 약 0.1초로 AI 응답(약 10초)의 1% 수준이라 캐시나 집계 뷰를 두지 않았습니다.
 
 **조회 단계에서 적용하는 sub1 규칙** (서비스 계층)
 
@@ -228,6 +244,8 @@ API는 아직 구현 전이며, 아래는 `sub1.md` 반영 목록 5.3·5.4를 �
 | 소표본 | 이용건수 10건 미만: 건당 금액·증감률 `null` / 30건 미만: 순위에서 제외 | Q8 |
 | 빈 셀 | 비교하는 두 달 중 하나라도 행이 없으면 증감률 `null` | Q7 |
 | 외국인 숙박업 | 외국인 지표는 숙박업 포함/제외 두 값, 외국인 읍면동 순위는 제외가 기본 | Q1·Q3 |
+
+아래 SQL은 설계 단계에서 쓴 **참고용**입니다. 실제 조회는 위 repository의 ORM 함수가 같은 조건(기간·읍면동·업종·관광객구분)으로 만들고, 소표본·이상치 제외와 지수 계산은 서비스 계층에서 합니다.
 
 **분석 1. 월별 소비 추이** (관광객구분별)
 ```sql
@@ -310,8 +328,8 @@ ORDER BY spend_visit_index DESC;
 
 | # | 항목 | 비고 |
 | --- | --- | --- |
-| 1 | sub1 API 경로·응답 형식 | 9장은 제안. 구현하면서 확정 |
+| 1 | ✅ sub1 API 경로·응답 형식 | API 5개 구현 완료(9장). 응답 형식은 `backend/app/schemas/sub1.py`와 Swagger 기준 |
 | 2 | 이상치 기준 차이(sub1 포함, sub5 제외)의 화면 문구 | sub5 담당자와 문구 맞춤 |
-| 3 | 조회 성능 | 카드 테이블 48,598행이라 우선 조회할 때 계산. 느리면 월 × 구분 × 읍면동 집계 뷰 검토 |
+| 3 | ✅ 조회 성능 | 조회할 때 계산하는 방식 유지. 가장 무거운 `insight`·`chat`도 AI 호출 전까지 약 0.1초라 집계 뷰·캐시 불필요(9장 측정값, 2026-12-15) |
 | 4 | 제공처 문의 6건 (외국인·도민 정의, 숙박업 분류, 방문객 집계 단위, 빈 조합의 의미, 거주지·국적 데이터) | `sub1.md` 5.5. 답에 따라 주석·규칙 수정 |
 | 5 | 월별 자동 갱신 | 보류 중. 재개하면 정정 추적 로그를 함께 검토 |
