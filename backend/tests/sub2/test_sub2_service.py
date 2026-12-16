@@ -254,7 +254,7 @@ def test_supply_store_groups(session):
     assert cafe.stores_jeju == 2958 and cafe.store_density_jeju == pytest.approx(20.56, abs=0.01)
 
 
-# ---------------------------------------------------------------- AI 프롬프트 길이 (AI 서버 제한 4,000자, 넘으면 400)
+# ---------------------------------------------------------------- AI 프롬프트·출력 길이 (AI 서버 제한 4,000자, 팀 공통 상한 3,800자)
 
 def _insight_prompt(session, cond):
     from app.common.prompt import build_prompt
@@ -264,16 +264,16 @@ def _insight_prompt(session, cond):
 
 
 def test_insight_prompt_fits_ai_limit(session):
-    """시 전체·시별·읍면동 43개 모두 4,000자 안에 들어가고, 데이터가 조금 바뀌어도 넘지 않게 200자 여유를 둔다."""
+    """시 전체·시별·읍면동 43개 모두 프롬프트 상한(3,800자) 안에 들어간다."""
     options = service.get_options(session)
     conds = [Sub2Condition(), Sub2Condition(sigungu='제주시'), Sub2Condition(sigungu='서귀포시')]
     conds += [Sub2Condition(sigungu=d.sigungu, dong=d.name) for d in options.dongs]
     longest = max(len(_insight_prompt(session, c)) for c in conds)
-    assert longest <= service.AI_PROMPT_MAX - 200, longest
+    assert longest <= service.PROMPT_MAX_CHARS, longest
 
 
 def test_chat_prompt_drops_old_history_to_fit(session, monkeypatch):
-    """긴 대화(약 500자 × 11개, 요청 한 메시지 최대 500자)를 보내도 오래된 대화부터 빼서 4,000자 안으로 보내고, 마지막 질문은 남긴다."""
+    """긴 대화(약 500자 × 11개, 요청 한 메시지 최대 500자)를 보내도 오래된 대화부터 빼서 3,800자 안으로 보내고, 마지막 질문은 남긴다."""
     from app.schemas.sub2 import Sub2ChatRequest
     sent = []
 
@@ -284,5 +284,33 @@ def test_chat_prompt_drops_old_history_to_fit(session, monkeypatch):
     monkeypatch.setattr('app.common.ai_client.generate', fake_generate)
     messages = [{'role': 'user' if i % 2 == 0 else 'assistant', 'content': f'{i}번' + '가' * 490} for i in range(11)]
     asyncio.run(service.get_chat(session, Sub2ChatRequest(messages=messages)))
-    assert len(sent[0]) <= service.AI_PROMPT_MAX
+    assert len(sent[0]) <= service.PROMPT_MAX_CHARS
     assert '10번' in sent[0]
+
+
+def test_chat_answer_cut_to_output_limit(session, monkeypatch):
+    """AI 답변이 출력 상한보다 길면 3,800자로 자르고 끝에 '…' 를 붙인다."""
+    from app.schemas.sub2 import Sub2ChatRequest
+
+    async def fake_generate(prompt):
+        return '가' * 5000
+
+    monkeypatch.setattr('app.common.ai_client.generate', fake_generate)
+    answer = asyncio.run(service.get_chat(session, Sub2ChatRequest(messages=[{'role': 'user', 'content': '질문'}])))
+    assert len(answer) == service.OUTPUT_MAX_CHARS and answer.endswith('…')
+
+
+def test_fit_insight_output_keeps_short_result():
+    """상한 안의 인사이트는 그대로 돌려준다."""
+    result = {'summary': '요약', 'risks': ['위험1', '위험2'], 'actions': ['할 일'], 'parsed': True}
+    assert service.fit_insight_output(result) == result
+
+
+def test_fit_insight_output_cuts_long_result():
+    """parsed=false 로 원문이 summary 에 통째로 들어와도 summary + risks + actions 합계가 상한 이내가 된다."""
+    result = {'summary': '가' * 3000, 'risks': ['나' * 600, '다' * 600], 'actions': ['라' * 100], 'parsed': False}
+    fitted = service.fit_insight_output(result)
+    total = len(fitted['summary']) + sum(map(len, fitted['risks'])) + sum(map(len, fitted['actions']))
+    assert total <= service.OUTPUT_MAX_CHARS
+    assert fitted['summary'] == '가' * 3000 and fitted['risks'][1].endswith('…') and fitted['actions'] == []
+    assert fitted['parsed'] is False
