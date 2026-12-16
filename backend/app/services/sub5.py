@@ -39,6 +39,8 @@ SENTIMENT = '소비자심리지수'
 OUTLOOK = '소비지출전망CSI'
 SURVEY_INDICATORS = [SENTIMENT, OUTLOOK]
 COVID_YEARS = ('2020', '2021')
+MIN_COUNT_RANK = 30   # 그룹의 끝 연도 이용건수가 이보다 적으면 순위·AI 프롬프트에서 뺀다(증감률은 보여 주되 "건수 적음")
+MIN_COUNT_RATE = 10   # 이보다 적으면 증감률 자체를 내지 않는다(null)
 MIN_SENTIMENT_MONTHS = 6  # 연도별 소비자심리 평균은 값이 있는 달이 이만큼 이상일 때만 낸다
 MIN_PAIRS = 10          # 상관계수를 내려면 두 값이 모두 있는 달이 이만큼은 있어야 한다
 # AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400 → 502). 여유를 두고 입력(프롬프트)·출력(인사이트·답변)을 모두 3800자 이내로 맞춘다(2026-12-16).
@@ -129,22 +131,24 @@ def build_group_items(groups: dict[str, dict[str, tuple[float, int]]], price: di
         amount, use_count = by_year[key]
         prev_amount = by_year.get(prev, (0.0, 0))[0] if prev in complete else None
         name, sigungu = describe(group_key)
+        hidden = use_count < MIN_COUNT_RATE
         items.append(GroupItem(
             name=name,
             sigungu=sigungu,
             nominal_amount=round(amount),
             use_count=use_count,
-            nominal_pct=_round(pct_change(amount, prev_amount)),
-            real_pct=_round(pct_change(real_amount(amount, price.get(key)), real_amount(prev_amount, price.get(prev)))),
+            low_count=use_count < MIN_COUNT_RANK,
+            nominal_pct=None if hidden else _round(pct_change(amount, prev_amount)),
+            real_pct=None if hidden else _round(pct_change(real_amount(amount, price.get(key)), real_amount(prev_amount, price.get(prev)))),
         ))
     items.sort(key=_rank)
     return items
 
 
 def _rank(item: GroupItem):
-    """실질 증감률이 큰 순. 물가가 없으면 명목 증감률로, 둘 다 없으면 맨 뒤."""
+    """실질 증감률이 큰 순. 물가가 없으면 명목 증감률로. 이용건수가 적은 그룹과 증감률이 없는 그룹은 맨 뒤."""
     value = item.real_pct if item.real_pct is not None else item.nominal_pct
-    return (value is None, -(value or 0))
+    return (item.low_count or value is None, value is None, -(value or 0))
 
 
 def _round(value: float | None, digits: int = 1) -> float | None:
@@ -353,12 +357,22 @@ def _signed(value: float | None) -> str:
 def _group_text(comparison: GroupComparison, limit: int | None = None) -> str:
     """그룹 비교를 '이름 이용금액 명목 실질 / …' 한 줄로 만든다. limit 이 있으면 상위·하위 각 limit 곳만."""
     items = comparison.items
-    if limit is not None and len(items) > limit * 2:
-        items = items[:limit] + items[-limit:]
-    return ' / '.join(
-        f'{item.name} {item.nominal_amount / 1e8:.1f}억(명목 {_signed(item.nominal_pct)} 실질 {_signed(item.real_pct)})'
-        for item in items
-    )
+    skipped = 0
+    if limit is not None:   # 상·하위 순위에는 이용건수가 적은 그룹을 넣지 않는다(적은 건수의 큰 증감률이 순위 맨 위로 올라오는 것을 막음)
+        ranked = [item for item in items if not item.low_count]
+        skipped = len(items) - len(ranked)
+        items = ranked[:limit] + ranked[-limit:] if len(ranked) > limit * 2 else ranked
+    texts = []
+    for item in items:
+        note = ''
+        if item.nominal_pct is None:
+            note = ' [이용건수가 적어 증감률 생략]'
+        elif item.low_count:
+            note = ' [이용건수 적음]'
+        texts.append(f'{item.name} {item.nominal_amount / 1e8:.1f}억(명목 {_signed(item.nominal_pct)} 실질 {_signed(item.real_pct)}){note}')
+    if skipped:
+        texts.append(f'(이용건수가 {MIN_COUNT_RANK}건 미만이라 순위에서 뺀 곳 {skipped}곳)')
+    return ' / '.join(texts)
 
 
 def sentiment_yearly(values: dict[str, float], years: list[str], min_months: int = MIN_SENTIMENT_MONTHS) -> list[dict]:
@@ -449,9 +463,47 @@ def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
     return {**result, 'summary': summary, **fitted}
 
 
+def build_rule_insight(summary: SummaryResult) -> dict:
+    """AI 서버를 쓸 수 없을 때 보여 줄 요약. 집계값을 정해진 문장 틀에 넣을 뿐이며 원인을 해석하지 않는다."""
+    years = summary.years
+    last = summary.kpi
+    if years and last.real_pct is not None:
+        sentences = [f'{years[0].year}~{years[-1].year}년 카드 이용금액(이상치 제외)은 {last.year}년에 명목 {_signed(last.nominal_pct)}, '
+                     f'물가 {_signed(last.price_pct)}, 실질 {_signed(last.real_pct)} 변했습니다.']
+    elif years:
+        sentences = [f'{years[0].year}~{years[-1].year}년 카드 이용금액(이상치 제외)은 {last.year}년에 명목 {_signed(last.nominal_pct)} 변했습니다. '
+                     '이 해는 물가지수가 없어 실질 증감을 계산하지 못했습니다.']
+    else:
+        sentences = ['조회 기간에 계산할 수 있는 연도가 없습니다.']
+    flipped = [row.year for row in years if row.nominal_pct is not None and row.real_pct is not None
+               and row.nominal_pct > 0 > row.real_pct]
+    declined = [f'{row.year}년 {_signed(row.real_pct)}' for row in years if row.real_pct is not None and row.real_pct < 0]
+    if flipped:
+        sentences.append(f'{", ".join(flipped)}년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.')
+    risks = []
+    if declined:
+        risks.append(f'실질 증감이 마이너스인 해: {", ".join(declined)}.')
+    for title, comparison in (('방문객 유형', summary.by_visitor_type), ('업종', summary.by_industry)):
+        ranked = [item for item in comparison.items if item.real_pct is not None and not item.low_count]
+        if ranked and ranked[-1].real_pct < 0:
+            low = ranked[-1]
+            risks.append(f'{title} 중 {comparison.year}년 실질 증감이 가장 낮은 곳은 {low.name}({_signed(low.real_pct)})입니다.')
+    risks.append('물가지수는 제주 전체 연 단위 값 하나라 방문객 유형·업종·읍면동 차이는 물가가 아니라 명목 금액 차이입니다.')
+    actions = []
+    if declined:
+        actions.append('실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.')
+    actions.append('AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.')
+    return {'summary': ' '.join(sentences), 'risks': risks[:3], 'actions': actions, 'parsed': True, 'fallback': True}
+
+
 async def get_insight(session: Session, cond: Sub5Condition) -> dict:
     data, conditions = _prompt_data(session, cond)
-    return fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))
+    try:
+        return {**fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS)), 'fallback': False}
+    except HTTPException as error:
+        if error.status_code != 502:
+            raise
+        return build_rule_insight(calc_summary(session, cond))   # AI 서버 장애(토큰·네트워크·한도 초과)여도 규칙 요약은 보여 준다
 
 
 async def get_chat(session: Session, cond: Sub5Condition, messages: list[ChatMessage]) -> str:

@@ -112,8 +112,11 @@ def test_summary_unknown_condition_is_404(client, params):
     assert res.json()['detail']
 
 
-def test_summary_reversed_period_is_422(client):
-    assert client.get(f'{BASE}/summary', params={'fromYear': 2024, 'toYear': 2021}).status_code == 422
+def test_summary_reversed_period_is_swapped(client):
+    # 시작 연도가 끝 연도보다 크면 오류(422)가 아니라 두 값을 바꿔서 조회한다
+    reversed_res = client.get(f'{BASE}/summary', params={'fromYear': 2024, 'toYear': 2021})
+    assert reversed_res.status_code == 200
+    assert reversed_res.json() == client.get(f'{BASE}/summary', params={'fromYear': 2021, 'toYear': 2024}).json()
 
 
 def test_survey(client):

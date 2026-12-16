@@ -10,8 +10,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
-from app.schemas.common import ChatResult, InsightResult
-from app.schemas.sub5 import OptionsResult, Sub5ChatRequest, Sub5Condition, SummaryResult, SurveyResult
+from app.schemas.common import ChatResult
+from app.schemas.sub5 import OptionsResult, Sub5ChatRequest, Sub5InsightResult, Sub5Condition, SummaryResult, SurveyResult
 from app.services import sub5 as service
 
 router = APIRouter(prefix='/api/sub5', tags=['sub5 제주 물가지수 동향'])
@@ -37,9 +37,9 @@ def get_survey(session: Session = Depends(get_session)):
     return service.get_survey(session)
 
 
-@router.get('/insight', response_model=InsightResult, summary='AI 인사이트 생성',
+@router.get('/insight', response_model=Sub5InsightResult, summary='AI 인사이트 생성',
             description='summary 와 같은 조건으로 집계한 뒤 AI 가 요약·위험 요인·실행 제안을 만듭니다. '
-                        '요청마다 새로 생성하며 AI 서버 호출에 실패하면 502 입니다.')
+                        '요청마다 새로 생성합니다. AI 서버 호출에 실패하면 502 대신 집계값으로 규칙에 따라 만든 요약을 돌려주고 fallback 이 true 입니다.')
 async def get_insight(cond: Annotated[Sub5Condition, Query()], session: Session = Depends(get_session)):
     return await service.get_insight(session, cond)
 
