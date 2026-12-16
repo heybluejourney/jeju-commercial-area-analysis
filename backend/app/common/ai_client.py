@@ -4,10 +4,26 @@
 - AI 서버 쪽 실패(토큰 오류, 연결 실패, 시간 초과 등)는 모두 502 로 바꾸고, 원인을 detail 에 한국어로 담는다.
 """
 
+import logging
+
 import httpx
 from fastapi import HTTPException
 
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+LOG_DETAIL_MAX = 500   # 로그에 남길 AI 서버 응답 최대 글자 수
+
+
+def _log_reason(res) -> None:
+    """AI 서버가 400·429 와 함께 준 이유는 화면에 내보내지 않고 로그에만 남긴다."""
+    try:
+        body = res.json()
+        reason = body.get('detail', body) if isinstance(body, dict) else body
+    except ValueError:
+        reason = res.text
+    logger.warning('AI 서버 %s 응답: %s', res.status_code, str(reason)[:LOG_DETAIL_MAX])
 
 
 def _bad_gateway(message):
@@ -35,6 +51,12 @@ async def generate(prompt: str) -> str:
         raise _bad_gateway('토큰이 없거나 틀립니다(401). X-Team-Token 헤더와 AI_TEAM_TOKEN 값을 확인하세요.')
     if res.status_code == 422:
         raise _bad_gateway('요청 형식 오류(422). Body 가 {"prompt": "..."} 형태인지 확인하세요.')
+    if res.status_code in (400, 429):
+        _log_reason(res)
+    if res.status_code == 400:
+        raise _bad_gateway('AI 서버가 요청을 거절했습니다(400). 프롬프트가 4000자를 넘었거나 허용되지 않는 내용일 수 있습니다.')
+    if res.status_code == 429:
+        raise _bad_gateway('AI 서버 호출 한도를 넘었습니다(429). 팀 토큰은 팀 전체가 나눠 쓰니 잠시 후 다시 시도하세요.')
     if res.status_code >= 400:
         raise _bad_gateway(f'AI 서버가 {res.status_code} 를 돌려주었습니다.')
 
