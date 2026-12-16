@@ -67,10 +67,8 @@
 .region-path__link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .region-path__current { padding: 0.25rem 0.5rem; font-weight: 700; color: var(--color-text); }
 
-/* 데이터 기준 표시와 공통 주석 (기준월, 내려받은 날, 결제 기준) */
+/* 공통 주석 (인사이트 조건, 결제 기준). 데이터 기준월·내려받은 날은 맨 아래 출처 줄에 둔다 */
 .insight-basis { margin: -0.25rem 0 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }   /* 인사이트를 만든 조건 */
-.data-basis {display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
-.data-basis__item strong { font-weight: 600; color: var(--color-text); }
 .data-note { margin-top: 0.75rem; padding: 0.625rem 0.875rem; border-left: 3px solid var(--color-primary); background: #f0fdfa; font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.7; }
 
 /* ───────── 소비·방문 흐름 패널 머리 ───────── */
@@ -223,18 +221,31 @@
 .period { margin-top: 1.5rem; }
 .period:first-of-type { margin-top: 1.5rem; }
 .period__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-bottom: 0.75rem; }
-.period__title { font-size: 1.125rem; font-weight: 800; color: var(--color-basalt); }
+.period__title { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 800; color: var(--color-basalt); }
+.period__title::before { content: ''; width: 4px; height: 1.125rem; border-radius: 2px; background: var(--color-topic-sub1); }
 .period__badge { display: inline-block; margin-left: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 0.6875rem; font-weight: 700; vertical-align: 2px; }
 .period__badge--partial { background: #fff4e5; color: #b45309; }
 .period__lead { font-size: 0.8125rem; color: var(--color-text-muted); }
 
+/* 연간(전체 기간) 소비: 제목 줄(기간 · 지역 · 금액 · 업종) + 방문객 유형 띠 + 전년 대비 · 비중 변화 */
+.overview { padding: 1.25rem 1.5rem; }
+.overview__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 0.5rem; margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--color-text); }
+.overview__amount { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; color: var(--color-topic-sub1); }
+.overview__scope { align-self: center; padding: 0.125rem 0.5rem; font-size: 0.6875rem; font-weight: 700; color: var(--color-text-muted); background: var(--color-bg); border-radius: 9999px; }
+.overview__question { margin-left: auto; font-size: 0.8125rem; font-weight: 600; color: var(--color-text-muted); }
+
 /* 방문객 유형 구성 띠: 길이 = 금액 비중 */
-.type-strip { display: flex; gap: 2px; height: 2.25rem; margin-top: 0.75rem; border-radius: 6px; overflow: hidden; }
+.type-strip { display: flex; gap: 2px; height: 2.75rem; margin-top: 1rem; border-radius: 8px; overflow: hidden; }
 .type-strip__seg { display: flex; align-items: center; min-width: 0; padding: 0 0.625rem; color: #ffffff; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .type-strip__seg--resident { background: var(--color-visitor-resident); }
 .type-strip__seg--domestic { background: var(--color-visitor-domestic); }
 .type-strip__seg--foreign { background: var(--color-visitor-foreign); }
-.type-strip__note { margin-top: 0.625rem; font-size: 0.75rem; line-height: 1.6; color: var(--color-text-muted); }
+.type-strip__facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+.type-strip__fact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem; margin: 0; padding: 0.5rem 0.875rem; font-size: 0.8125rem; background: var(--color-bg); border-radius: 0.625rem; }
+.type-strip__fact-label { font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted); }
+.type-strip__muted { font-size: 0.75rem; color: var(--color-text-muted); }
+.type-strip__flow { display: inline-flex; align-items: center; gap: 0.3125rem; }
+.type-strip__flow b { font-weight: 700; color: var(--color-text); }
 
 /* 완결된 해: 방문객 유형 3열 */
 .type-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -301,7 +312,6 @@ button.hbar__label:hover { text-decoration: underline; }
 .detail__title { font-size: 0.9375rem; font-weight: 700; color: var(--color-basalt); }
 .detail__hint { font-size: 0.75rem; color: var(--color-text-muted); }
 .detail__body { padding-top: 1rem; }
-.detail__year { padding: 0.625rem 1rem; border-left: 3px solid var(--color-primary); border-radius: 0 0.5rem 0.5rem 0; background: var(--color-surface); font-size: 0.8125rem; color: var(--color-text-muted); }
 
 /* ───────── 머리줄: 제목(왼쪽) + 조회 조건 칩(오른쪽) ───────── */
 .sub1-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }

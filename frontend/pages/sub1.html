@@ -11,18 +11,13 @@
   <header id="site-header"></header>
 
   <main class="page">
-    <nav aria-label="현재 위치">
-      <p class="page__crumb"><a href="../index.html">전체</a> / sub1 · 지역별 방문객 소비</p>
-    </nav>
-
     <section class="sub1-head" aria-labelledby="page-title">
       <div class="sub1-head__text">
         <div class="page__title-row">
           <h1 id="page-title" class="page__title">지역별 방문객 소비</h1>
           <span id="data-badge" class="badge" hidden>예시 데이터</span>
         </div>
-        <p class="page__lead">BC카드 결제 데이터로 읍/면/동별 도민·내국인 관광객·외국인 관광객의 소비를 비교하고, 연도별·월별 흐름과 업종 구성을 살펴봅니다.</p>
-        <p class="data-basis" id="data-basis"></p>
+        <p class="page__lead">제주에서 결제된 BC카드 개인 소비로 <strong>도민 · 내국인 관광객 · 외국인 관광객</strong>이<br>언제, 어디서, 무엇에 얼마를 썼는지 봅니다. 오른쪽 칩에서 지역 · 기간 · 업종을 고르세요.</p>
       </div>
       <!-- 조회 조건: 지역 · 기간 · 업종 칩. 누르면 고르는 판이 열린다(main.js renderChips) -->
       <div class="filter-chips" id="filter-chips" role="search" aria-label="조회 조건">
@@ -37,14 +32,12 @@
     <!-- ───── 전체 기간 한눈에 (overview). 기간 칩에서 연도를 고르면 같은 자리가 그 해로 바뀐다 ───── -->
     <section class="period" aria-labelledby="ov-title">
       <div class="period__head">
-        <h2 class="period__title"><span id="ov-head">전체 기간</span> <span class="period__badge" id="ov-badge">-</span></h2>
-        <p class="period__lead" id="ov-lead">분석 기간 전체 합계</p>
+        <h2 class="period__title"><span id="ov-head">전체 기간 소비</span> <span class="period__badge" id="ov-badge">-</span></h2>
       </div>
-      <article class="panel">
-        <h3 class="panel__title" id="ov-title">카드 소비는 누가 썼나</h3>
-        <p class="panel__caption" style="margin-top: 0.25rem" id="ov-caption">길이가 곧 금액 비중입니다. 아래는 완결된 해와 진행 중인 해로 나눠 봅니다.</p>
+      <article class="panel overview">
+        <h3 class="overview__title" id="ov-title">카드 소비는 누가 썼나</h3>
         <div class="type-strip" id="ov-strip" role="img"></div>
-        <p class="type-strip__note" id="ov-strip-note"></p>
+        <div class="type-strip__facts" id="ov-strip-note"></div>
       </article>
     </section>
 
@@ -60,7 +53,7 @@
     <!-- ───── 진행 중인 해: 전년 같은 달과만 비교 (연도를 고르면 숨김) ───── -->
     <section class="period" aria-labelledby="partial-title" id="partial-section">
       <div class="period__head">
-        <h2 class="period__title" id="partial-title">진행 중인 해 <span class="period__badge period__badge--partial" id="partial-badge">-</span></h2>
+        <h2 class="period__title" id="partial-title"><span id="partial-head">진행 중인 해</span> <span class="period__badge period__badge--partial" id="partial-badge">-</span></h2>
         <p class="period__lead" id="partial-lead"></p>
       </div>
       <div class="panel partial">
@@ -72,8 +65,8 @@
     <!-- ───── 제주도 소비 지도 (기간 칩의 기간 합계, 추자도는 왼쪽 위 인셋) ───── -->
     <section class="panel" style="margin-top: 1.25rem" aria-labelledby="map-title">
       <div class="panel__head">
-        <h2 class="panel__title" id="map-title">제주도 소비 지도 (해안 6 · 중산간 1 · 부속 섬 1)</h2>
-        <span class="panel__unit">읍면동에 마우스를 올리면 구역·읍면동 값이 나옵니다 · 누르면 그 읍면동으로 이동</span>
+        <h2 class="panel__title" id="map-title">읍면동별 소비 지도</h2>
+        <span class="panel__unit">읍면동에 마우스를 올리면 금액이 나오고, 누르면 그 읍면동으로 이동합니다</span>
       </div>
       <div class="jeju-map__head">
         <div>
@@ -121,7 +114,6 @@
         <span class="detail__hint" id="detail-hint">핵심 지표 · 월별 소비 추이 · 월별 방문객 · 업종 구성 · 지역 비교 · 읍면동 표 · 방문 대비 소비 지수</span>
       </summary>
       <div class="detail__body">
-        <p class="detail__year" id="detail-year"></p>
       <!-- KPI -->
       <section class="kpi-row" aria-label="핵심 지표" style="--kpi-color: var(--color-topic-sub1)">
         <article class="kpi-card" aria-labelledby="kpi1-label">

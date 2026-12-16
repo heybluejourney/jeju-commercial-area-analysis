@@ -293,12 +293,7 @@ const setPeriod = (period) => {
 /* ───────── 기준 표시·각주 ───────── */
 
 const renderBasis = () => {
-  $('data-basis').innerHTML = [
-    `<span class="data-basis__item">데이터 기준월 <strong>${ymLabel(O.baseYm)}</strong></span>`,
-    `<span class="data-basis__item">원본 내려받은 날 <strong>${esc(O.downloadedAt)}</strong></span>`,
-    '<span class="data-basis__item">과거 값은 제공처 정정으로 바뀔 수 있음</span>',
-  ].join('');
-
+  // 데이터 기준월·내려받은 날은 제목 아래에서 빼고 맨 아래 출처 줄(drawOverview 의 foot-source)에 둔다
   const badge = $('data-badge');
   badge.hidden = source.kind === 'api';
   if (source.kind === 'sample') {
@@ -1185,40 +1180,46 @@ const barValues = {
 const renderOverviewStrip = () => {
   const { scope, total, byType, years, full, partial, selected } = OV;
   const nMonths = selected ? OV.monthly.length : MONTHS.length;
-  $('ov-head').textContent = selected ? '고른 기간' : '전체 기간';
-  $('ov-badge').textContent = selected ? `${periodYearText(scope.year)} · ${nMonths}개월` : `${scope.periodLabel} · ${nMonths}개월`;
-  $('ov-lead').textContent = selected ? `${scope.periodLabel} 합계 · 전체 기간은 「기간」 칩에서 고릅니다` : '분석 기간 전체 합계';
-  $('ov-caption').textContent = selected
-    ? '길이가 곧 금액 비중입니다. 아래는 방문객 유형별로 달마다 나눠 봅니다.'
-    : '길이가 곧 금액 비중입니다. 아래는 완결된 해와 진행 중인 해로 나눠 봅니다.';
-  $('ov-title').textContent = `${scope.periodLabel} ${scope.label} 카드 소비 ${joEok(total)}은 누가 썼나 (${scope.industryLabel})`;
+  // 소제목은 「기간 + 소비」(예: 2020.01~2026.09 소비), 옆 배지는 개월 수
+  $('ov-head').textContent = `${selected ? periodYearText(scope.year) : scope.periodLabel} 소비`;
+  $('ov-badge').textContent = `${nMonths}개월`;
+  $('ov-title').innerHTML = `${esc(scope.periodLabel)} ${esc(scope.label)} 카드 소비 <strong class="overview__amount">${esc(joEok(total))}</strong>`
+    + ` <span class="overview__scope">${esc(scope.industryLabel)}</span>`
+    + '<span class="overview__question">누가 얼마나 썼을까요?</span>';
   $('ov-strip').setAttribute('aria-label', VISITOR_TYPES.map((name, t) => `${name} ${byType[t] === null ? '자료 없음' : `${sharePct(byType[t], total, 0)}, ${joEok(byType[t])}`}`).join(' / '));
   $('ov-strip').innerHTML = total ? byType.map((v, t) => {
     if (!v) return '';
     const w = (v / total) * 100;
-    const text = w >= 12 ? `${VISITOR_TYPES[t]} ${Math.round(w)}% · ${joEok(v)}` : w >= 4 ? `${Math.round(w)}%` : '';
+    // 띠가 좁으면 이름을 줄여 적는다(도민·내국인·외국인). 아주 좁으면 비워 두고 아래 비중 줄과 툴팁으로 본다
+    const text = w >= 12 ? `${VISITOR_TYPES[t]} ${Math.round(w)}% · ${joEok(v)}` : w >= 5 ? `${VISITOR_TYPES[t].split(' ')[0]} ${Math.round(w)}%` : '';
     return `<span class="type-strip__seg type-strip__seg--${TYPE_KEYS[t]}" style="flex: ${v}" title="${esc(VISITOR_TYPES[t])} ${w.toFixed(1)}% · ${esc(joEok(v))}">${esc(text)}</span>`;
   }).join('') : '<span class="share-list__empty">자료 없음</span>';
 
-  const shareLine = (row) => VISITOR_TYPES.map((name, t) => `${name} ${row.total && row.byType[t] !== null ? sharePct(row.byType[t], row.total, 0) : '-'}`).join(' · ');
+  // 띠 아래 요약: 「전년 대비」 한 칸 + 「비중 변화」 한 칸(유형마다 이전 → 지금)
+  const shareOf = (row, t) => (row.total && row.byType[t] !== null ? sharePct(row.byType[t], row.total, 0) : '-');
+  const fact = (label, body) => `<p class="type-strip__fact"><span class="type-strip__fact-label">${esc(label)}</span>${body}</p>`;
+  const shareFlow = (rows) => VISITOR_TYPES.map((name, t) => `<span class="type-strip__flow"><i class="visitor-legend__dot visitor-legend__dot--${TYPE_KEYS[t]}"></i>${esc(name)} <b>${rows.map((row) => esc(shareOf(row, t))).join(' → ')}</b></span>`).join('');
   if (selected) {
     // 고른 해: 전년 같은 기간 대비, 전년 비중 → 올해 비중
     const prevRow = years.find((row) => row.year === String(Number(scope.year) - 1));
-    const growthText = selected.growth === null ? '비교 불가' : `${arrow(selected.growth)} ${formatPercent(selected.growth)}`;
-    $('ov-strip-note').textContent = selected.prevLabel
-      ? `${selected.prevLabel} ${joEok(selected.prevTotal)} 대비 ${growthText} · 비중은 ${prevRow && prevRow.months === nMonths ? `${prevRow.label} ${shareLine(prevRow)} → ` : ''}${selected.label} ${shareLine({ total, byType })}`
-      : `${selected.label}은 자료의 첫 해라 전년과 비교하지 않습니다 · ${shareLine({ total, byType })}`;
+    const comparable = prevRow && prevRow.months === nMonths;
+    $('ov-strip-note').innerHTML = selected.prevLabel
+      ? fact('전년 대비', `${growthHtml(selected.growth)} <span class="type-strip__muted">${esc(selected.prevLabel)} ${esc(joEok(selected.prevTotal))}</span>`)
+        + fact(comparable ? `비중 변화 (${prevRow.label} → ${selected.label})` : '비중', shareFlow(comparable ? [prevRow, { total, byType }] : [{ total, byType }]))
+      : fact('전년 대비', '<span class="type-strip__muted">자료의 첫 해라 비교하지 않습니다</span>') + fact('비중', shareFlow([{ total, byType }]));
     return;
   }
-  // 기간별 비중 변화: 첫 완결 해 → 마지막 완결 해 → 진행 중인 해
-  const steps = [];
+  // 전체 기간: 첫 완결 해 → 마지막 완결 해 → 진행 중인 해의 비중 변화
+  const rows = [];
   if (full) {
     const fullRows = years.filter((row) => full.years.includes(row.year));
-    steps.push(`${fullRows[0].label}(1~12월) ${shareLine(fullRows[0])}`);
-    if (fullRows.length > 1) steps.push(`${fullRows[fullRows.length - 1].label}(1~12월) ${shareLine(fullRows[fullRows.length - 1])}`);
+    rows.push(fullRows[0]);
+    if (fullRows.length > 1) rows.push(fullRows[fullRows.length - 1]);
   }
-  if (partial) steps.push(`${partial.label} ${shareLine(years[years.length - 1])}`);
-  $('ov-strip-note').textContent = steps.length ? `기간별로 보면: ${steps.join(' → ')}` : '';
+  if (partial) rows.push({ ...years[years.length - 1], label: partial.label });
+  $('ov-strip-note').innerHTML = rows.length
+    ? fact(`비중 변화 (${rows.map((row) => row.label).join(' → ')})`, shareFlow(rows))
+    : '';
 };
 
 const renderFullCols = () => {
@@ -1232,11 +1233,11 @@ const renderFullCols = () => {
   const n = rows.length;
   const unit = isYear ? '달' : '해';
   const rowText = (row) => (isYear ? row.label : `${row.year}년`);
-  $('full-head').textContent = isYear ? `${block.label} 달마다` : '완결된 해';
-  $('full-badge').textContent = isYear ? `${n}개월${n < 12 ? ' · 진행 중' : ''}` : `${block.label} · 1~12월 전체 · ${n}년`;
+  $('full-head').textContent = isYear ? '월별 소비' : `${block.label} 소비`;
+  $('full-badge').textContent = isYear ? `${n}개월${n < 12 ? ' · 진행 중' : ''}` : `${n}년`;
   $('full-lead').textContent = isYear
-    ? (block.prevLabel ? `증감은 ${block.prevLabel}(같은 달)과 비교합니다` : '자료의 첫 해라 전년과 비교하지 않습니다')
-    : '연도끼리 같은 길이(12개월)로 비교합니다';
+    ? (block.prevLabel ? '전년 동월 비교' : '자료의 첫 해라 전년과 비교하지 않습니다')
+    : '1~12월이 모두 있는 해끼리 비교';
   const scopeNote = OV.scope.dong !== ALL ? ` · ${OV.scope.compareArea} 안` : '';
 
   $('full-cols').innerHTML = VISITOR_TYPES.map((name, t) => {
@@ -1267,7 +1268,7 @@ const renderFullCols = () => {
         <div><dt>${isYear ? (block.prevLabel ? `${esc(block.prevLabel)} 대비` : '전년 대비') : `${rows[0].year}년 → ${rows[n - 1].year}년`}</dt><dd class="${tone}">${esc(change)}</dd></div>
         <div><dt>가장 많았던 ${unit}</dt><dd>${peak < 0 ? '-' : `${rowText(rows[peak])} · ${eokInt(vals[peak])}억 원`}</dd></div>
       </dl>
-      <h4 class="type-col__heading">${isYear ? '달마다 소비 (억 원)' : '해마다 소비 (1~12월, 억 원)'}</h4>
+      <h4 class="type-col__heading">${isYear ? '월별 소비 (억 원)' : '연도별 소비 (1~12월, 억 원)'}</h4>
       <div class="chart-box type-col__chart"><canvas id="chart-full-${t}" role="img" aria-label="${esc(name)} ${isYear ? '월별' : '연도별'} 소비: ${rows.map((row, k) => `${rowText(row)} ${eokInt(vals[k])}억 원`).join(', ')}"></canvas></div>
       <h4 class="type-col__heading">무엇에 썼나 (업종 비중)</h4>
       ${partsTotal ? hbarHtml(INDUSTRIES.map((ind, k) => ({ label: SHORT_INDUSTRY[ind] || ind, value: parts[k], color: COLOR.industries[k], text: parts[k] ? sharePct(parts[k], partsTotal, 0) : '-' })), partsTotal) : '<p class="share-list__empty">자료 없음</p>'}
@@ -1315,10 +1316,11 @@ const renderPartial = () => {
   const block = OV.partial;
   $('partial-section').hidden = !block;
   if (!block) return;
-  $('partial-badge').textContent = `${block.label} · 진행 중`;
+  $('partial-head').textContent = `${block.label} 소비`;
+  $('partial-badge').textContent = '진행 중';
   $('partial-lead').textContent = block.prevLabel
-    ? `1년이 다 차지 않아 위 연도 비교에 넣지 않고, ${block.prevLabel}(같은 달)과만 비교합니다`
-    : '1년이 다 차지 않아 위 연도 비교에 넣지 않습니다';
+    ? '전년 동월 비교 · 12개월이 다 차지 않아 위 연도 비교에서는 뺐습니다'
+    : '12개월이 다 차지 않아 위 연도 비교에서는 뺐습니다';
   const vs = block.prevLabel ? `${block.prevLabel} 대비` : '전년 대비';
   const totalCell = `<div class="partial__cell">
       <p class="partial__label">전체</p>
@@ -1347,10 +1349,10 @@ const renderPartial = () => {
 
 const renderPeriodNotes = () => {
   const notes = [
-    `${OV.selected ? '월별' : '완결된 해의 연도'} 막대는 0부터 그리지만 칸마다 눈금 크기가 다릅니다(외국인은 금액이 작아 한 눈금이면 변화가 보이지 않음). 금액 크기 비교는 맨 위 띠로 합니다.`,
+    `${OV.selected ? '월별' : '연도별'} 막대는 세 칸의 눈금 크기가 서로 다릅니다(외국인은 금액이 작아 같은 눈금이면 변화가 보이지 않음). 금액 크기는 맨 위 띠로 비교하세요.`,
     ...(!OV.scope.year || (OV.scope.year >= O.covidFrom.slice(0, 4) && OV.scope.year <= O.covidTo.slice(0, 4))
       ? [`${ymLabel(O.covidFrom)}~${ymLabel(O.covidTo)}는 코로나 기간입니다.`] : []),
-    `상위 읍면동은 단발성 고액 결제 의심 셀과 이용건수 ${O.minCount}건 미만을 뺀 금액으로 순위를 매겼습니다. 이름을 누르면 그 읍면동으로 이동합니다.`,
+    `상위 읍면동 순위는 단발성 고액 결제로 의심되는 값과 이용건수 ${O.minCount}건 미만을 빼고 매겼습니다. 이름을 누르면 그 읍면동으로 이동합니다.`,
     '외국인 숙박업에는 카지노·리조트 결제가 섞였을 수 있습니다.',
   ];
   if (OV.scope.industry !== ALL) notes.push(`업종 비중은 업종 조건(${OV.scope.industry})과 상관없이 5개 업종 모두로 계산합니다. 금액·순위·지도는 ${OV.scope.industry} 기준입니다.`);
@@ -1362,9 +1364,6 @@ const renderDetailYear = () => {
   const label = yearLabelOf(state.year);
   $('detail-title').textContent = `자세히 보기 · ${label}`;
   $('detail-hint').textContent = `핵심 지표 · 월별 소비 추이(${MONTHS.length}개월) · 월별 방문객 · 업종 구성 · 지역 비교 · 읍면동 표 · 방문 대비 소비 지수`;
-  $('detail-year').textContent = state.period === ALL
-    ? `기간이 전체(${periodAllText})라 가장 최근 해(${label})를 보여 줍니다. 다른 해는 맨 위 「기간」 칩에서 고릅니다.`
-    : `맨 위 「기간」 칩에서 고른 ${label}을 보여 줍니다. 월별 추이 차트는 분석 기간 전체(${MONTHS.length}개월)를 함께 그립니다.`;
 };
 
 const drawOverview = () => {
@@ -1374,7 +1373,8 @@ const drawOverview = () => {
   renderPeriodNotes();
   renderDongMap();
   renderDetailYear();
-  $('foot-source').textContent = `출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객) · ${OV.scope.label} · ${OV.scope.periodLabel} · ${OV.scope.industryLabel}`;
+  $('foot-source').textContent = `출처: 제주관광빅데이터플랫폼 (BC카드 개인 소비, SKT 방문객) · ${OV.scope.label} · ${OV.scope.periodLabel} · ${OV.scope.industryLabel}`
+    + ` · 데이터 기준월 ${ymLabel(O.baseYm)} (원본 ${O.downloadedAt} 내려받음, 과거 값은 제공처 정정으로 바뀔 수 있음)`;
 };
 
 /* ───────── 인사이트 ───────── */
