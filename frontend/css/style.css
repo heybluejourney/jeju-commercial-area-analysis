@@ -107,7 +107,7 @@ table { border-collapse: collapse; }
 .topic-card--sub3 { --topic-color: var(--color-topic-sub3); --topic-text: #4d7c0f; }
 .topic-card--sub4 { --topic-color: var(--color-topic-sub4); --topic-text: #a16207; }
 .topic-card--sub5 { --topic-color: var(--color-topic-sub5); --topic-text: #6d28d9; }
-.topic-card__label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--topic-text); }
+.topic-card__label { font-size: 1rem; font-weight: 600; text-transform: uppercase; color: var(--topic-text); }
 .topic-card__title { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; }
 .topic-card__desc { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-text-muted); }
 

@@ -31,6 +31,8 @@ DETAIL_TOP = 8             # 업종을 골랐을 때 세부 업종 막대 개수
 CONCENTRATION_TOP = 10     # 쏠림 지수 목록 개수
 
 PROMPT_MAX_CHARS = 4000   # AI 서버가 받는 프롬프트 최대 글자 수 (넘으면 400)
+# AI 서버가 긴 답을 중간에 자르면 JSON 이 깨져 parsed=False 가 되므로 분량을 정한다(sub4 와 같은 방식)
+INSIGHT_LENGTH_RULE = '답변 분량: summary 는 3문장 이내, risks·actions 는 각 2~3개로 항목마다 한 문장(80자 안팎)으로 쓴다.'
 
 ROLE = '제주 상권 데이터 분석가'
 TOPIC = '제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)'
@@ -162,6 +164,7 @@ async def get_insight(session: Session, cond: Sub3Condition) -> dict:
             '점포가 많은 업종과 지역의 특징',
             '쏠림 지수가 높은 곳(그 업종이 제주 평균보다 몰려 있는 곳)과 낮은 곳',
             '점포 수만으로 경쟁 강도를 단정할 수 없는 이유(매출·유동인구 미반영)',
+            INSIGHT_LENGTH_RULE,
         ],
     )
 

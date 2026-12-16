@@ -96,6 +96,13 @@ def test_insight_parses_json(client, fake_ai):
     assert '제주 상권 데이터 분석가' in prompt and '쏠림 지수' in prompt
 
 
+def test_insight_prompt_has_length_rule(client, fake_ai):
+    """AI 서버가 긴 답을 중간에 자르면 JSON 이 깨져 parsed=false 가 된다(S3-02). 분량 지시가 프롬프트에 들어가야 한다."""
+    fake_ai['reply'] = json.dumps({'summary': '요약', 'risks': [], 'actions': []}, ensure_ascii=False)
+    client.get(f'{BASE}/insight')
+    assert '답변 분량' in fake_ai['prompts'][0]
+
+
 def test_insight_non_json_falls_back(client, fake_ai):
     fake_ai['reply'] = '[MOCK] 그냥 문장'
     body = client.get(f'{BASE}/insight').json()
