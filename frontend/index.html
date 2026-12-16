@@ -19,11 +19,15 @@
       <ul id="topic-list" class="topic-grid"></ul>
     </section>
 
+    <!-- 주제별 인사이트 요약(차트 + 요지)과 화면 시안(A·B·C)은 js/main.js 가 그린다 -->
+    <section id="insight-section" class="insight-board" aria-labelledby="insight-title"></section>
+
     <footer class="page__footer">
       데이터 출처: 공공데이터포털, KOSIS, 제주데이터허브, 제주관광빅데이터플랫폼
     </footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

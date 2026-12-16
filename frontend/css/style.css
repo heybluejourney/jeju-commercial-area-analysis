@@ -111,6 +111,71 @@ table { border-collapse: collapse; }
 .topic-card__title { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; }
 .topic-card__desc { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-text-muted); }
 
+/* 메인: 주제별 인사이트 요약 (주제 카드 아래 3열 패널: 핵심 수치 → 강조 차트 → 요약 → 자세히 보기) */
+.insight-board { margin-top: 2.25rem; }
+.insight-board__head { margin-bottom: 1rem; }
+.insight-board__title { font-size: 1.25rem; font-weight: 700; }
+.insight-board__lead { margin-top: 0.25rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+
+.insight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
+.insight-panel {
+  display: flex; flex-direction: column; gap: 0.875rem; min-width: 0; padding: 1.125rem 1.25rem 1rem;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-top: 3px solid var(--topic-color);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.insight-panel__head { display: flex; align-items: center; gap: 0.5rem; }
+.insight-panel__dot { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--topic-color); flex-shrink: 0; }
+.insight-panel__title { font-size: 1rem; font-weight: 700; color: var(--color-text); }
+
+/* 핵심 수치 */
+.insight-panel__kpi { display: flex; flex-direction: column; gap: 0.125rem; min-height: 3.5rem; }
+.insight-panel__kpi-label { font-size: 0.75rem; color: var(--color-text-muted); }
+.insight-panel__kpi-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+.insight-panel__kpi-value { font-size: 1.625rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.insight-panel__kpi-delta {
+  padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted);
+  background: var(--color-bg); border-radius: 9999px;
+}
+.insight-panel__kpi-delta--up { color: var(--color-danger); background: #fdecec; }
+.insight-panel__kpi-delta--down { color: var(--color-down); background: #e8effd; }
+
+/* 강조 차트 */
+.insight-panel__figure { margin: 0; }
+.insight-panel__caption { margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); }
+.insight-panel__visual { position: relative; height: 11.5rem; }
+.insight-panel__visual--empty {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8125rem; color: var(--color-text-muted); background: var(--color-bg); border-radius: 0.5rem;
+}
+
+/* 요약: 주제색 굵은 핵심 문장 + 회색 기준·용어 설명 */
+.insight-summary { flex: 1; display: flex; flex-direction: column; gap: 0.625rem; padding-top: 0.875rem; border-top: 1px solid var(--color-grid); }
+.insight-summary--muted { font-size: 0.8125rem; color: var(--color-text-muted); }
+.insight-summary__lead { font-size: 0.9375rem; font-weight: 700; line-height: 1.6; color: var(--topic-text); }
+.insight-summary__note { font-size: 0.75rem; line-height: 1.7; color: var(--color-text-muted); }
+
+/* 자세히 보기 */
+.insight-panel__more {
+  display: flex; align-items: center; justify-content: center; gap: 0.375rem; padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem; font-weight: 700; color: var(--topic-text);
+  border: 1.5px solid var(--topic-color); border-radius: 0.5rem; transition: background 0.15s, color 0.15s;
+}
+.insight-panel__more:hover, .insight-panel__more:focus-visible { color: #fff; background: var(--topic-color); }
+.insight-panel__more:focus-visible { outline: 2px solid var(--topic-color); outline-offset: 2px; }
+
+/* 여섯째 칸: 데이터 기준 */
+.insight-basis {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 1.125rem 1.25rem;
+  background: var(--color-bg); border: 1px dashed var(--color-border); border-radius: var(--radius);
+}
+.insight-basis__title { font-size: 1rem; font-weight: 700; }
+.insight-basis__list { display: flex; flex-direction: column; gap: 0.625rem; list-style: none; padding: 0; }
+.insight-basis__item { display: grid; grid-template-columns: 0.625rem 8.5rem 1fr; align-items: baseline; gap: 0.5rem; font-size: 0.8125rem; }
+.insight-basis__item span:last-child { color: var(--color-text-muted); }
+.insight-basis__dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--topic-color); }
+.insight-basis__note { margin-top: auto; font-size: 0.75rem; line-height: 1.6; color: var(--color-text-muted); }
+
 /* 카드(패널) */
 .panel {
   background: var(--color-surface);
