@@ -16,8 +16,8 @@
   --color-age-70: #78350f;
   --color-age-unknown: #cbd5e1;
 
-  --color-holiday-weekday: #64748b;   /* 평일 공휴일 막대 */
-  --color-holiday-weekend: #cbd5e1;   /* 주말과 겹친 공휴일 막대 */
+  --color-holiday-weekday: #b6c2d1;   /* 평일 공휴일 막대 */
+  --color-holiday-weekend: #e2e8f0;   /* 주말과 겹친 공휴일 막대 */
 
   /* 이용자 구분 3개 색: 새 색을 정하지 않고 주제색(style.css 의 --color-topic-sub4)에서 진함·중간·연함을 만든다 */
   --color-user-resident: color-mix(in srgb, var(--color-topic-sub4) 65%, #000);   /* 도민: 진함 */
