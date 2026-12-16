@@ -154,7 +154,7 @@ main.js: loadSurvey()                                                  (줄 344)
 차트와 **별도 요청**이다. AI 가 느리거나 실패(502)해도 차트는 이미 표시된 상태를 유지하기 위함.
 
 ```
-main.js: refreshInsight()(debounce 250ms) → loadInsight()                (줄 356, 370)
+main.js: 「AI 인사이트 만들기」 버튼 클릭 → loadInsight()   (조건 변경 때는 resetInsight() 가 안내만 보이고 AI 는 부르지 않음)
  → api.getInsight('/api/sub5/insight', 조건)        (타임아웃 40초)
  ═══════════════ HTTP GET ═══════════════
  → routers/sub5.py: get_insight()  (async)                               (줄 43)
@@ -162,15 +162,17 @@ main.js: refreshInsight()(debounce 250ms) → loadInsight()                (줄 
       ├ calc_summary()                    ← 시나리오 ②와 동일(DB 조회 포함)
       ├ get_survey()                      ← 시나리오 ③과 동일(상관 근거)
       ├ repo.survey_values('소비자심리지수') → 연도별 평균 계산용 (값이 있는 달이 6개월 이상인 해만)
-      ├ build_insight_summary()           집계값만 AI 입력용 dict 로 축약 (원본 행은 보내지 않음)
+      ├ build_insight_summary()           집계값만 AI 입력용 dict 로 축약 (한 줄 문장으로 압축, 원본 행은 보내지 않음)
       └ common/insight.py: create_insight(ROLE, TOPIC, summary, 조건, FOCUS)
            ├ common/prompt.py: build_prompt()        프롬프트 조립
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
            └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions
+      └ fit_insight_output()              응답이 3,800자를 넘으면 자름 (프롬프트도 3,800자 이하로 압축해 보냄)
  ═══════════════ HTTP 응답 ═══════════════
  → utils.js: renderInsight(insightArea, {state:'done', data})
 ```
 
+- 프롬프트는 3,800자 이하다(압축 뒤 인사이트 약 2,260자). 질문하기는 `fit_chat_messages()` 가 오래된 대화부터 덜어낸다.
 - AI 서버 실패는 모두 `ai_client` 에서 **502** 로 변환 → 프론트는 `#insight-error` 와 "다시 시도" 버튼 표시
 - 토큰은 백엔드 `.env` 에만 있고 브라우저는 AI 서버를 직접 호출하지 않는다.
 - 인사이트는 저장하지 않고 요청마다 새로 만든다. 같은 조건이어도 문구가 달라질 수 있다.

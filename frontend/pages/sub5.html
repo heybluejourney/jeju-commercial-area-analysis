@@ -164,8 +164,9 @@
       <section class="panel" aria-labelledby="insight-title">
         <div class="insight-head">
           <h2 class="insight-head__title" id="insight-title">AI 인사이트</h2>
-          <button type="button" class="button button--ghost" id="insight-refresh">다시 생성</button>
+          <button type="button" class="button" id="insight-refresh">AI 인사이트 만들기</button>
         </div>
+        <p class="insight-basis" id="insight-basis" hidden></p>
         <div id="insight-area" aria-live="polite"></div>
       </section>
 
@@ -174,7 +175,7 @@
 
     <!-- 인사이트 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
     <div class="state state--error" id="insight-error" role="alert" hidden>
-      <span><strong>오류 · 502</strong> AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
+      <span><strong id="insight-error-code">오류 · 502</strong> AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
       <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
     </div>
 
