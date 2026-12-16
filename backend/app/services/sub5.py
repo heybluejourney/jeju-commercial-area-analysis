@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common.chat import create_chat_answer
+from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
 from app.models.common import CommonRegion
 from app.repositories import sub5 as repo
@@ -41,6 +41,10 @@ SURVEY_INDICATORS = [SENTIMENT, OUTLOOK]
 COVID_YEARS = ('2020', '2021')
 MIN_SENTIMENT_MONTHS = 6  # 연도별 소비자심리 평균은 값이 있는 달이 이만큼 이상일 때만 낸다
 MIN_PAIRS = 10          # 상관계수를 내려면 두 값이 모두 있는 달이 이만큼은 있어야 한다
+# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400 → 502). 여유를 두고 입력(프롬프트)·출력(인사이트·답변)을 모두 3800자 이내로 맞춘다(2026-12-16).
+# 집계값은 '이름 값 / 이름 값' 한 줄 문자열로 줄여 공통 build_prompt 의 JSON 들여쓰기에 드는 글자를 아낀다. 숫자와 항목은 줄이지 않는다.
+PROMPT_MAX_CHARS = 3800   # 입력(프롬프트) 상한
+OUTPUT_MAX_CHARS = 3800   # 출력(인사이트 summary + risks + actions 합계, 질문 답변) 상한
 DEFAULT_FROM_YEAR = 2021
 DEFAULT_TO_YEAR = 2024
 
@@ -54,6 +58,7 @@ FOCUS = [
     '소비자심리는 보조 근거로만 쓴다. 도민 소비와의 관계는 뚜렷하지 않고, 상관은 참고값이며 원인으로 단정하지 않는다.',
     '소비자심리 연도별 값은 \'평균\'이 있는 해만 언급하고, 평균이 없는 해(자료가 적음)는 심리 상태를 말하지 않는다. 시점이 다른 값을 한 문장에 섞지 않는다.',
     '이상치(outlier)를 제외한 기준임을 밝힌다.',
+    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다. 답변 전체는 3800자를 넘기지 않는다.',
 ]
 LIMITS = [
     '이상치(outlier) 행을 제외한 값이다.',
@@ -341,19 +346,19 @@ def _conditions(cond: Sub5Condition) -> dict:
     }
 
 
-def _group_rows(comparison: GroupComparison, limit: int | None = None) -> list[dict]:
+def _signed(value: float | None) -> str:
+    return '없음' if value is None else f'{value:+.1f}%'
+
+
+def _group_text(comparison: GroupComparison, limit: int | None = None) -> str:
+    """그룹 비교를 '이름 이용금액 명목 실질 / …' 한 줄로 만든다. limit 이 있으면 상위·하위 각 limit 곳만."""
     items = comparison.items
     if limit is not None and len(items) > limit * 2:
         items = items[:limit] + items[-limit:]
-    return [
-        {
-            '이름': item.name,
-            '이용금액(억원)': round(item.nominal_amount / 1e8, 1),
-            '명목 증감률(%)': item.nominal_pct,
-            '실질 증감률(%)': item.real_pct,
-        }
+    return ' / '.join(
+        f'{item.name} {item.nominal_amount / 1e8:.1f}억(명목 {_signed(item.nominal_pct)} 실질 {_signed(item.real_pct)})'
         for item in items
-    ]
+    )
 
 
 def sentiment_yearly(values: dict[str, float], years: list[str], min_months: int = MIN_SENTIMENT_MONTHS) -> list[dict]:
@@ -371,39 +376,85 @@ def sentiment_yearly(values: dict[str, float], years: list[str], min_months: int
     return rows
 
 
+def _sentiment_text(rows: list[dict]) -> str:
+    return ' / '.join(
+        f'{row["연도"]}년 {row["평균"]}({row["값이 있는 달 수"]}개월)' if row['평균'] is not None
+        else f'{row["연도"]}년 평균 없음({row["값이 있는 달 수"]}개월뿐)'
+        for row in rows
+    )
+
+
 def build_insight_summary(summary: SummaryResult, survey: SurveyResult, sentiment: dict[str, float] | None = None) -> dict:
-    """AI 프롬프트에 넣을 집계값. 원본 행 없이 증감률·그룹별 값·상관만 담는다."""
+    """AI 프롬프트에 넣을 집계값. 원본 행 없이 증감률·그룹별 값·상관만 담고, 값은 한 줄 문자열로 줄인다."""
     return {
         '카드 자료': summary.source,
-        '연도별': [
-            {
-                '연도': year.year,
-                '명목 증감률(%)': year.nominal_pct,
-                '물가 상승률(%)': year.price_pct,
-                '실질 증감률(%)': year.real_pct,
-            }
+        '연도별(명목·물가·실질 증감률)': ' / '.join(
+            f'{year.year}년 명목 {_signed(year.nominal_pct)} 물가 {_signed(year.price_pct)} 실질 {_signed(year.real_pct)}'
             for year in summary.years
-        ],
-        '방문객 유형별': _group_rows(summary.by_visitor_type),
-        '업종별': _group_rows(summary.by_industry),
-        '읍면동별(실질 증감률 상위·하위 각 3곳)': _group_rows(summary.by_dong, limit=3),
-        '소비자심리지수 연도별(값이 있는 달 기준, 100=장기 평균)': sentiment_yearly(sentiment or {}, [year.year for year in summary.years]),
-        '도민 소비와 소비자동향 상관(참고, 인과 아님)': [
-            {'지표': c.indicator, '범위': c.scope, '월 수': c.n, '상관계수': c.r} for c in survey.correlations
-        ],
-        '한계': LIMITS,
+        ),
+        '방문객 유형별(끝 연도, 이용금액 명목·실질 증감률)': _group_text(summary.by_visitor_type),
+        '업종별': _group_text(summary.by_industry),
+        '읍면동별(실질 증감률 상위·하위 각 3곳)': _group_text(summary.by_dong, limit=3),
+        '소비자심리지수 연도별 평균(값이 있는 달 기준, 100=장기 평균)': _sentiment_text(
+            sentiment_yearly(sentiment or {}, [year.year for year in summary.years])
+        ),
+        '도민 소비와 소비자동향 상관(참고, 인과 아님)': ' / '.join(
+            f'{c.indicator} {c.scope} {"없음" if c.r is None else c.r}({c.n}개월)' for c in survey.correlations
+        ),
+        '한계': ' '.join(LIMITS),
     }
 
 
+def _prompt_data(session: Session, cond: Sub5Condition) -> tuple[dict, dict]:
+    """인사이트·질문하기 공통 근거: summary 와 같은 조건의 집계 + 소비자동향. 없는 조건은 AI 호출 전에 404."""
+    data = build_insight_summary(calc_summary(session, cond), get_survey(session), repo.survey_values(session, SENTIMENT))
+    return data, _conditions(cond)
+
+
+def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> list[dict]:
+    """질문하기 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 오래된 대화부터 덜어낸다. 마지막 질문은 늘 남긴다."""
+    messages = list(messages)
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, data, messages, conditions)) > PROMPT_MAX_CHARS:
+        messages.pop(0)
+    return messages
+
+
+def _cut(text: str, limit: int) -> str:
+    """limit 자를 넘으면 잘라 끝에 '…' 를 붙인다(결과도 limit 자 이내)."""
+    text = text or ''
+    if len(text) <= limit:
+        return text
+    return text[:limit - 1] + '…' if limit > 0 else ''
+
+
+def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
+    """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
+
+    FOCUS 로 분량을 정해 두어 보통은 수백 자라 그대로 돌려준다. JSON 이 아니어서 원문이 summary 에 들어온 경우
+    (parsed=false) 등 길게 온 답만 summary → risks → actions 순서로 남은 글자 안에서 자른다.
+    """
+    budget = limit
+    summary = _cut(result.get('summary', ''), budget)
+    budget -= len(summary)
+    fitted = {}
+    for key in ('risks', 'actions'):
+        items = []
+        for item in result.get(key, []):
+            if budget <= 0:
+                break
+            item = _cut(item, budget)
+            items.append(item)
+            budget -= len(item)
+        fitted[key] = items
+    return {**result, 'summary': summary, **fitted}
+
+
 async def get_insight(session: Session, cond: Sub5Condition) -> dict:
-    summary = build_insight_summary(
-        calc_summary(session, cond), get_survey(session), repo.survey_values(session, SENTIMENT)
-    )
-    return await create_insight(ROLE, TOPIC, summary, _conditions(cond), FOCUS)
+    data, conditions = _prompt_data(session, cond)
+    return fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))
 
 
 async def get_chat(session: Session, cond: Sub5Condition, messages: list[ChatMessage]) -> str:
-    summary = build_insight_summary(
-        calc_summary(session, cond), get_survey(session), repo.survey_values(session, SENTIMENT)
-    )
-    return await create_chat_answer(ROLE, TOPIC, summary, [message.model_dump() for message in messages], _conditions(cond))
+    data, conditions = _prompt_data(session, cond)
+    fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
+    return _cut(await create_chat_answer(ROLE, TOPIC, data, fitted, conditions), OUTPUT_MAX_CHARS)

@@ -45,8 +45,10 @@ sequenceDiagram
     R-->>FE: JSON (camelCase)
     Note over FE: renderHeadline / Kpis / YearChart / Groups, chat.reset()
 
-    Note over U,AI: ③ AI 인사이트 (summary가 성공하면 자동, 디바운스 250ms)
-    Note over FE: refreshInsight() → loadInsight()
+    Note over FE: render() 시작 때 resetInsight() → 이전 인사이트를 지우고 「AI 인사이트 만들기」 안내 (AI 호출 없음)
+    Note over U,AI: ③ AI 인사이트 (사용자가 「AI 인사이트 만들기」 버튼을 눌렀을 때만)
+    U->>FE: 「AI 인사이트 만들기」 클릭
+    Note over FE: loadInsight()
     FE->>R: GET /api/sub5/insight?(같은 조건)
     R->>S: get_insight() → calc_summary() + get_survey() + survey_values()
     S->>Repo: (같은 집계 조회 반복)
@@ -64,7 +66,7 @@ sequenceDiagram
 |---|---|
 | ① 클릭 | `region-group` 클릭 핸들러가 `state.region`을 바꾸고 버튼 active 표시를 갱신한다. `fillDongSelect()`가 읍면동 드롭다운을 그 시·군 동네로 교체하고, 맞지 않는 선택은 '전체'로 돌린다. 이어서 `render()`를 호출한다. |
 | ② summary | `GET /api/sub5/summary`로 연도별 명목·물가·실질 증감, 방문객 유형·업종·읍면동별 비교를 한 번에 받아 렌더링한다. `summarySeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. 실패(404/422/503)하면 오류 박스와 「다시 시도」를 보이고 인사이트는 부르지 않는다. |
-| ③ insight | summary 성공 뒤 250ms 디바운스로 `GET /api/sub5/insight`를 **자동으로** 부른다. 인사이트가 실패해도 차트는 유지된다. 조건이 바뀌었으므로 `chat.reset()`으로 대화도 새로 시작한다. 새 요청이 나가면 이전 응답은 `insightSeq`로 버린다. |
+| ③ insight | 조건이 바뀌면 `render()` 시작에서 `resetInsight()`가 이전 인사이트를 지우고 안내만 보인다(**AI는 부르지 않는다**). 사용자가 「AI 인사이트 만들기」를 누르면 `GET /api/sub5/insight`를 부르고, 만드는 중에는 버튼을 막으며, 끝나면 "기준: 기간 · 지역 · 방문객 유형 · 업종"을 같이 보인다. 그사이 조건이 바뀌면 `insightSeq`로 이전 응답을 버린다. 실패해도 차트는 유지된다. summary가 성공하면 `chat.reset()`으로 대화도 새로 시작한다. |
 | (안 하는 일) | `/options`와 `/survey`는 다시 부르지 않는다. 읍면동 목록은 진입 때 받아 둔 `options.dongs`를 재사용하고, 소비자동향 차트는 지역과 무관하다. |
 
 ## 2. calc_summary 안에서 region이 쓰이는 방식
@@ -112,13 +114,13 @@ flowchart TD
     A["GET /api/sub5/insight<br/>get_insight()"] --> P["근거 집계 (같은 조건)<br/>calc_summary + get_survey<br/>+ survey_values('소비자심리지수')"]
     B["POST /api/sub5/chat<br/>get_chat()"] --> P
     P --> DB[("PostgreSQL")]
-    P --> S["build_insight_summary()<br/>연도별·그룹별 증감, 소비자심리 연도별 평균,<br/>상관, 한계 (집계값만)"]
+    P --> S["build_insight_summary()<br/>연도별·그룹별 증감, 소비자심리 연도별 평균,<br/>상관, 한계 (집계값만, 한 줄 문장으로 압축)"]
     S --> D["근거 + _conditions()"]
-    D -- 인사이트 --> BP["create_insight() → build_prompt()<br/>ROLE · TOPIC · FOCUS 7줄"]
+    D -- 인사이트 --> BP["create_insight() → build_prompt()<br/>ROLE · TOPIC · FOCUS 8줄"]
     D -- 질문하기 --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 대화 전체"]
-    BP --> L{"프롬프트 4000자 이하?"}
+    BP --> L{"프롬프트 3800자 이하?"}
     CP --> L
-    L -- "아니오 (현재 인사이트 약 4,020~4,450자)" --> X["AI 서버 400 → 백엔드 502"]
+    L -- "아니오: 질문하기는 오래된 대화부터 덜어냄<br/>(fit_chat_messages)" --> CP
     L -- 예 --> G["ai_client.generate()<br/>X-Team-Token"]
     G -. 실패 .-> E["502 (detail 한국어)"]
     G -- 인사이트 --> PR["parse_ai_result()<br/>parsed true/false"] --> FE1["renderInsight()"]
@@ -132,7 +134,7 @@ flowchart TD
 - **소비자심리는 연도별 평균으로만 보낸다**: 값이 있는 달이 6개월 미만인 해는 평균을 내지 않고 "평균을 내지 않음"이라고 적어 보낸다(`MIN_SENTIMENT_MONTHS`). 최근 값 한 달만 보내면 시점이 달라 오해를 부르기 때문이다(S5-09).
 - **기준 문구는 고정이다**: `FOCUS`(물가를 빼면 결론이 달라지는 해를 먼저 짚기, 상관은 원인으로 단정하지 않기 등)와 `LIMITS`(이상치 제외, 물가는 제주 전체 하나, BC카드 금액 등)가 늘 프롬프트에 들어간다.
 - **실패 처리**: 토큰 없음·401·429·400·연결 실패·시간 초과는 모두 502로 바꾸고 `detail`에 한국어로 담는다. 프론트는 인사이트가 실패해도 차트를 그대로 둔다. 지금은 팀 토큰이 `.env`에 비어 있어 인사이트·질문하기가 502다(S5-10).
-- ⚠️ **프롬프트 길이가 AI 서버 한도(4000자)를 넘는다**: 아래 4절 참고.
+- **프롬프트 길이는 3,800자 이하로 맞춘다**(AI 서버 한도 4,000자): 5절 참고. 압축 뒤 인사이트 약 2,260자, 질문하기 첫 질문 약 1,670자다(S5-11).
 
 ## 4. 함수·동작 일람
 
@@ -140,10 +142,10 @@ flowchart TD
 |---|---|---|---|
 | 화면 | `frontend/js/sub5/main.js:441` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active·`aria-pressed` 갱신 |
 | 화면 | `main.js:399` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체, 맞지 않는 선택은 '전체' |
-| 화면 | `main.js:415` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `refreshInsight()`와 `chat.reset()` |
+| 화면 | `main.js` `render()` | `render()` | 시작에서 `resetInsight()`(AI 호출 없음), summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `chat.reset()` |
 | 화면 | `main.js:68-121` | `renderHeadline` / `renderKpis` / `renderYearChart` | 한 줄 결론, KPI 3개, 연도별 차트 |
 | 화면 | `main.js:212` | `renderGroups()` | 방문객·업종·읍면동 그룹 차트(물가 없으면 명목 증감으로 대체) |
-| 화면 | `main.js:356` / `:370` | `loadInsight()` / `refreshInsight()` | `/insight` 호출·`insightSeq`로 옛 응답 폐기, 디바운스 250ms, 실패해도 차트 유지 |
+| 화면 | `main.js` | `loadInsight()` / `resetInsight()` | 버튼을 눌렀을 때만 `/insight` 호출, `insightSeq`로 옛 응답 폐기, 만든 조건(기준) 표시, 실패해도 차트 유지. 조건이 바뀌면 `resetInsight()`가 안내로 되돌림 |
 | 화면 | `main.js:374` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
 | 공통(프론트) | `frontend/js/common/api.js:69` / `:70` / `:72` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
 | 공통(프론트) | `frontend/js/common/chat.js:100` | `send()` | 대화 전체를 보내고 말풍선 추가 |
@@ -177,20 +179,20 @@ flowchart TD
   | `/options` | 26ms | 6 |
   | `/summary` (기본 / 제주시 / 서귀포시·음식점업·도민) | 73ms / 65ms / 49ms | 7 / 7 / 9 |
   | `/survey` | 9ms | 3 |
-  | `/insight` (집계만) | 약 75~81ms | 11 |
-  | `/chat` (집계만) | 약 79ms | 11 |
+  | `/insight` (집계만) | 약 91~99ms | 11 |
+  | `/chat` (집계만) | 약 84ms | 11 |
 
-- ⚠️ **프롬프트 길이가 4000자를 넘는다 (아직 해결 안 됨)**: sub1·sub2 문서에 따르면 AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400, 백엔드는 502). 같은 방식으로 재 본 sub5 인사이트 프롬프트 길이는 다음과 같다.
+- **프롬프트 길이는 3,800자 이하로 맞췄다(2026-12-16)**: AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400, 백엔드는 502). 압축 전에는 인사이트가 4,020~4,447자, 질문하기가 3,635자였다. 집계 데이터를 한 줄 문장으로 줄이고 `PROMPT_MAX_CHARS`·`OUTPUT_MAX_CHARS`(3,800자)를 두어 고쳤다(트러블슈팅 S5-11).
 
-  | 조건 | 프롬프트 길이 |
-  |---|---|
-  | 기본(2021~2024년, 전체) | 4,020자 |
-  | 2020~2025년 | 4,442자 |
-  | 지역 3 × 방문객 유형 4, 2020~2025년 중 최대 | 4,447자 |
-  | 질문하기(질문 1개, 기본 조건) | 3,635자 (대화가 길어지면 넘는다) |
+  | 조건 | 압축 전 | 압축 후 |
+  |---|---|---|
+  | 기본(2021~2024년, 전체) | 4,020자 | 2,206자 |
+  | 2020~2025년 | 4,442자 | 2,254자 |
+  | 지역 3 × 방문객 유형 4, 2020~2025년 중 최대 | 4,447자 | 2,262자 |
+  | 질문하기(질문 1개, 기본 조건) | 3,635자 | 1,667자 |
 
-  실제 AI 서버로는 아직 호출하지 못해(토큰 없음) 400을 직접 확인한 것은 아니다. 토큰을 넣고 실제 호출하기 전에 줄여야 하며, 줄이는 후보는 JSON 들여쓰기 대신 한 줄 문자열로 만들기(sub1 방식), 읍면동·업종 행 줄이기, `FOCUS`·`LIMITS` 문장 줄이기다. 질문하기는 sub1의 `fit_chat_messages()`처럼 오래된 대화부터 덜어내는 처리도 필요하다.
-- ⚠️ **조건이 바뀔 때마다 AI를 자동 호출한다**: 지금 sub5는 summary가 성공하면 250ms 디바운스 뒤 인사이트를 자동으로 만든다. sub1은 AI 서버가 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰기 때문에 2026-12-15부터 「AI 인사이트 만들기」 버튼을 눌렀을 때만 호출하도록 바꿨다. 토큰을 넣으면 sub5도 칩 몇 번에 호출이 쌓여 다른 팀원 호출까지 429로 막을 수 있다. 같은 방식으로 바꿀지는 아직 정하지 않았다(`sub5.md` 확인 필요 항목에 추가 필요).
+  질문하기는 대화가 길어지면 `fit_chat_messages()`가 오래된 대화부터 덜어내고 마지막 질문은 남긴다. AI 응답이 상한을 넘으면 `fit_insight_output()`·`_cut()`이 자른다. 테스트 `test_sub5_ai.py`가 24개 조건 조합과 꽉 찬 대화를 확인한다. 실제 AI 서버로는 아직 호출하지 못해(토큰 없음) 응답 길이는 확인하지 못했다.
+- **인사이트는 버튼을 눌렀을 때만 만든다(2026-12-16)**: AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 전에는 summary가 성공하면 250ms 디바운스 뒤 자동으로 불렀지만, sub1·sub4처럼 「AI 인사이트 만들기」 버튼을 누를 때만 부르도록 바꿨다(S5-12).
 - **`/options` 호출 시점**: 페이지 진입 때 한 번만 부른다. 지역 변경에서는 이미 받아 둔 `options.dongs`를 재사용한다.
 - **`/survey`는 지역과 무관**: 소비자동향조사는 제주 전체 설문이고 도민 카드 소비도 지역을 구분하지 않고 합쳐 비교하므로, 지역을 바꿔도 이 차트는 변하지 않는다.
 - **연도 선택과 지역 선택의 독립성**: 연도 상자는 시작≤끝만 고를 수 있게 `fillYearSelects()`가 막는다. 지역 변경은 연도를 건드리지 않는다.

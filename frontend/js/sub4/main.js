@@ -599,14 +599,15 @@ const renderTrend = (v) => {
   const labels = v.trend.map((row) => ymLabel(row.yearMonth));
   const weekday = v.trend.map((row) => Number(row.weekdayHolidayCount));
   const weekend = v.trend.map((row) => Math.max(0, Number(row.holidayCount) - Number(row.weekdayHolidayCount)));
+  const thinBar = { barPercentage: 0.5, maxBarThickness: 10 };   // 소비 선이 먼저 보이도록 공휴일 막대는 가늘게
   const datasets = [
     {
       type: 'line', label: '카드 이용금액', data: v.trend.map((row) => Number(row.amountMillion)),
       borderColor: COLOR.topic, backgroundColor: COLOR.topic, borderWidth: 2, tension: 0.25,
       pointRadius: state.year ? 3 : 0, pointHoverRadius: 4, yAxisID: 'y', order: 0,
     },
-    { type: 'bar', label: '평일 공휴일', data: weekday, backgroundColor: COLOR.weekday, yAxisID: 'y1', stack: 'holiday', order: 1 },
-    { type: 'bar', label: '주말과 겹친 공휴일', data: weekend, backgroundColor: COLOR.weekend, yAxisID: 'y1', stack: 'holiday', order: 1 },
+    { type: 'bar', label: '평일 공휴일', data: weekday, backgroundColor: COLOR.weekday, yAxisID: 'y1', stack: 'holiday', order: 1, ...thinBar },
+    { type: 'bar', label: '주말과 겹친 공휴일', data: weekend, backgroundColor: COLOR.weekend, yAxisID: 'y1', stack: 'holiday', order: 1, ...thinBar },
   ];
   draw('trend', 'chart-trend', {
     data: { labels, datasets },
@@ -625,14 +626,26 @@ const renderTrend = (v) => {
         },
       },
       scales: {
-        x: { stacked: true, grid: { display: false }, ticks: { color: COLOR.muted, maxTicksLimit: 14, maxRotation: 0 } },
+        x: {
+          stacked: true, grid: { display: false },
+          ticks: {
+            color: COLOR.muted, autoSkip: false, maxRotation: 0,
+            // 전체 기간은 1월만, 한 해를 고르면 모든 달의 글자를 보인다 (툴팁은 항상 달마다)
+            callback(value) {
+              const label = this.getLabelForValue(value);
+              return state.year || label.endsWith('-01') ? label : '';
+            },
+          },
+        },
         y: { grid: { color: COLOR.grid }, border: { display: false }, ticks: { color: COLOR.muted, callback: (value) => formatAmount(value, { withUnit: false }) } },
         // 공휴일 막대는 아래쪽 절반에만 보이도록 축을 넉넉하게 잡는다
         y1: { stacked: true, position: 'right', beginAtZero: true, suggestedMax: 12, grid: { display: false }, border: { display: false }, ticks: { color: COLOR.muted, stepSize: 2, callback: (value) => `${value}일` } },
       },
     },
   });
-  $('c5-caption').textContent = `${scopeLabel()} · 막대 높이가 그 달 공휴일 수입니다(평일 + 주말과 겹친 날). 소비 규모는 계절·코로나 영향도 함께 받습니다.`;
+  // 외국인 관광객 일부 기간은 축이 0에서 시작하므로, 실제로 그려진 축의 시작값을 보고 붙인다
+  const axisNote = charts.trend.scales.y.min > 0 ? ' 금액 세로축(왼쪽)은 0에서 시작하지 않습니다.' : '';
+  $('c5-caption').textContent = `${scopeLabel()} · 막대 높이가 그 달 공휴일 수입니다(평일 + 주말과 겹친 날). 소비 규모는 계절·코로나 영향도 함께 받습니다.${axisNote}`;
 };
 
 /* ───────── 6. 평일 공휴일 수별 소비 지수 ───────── */
