@@ -12,7 +12,7 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common.chat import create_chat_answer
+from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
 from app.core.config import settings
 from app.repositories import sub3 as repo
@@ -29,6 +29,8 @@ DONG_CHART_TOP = 10        # 읍면동별 점포 수 막대 개수
 HEATMAP_TOP = 10           # 히트맵에 보여 줄 읍면동 수
 DETAIL_TOP = 8             # 업종을 골랐을 때 세부 업종 막대 개수
 CONCENTRATION_TOP = 10     # 쏠림 지수 목록 개수
+
+PROMPT_MAX_CHARS = 4000   # AI 서버가 받는 프롬프트 최대 글자 수 (넘으면 400)
 
 ROLE = '제주 상권 데이터 분석가'
 TOPIC = '제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)'
@@ -167,9 +169,17 @@ async def get_insight(session: Session, cond: Sub3Condition) -> dict:
 async def get_chat(session: Session, request) -> str:
     cond = Sub3Condition(segment=request.segment, region=request.region, industry=request.industry, dong=request.dong)
     summary = calc_summary(session, cond)
-    messages = [{'role': m.role, 'content': m.content} for m in request.messages]
-    return await create_chat_answer(
-        role=ROLE, topic=TOPIC, summary=_ai_summary(summary), messages=messages, conditions=_conditions(summary))
+    data, conditions = _ai_summary(summary), _conditions(summary)
+    messages = fit_chat_messages(data, conditions, [{'role': m.role, 'content': m.content} for m in request.messages])
+    return await create_chat_answer(role=ROLE, topic=TOPIC, summary=data, messages=messages, conditions=conditions)
+
+
+def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> list[dict]:
+    """질문하기 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 오래된 대화부터 덜어낸다. 마지막 질문은 늘 남긴다."""
+    messages = list(messages)
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, data, messages, conditions)) > PROMPT_MAX_CHARS:
+        messages.pop(0)
+    return messages
 
 
 def _conditions(s: SummaryResult) -> dict:
