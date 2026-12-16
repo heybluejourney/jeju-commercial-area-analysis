@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2105" viewBox="0 0 1600 2105" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2122" viewBox="0 0 1600 2122" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker><marker id="ae" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/></marker></defs>
-<rect width="1600" height="2105" fill="#ffffff"/>
+<rect width="1600" height="2122" fill="#ffffff"/>
 <text x="800.0" y="38.0" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub5 지역 변경 시 화면 · 백엔드 · DB 흐름</text>
 <text x="800.0" y="64.0" text-anchor="middle" font-size="14" fill="#64748b">지역 버튼(제주 전체 / 제주시 / 서귀포시) 클릭 이후 실행되는 함수와 요청</text>
-<line x1="90.0" y1="135.0" x2="90.0" y2="2085.0" stroke="#64748b" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="90.0" y1="135.0" x2="90.0" y2="2102.0" stroke="#64748b" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="10.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#64748b"/>
 <text x="90.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">사용자</text>
-<line x1="300.0" y1="135.0" x2="300.0" y2="2085.0" stroke="#2563eb" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="300.0" y1="135.0" x2="300.0" y2="2102.0" stroke="#2563eb" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="220.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#2563eb"/>
 <text x="300.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">화면</text>
 <text x="300.0" y="124.0" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">main.js</text>
-<line x1="540.0" y1="135.0" x2="540.0" y2="2085.0" stroke="#7c3aed" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="540.0" y1="135.0" x2="540.0" y2="2102.0" stroke="#7c3aed" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="460.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#7c3aed"/>
 <text x="540.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">router</text>
 <text x="540.0" y="124.0" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">routers/sub5.py</text>
-<line x1="800.0" y1="135.0" x2="800.0" y2="2085.0" stroke="#059669" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="800.0" y1="135.0" x2="800.0" y2="2102.0" stroke="#059669" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="720.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#059669"/>
 <text x="800.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">service</text>
 <text x="800.0" y="124.0" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">services/sub5.py</text>
-<line x1="1070.0" y1="135.0" x2="1070.0" y2="2085.0" stroke="#d97706" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="1070.0" y1="135.0" x2="1070.0" y2="2102.0" stroke="#d97706" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="990.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#d97706"/>
 <text x="1070.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">repository</text>
 <text x="1070.0" y="124.0" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">repositories/sub5.py</text>
-<line x1="1290.0" y1="135.0" x2="1290.0" y2="2085.0" stroke="#dc2626" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="1290.0" y1="135.0" x2="1290.0" y2="2102.0" stroke="#dc2626" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="1210.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#dc2626"/>
 <text x="1290.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PostgreSQL</text>
-<line x1="1480.0" y1="135.0" x2="1480.0" y2="2085.0" stroke="#475569" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<line x1="1480.0" y1="135.0" x2="1480.0" y2="2102.0" stroke="#475569" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
 <rect x="1400.0" y="87.0" width="160.0" height="46.0" rx="8" fill="#475569"/>
 <text x="1480.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">AI 서버</text>
 <rect x="20.0" y="169.0" width="1560.0" height="28.0" rx="6" fill="#f1f5f9"/>
@@ -93,22 +93,23 @@
 <text x="300.0" y="1588.0" text-anchor="middle" font-size="12.5" fill="#0f172a">seq 확인 → renderHeadline / Kpis / YearChart / Groups</text>
 <text x="300.0" y="1605.0" text-anchor="middle" font-size="12.5" fill="#0f172a">푸터 갱신, chat.reset()</text>
 <rect x="20.0" y="1644.0" width="1560.0" height="28.0" rx="6" fill="#f1f5f9"/>
-<text x="34.0" y="1663.0" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (차트와 별도, 실패해도 차트 유지)</text>
-<rect x="121.5" y="1694.0" width="357.0" height="31.0" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
-<text x="300.0" y="1714.0" text-anchor="middle" font-size="12.5" fill="#0f172a">refreshInsight() debounce 250ms → loadInsight()</text>
-<line x1="300.0" y1="1761.0" x2="538.0" y2="1761.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="308.0" y="1754.0" text-anchor="start" font-size="12.5" fill="#0f172a">GET /api/sub5/insight?(같은 조건)</text>
-<line x1="540.0" y1="1805.0" x2="798.0" y2="1805.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="548.0" y="1798.0" text-anchor="start" font-size="12.5" fill="#0f172a">get_insight() → calc_summary() + get_survey() + survey_values()</text>
-<line x1="800.0" y1="1849.0" x2="1288.0" y2="1849.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="1045.0" y="1842.0" text-anchor="middle" font-size="12.5" fill="#0f172a">(②와 같은 집계 조회 반복)</text>
-<rect x="651.2" y="1881.0" width="297.5" height="48.0" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
-<text x="800.0" y="1901.0" text-anchor="middle" font-size="12.5" fill="#0f172a">build_insight_summary()</text>
-<text x="800.0" y="1918.0" text-anchor="middle" font-size="12.5" fill="#0f172a">집계값만 프롬프트용으로 축약 (원본 행 없음)</text>
-<line x1="800.0" y1="1965.0" x2="1478.0" y2="1965.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="1140.0" y="1958.0" text-anchor="middle" font-size="12.5" fill="#0f172a">create_insight() → build_prompt() → ai_client.generate()</text>
-<line x1="1480.0" y1="2009.0" x2="802.0" y2="2009.0" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<text x="1140.0" y="2002.0" text-anchor="middle" font-size="12.5" fill="#8896ab">summary / risks / actions (parse_ai_result)</text>
-<line x1="800.0" y1="2053.0" x2="302.0" y2="2053.0" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<text x="550.0" y="2046.0" text-anchor="middle" font-size="12.5" fill="#8896ab">InsightResult → renderInsight()</text>
+<text x="34.0" y="1663.0" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (「AI 인사이트 만들기」 버튼을 누를 때만, 실패해도 차트 유지)</text>
+<rect x="93.5" y="1694.0" width="413.0" height="48.0" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300.0" y="1714.0" text-anchor="middle" font-size="12.5" fill="#0f172a">조건 변경 때는 resetInsight() 로 안내만 표시 (AI 호출 없음)</text>
+<text x="300.0" y="1731.0" text-anchor="middle" font-size="12.5" fill="#0f172a">버튼 클릭 → loadInsight()</text>
+<line x1="300.0" y1="1778.0" x2="538.0" y2="1778.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="308.0" y="1771.0" text-anchor="start" font-size="12.5" fill="#0f172a">GET /api/sub5/insight?(같은 조건)</text>
+<line x1="540.0" y1="1822.0" x2="798.0" y2="1822.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="548.0" y="1815.0" text-anchor="start" font-size="12.5" fill="#0f172a">get_insight() → calc_summary() + get_survey() + survey_values()</text>
+<line x1="800.0" y1="1866.0" x2="1288.0" y2="1866.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1045.0" y="1859.0" text-anchor="middle" font-size="12.5" fill="#0f172a">(②와 같은 집계 조회 반복)</text>
+<rect x="650.4" y="1898.0" width="299.2" height="48.0" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+<text x="800.0" y="1918.0" text-anchor="middle" font-size="12.5" fill="#0f172a">build_insight_summary()</text>
+<text x="800.0" y="1935.0" text-anchor="middle" font-size="12.5" fill="#0f172a">집계값을 한 줄 문장으로 압축 (원본 행 없음)</text>
+<line x1="800.0" y1="1982.0" x2="1478.0" y2="1982.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1140.0" y="1975.0" text-anchor="middle" font-size="12.5" fill="#0f172a">create_insight() → build_prompt() → ai_client.generate()</text>
+<line x1="1480.0" y1="2026.0" x2="802.0" y2="2026.0" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="1140.0" y="2019.0" text-anchor="middle" font-size="12.5" fill="#8896ab">summary / risks / actions (parse_ai_result)</text>
+<line x1="800.0" y1="2070.0" x2="302.0" y2="2070.0" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="550.0" y="2063.0" text-anchor="middle" font-size="12.5" fill="#8896ab">InsightResult → renderInsight()</text>
 </svg>

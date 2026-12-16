@@ -138,12 +138,13 @@ def test_insight_uses_summary_values(client, monkeypatch):
     assert res.status_code == 200
     assert res.json()['summary'] == '가짜 요약'
     assert captured['conditions']['방문객 유형'] == '도민'
-    assert len(captured['summary']['연도별']) == 4          # 원본 행이 아니라 집계값만 전달
-    assert '한계' in captured['summary']
-    assert '소비자심리지수 최근값' not in captured['summary']    # 시점이 다른 최근값 한 개는 넣지 않는다
-    yearly = captured['summary']['소비자심리지수 연도별(값이 있는 달 기준, 100=장기 평균)']
-    assert [row['연도'] for row in yearly] == ['2021', '2022', '2023', '2024']
-    assert yearly[0]['평균'] is not None and yearly[3]['평균'] is None   # 2021은 12개월, 2024는 2개월
+    data = captured['summary']
+    assert data['연도별(명목·물가·실질 증감률)'].count('실질') == 4      # 원본 행이 아니라 압축한 집계 문장만 전달
+    assert all(isinstance(value, str) for value in data.values())
+    assert '한계' in data
+    assert '소비자심리지수 최근값' not in data    # 시점이 다른 최근값 한 개는 넣지 않는다
+    sentiment = data['소비자심리지수 연도별 평균(값이 있는 달 기준, 100=장기 평균)']
+    assert '2021년 ' in sentiment and '2024년 평균 없음' in sentiment   # 2021은 12개월, 2024는 2개월뿐
 
 
 def test_chat_passes_conversation(client, monkeypatch):
