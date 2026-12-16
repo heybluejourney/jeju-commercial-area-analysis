@@ -47,7 +47,7 @@ sub3와 다른 점 세 가지
 4. `lifespan` → `core/database.py: open_pool()` 이 SQLAlchemy 엔진과 psycopg 풀을 생성 (DB 가 꺼져 있어도 서버는 뜸)
 5. 맨 마지막에 `StaticFiles` 로 `frontend/` 를 `/` 에 마운트 → 화면과 API 가 같은 출처(8000 포트)
    - 그래서 `file://` 로 열거나 Live Server(5500)로 열면 화면이 안 뜨거나 API 호출이 막힌다(`docs/03_트러블슈팅보고서/sub5_트러블슈팅보고서.md` S5-07).
-   - `AI_TEAM_TOKEN` 이 비어 있으면 서버는 뜨지만 `/insight`·`/chat` 만 502 가 된다(S5-10).
+   - `AI_TEAM_TOKEN` 이 비어 있으면 서버는 뜨지만 `/chat` 은 502, `/insight` 는 규칙 요약(`fallback: true`)이 된다(S5-10).
 
 ## 3. 시나리오 ① 페이지 접속
 
@@ -93,7 +93,7 @@ routers/sub5.py: get_options()                          (줄 22)
  → main.js: bindEvents() 핸들러(줄 436~) → state 변경 → render()
  → api.get('/api/sub5/summary', {fromYear, toYear, visitorType, industry, region, dong})     common/api.js
  ═══════════════ HTTP GET ═══════════════
- → routers/sub5.py: get_summary(cond: Sub5Condition)                   쿼리 파라미터 검증(schemas/sub5.py, 시작>끝이면 422)
+ → routers/sub5.py: get_summary(cond: Sub5Condition)                   쿼리 파라미터 검증(schemas/sub5.py, 시작>끝이면 두 값을 서로 바꿈)
  → services/sub5.py: calc_summary(session, cond)                       (줄 220)
       ├ repo.get_complete_card_years()    → 12개월 자료가 있는 연도 집합
       ├ _check_years()                    → 시작·끝 연도가 그 집합에 없으면 404
@@ -173,7 +173,7 @@ main.js: 「AI 인사이트 만들기」 버튼 클릭 → loadInsight()   (조�
 ```
 
 - 프롬프트는 3,800자 이하다(압축 뒤 인사이트 약 2,260자). 질문하기는 `fit_chat_messages()` 가 오래된 대화부터 덜어낸다.
-- AI 서버 실패는 모두 `ai_client` 에서 **502** 로 변환 → 프론트는 `#insight-error` 와 "다시 시도" 버튼 표시
+- AI 서버 실패는 모두 `ai_client` 에서 **502** 로 변환된다. `/insight` 는 이 502 를 받으면 `build_rule_insight()` 가 집계값으로 만든 규칙 요약(`fallback: true`)을 200 으로 돌려주고, 프론트는 "AI 분석이 아님" 안내를 붙여 보여 준다. `/chat` 은 그대로 502 → 프론트 오류 안내
 - 토큰은 백엔드 `.env` 에만 있고 브라우저는 AI 서버를 직접 호출하지 않는다.
 - 인사이트는 저장하지 않고 요청마다 새로 만든다. 같은 조건이어도 문구가 달라질 수 있다.
 

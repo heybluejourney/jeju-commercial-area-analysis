@@ -6,6 +6,7 @@ AI 서버는 프롬프트가 4000자를 넘으면 400 으로 거절한다. sub5 
 """
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
@@ -126,3 +127,42 @@ def test_chat_answer_cut_to_limit(client, monkeypatch):
     res = client.post(f'{BASE}/chat', json={'messages': [{'role': 'user', 'content': '물가 영향은?'}]})
     assert res.status_code == 200
     assert len(res.json()['answer']) <= service.OUTPUT_MAX_CHARS
+
+
+# ───────── AI 서버를 쓸 수 없을 때: 규칙 기반 요약 ─────────
+
+def test_insight_fallback_when_ai_fails(client, monkeypatch):
+    async def broken(prompt):
+        raise HTTPException(status_code=502, detail='AI 서버 호출 실패: 테스트')
+
+    monkeypatch.setattr(ai_client, 'generate', broken)
+    res = client.get(f'{BASE}/insight')
+    assert res.status_code == 200
+    body = res.json()
+    assert body['fallback'] is True and body['parsed'] is True
+    # 기본 조건(2021~2024) 집계값이 그대로 문장에 들어간다: 끝 연도 명목 +0.7, 물가 +2.2, 실질 -1.5
+    assert '2024년에 명목 +0.7%' in body['summary'] and '실질 -1.5%' in body['summary']
+    assert '2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다' in body['summary']    # 2023년은 명목도 줄어 해당 없음
+    assert body['risks'] and body['actions']
+
+
+def test_insight_normal_is_not_fallback(client, prompts):
+    assert client.get(f'{BASE}/insight').json()['fallback'] is False
+
+
+def test_insight_non_502_error_is_not_swallowed(client, monkeypatch):
+    async def forbidden(prompt):
+        raise HTTPException(status_code=401, detail='토큰 오류')
+
+    monkeypatch.setattr(ai_client, 'generate', forbidden)
+    assert client.get(f'{BASE}/insight').status_code == 401
+    assert client.get(f'{BASE}/insight', params={'visitorType': '없는유형'}).status_code == 404   # 없는 조건은 AI 호출 전에 404
+
+
+def test_rule_insight_no_price_year(client, monkeypatch):
+    async def broken(prompt):
+        raise HTTPException(status_code=502, detail='실패')
+
+    monkeypatch.setattr(ai_client, 'generate', broken)
+    body = client.get(f'{BASE}/insight', params={'fromYear': 2024, 'toYear': 2025}).json()
+    assert body['fallback'] is True and '물가지수가 없어 실질 증감을 계산하지 못했습니다' in body['summary']

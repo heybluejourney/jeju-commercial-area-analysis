@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from app.schemas.common import CamelModel, ChatRequest
+from app.schemas.common import CamelModel, ChatRequest, InsightResult
 
 # 그룹 비교 기준: 방문객 유형 / 업종 / 읍면동
 Dimension = Literal['visitorType', 'industry', 'dong']
@@ -19,7 +19,7 @@ Dimension = Literal['visitorType', 'industry', 'dong']
 class Sub5Condition(CamelModel):
     """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다."""
 
-    from_year: int = Field(default=2021, ge=2020, le=2100, description='시작 연도. 전년 대비 증감을 내려면 전년 자료가 필요하므로 2021 부터 증감률이 나온다')
+    from_year: int = Field(default=2021, ge=2020, le=2100, description='시작 연도. 전년 대비 증감을 내려면 전년 자료가 필요하므로 2021 부터 증감률이 나온다. 끝 연도보다 크면 두 값을 바꿔서 조회한다')
     to_year: int = Field(default=2024, ge=2020, le=2100, description='끝 연도. 12개월 자료가 모두 있는 연도만 쓸 수 있다')
     visitor_type: str = Field(default='전체', description='방문객 유형: 전체 / 도민 / 내국인 관광객 / 외국인 관광객')
     industry: str = Field(default='전체', description='업종 대분류 이름(예: 음식점업). 전체면 모든 업종')
@@ -27,10 +27,17 @@ class Sub5Condition(CamelModel):
     dong: str = Field(default='전체', description='읍면동 이름. 전체면 시·군 전체')
 
     @model_validator(mode='after')
-    def from_not_after_to(self):
+    def swap_reversed_years(self):
+        # 시작 연도가 끝 연도보다 크면 오류로 막지 않고 두 값을 서로 바꿔 처리한다(화면은 거꾸로 고르지 못하게 막아 두지만 API 를 직접 부를 때를 대비).
         if self.from_year > self.to_year:
-            raise ValueError('시작 연도(fromYear)는 끝 연도(toYear)보다 클 수 없습니다.')
+            self.from_year, self.to_year = self.to_year, self.from_year
         return self
+
+
+class Sub5InsightResult(InsightResult):
+    """인사이트 응답. AI 서버를 쓸 수 없을 때 규칙으로 만든 요약이면 fallback 이 true 다."""
+
+    fallback: bool = Field(default=False, description='AI 서버 호출에 실패해 집계값으로 규칙에 따라 만든 요약이면 true. AI 분석이 아니므로 화면에 그렇게 표시한다')
 
 
 class Sub5ChatRequest(ChatRequest, Sub5Condition):
@@ -81,14 +88,15 @@ class GroupItem(CamelModel):
     sigungu: str | None = Field(default=None, description='읍면동일 때 소속 시·군')
     nominal_amount: float = Field(description='끝 연도 카드 이용금액(원, 명목)')
     use_count: int = Field(description='끝 연도 이용건수. 적을수록 증감률이 불안정하다')
-    nominal_pct: float | None = Field(description='명목 증감률(%)')
-    real_pct: float | None = Field(description='실질 증감률(%). 읍면동·업종 간 차이는 물가가 아니라 명목 차이에서 나온다')
+    low_count: bool = Field(default=False, description='이용건수가 30건 미만이라 증감률이 불안정한 그룹이면 true. 순위·AI 프롬프트에서 빼고 화면에 "건수 적음"으로 표시한다')
+    nominal_pct: float | None = Field(description='명목 증감률(%). 이용건수가 10건 미만이면 null')
+    real_pct: float | None = Field(description='실질 증감률(%). 읍면동·업종 간 차이는 물가가 아니라 명목 차이에서 나온다. 이용건수가 10건 미만이면 null')
 
 
 class GroupComparison(CamelModel):
     dimension: Dimension = Field(description='비교 기준: visitorType(방문객 유형) / industry(업종) / dong(읍면동)')
     year: str = Field(description='비교 연도(끝 연도)')
-    items: list[GroupItem] = Field(description='실질 증감률이 큰 순서. 증감률이 없는 그룹은 맨 뒤')
+    items: list[GroupItem] = Field(description='실질 증감률이 큰 순서. 이용건수가 적은(low_count) 그룹과 증감률이 없는 그룹은 맨 뒤')
 
 
 class SummaryResult(CamelModel):

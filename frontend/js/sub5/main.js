@@ -8,7 +8,7 @@
 import { initLayout } from '../common/layout.js';
 import { api } from '../common/api.js';
 import { initChat } from '../common/chat.js';
-import { renderInsight, formatWon } from '../common/utils.js';
+import { renderInsight, formatWon, formatNumber } from '../common/utils.js';
 
 const COLOR = {
   real: '#7c3aed',      // sub5 주제색: 실질 증감
@@ -20,6 +20,7 @@ const COLOR = {
   text: '#1f2933',
   muted: '#616e7c',
 };
+const MIN_COUNT_RANK = 30;   // 백엔드(services/sub5.py)와 같은 값: 이용건수가 이보다 적은 읍면동은 순위에서 뺀다
 const DONG_SHOWN = 5;   // 읍면동 차트: 실질 증감 상위·하위 각 5곳
 
 const $ = (id) => document.getElementById(id);
@@ -162,6 +163,9 @@ const renderYearChart = (data) => {
 /** 물가지수가 없는 해는 실질 증감이 모두 비어 있다. 그때는 명목 증감으로 대신 그린다. */
 const valueOf = (item, nominalOnly) => (nominalOnly ? item.nominalPct : item.realPct);
 
+/** 이용건수가 적은 그룹 설명(툴팁·안내용). 30건 미만이면 "건수 적음", 10건 미만이면 증감률을 내지 않는다 */
+const countNote = (item) => (!item.lowCount ? '' : isNum(item.nominalPct) ? ' · 이용건수 적음' : ' · 이용건수가 적어 증감률 없음');
+
 const drawGroup = (key, canvasId, items, selected, nominalOnly) => {
   const metric = nominalOnly ? '명목 증감' : '실질 증감';
   const colors = items.map((item) => {
@@ -196,7 +200,7 @@ const drawGroup = (key, canvasId, items, selected, nominalOnly) => {
             afterLabel: (ctx) => {
               const item = items[ctx.dataIndex];
               const nominal = nominalOnly ? '' : `명목 증감: ${signed(item.nominalPct)} · `;
-              return `${nominal}이용금액 ${formatWon(item.nominalAmount)}`;
+              return `${nominal}이용금액 ${formatWon(item.nominalAmount)} · ${formatNumber(item.useCount)}건${countNote(item)}`;
             },
           },
         },
@@ -223,13 +227,15 @@ const renderGroups = (data) => {
   $('c3-title').textContent = `업종별 ${metric} (${year}년)`;
   $('c3-caption').textContent = `${scopeLabel()} · ${visitorLabel()} 기준. 선택한 업종과 상관없이 모든 업종을 보여 줍니다.${noPriceNote}`;
 
-  const all = data.byDong.items;
+  const all = data.byDong.items.filter((item) => !item.lowCount);   // 이용건수가 적은 읍면동은 순위에서 뺀다
+  const skipped = data.byDong.items.length - all.length;
   const shown = all.length > DONG_SHOWN * 2 ? [...all.slice(0, DONG_SHOWN), ...all.slice(-DONG_SHOWN)] : all;
+  const skipNote = skipped ? ` 이용건수가 ${MIN_COUNT_RANK}건 미만인 ${skipped}곳은 증감률이 불안정해 순위에서 뺐습니다.` : '';
   drawGroup('dong', 'chart-dong', shown, state.dong, nominalOnly);
   $('c4-title').textContent = `읍면동별 ${metric} 상위·하위 ${DONG_SHOWN} (${year}년)`;
   $('c4-caption').textContent = nominalOnly
-    ? `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${all.length}개 읍면동 중 명목 증감이 큰 순입니다.${noPriceNote}`
-    : `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${all.length}개 읍면동 중 실질 증감이 큰 순입니다. 물가는 제주 전체 값을 똑같이 적용해서 순위 차이는 명목 금액 차이와 같습니다.`;
+    ? `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${data.byDong.items.length}개 읍면동 중 명목 증감이 큰 순입니다.${noPriceNote}${skipNote}`
+    : `${visitorLabel()} · ${industryLabel()} 기준, 전체 ${data.byDong.items.length}개 읍면동 중 실질 증감이 큰 순입니다. 물가는 제주 전체 값을 똑같이 적용해서 순위 차이는 명목 금액 차이와 같습니다.${skipNote}`;
 };
 
 /* ───────── 소비자동향과 도민 소비 ───────── */
@@ -386,6 +392,9 @@ const loadInsight = async () => {
     const data = await api.getInsight('/api/sub5/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
+    if (data.fallback) {   // AI 서버를 쓸 수 없어 백엔드가 집계값으로 만든 규칙 요약: AI 분석이 아님을 분명히 알린다
+      insightArea.insertAdjacentHTML('afterbegin', '<p class="insight-card__notice">AI 서버에 연결하지 못해 집계값으로 규칙에 따라 만든 요약입니다(AI 분석이 아닙니다). 연결되면 「다시 만들기」를 눌러 주세요.</p>');
+    }
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
     insightShown = true;
