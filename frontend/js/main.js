@@ -1,16 +1,16 @@
 /**
  * 메인 대시보드
  *
- * 1) 주제 카드 5개: 제목·설명만 보여 주고 각 주제 화면으로 이동한다(기존 형태 그대로).
- * 2) 주제별 인사이트 요약(강조 차트형): 카드 아래 3열 패널. 주제마다 "핵심 수치 → 차트 → 요약 → 자세히 보기" 순서이고,
- *    여섯째 칸에는 주제별 데이터 기준 기간을 모아 둔다.
- *    - 차트는 회색으로 그리고, 요약 문장이 말하는 항목(가장 많이 늘어난 권역, 최근 달, 최다 업종, 최다 시간대, 실질 증감)만
- *      주제색으로 칠해 값을 적는다.
- *    - 요약은 두 단: 주제색 굵은 글씨의 핵심 문장(1~2문장) + 회색 작은 글씨의 기준·용어 설명(NOTES).
- *    - 요약은 주제별 card.js(loadCard)의 요약 수치로 규칙에 따라 만든 문장이다. 메인 화면에서는 AI 를 부르지 않는다
+ * 1) 첫 화면(hero, 4열 벤토형): 헤드라인 「소비 데이터로 읽는 제주」 + 주제별 핵심 수치 타일 5개(누르면 주제 화면)
+ *    + 사진과 다섯 주제 소개(질문 칩 5개). 주제 버튼 목록은 상단 헤더 메뉴와 겹쳐 두지 않는다.
+ * 2) 주제별 인사이트 요약: 접혀 있다가 제목을 누르면 펼친다. 펼치면 3+2열 패널에 "강조 차트 → 요약 → 자세히 보기".
+ *    - 핵심 수치·기준 시점은 첫 화면 타일이 보여 주므로 패널에서 되풀이하지 않는다.
+ *    - 차트는 회색으로 그리고, 요약 문장이 말하는 항목만 주제색으로 칠해 값을 적는다.
+ *    - 요약은 두 단: 주제색 굵은 핵심 문장(차트에서 읽히는 내용) + 회색 작은 글씨의 기준·용어 설명(NOTES).
+ *    - 요약은 주제별 card.js(loadCard)의 수치와 차트 자료로 규칙에 따라 만든 문장이다. 메인 화면에서는 AI 를 부르지 않는다
  *      (팀 AI 호출 한도 1분 10회 보호. 화면을 열 때마다 5개 주제 인사이트를 만들면 한도를 바로 넘는다).
  *    - 차트 자료는 각 주제 summary API 를 그대로 쓴다(새 API 없음). sub1 은 card.js 가 이미 모은 권역별 증감을 쓴다.
- *    - 한 주제가 실패해도 다른 주제는 그대로 보인다. 차트만 실패하면 요약은 보여 준다.
+ *    - 한 주제가 실패해도 다른 주제는 그대로 보인다. 차트만 실패하면 전체 요약 문장으로 되돌린다.
  */
 
 import { api } from './common/api.js';
@@ -20,21 +20,6 @@ import { formatPercent, formatYm } from './common/utils.js';
 // key → { status: 'loading' | 'ok' | 'error', card, summary, shortSummary, chart }
 const state = Object.fromEntries(TOPICS.map(({ key }) => [key, { status: 'loading', card: null, summary: '', shortSummary: '', chart: null }]));
 const charts = [];   // 다시 그리기 전에 없앨 Chart.js 인스턴스
-
-// ---------------------------------------------------------------- 주제 카드 (기존 형태)
-
-const renderTopics = () => {
-  const list = document.getElementById('topic-list');
-  list.innerHTML = TOPICS.map(({ key, title, description }) => `
-    <li>
-      <a class="topic-card topic-card--${key}" href="${pageUrl(key)}" aria-label="${title} 상세 대시보드로 이동">
-        <article>
-          <h2 class="topic-card__label">${title}</h2>
-          <p class="topic-card__desc">${description}</p>
-        </article>
-      </a>
-    </li>`).join('');
-};
 
 // ---------------------------------------------------------------- 요약 문장 (card.js 결과 → 1~2문장)
 
@@ -119,20 +104,67 @@ const SUMMARIES = {
   },
 };
 
-// 3열 패널은 폭이 좁아 sub1 은 지역 문장(소비 상위 읍면동·권역별 증감)만 쓴다. 도식이 권역별 증감이라 짝이 맞고,
-// 빠진 전체 소비 수치는 패널 위쪽 핵심 수치(카드 소비 +2.0%)가 보여 준다. 지역 자료가 없으면 전체 요약으로 되돌린다.
-const SHORT_SUMMARIES = {
+// 패널 요약: 첫 화면 타일이 이미 보여 주는 수치(합계·증감·최다 항목·비중)는 되풀이하지 않고 차트에서 읽히는 내용을 말한다.
+// sub1 은 지역 문장(소비 상위 읍면동·권역별 증감), 나머지는 차트 자료로 만든다. 만들 수 없으면 전체 요약(SUMMARIES)으로 되돌린다.
+const argMin = (values) => values.reduce((best, v, i) => (v < values[best] ? i : best), 0);
+const sumOf = (values) => values.reduce((sum, v) => sum + (v || 0), 0);
+const pctText = (part, total) => `${((part / total) * 100).toFixed(1)}%`;
+const numText = (value) => Number(value).toLocaleString('ko-KR');
+
+const PANEL_SUMMARIES = {
   sub1: (card) => sub1RegionText(card.regions),
+  sub2: (card, chart) => {
+    const data = chart.datasets[0].data;
+    const hi = argMax(data);
+    const lo = argMin(data);
+    const gap = data[lo] ? `${Math.round(((data[hi] - data[lo]) / data[lo]) * 100)}%` : '-';
+    return `${chart.labels[0]}~${chart.labels[data.length - 1]} 도민 외식 소비는 한 달 ${numText(data[lo])}억~${numText(data[hi])}억 원 사이였습니다. `
+      + `${withJosa(chart.labels[hi], '이', '가')} 가장 많고 ${withJosa(chart.labels[lo], '이', '가')} 가장 적어, 두 달의 차이는 ${gap}입니다.`;
+  },
+  sub3: (card, chart) => {
+    const data = chart.datasets[0].data;
+    const [first, second, third] = chart.labels;
+    const share = pctText(data[0] + data[1] + data[2], sumOf(data));
+    return `${first} 다음으로 ${second}(${numText(data[1])}개)·${third}(${numText(data[2])}개)${hasBatchim(third) ? '이' : '가'} 많고, `
+      + `상위 3개 업종이 전체 점포의 ${withJosa(share, '을', '를')} 차지합니다. 점포 수만으로 경쟁 강도를 단정할 수 없어 업종 쏠림 지수와 함께 봐야 합니다.`;
+  },
+  sub4: (card, chart) => {
+    const data = chart.datasets[0].data;
+    const order = data.map((_, i) => i).sort((a, b) => data[b] - data[a]);
+    const [a, b] = order;
+    const lo = order[order.length - 1];
+    const top2 = `${(data[a] + data[b]).toFixed(1)}%`;
+    return `${chart.labels[a]}·${chart.labels[b]} 두 시간대가 하루 카드 소비의 ${withJosa(top2, '을', '를')} 차지하고, `
+      + `${withJosa(chart.labels[lo], '은', '는')} ${data[lo]}%로 가장 적습니다.`;
+  },
+  sub5: (card, chart) => {
+    const byRole = (role) => chart.datasets.find((ds) => ds.role === role).data;
+    const [nominal, price, real] = [byRole('sub'), byRole('sub2'), byRole('main')];
+    const years = chart.labels.map((label) => label.replace('년', ''));
+    const pick = (test) => years.filter((_, i) => real[i] !== null && test(real[i]));
+    const yearsText = (list) => `${list.join('·')}년`;
+    const ups = pick((v) => v > 0);
+    const downs = pick((v) => v < 0);
+    const sentences = [];
+    if (ups.length && downs.length) sentences.push(`물가를 감안한 실질 소비는 ${yearsText(ups)}에 늘고 ${yearsText(downs)}에 줄었습니다.`);
+    else sentences.push(`물가를 감안한 실질 소비는 ${yearsText(years)} 모두 ${ups.length ? '늘었습니다' : '줄었습니다'}.`);
+    const hi = argMax(price.map((v) => v ?? -Infinity));
+    sentences.push(`물가가 가장 많이 오른 ${years[hi]}년(${signText(price[hi], '%', true)})에는 명목 ${signText(nominal[hi], '%', true)}가 실질 ${signText(real[hi], '%', true)}로 줄었습니다.`);
+    const last = years.length - 1;
+    if (nominal[last] > 0 && real[last] < 0) sentences.push(`${years[last]}년은 겉으로는 늘었지만 물가를 감안하면 줄었습니다.`);
+    return sentences.join(' ');
+  },
 };
 
-// 패널 위쪽 핵심 수치 1개 (card.js 의 metrics 에서 고른다)
-const HEADLINES = {
-  sub1: (card) => ({ ...card.metrics[0], label: `제주 카드 소비 · ${timeOf(card)}` }),
-  sub2: (card) => ({ ...card.metrics[1], label: `도민 외식 소비 · ${timeOf(card)} (전월 대비)` }),
-  sub3: (card) => ({ ...card.metrics[0], label: '제주 점포 수 · 최신 시점', delta: card.metrics[1].delta ? `${card.metrics[1].label.replace('최다 업종', '최다')} ${card.metrics[1].delta}` : null }),
-  sub4: (card) => ({ ...card.metrics[0], label: '가장 많이 쓰는 시간대 · 전체 기간' }),
-  // 배지(명목 증감)는 실질과 방향이 다를 수 있어 색·화살표 없이 보여 준다
-  sub5: (card) => ({ ...card.metrics[0], label: `물가를 뺀 실질 소비 증감 · ${timeOf(card)}`, tone: null }),
+/** 패널 요약 문장. 차트가 없거나 문장을 만들 수 없으면 빈 문자열(→ 전체 요약으로 되돌림) */
+const panelSummary = (key, card, chart) => {
+  if (key !== 'sub1' && !chart) return '';
+  try {
+    return PANEL_SUMMARIES[key](card, chart);
+  } catch (error) {
+    console.warn(`[main] ${key} 패널 요약을 만들지 못했습니다.`, error);
+    return '';
+  }
 };
 
 // 요약 아래 회색 설명: 용어 정의 · 기준 시점 · 출처 · 해석 주의 (각 주제 화면과 설계 문서의 기준을 따른다)
@@ -342,20 +374,6 @@ const drawChart = (canvas, key, spec) => {
 const TOPIC_BY_KEY = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic]));
 const DELTA_MARK = { up: '▲', down: '▼' };
 
-const headlineHtml = (key) => {
-  const { status, card } = state[key];
-  if (status !== 'ok') return '<div class="insight-panel__kpi insight-panel__kpi--empty"></div>';
-  const { label, value, delta, tone } = HEADLINES[key](card);
-  return `
-    <div class="insight-panel__kpi">
-      <span class="insight-panel__kpi-label">${escapeHtml(label)}</span>
-      <span class="insight-panel__kpi-row">
-        <strong class="insight-panel__kpi-value">${escapeHtml(value)}</strong>
-        ${delta ? `<span class="insight-panel__kpi-delta${tone ? ` insight-panel__kpi-delta--${tone}` : ''}">${DELTA_MARK[tone] || ''}${escapeHtml(delta)}</span>` : ''}
-      </span>
-    </div>`;
-};
-
 const chartHtml = (key) => {
   const { status, chart } = state[key];
   if (status !== 'ok' || !chart) {
@@ -386,45 +404,214 @@ const panelHtml = (key) => {
   return `
     <article class="insight-panel topic-card--${key}">
       <header class="insight-panel__head"><span class="insight-panel__dot" aria-hidden="true"></span><h3 class="insight-panel__title">${title}</h3></header>
-      ${headlineHtml(key)}
       ${chartHtml(key)}
       ${summaryHtml(key)}
       <a class="insight-panel__more" href="${pageUrl(key)}" aria-label="${title} 상세 대시보드로 이동">자세히 보기<span aria-hidden="true">→</span></a>
     </article>`;
 };
 
-/** 여섯째 칸: 주제별 데이터 기준 기간 (3열 격자의 빈칸을 채우고, 요약이 어느 시점 값인지 한곳에서 보여 준다) */
-const basisHtml = () => `
-  <aside class="insight-basis" aria-label="주제별 데이터 기준">
-    <h3 class="insight-basis__title">데이터 기준</h3>
-    <ul class="insight-basis__list">
-      ${TOPICS.map(({ key, title }) => {
-        const { status, card } = state[key];
-        const period = status === 'ok' ? card.period.split(' · ').slice(0, 2).join(' · ') : (status === 'loading' ? '불러오는 중' : '-');
-        return `<li class="insight-basis__item topic-card--${key}"><span class="insight-basis__dot" aria-hidden="true"></span><b>${title}</b><span>${escapeHtml(period)}</span></li>`;
-      }).join('')}
-    </ul>
-    <p class="insight-basis__note">요약은 각 주제의 집계값으로 만든 문장입니다. AI 인사이트는 주제 화면에서 버튼을 눌러 생성합니다.</p>
-  </aside>`;
-
 // ---------------------------------------------------------------- 다시 그리기
+
+let insightsOpen = false;   // 처음에는 접어 둔다. 펼칠 때 차트를 그린다(접힌 상태에서는 캔버스 크기가 0이라 그리지 않는다)
 
 const renderInsights = () => {
   const section = document.getElementById('insight-section');
   destroyCharts();
+  section.classList.toggle('insight-board--open', insightsOpen);
   section.innerHTML = `
     <div class="insight-board__head">
-      <h2 id="insight-title" class="insight-board__title">주제별 인사이트 요약</h2>
-      <p class="insight-board__lead">핵심 수치 → 차트 → 요약 순서로 다섯 주제를 한 화면에서 봅니다. 차트의 진한 색은 요약이 말하는 항목입니다.</p>
+      <h2 id="insight-title" class="insight-board__title">
+        <button type="button" class="insight-board__toggle" aria-expanded="${insightsOpen}" aria-controls="insight-body">
+          <span class="insight-board__name">주제별 인사이트 요약</span>
+          <span class="insight-board__lead">다섯 주제의 핵심 차트와 요약 · 진한 색은 요약이 말하는 항목</span>
+          <span class="insight-board__state">${insightsOpen ? '접기' : '펼치기'}<i aria-hidden="true"></i></span>
+        </button>
+      </h2>
     </div>
-    <div class="insight-grid">
-      ${TOPICS.map(({ key }) => panelHtml(key)).join('')}
-      ${basisHtml()}
+    <div id="insight-body" class="insight-board__body"${insightsOpen ? '' : ' hidden'}>
+      ${insightsOpen ? `
+        <div class="insight-grid">${TOPICS.map(({ key }) => panelHtml(key)).join('')}</div>
+        <p class="insight-board__note">요약은 각 주제의 집계값으로 만든 문장입니다. AI 인사이트는 각 주제 화면에서 버튼을 눌러 만듭니다.</p>` : ''}
     </div>`;
+  if (!insightsOpen) return;
   section.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
     const key = canvas.dataset.chart;
     drawChart(canvas, key, state[key].chart);
   });
+};
+
+const bindInsightToggle = () => {
+  document.getElementById('insight-section').addEventListener('click', (event) => {
+    if (!event.target.closest('.insight-board__toggle')) return;
+    insightsOpen = !insightsOpen;
+    renderInsights();
+    document.querySelector('.insight-board__toggle').focus();
+  });
+};
+
+// ---------------------------------------------------------------- 첫 화면 (hero)
+
+const HERO_PHOTO = 'images/main_hero_card_payment.jpg';
+const HERO_PHOTO_ALT = '제주 바닷가 기념품 가게에서 관광객이 카드로 결제하는 모습';
+
+// 다섯 주제가 답하는 질문 (사진 옆 소개 문구와 칩). TOPICS 순서대로 쓴다
+const STORY = {
+  sub1: '어디서·누가 쓰나',
+  sub4: '언제 쓰나',
+  sub3: '어디에 가게가 몰리나',
+  sub2: '무엇을 먹나',
+  sub5: '물가를 빼면 얼마나',
+};
+
+// 타일 위 두 줄(기준 시점 + 자료) 중 둘째 줄
+const TILE_SOURCE = {
+  sub1: 'BC카드 개인 소비 기준',
+  sub4: '시간대별 카드 이용금액 기준',
+  sub3: '상가(상권)정보 기준',
+  sub2: 'BC카드 도민 외식 기준',
+  sub5: '소비자물가지수 반영 기준',
+};
+
+/** 타일 내용: 제목 + 큰 수치 + 비교 줄(label, text, tone). card.js 의 metrics 를 그대로 옮긴다 */
+const TILES = {
+  sub1: (card) => {
+    const [total, share, foreign] = card.metrics;
+    return {
+      title: '제주 카드 소비', value: total.value,
+      rows: [
+        { label: '전년 같은 기간 대비', text: total.delta, tone: total.tone },
+        { label: '관광객 소비 비중', text: share.value },
+        { label: '외국인 소비 증감', text: foreign.delta, tone: foreign.tone },
+      ],
+    };
+  },
+  sub4: (card) => {
+    const [time, age, resident] = card.metrics;
+    return {
+      title: '가장 많이 쓰는 시간대', value: time.value,
+      rows: [
+        { label: '2위 시간대', text: time.delta ? time.delta.replace(/^2위\s*/, '') : null },
+        { label: '최다 연령대', text: age.value },
+        { label: '도민 소비 비중', text: resident.value },
+      ],
+    };
+  },
+  sub3: (card) => {
+    const [total, top] = card.metrics;
+    const industry = top.label.replace('최다 업종', '').trim();
+    return {
+      title: '제주 점포 수', value: total.value,
+      rows: [
+        { label: '최다 업종', text: industry ? `${industry} ${top.value}` : top.value },
+        { label: '최다 업종 비중', text: top.delta ? top.delta.replace('전체의 ', '') : null },
+      ],
+    };
+  },
+  sub2: (card) => {
+    const [arrival, dining, menu] = card.metrics;
+    return {
+      title: '도민 외식 소비', value: dining.value,
+      rows: [
+        { label: '전월 대비', text: dining.delta, tone: dining.tone },
+        { label: '관광객 도착 증감', text: arrival.delta, tone: arrival.tone },
+        { label: '제주가 비싼 메뉴', text: menu.delta ? `${menu.value} ${menu.delta.replace('다른 시도의 ', '')}` : menu.value },
+      ],
+    };
+  },
+  sub5: (card) => {
+    const [real, price, nominal] = card.metrics;
+    return {
+      title: '실질 소비 증감', value: real.value,
+      rows: [
+        { label: '명목 증감', text: nominal.delta, tone: nominal.tone },
+        { label: '물가 상승률', text: price.value },
+        { label: '카드 소비(명목)', text: nominal.value },
+      ],
+    };
+  },
+};
+
+const tileRowHtml = ({ label, text, tone }) => {
+  if (!text) return '';
+  const mark = DELTA_MARK[tone];
+  return `
+    <li class="hero-tile__row">
+      <span>${escapeHtml(label)}</span>
+      <b class="${tone ? `is-${tone}` : ''}">${escapeHtml(text)}${mark ? `<i class="hero-tile__mark" aria-hidden="true">${mark}</i>` : ''}</b>
+    </li>`;
+};
+
+const tileHtml = (key, index) => {
+  const { title: topicTitle } = TOPIC_BY_KEY[key];
+  const { status, card } = state[key];
+  const shade = `hero-tile--shade-${index % 2}`;
+  const head = `<a class="hero-tile topic-card--${key} hero-tile--${key} ${shade}" data-tile="${key}" href="${pageUrl(key)}" aria-label="${topicTitle} 상세 대시보드로 이동">`;
+  if (status !== 'ok') {
+    return `${head}
+        <span class="hero-tile__meta">${escapeHtml(topicTitle)}</span>
+        <strong class="hero-tile__title">${status === 'loading' ? '불러오는 중…' : '불러오지 못했습니다'}</strong>
+        <span class="hero-tile__value hero-tile__value--empty">—</span>
+        <span class="hero-tile__arrow" aria-hidden="true">↗</span>
+      </a>`;
+  }
+  const tile = TILES[key](card);
+  const when = card.period.split(' · ')[0];
+  return `${head}
+      <span class="hero-tile__meta">${escapeHtml(when)}<br>${escapeHtml(TILE_SOURCE[key])}</span>
+      <strong class="hero-tile__title">${escapeHtml(tile.title)}</strong>
+      <span class="hero-tile__value">${escapeHtml(tile.value)}</span>
+      <ul class="hero-tile__rows">${tile.rows.map(tileRowHtml).join('')}</ul>
+      <span class="hero-tile__topic">${escapeHtml(topicTitle)}</span>
+      <span class="hero-tile__arrow" aria-hidden="true">↗</span>
+    </a>`;
+};
+
+const headHtml = () => `
+  <div class="hero-head">
+    <p class="hero-head__eyebrow">제주 소비 인사이트 대시보드</p>
+    <h1 id="hero-title" class="hero-head__title">
+      <span class="hero-head__light">소비 데이터로</span>
+      <span class="hero-head__strong">읽는 <em>제주</em></span>
+    </h1>
+    <p class="hero-head__lead">공공데이터 다섯 주제로<br>제주의 소비를 한 화면에서 읽습니다.</p>
+  </div>`;
+
+/** 사진 + 다섯 주제 소개 (질문 다섯 개가 주제 다섯 개와 짝을 이룬다) */
+const storyHtml = () => `
+  <article class="hero-story" aria-labelledby="hero-story-title">
+    <figure class="hero-story__photo">
+      <img src="${HERO_PHOTO}" alt="${HERO_PHOTO_ALT}" width="1600" height="901">
+    </figure>
+    <div class="hero-story__body">
+      <p class="hero-story__eyebrow">결제 한 번에 담긴 다섯 가지 이야기</p>
+      <h2 id="hero-story-title" class="hero-story__title">누가·언제·어디서·무엇에·얼마나<br>제주의 소비를 다섯 갈래로 읽습니다</h2>
+      <p class="hero-story__text">도민과 관광객이 어느 동네에서 얼마를 쓰는지, 하루 중 언제 쓰는지, 어떤 업종에 가게가 몰리는지,
+        외식에 얼마를 쓰고 메뉴 값은 어떤지, 물가를 걷어내면 소비가 실제로 늘었는지까지 이어서 봅니다.</p>
+      <ul class="hero-story__chips">
+        ${TOPICS.map(({ key, title }) => `
+          <li><a class="hero-chip topic-card--${key}" href="${pageUrl(key)}" title="${title}">${STORY[key]}</a></li>`).join('')}
+      </ul>
+    </div>
+  </article>`;
+
+/** 4열 벤토: 1줄은 헤드라인 + 타일 3개, 2줄은 타일 2개 + 사진·소개(2칸). 타일은 남색·파랑을 번갈아 쓴다 */
+const renderHero = () => {
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-stage">
+      <div class="hero-grid">
+        ${headHtml()}
+        ${TOPICS.map(({ key }, i) => tileHtml(key, i)).join('')}
+        ${storyHtml()}
+      </div>
+    </div>`;
+};
+
+/** 주제 하나를 다 불러오면 그 타일만 바꾼다(사진·헤드라인은 다시 그리지 않는다) */
+const updateHeroTile = (key) => {
+  const old = document.querySelector(`#hero [data-tile="${key}"]`);
+  if (!old) return;
+  const index = TOPICS.findIndex((topic) => topic.key === key);
+  old.outerHTML = tileHtml(key, index);
 };
 
 // ---------------------------------------------------------------- 데이터 불러오기
@@ -440,16 +627,18 @@ const loadTopic = async (key) => {
     state[key] = {
       status: 'ok', card, chart,
       summary: SUMMARIES[key](card),
-      shortSummary: SHORT_SUMMARIES[key] ? SHORT_SUMMARIES[key](card) : '',
+      shortSummary: panelSummary(key, card, chart),
     };
   } catch (error) {
     console.warn(`[main] ${key} 요약을 불러오지 못했습니다.`, error);
     state[key] = { status: 'error', card: null, summary: '', shortSummary: '', chart: null };
   }
-  renderInsights();
+  updateHeroTile(key);
+  if (insightsOpen) renderInsights();
 };
 
 initLayout();
-renderTopics();
+renderHero();
 renderInsights();
+bindInsightToggle();
 TOPICS.forEach(({ key }) => loadTopic(key));

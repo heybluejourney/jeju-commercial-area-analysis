@@ -10,16 +10,11 @@
   <header id="site-header"></header>
 
   <main class="page">
-    <section class="page__header" aria-labelledby="page-title">
-      <h1 id="page-title" class="page__title">제주 소비 인사이트 대시보드</h1>
-      <p class="page__lead">제주 카드 소비 데이터와 공공데이터를 주제별로 집계하고, AI가 핵심 인사이트를 정리합니다.</p>
-    </section>
+    <!-- 첫 화면(헤드라인 + 주제별 핵심 수치 타일 + 사진·다섯 주제 소개)과 시안 A·B·C 전환은 js/main.js 가 그린다.
+         주제 이동은 상단 헤더 메뉴와 타일이 맡으므로 주제 버튼 목록은 두지 않는다 -->
+    <section id="hero" class="hero" aria-labelledby="hero-title"></section>
 
-    <section aria-label="분석 주제">
-      <ul id="topic-list" class="topic-grid"></ul>
-    </section>
-
-    <!-- 주제별 인사이트 요약(차트 + 요지)과 화면 시안(A·B·C)은 js/main.js 가 그린다 -->
+    <!-- 주제별 인사이트 요약(핵심 수치 → 강조 차트 → 요약)은 js/main.js 가 그린다 -->
     <section id="insight-section" class="insight-board" aria-labelledby="insight-title"></section>
 
     <footer class="page__footer">
