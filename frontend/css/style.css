@@ -111,6 +111,68 @@ table { border-collapse: collapse; }
 .topic-card__title { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; }
 .topic-card__desc { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-text-muted); }
 
+/* 메인: 주제별 인사이트 요약 (접기·펼치기. 펼치면 3+2열 패널: 강조 차트 → 요약 → 자세히 보기) */
+.insight-board { margin-top: 0.5rem; }
+.insight-board__title { margin: 0; font-size: inherit; }
+.insight-board__toggle {
+  display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.125rem 1.5rem; font: inherit; text-align: left; cursor: pointer;
+  color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.25rem;
+  box-shadow: var(--shadow); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.insight-board__toggle:hover { border-color: #b9c3cf; box-shadow: 0 6px 18px rgba(15, 31, 56, 0.08); }
+.insight-board__toggle:focus-visible { outline: 3px solid #1d6fe0; outline-offset: 2px; }
+.insight-board__name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.insight-board__lead { flex: 1; font-size: 0.8125rem; font-weight: 400; color: var(--color-text-muted); }
+.insight-board__state {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4375rem 0.875rem 0.4375rem 1rem;
+  font-size: 0.8125rem; font-weight: 700; color: #fff; background: #13315c; border-radius: 9999px;
+}
+.insight-board__state i {
+  width: 0.4375rem; height: 0.4375rem; margin-top: -0.1875rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.2s;
+}
+.insight-board--open .insight-board__state i { margin-top: 0.1875rem; transform: rotate(-135deg); }
+.insight-board__body { margin-top: 1rem; }
+.insight-board__note { margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* 6칸 격자: 1줄 패널 3개(2칸씩), 2줄 패널 2개(3칸씩) */
+.insight-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+.insight-grid > .insight-panel { grid-column: span 2; }
+.insight-grid > .insight-panel:nth-child(n + 4) { grid-column: span 3; }
+
+.insight-panel {
+  display: flex; flex-direction: column; gap: 0.875rem; min-width: 0; padding: 1.125rem 1.25rem 1rem;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-top: 3px solid var(--topic-color);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.insight-panel__head { display: flex; align-items: center; gap: 0.5rem; }
+.insight-panel__dot { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--topic-color); flex-shrink: 0; }
+.insight-panel__title { font-size: 1rem; font-weight: 700; color: var(--color-text); }
+
+/* 강조 차트 */
+.insight-panel__figure { margin: 0; }
+.insight-panel__caption { margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); }
+.insight-panel__visual { position: relative; height: 11.5rem; }
+.insight-panel__visual--empty {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8125rem; color: var(--color-text-muted); background: var(--color-bg); border-radius: 0.5rem;
+}
+
+/* 요약: 주제색 굵은 핵심 문장 + 회색 기준·용어 설명 */
+.insight-summary { flex: 1; display: flex; flex-direction: column; gap: 0.625rem; padding-top: 0.875rem; border-top: 1px solid var(--color-grid); }
+.insight-summary--muted { font-size: 0.8125rem; color: var(--color-text-muted); }
+.insight-summary__lead { font-size: 0.9375rem; font-weight: 700; line-height: 1.6; color: var(--topic-text); }
+.insight-summary__note { font-size: 0.75rem; line-height: 1.7; color: var(--color-text-muted); }
+
+/* 자세히 보기 */
+.insight-panel__more {
+  display: flex; align-items: center; justify-content: center; gap: 0.375rem; padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem; font-weight: 700; color: var(--topic-text);
+  border: 1.5px solid var(--topic-color); border-radius: 0.5rem; transition: background 0.15s, color 0.15s;
+}
+.insight-panel__more:hover, .insight-panel__more:focus-visible { color: #fff; background: var(--topic-color); }
+.insight-panel__more:focus-visible { outline: 2px solid var(--topic-color); outline-offset: 2px; }
+
 /* 카드(패널) */
 .panel {
   background: var(--color-surface);
@@ -226,3 +288,115 @@ table { border-collapse: collapse; }
 .chip:disabled { opacity: 0.5; cursor: wait; }
 .chat__form { display: flex; align-items: stretch; gap: 0.5rem; }
 .chat__input { flex: 1; resize: none; padding: 0.625rem 0.75rem; font-size: 0.9375rem; border: 1px solid var(--color-border); border-radius: 0.5rem; }
+
+/* ==========================================================================
+   메인 첫 화면(hero): 헤드라인 + 주제별 핵심 수치 타일 + 사진·다섯 주제 소개
+   4열 벤토형으로 확정(2026-12-16). 타일을 누르면 주제 화면으로 이동한다.
+   ========================================================================== */
+.hero {
+  --hero-ink: #0f1f38;
+  --hero-navy: #13315c;
+  --hero-blue: #1d6fe0;
+  --hero-sky: #7cc4ff;
+  --hero-up: #ffab91;      /* 어두운 타일 위 상승 */
+  --hero-down: #9ad7ff;    /* 어두운 타일 위 하락 */
+  margin-bottom: 3rem;
+}
+.hero ul { list-style: none; margin: 0; padding: 0; }
+.hero p, .hero h1, .hero h2, .hero figure { margin: 0; }
+
+/* 헤드라인: 「소비 데이터로 / 읽는 제주」 */
+.hero-head { display: flex; flex-direction: column; justify-content: center; }
+.hero-head__eyebrow { margin-bottom: 1.125rem !important; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--hero-blue); }
+.hero-head__title { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 0.25rem; line-height: 1.18; letter-spacing: -0.04em; }
+.hero-head__light { font-size: 2.25rem; font-weight: 300; color: #3b4f66; }
+.hero-head__strong { font-size: 2.875rem; font-weight: 800; color: var(--hero-ink); }
+.hero-head__strong em {
+  position: relative; font-style: normal;
+  background: linear-gradient(100deg, var(--hero-blue) 0%, #0f9f8f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-head__strong em::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0.08em; height: 0.22em; z-index: -1;
+  border-radius: 9999px; background: linear-gradient(100deg, rgba(29, 111, 224, 0.18), rgba(15, 159, 143, 0.22));
+}
+.hero-head__lead { margin-top: 1.375rem !important; font-size: 0.875rem; line-height: 1.7; color: var(--color-text-muted); }
+
+/* 주제 타일 (누르면 주제 화면) */
+.hero-tile {
+  --tile-bg: var(--hero-navy);
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 18rem;
+  padding: 1.625rem 1.5rem 1.5rem; border-radius: 2rem; color: #fff; text-decoration: none;
+  background: var(--tile-bg); transition: transform 0.2s, box-shadow 0.2s;
+}
+.hero-tile:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 31, 56, 0.22); }
+.hero-tile:focus-visible { outline: 3px solid var(--hero-blue); outline-offset: 3px; }
+.hero-tile__topic {
+  order: -1; align-self: flex-start; margin-bottom: 0.875rem; padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem; font-weight: 700; border-radius: 9999px; background: rgba(255, 255, 255, 0.14);
+}
+.hero-tile__meta { font-size: 0.75rem; font-weight: 600; line-height: 1.55; opacity: 0.82; }
+.hero-tile__title { margin-top: 0.875rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.hero-tile__value { margin-top: 0.125rem; font-size: 2.25rem; font-weight: 300; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+.hero-tile__value--empty { opacity: 0.4; }
+.hero-tile__rows { display: grid; gap: 0.375rem; margin-top: auto !important; padding-top: 1.125rem !important; }
+.hero-tile__row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; }
+.hero-tile__row span { opacity: 0.85; white-space: nowrap; }
+.hero-tile__row b { display: inline-flex; align-items: center; gap: 0.3125rem; font-weight: 700; white-space: nowrap; }
+.hero-tile__row b.is-up { color: var(--hero-up); }
+.hero-tile__row b.is-down { color: var(--hero-down); }
+.hero-tile__mark {
+  display: inline-grid; place-items: center; width: 0.9375rem; height: 0.9375rem; border-radius: 9999px;
+  font-size: 0.5rem; font-style: normal; color: var(--tile-bg); background: currentColor;
+}
+.hero-tile__row b.is-up .hero-tile__mark { background: var(--hero-up); }
+.hero-tile__row b.is-down .hero-tile__mark { background: var(--hero-down); }
+.hero-tile__arrow {
+  position: absolute; top: 1.375rem; right: 1.375rem; display: grid; place-items: center;
+  width: 2rem; height: 2rem; font-size: 0.875rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s, color 0.2s;
+}
+.hero-tile:hover .hero-tile__arrow { color: var(--tile-bg); background: #fff; }
+
+.hero-story__photo { overflow: hidden; }
+.hero-story__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 사진 + 다섯 주제 소개 */
+.hero-story { display: flex; align-items: center; gap: 1.75rem; min-width: 0; }
+.hero-story__eyebrow { font-size: 0.75rem; font-weight: 700; color: var(--hero-blue); }
+.hero-story__title { margin-top: 0.5rem !important; font-size: 1.1875rem; font-weight: 800; line-height: 1.45; letter-spacing: -0.02em; color: var(--hero-ink); }
+.hero-story__text { margin-top: 0.625rem !important; font-size: 0.8125rem; line-height: 1.7; color: var(--color-text-muted); }
+.hero-story__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 1rem !important; }
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.75rem 0.3125rem 0.625rem;
+  font-size: 0.75rem; font-weight: 700; text-decoration: none; color: var(--topic-text);
+  border-radius: 9999px; background: color-mix(in srgb, var(--topic-color) 10%, #fff);
+  border: 1px solid color-mix(in srgb, var(--topic-color) 22%, #fff); transition: background 0.15s, color 0.15s;
+}
+.hero-chip::before { content: ''; width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: var(--topic-color); }
+.hero-chip:hover, .hero-chip:focus-visible { color: #fff; background: var(--topic-color); border-color: var(--topic-color); }
+.hero-chip:hover::before, .hero-chip:focus-visible::before { background: #fff; }
+
+/* 4열 벤토 배치: 남색·파랑 타일, 원형 사진 + 흰 소개 카드 */
+.hero .hero-stage {
+  padding: 2.5rem; border-radius: 2.5rem;
+  background:
+    radial-gradient(circle at 88% 6%, rgba(124, 196, 255, 0.35) 0, transparent 38%),
+    radial-gradient(circle at 8% 96%, rgba(15, 159, 143, 0.12) 0, transparent 40%),
+    linear-gradient(165deg, #f4f9ff 0%, #e4f0fc 100%);
+}
+.hero .hero-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.hero .hero-head { padding: 0 0.5rem; }
+.hero .hero-head__light { font-size: 2.5rem; }
+.hero .hero-head__strong { font-size: 3.25rem; }
+.hero .hero-tile--shade-0 { --tile-bg: var(--hero-navy); }
+.hero .hero-tile--shade-1 { --tile-bg: var(--hero-blue); }
+.hero .hero-story {
+  grid-column: span 2; padding: 1.75rem 2rem 1.75rem 1.75rem; border-radius: 2rem;
+  background: #fff; box-shadow: 0 10px 30px rgba(19, 49, 92, 0.08);
+}
+.hero .hero-story__photo {
+  flex: 0 0 11.5rem; height: 11.5rem; border-radius: 9999px;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 7px rgba(29, 111, 224, 0.18);
+}
+.hero .hero-story__photo img { object-position: 54% 60%; }

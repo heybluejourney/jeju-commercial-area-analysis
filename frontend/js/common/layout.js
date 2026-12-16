@@ -8,9 +8,9 @@ import { api } from './api.js';
 
 export const TOPICS = [
   { key: 'sub1', title: '지역별 방문객 소비', description: '읍/면/동별 도민·내국인·외국인 관광객 소비 동향' },
-  { key: 'sub2', title: '도민 외식·유입 소비', description: '외식 업종별 소비와 외식물가, 읍면동별 유입 대비 소비' },
-  { key: 'sub3', title: '점포·경쟁 강도', description: '지역·업종별 점포 수와 경쟁 강도' },
   { key: 'sub4', title: '시간대·연령대 소비', description: '월별 시간대·연령대별 이용금액과 공휴일 영향' },
+  { key: 'sub3', title: '점포·경쟁 강도', description: '지역·업종별 점포 수와 경쟁 강도' },
+  { key: 'sub2', title: '도민 외식·유입 소비', description: '외식 업종별 소비와 외식물가, 읍면동별 유입 대비 소비' },
   { key: 'sub5', title: '물가지수 동향', description: '제주 물가지수와 매출 증감의 관계' },
 ];
 
