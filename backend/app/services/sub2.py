@@ -96,7 +96,9 @@ ALL = '전체'
 SIGUNGUS = [ALL, '제주시', '서귀포시']
 TOURIST, RESIDENT = '관광객', '도민'
 
-AI_PROMPT_MAX = 4000   # AI 서버가 받는 프롬프트 최대 글자 수 (넘으면 400)
+# AI 서버는 프롬프트를 4,000자까지만 받는다(넘으면 400 → 502). 팀 공통으로 여유를 두어 입력·출력 모두 3,800자 이내로 맞춘다(2026-12-16, sub1·sub5 와 같음).
+PROMPT_MAX_CHARS = 3800   # 입력(프롬프트) 상한
+OUTPUT_MAX_CHARS = 3800   # 출력(인사이트 summary + risks + actions 합계, 질문 답변) 상한
 ROLE = '제주 관광·외식 소비 데이터 분석가'
 TOPIC = ('제주 읍면동별 관광객·도민 유입 패턴(내비 도착)과 유입 대비 카드 소비, 도민 외식 세부업종 구성, '
          '외식물가와 외식 소비의 관계')
@@ -599,10 +601,11 @@ def _fmt_ym(ym: str) -> str:
 
 async def get_insight(session: Session, cond: Sub2Condition) -> dict:
     summary = calc_summary(session, cond)
-    return await create_insight(
+    result = await create_insight(
         role=INSIGHT_ROLE, topic=INSIGHT_TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
         focus=INSIGHT_FOCUS,
     )
+    return fit_insight_output(result)
 
 
 async def get_chat(session: Session, request) -> str:
@@ -610,11 +613,48 @@ async def get_chat(session: Session, request) -> str:
     summary = calc_summary(session, cond)
     messages = [{'role': m.role, 'content': m.content} for m in request.messages]
     ai_summary, conditions = _ai_summary(summary), _conditions(summary)
-    # AI 서버는 프롬프트를 4,000자까지만 받는다. 넘치면 오래된 대화부터 뺀다(마지막 질문은 남김).
-    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, ai_summary, messages, conditions)) > AI_PROMPT_MAX:
-        messages = messages[1:]
-    return await create_chat_answer(
+    messages = fit_chat_messages(ai_summary, conditions, messages)
+    answer = await create_chat_answer(
         role=ROLE, topic=TOPIC, summary=ai_summary, messages=messages, conditions=conditions)
+    return _cut(answer, OUTPUT_MAX_CHARS)
+
+
+def fit_chat_messages(ai_summary: dict, conditions: dict, messages: list[dict]) -> list[dict]:
+    """질문하기 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 오래된 대화부터 덜어낸다. 마지막 질문은 늘 남긴다."""
+    messages = list(messages)
+    while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, ai_summary, messages, conditions)) > PROMPT_MAX_CHARS:
+        messages.pop(0)
+    return messages
+
+
+def _cut(text: str, limit: int) -> str:
+    """limit 자를 넘으면 잘라 끝에 '…' 를 붙인다(결과도 limit 자 이내)."""
+    text = text or ''
+    if len(text) <= limit:
+        return text
+    return text[:limit - 1] + '…' if limit > 0 else ''
+
+
+def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
+    """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
+
+    INSIGHT_FOCUS 로 600자 이내를 요구하므로 보통은 그대로 돌려준다. JSON 이 아니어서 원문이 summary 에 통째로
+    들어온 경우(parsed=false)처럼 길게 온 답만 summary → risks → actions 순서로 남은 글자 안에서 자른다.
+    """
+    budget = limit
+    summary = _cut(result.get('summary', ''), budget)
+    budget -= len(summary)
+    fitted = {}
+    for key in ('risks', 'actions'):
+        items = []
+        for item in result.get(key, []):
+            if budget <= 0:
+                break
+            item = _cut(item, budget)
+            items.append(item)
+            budget -= len(item)
+        fitted[key] = items
+    return {**result, 'summary': summary, **fitted}
 
 
 def _conditions(s: SummaryResult) -> dict:
@@ -626,7 +666,7 @@ def _conditions(s: SummaryResult) -> dict:
 def _ai_summary(s: SummaryResult) -> dict:
     """AI 에 보낼 집계값 (sub2.md 6.3 1단계). 원본 행 없이 합계·상위·하위만 넣는다.
 
-    AI 서버는 프롬프트를 4,000자까지만 받는다(2026-12-15 실제 모드 전환 때 확인, 넘으면 400).
+    AI 서버는 프롬프트를 4,000자까지만 받는다(2026-12-15 실제 모드 전환 때 확인, 넘으면 400). 팀 공통 상한은 3,800자(PROMPT_MAX_CHARS).
     공통 _to_json 이 들여쓰기를 하므로 목록은 dict 배열 대신 '이름 값, 이름 값' 한 줄 문자열로 만들어 길이를 줄인다.
     월별 도착 10개월 목록은 빼고 최대·최소 달과 끝 월 전월 대비만 남긴다.
     """
@@ -675,7 +715,7 @@ def _ai_summary(s: SummaryResult) -> dict:
 
 SUPPLY_TYPE_NAMES = {'tourist_short': '관광객 많음·음식점 적음', 'tourist_dense': '관광객 많음·음식점 많음',
                      'local_short': '도민 많음·음식점 적음', 'local_dense': '도민 많음·음식점 많음'}
-# AI 용 데이터 한계 요약: 화면 푸터(LIMITS)는 길어서 4,000자 제한에 맞게 핵심만 한 줄로 줄였다.
+# AI 용 데이터 한계 요약: 화면 푸터(LIMITS)는 길어서 프롬프트 상한(3,800자)에 맞게 핵심만 한 줄로 줄였다.
 AI_LIMITS = ('삼겹살은 판매 단위가 달라 200g 환산 후로만 비교, 내비 도착은 표본이라 상대 비교만 가능(도민은 내비를 덜 써 관광객 비중이 높게 나옴), '
              '2026-10 도민 급증 원인 미확인, 외식 소비·외식물가는 제주 전체 값, 10개월이라 계절 영향 섞임, 상관은 인과 아님')
 

@@ -10,7 +10,7 @@
 import { initLayout } from '../common/layout.js';
 import { api } from '../common/api.js';
 import { initChat } from '../common/chat.js';
-import { renderInsight, formatNumber, formatWon, formatYm, debounce } from '../common/utils.js';
+import { renderInsight, formatNumber, formatWon, formatYm } from '../common/utils.js';
 // 읍면동 지도 모양은 sub1 이 만든 파일을 읽기만 한다(직접 고치지 않음). 행정동 경계: vuski/admdongkor (CC BY 4.0)
 import { JEJU_MAP } from '../sub1/jejuMap.js';
 
@@ -1010,23 +1010,61 @@ const renderPanelInsights = (data) => {
 
 /* ───────── 인사이트 ───────── */
 
+// AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 조건을 바꿀 때마다 부르면 다른 팀원 호출까지 막히므로,
+// 인사이트는 「AI 인사이트 만들기」 버튼을 누를 때만 만든다(sub1·sub4·sub5 와 같은 방식). 조건이 바뀌면 옛 인사이트를 지우고 안내한다.
+const INSIGHT_BUTTON = { idle: 'AI 인사이트 만들기', done: '다시 만들기', loading: '만드는 중…' };
+
+const setInsightButton = (mode) => {
+  const button = $('insight-refresh');
+  button.textContent = INSIGHT_BUTTON[mode];
+  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
+};
+
+const showInsightIdle = (changed) => {
+  $('insight-error').hidden = true;
+  $('insight-basis').hidden = true;
+  insightArea.setAttribute('aria-busy', 'false');
+  insightArea.innerHTML = `<p class="insight-card__status">${changed ? '조회 조건이 바뀌었습니다. ' : ''}`
+    + '「AI 인사이트 만들기」를 누르면 지금 조건(기간 · 시 · 읍면동)으로 AI가 분석합니다.</p>'
+    + '<p class="insight-card__notice">AI 서버는 팀 전체가 1분에 10회까지 쓸 수 있어, 누를 때만 만듭니다. 응답까지 10초 안팎 걸립니다.</p>';
+  setInsightButton('idle');
+};
+
 let insightSeq = 0;
+let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
 const loadInsight = async () => {
   const seq = ++insightSeq;
+  const basis = current ? `${periodLabel(current)} · ${scopeLabel()}` : scopeLabel();
   $('insight-error').hidden = true;
+  $('insight-basis').hidden = true;
+  setInsightButton('loading');
   renderInsight(insightArea, { state: 'loading' });
   try {
     const data = await api.getInsight('/api/sub2/insight', conditionParams());
-    if (seq !== insightSeq) return;   // 더 새로운 요청이 있으면 버린다
+    if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
+    $('insight-basis').textContent = `기준: ${basis}`;
+    $('insight-basis').hidden = false;
+    insightShown = true;
+    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     insightArea.innerHTML = '';
+    insightArea.setAttribute('aria-busy', 'false');
+    $('insight-error-code').textContent = error.status ? `오류 · ${error.status}` : '연결 실패';
     $('insight-error-text').textContent = typeof error.detail === 'string' ? error.detail : error.message;
     $('insight-error').hidden = false;
+    insightShown = true;
+    setInsightButton('idle');
   }
 };
-const refreshInsight = debounce(loadInsight, 250);
+
+// 조건이 바뀌면: 만들던 인사이트는 버리고(insightSeq 증가), 보이던 인사이트는 지운 뒤 다시 누르라고 안내한다.
+const resetInsight = () => {
+  insightSeq += 1;
+  showInsightIdle(insightShown);
+  insightShown = false;
+};
 
 /* ───────── 질문하기 (공통 컴포넌트 js/common/chat.js) ───────── */
 
@@ -1083,6 +1121,7 @@ let summarySeq = 0;
 const render = async () => {
   const seq = ++summarySeq;
   $('summary-error').hidden = true;
+  resetInsight();   // AI 는 부르지 않고 「AI 인사이트 만들기」 안내로 돌린다(옛 조건의 인사이트가 남지 않게)
   try {
     const data = await api.get('/api/sub2/summary', conditionParams());
     if (seq !== summarySeq) return;   // 더 새로운 조회가 있으면 버린다
@@ -1109,7 +1148,6 @@ const render = async () => {
     showSummaryError(error);
     return;
   }
-  refreshInsight();
   chat.reset();   // 조건이 바뀌면 근거 데이터가 달라지므로 대화를 새로 시작한다
 };
 
