@@ -10,8 +10,7 @@ const renderTopics = () => {
     <li>
       <a class="topic-card topic-card--${key}" href="${pageUrl(key)}" aria-label="${title} 상세 대시보드로 이동">
         <article>
-          <p class="topic-card__label">${key}</p>
-          <h2 class="topic-card__title">${title}</h2>
+          <p class="topic-card__label">${title}</p>
           <p class="topic-card__desc">${description}</p>
         </article>
       </a>
