@@ -103,9 +103,8 @@ AICommericalAreaAnalysis/
    git clone https://github.com/rudgns6490/AICommericalAreaAnalysis.git
    cd AICommericalAreaAnalysis
    ```
-2. 가상환경과 의존성 설치 (`backend` 폴더에서)
+2. 가상환경과 의존성 설치 (저장소 루트에서, `requirements.txt`는 루트에 하나만 있습니다)
    ```bash
-   cd backend
    python -m venv .venv
    .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
    pip install -r requirements.txt
@@ -114,15 +113,15 @@ AICommericalAreaAnalysis/
    - `AI_TEAM_TOKEN`: 팀에 지급된 AI 서버 토큰
    - `DATABASE_URL`: PostgreSQL 접속 정보 (비워 두면 서버는 뜨지만 DB를 쓰는 API는 503)
    - `DATA_GO_KR_API_KEY`, `KOSIS_API_KEY` 등: 공공데이터 API 인증키
-4. 백엔드 서버 실행 (`backend` 폴더에서)
+4. 백엔드 서버 실행 (저장소 루트에서)
    ```bash
-   uvicorn app.main:app --reload
+   python -m uvicorn app.main:app --app-dir backend --port 8000
    ```
    - Swagger 문서: http://localhost:8000/docs
    - 상태 확인: http://localhost:8000/api/health → `{"status":"ok","database":"ok","aiServer":"ok"}`
 5. 프론트엔드: 4번 서버가 `frontend/`를 함께 서빙하므로 http://localhost:8000/ (메인), http://localhost:8000/pages/sub1.html ~ `sub5.html`(주제별)로 엽니다. 별도 프론트 서버나 CORS 설정은 필요 없습니다.
    ES 모듈을 쓰므로 파일을 더블클릭(`file://`)해서 열면 동작하지 않습니다. 화면 스타일은 `css/style.css`(공통) + `css/subN.css`(주제) + `css/glass.css`(주제별 배경 틴트·리퀴드 글래스)입니다.
-6. 테스트 (`backend` 폴더에서): `pytest tests`
+6. 테스트 (저장소 루트에서): `python -m pytest backend/tests`
 7. 데이터 수집·적재: 주제별 `backend/collectors/subN/`의 안내를 따릅니다.
 
 > ⚠️ AI 서버는 내부망(`172.18.31.0/24`)에서만 접근할 수 있습니다. 토큰과 API 키는 루트 `.env`에만 두고 커밋하지 마세요.
