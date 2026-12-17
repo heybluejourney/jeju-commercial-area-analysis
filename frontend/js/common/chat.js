@@ -24,6 +24,30 @@ const CHAT_TIMEOUT_MS = 40000;   // AI 응답은 느릴 수 있다 (서버 AI_TI
 const MAX_QUESTION_LENGTH = 300;
 let chatSeq = 0;
 
+const RETRY_TEXT = '잠시 후 다시 시도해 주세요.';
+
+/**
+ * 질문하기 실패 안내 문구. api.js 의 502 문구는 인사이트용("AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")이라
+ * 질문하기에 맞게 바꾸고, "잠시 후 다시 시도해 주세요." 는 한 번만 붙인다.
+ */
+const chatErrorText = (error) => {
+  const message = error.status === 502 ? `AI 답변을 받지 못했습니다. ${RETRY_TEXT}` : String(error.message || '');
+  return `${message.includes(RETRY_TEXT) ? message : `${message} ${RETRY_TEXT}`} 차트는 그대로 표시됩니다.`;
+};
+
+/**
+ * AI 답변의 마크다운 굵게 표시(**굵게**)를 <strong> 으로 바꾼 노드 목록을 돌려준다.
+ * 실제 AI 는 질문 답변에 **…** 를 섞어 보내는데(2026-12-17 sub1~sub5 확인), 그대로 두면 별표가 화면에 보인다.
+ * innerHTML 을 쓰지 않고 텍스트 노드와 <strong> 만 만들므로 답변 안의 HTML 은 해석되지 않는다.
+ * 짝이 맞지 않아 남은 ** 는 지운다.
+ */
+const boldNodes = (text) => String(text).split(/\*\*([^*\n]+?)\*\*/).map((part, i) => {
+  if (i % 2 === 0) return document.createTextNode(part.replace(/\*\*/g, ''));
+  const strong = document.createElement('strong');
+  strong.textContent = part;
+  return strong;
+});
+
 export const initChat = (container, options) => {
   const {
     endpoint,
@@ -78,7 +102,8 @@ export const initChat = (container, options) => {
       label.textContent = tag;
       bubble.append(label);
     }
-    bubble.append(document.createTextNode(text));   // 입력값이 HTML 로 해석되지 않게 한다
+    // AI 답변만 마크다운 굵게(**…**)를 <strong> 으로 바꾼다. 사용자 질문은 글자 그대로 둔다.
+    bubble.append(...(role === 'assistant' ? boldNodes(text) : [document.createTextNode(text)]));
     log.append(bubble);
     log.scrollTop = log.scrollHeight;
     return bubble;
@@ -116,7 +141,7 @@ export const initChat = (container, options) => {
     } catch (error) {
       waiting.remove();
       messages.pop();   // 실패한 질문은 기록에서 빼서 다시 보낼 수 있게 한다
-      addBubble('assistant', `${error.message} 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.`, { error: true });
+      addBubble('assistant', chatErrorText(error), { error: true });
     } finally {
       setBusy(false);
       input.focus();

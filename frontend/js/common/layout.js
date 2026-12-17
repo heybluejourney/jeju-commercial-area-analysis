@@ -60,25 +60,14 @@ const renderServerStatus = async () => {
   }
 };
 
-/**
- * 검토용 시안: 주제별 배경 틴트 + 약한 리퀴드 글래스(css/glass.css).
- * body 에 data-topic(sub1~sub5 · main)과 data-glass 를 달고 스타일시트를 붙인다. ?glass=off 면 붙이지 않는다(비교용).
- */
-const applyTheme = (activeKey) => {
-  document.body.dataset.topic = activeKey || 'main';
-  if (new URLSearchParams(window.location.search).get('glass') === 'off') return;
-  document.body.dataset.glass = '';
-  if (document.querySelector('link[data-glass]')) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('css/glass.css', ROOT).href;
-  link.dataset.glass = '';
-  document.head.appendChild(link);
+/** 주제별 배경(css/glass.css)은 body 의 data-topic 으로 고른다. HTML 에 적혀 있으면 그대로 두고, 없으면 채운다 */
+const applyTopic = (activeKey) => {
+  if (!document.body.dataset.topic) document.body.dataset.topic = activeKey || 'main';
 };
 
 /** 페이지 시작 시 한 번 호출한다. activeKey: 현재 주제('sub1' 등), 메인이면 생략. */
 export const initLayout = (activeKey) => {
-  applyTheme(activeKey);
+  applyTopic(activeKey);
   const header = document.getElementById('site-header');
   if (header) renderHeader(header, activeKey);
   renderServerStatus();
