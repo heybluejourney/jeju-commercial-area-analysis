@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker><marker id="ae" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/></marker></defs>
+<rect width="1600" height="1090" fill="#ffffff"/>
+<text x="800.0" y="38.0" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">calc_summary: 다섯 분석 영역의 자료와 조회 조건(기간 · 지역) 적용</text>
+<text x="800.0" y="64.0" text-anchor="middle" font-size="14" fill="#64748b">영역마다 쓰는 자료(sub2 · sub1 · sub3)가 달라, 같은 조건을 골라도 기간과 지역이 걸리는 방식이 다르다</text>
+<rect x="470" y="90" width="660" height="62" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="800.0" y="117.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">① _require_months · _resolve_period(cond, months)</text>
+<text x="800.0" y="134.0" text-anchor="middle" font-size="11.5" fill="#334155">sub2 내비·음식점 세부·외식물가에 모두 있는 월(202601~202610) 안인지 확인, 밖이면 422</text>
+<line x1="800" y1="152" x2="800" y2="198" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<polygon points="800,200 1100,264 800,328 500,264" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="800.0" y="247.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">② _resolve_dongs(session, sigungu, dong): 지역 검증</text>
+<text x="800.0" y="266.0" text-anchor="middle" font-size="11.5" fill="#334155">sigungu ∈ {전체, 제주시, 서귀포시}?</text>
+<text x="800.0" y="283.0" text-anchor="middle" font-size="11.5" fill="#334155">dong이 common_region에 있나? 그 시에 속하나?</text>
+<line x1="1100" y1="264" x2="1248" y2="264" stroke="#dc2626" stroke-width="1.6" marker-end="url(#ae)"/>
+<text x="1174.0" y="256.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">아니오</text>
+<rect x="1250" y="232" width="260" height="64" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1380.0" y="260.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HTTP 404</text>
+<text x="1380.0" y="277.0" text-anchor="middle" font-size="11.5" fill="#334155">detail에 한국어 사유</text>
+<line x1="800" y1="328" x2="800" y2="370" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="814.0" y="350.0" text-anchor="middle" font-size="11.5" fill="#334155">예</text>
+<rect x="440" y="372" width="720" height="84" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="800.0" y="401.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">③ period(고른 월 목록) · dong_codes(행정동 코드 목록) 결정</text>
+<text x="800.0" y="418.5" text-anchor="middle" font-size="11.5" fill="#334155">dong 선택 → 코드 1개 · dong 전체 + 시 → 그 시의 읍면동 전부 · 둘 다 전체 → 43개 전부</text>
+<text x="800.0" y="435.5" text-anchor="middle" font-size="11.5" fill="#334155">(find_dong_codes, common_region.sigungu_name / emd_name)</text>
+<line x1="800" y1="456" x2="168" y2="538" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="800" y1="456" x2="484" y2="538" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="800" y1="456" x2="800" y2="538" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="800" y1="456" x2="1116" y2="538" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="800" y1="456" x2="1432" y2="538" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="20" y="540" width="296" height="150" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="168.0" y="577.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">유입 패턴 (_calc_inflow)</text>
+<text x="168.0" y="594.0" text-anchor="middle" font-size="11.5" fill="#334155">sub2_nav_arrival_monthly</text>
+<text x="168.0" y="611.0" text-anchor="middle" font-size="11.5" fill="#334155">기간: 적용 (월 추이 · 끝 월 KPI)</text>
+<text x="168.0" y="628.0" text-anchor="middle" font-size="11.5" fill="#334155">지역: 적용 (WHERE 행정동 코드 IN)</text>
+<text x="168.0" y="645.0" text-anchor="middle" font-size="11.5" fill="#334155">관광객 비중 · 계절 변동폭 순위</text>
+<text x="168.0" y="662.0" text-anchor="middle" font-size="11.5" fill="#334155">+ KPI 관광객 외식 소비 (sub1 카드)</text>
+<rect x="336" y="540" width="296" height="150" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="484.0" y="577.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">도민 외식 (_calc_dining)</text>
+<text x="484.0" y="594.0" text-anchor="middle" font-size="11.5" fill="#334155">sub2_dining_spend_monthly</text>
+<text x="484.0" y="611.0" text-anchor="middle" font-size="11.5" fill="#334155">기간: 적용 (구성비 · 시작 월 대비 증감)</text>
+<text x="484.0" y="628.0" text-anchor="middle" font-size="11.5" fill="#334155">지역: 없음 (원본에 지역 구분 없음)</text>
+<text x="484.0" y="645.0" text-anchor="middle" font-size="11.5" fill="#334155">19개 세부업종, 도민·개인 카드</text>
+<text x="484.0" y="662.0" text-anchor="middle" font-size="11.5" fill="#334155">+ sub1 도민 카드 대비 비중</text>
+<rect x="652" y="540" width="296" height="150" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="800.0" y="585.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">외식물가 (_calc_price)</text>
+<text x="800.0" y="602.5" text-anchor="middle" font-size="11.5" fill="#334155">sub2_dining_price_monthly</text>
+<text x="800.0" y="619.5" text-anchor="middle" font-size="11.5" fill="#334155">기간: 적용 (시작 월 → 끝 월 가격 변화)</text>
+<text x="800.0" y="636.5" text-anchor="middle" font-size="11.5" fill="#334155">지역: 없음 (제주 vs 다른 시도 15개)</text>
+<text x="800.0" y="653.5" text-anchor="middle" font-size="11.5" fill="#334155">9개 메뉴, 삼겹살은 200g 환산만 비교</text>
+<rect x="968" y="540" width="296" height="150" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="1116.0" y="577.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">유입 대비 소비 (_calc_combined)</text>
+<text x="1116.0" y="594.0" text-anchor="middle" font-size="11.5" fill="#334155">sub1 카드 · 방문객 + sub2 내비</text>
+<text x="1116.0" y="611.0" text-anchor="middle" font-size="11.5" fill="#334155">기간: sub1 마지막 달(2026-09)까지 자름</text>
+<text x="1116.0" y="628.0" text-anchor="middle" font-size="11.5" fill="#334155">지역: 적용 (dong_codes)</text>
+<text x="1116.0" y="645.0" text-anchor="middle" font-size="11.5" fill="#334155">관광객 도착 1건당 카드 소비</text>
+<text x="1116.0" y="662.0" text-anchor="middle" font-size="11.5" fill="#334155">차량 의존도 · 카드 30건 미만 순위 제외</text>
+<rect x="1284" y="540" width="296" height="150" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1432.0" y="577.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">상권 공급 (_calc_supply)</text>
+<text x="1432.0" y="594.0" text-anchor="middle" font-size="11.5" fill="#334155">sub3 음식 점포 + 같은 달 내비 · 카드</text>
+<text x="1432.0" y="611.0" text-anchor="middle" font-size="11.5" fill="#334155">기간: 무시 (202609 스냅샷 한 달)</text>
+<text x="1432.0" y="628.0" text-anchor="middle" font-size="11.5" fill="#334155">지역: 무시 (제주 전체 43곳)</text>
+<text x="1432.0" y="645.0" text-anchor="middle" font-size="11.5" fill="#334155">도착 1만 건당 음식점 수 · 4가지 유형</text>
+<text x="1432.0" y="662.0" text-anchor="middle" font-size="11.5" fill="#334155">고른 동은 화면 지도·막대에서 강조만</text>
+<path d="M168,690 L168,736 L1432,736 L1432,690 M484,690 L484,736 M800,690 L800,736 M1116,690 L1116,736" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="800" y1="736" x2="800" y2="778" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="380" y="780" width="840" height="72" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+<text x="800.0" y="812.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">기준선은 조회 조건과 무관 (섬 제외 제주 전체, 202609)</text>
+<text x="800.0" y="829.0" text-anchor="middle" font-size="11.5" fill="#334155">관광객 비중 51.1% · 도착 1만 건당 음식점 134곳 → 어느 기간·지역을 골라도 같은 선과 비교</text>
+<line x1="800" y1="852" x2="800" y2="868" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="380" y="870" width="840" height="66" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="800.0" y="899.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">순위 제외 규칙</text>
+<text x="800.0" y="916.0" text-anchor="middle" font-size="11.5" fill="#334155">우도면·추자면 제외(섬, 차량 도착 왜곡) · 계절 변동폭: 기간 관광객 5만 건 미만 제외 · 1건당 소비: 카드 30건 미만 제외</text>
+<line x1="800" y1="936" x2="800" y2="968" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="420" y="970" width="760" height="56" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="800.0" y="1002.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">④ SummaryResult 반환 → router → JSON(camelCase) → 화면 렌더링 (영역마다 기준 기간·범위 문구 표시)</text>
+<text x="520.0" y="1062.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">■ 파랑: 기간·지역 모두 적용</text>
+<text x="800.0" y="1062.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">■ 노랑: 기간만 적용 (지역은 제주 전체)</text>
+<text x="1080.0" y="1062.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">■ 빨강: 조회 조건과 무관</text>
+</svg>
