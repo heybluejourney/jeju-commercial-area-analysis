@@ -1,0 +1,142 @@
+---
+title: 제주 소비 인사이트 대시보드 · 팀 전체 DB ERD (공용 PostgreSQL public, 테이블 14개, 2026-12-17 기준)
+---
+%% 실선(||--o{) = DB 외래 키 제약, 점선(..) = FK 없이 백엔드 코드가 읽어 결합
+%% 설명은 00_전체_DB_ERD.md, 그림은 docs/images/전체_DB_ERD.png 를 함께 본다
+erDiagram
+
+    %% ───── 외래 키 (DB 제약) ─────
+    common_region ||--o{ sub1_card_consumption_monthly : "읍면동 (FK)"
+    common_region ||--o{ sub1_visitors_monthly : "읍면동 (FK)"
+    common_region ||--o{ sub2_nav_arrival_monthly : "도착 읍면동 (FK)"
+    common_region ||--o{ sub3_store_count : "읍면동 (FK)"
+    sub3_snapshot ||--o{ sub3_store_count : "기준월 (FK)"
+    sub3_industry ||--o{ sub3_store_count : "업종 소분류 (FK)"
+
+    %% ───── 코드에서 읽어 결합 (FK 없음) ─────
+    sub1_card_consumption_monthly }o..o{ sub2_nav_arrival_monthly : "sub2가 읽음: 읍면동+월"
+    sub1_visitors_monthly }o..o{ sub2_nav_arrival_monthly : "sub2가 읽음: 읍면동+월"
+    sub3_store_count }o..o{ sub2_nav_arrival_monthly : "sub2가 읽음: 음식점 수"
+    sub1_card_consumption_monthly }o..o{ sub5_price_index_yearly : "sub5가 읽음: 연도별 실질 소비"
+    sub4_card_time_monthly }o..|| sub4_holiday_monthly : "year_month로 결합"
+
+    %% ───── 공통 ─────
+    common_region {
+        char10 adm_dong_code PK "행정동 10자리 (기준 키)"
+        char8 adm_dong_code8 "행정동 앞 8자리 (sub3 상가정보)"
+        char7 ijto_code7 "플랫폼 7자리 (sub1 BC카드)"
+        char8 ijto_code8 "플랫폼 8자리 (sub2 내비)"
+        char5 sigungu_code "시군구 코드"
+        varchar sigungu_name "제주시, 서귀포시"
+        varchar emd_name "읍면동명"
+        varchar emd_type "읍, 면, 동"
+        varchar area_name "권역 6개"
+    }
+
+    %% ───── sub1 지역별 방문객 소비 ─────
+    sub1_card_consumption_monthly {
+        char6 year_month PK "YYYYMM, 2020-01~2026-09"
+        varchar visitor_type PK "도민, 내국인 관광객, 외국인 관광객"
+        char10 adm_dong_code PK, FK "가맹점 소재 읍면동"
+        varchar industry_name PK "업종 5개"
+        bigint use_count "이용건수"
+        bigint amount "소비금액 (원)"
+        int source_row_count "합친 원본 행 수"
+        varchar quality_flag "outlier = 고액 의심"
+    }
+    sub1_visitors_monthly {
+        char6 year_month PK "YYYYMM, 2020-01~2026-09"
+        char10 adm_dong_code PK, FK "읍면동"
+        int domestic_visitors "내국인 (연인원)"
+        int foreign_visitors "외국인 (연인원)"
+        int total_visitors "합계"
+    }
+
+    %% ───── sub2 도민 외식·유입 소비 ─────
+    sub2_nav_arrival_monthly {
+        char6 year_month PK "YYYYMM, 2026-01~2026-10"
+        char10 adm_dong_code PK, FK "도착지 읍면동"
+        varchar visitor_type PK "도민, 관광객"
+        int arrival_count "도착 수 (표본)"
+    }
+    sub2_dining_spend_monthly {
+        char6 year_month PK "YYYYMM, 2026-01~2026-10"
+        varchar industry_code PK "음식점 세부업종 19개"
+        varchar industry_name "세부업종명"
+        bigint spend_amount "소비금액 (원)"
+    }
+    sub2_dining_price_monthly {
+        char6 year_month PK "YYYYMM, 2026-01~2026-10"
+        char7 region_code PK "시도 16개"
+        varchar region_name "시도명"
+        char2 menu_code PK "메뉴 9개 (BA~BI)"
+        int price "평균 가격 (원)"
+        varchar menu_name "메뉴명"
+    }
+
+    %% ───── sub3 점포·경쟁 강도 ─────
+    sub3_snapshot {
+        char6 year_month PK "기준월 (2026-09 한 시점)"
+        timestamp collected_at "수집 시각"
+        int total_count "원본 총 건수"
+        int duplicate_count "중복으로 뺀 건수"
+        varchar source_endpoint "storeListInDong"
+    }
+    sub3_industry {
+        varchar scls_code PK "업종 소분류 코드"
+        varchar scls_name "소분류명"
+        varchar mcls_code "중분류 코드"
+        varchar mcls_name "중분류명"
+        varchar lcls_code "대분류 코드"
+        varchar lcls_name "대분류명 10개"
+        varchar view_code "화면 업종 묶음"
+        varchar view_name "묶음 이름"
+        varchar segment "general, specialized"
+    }
+    sub3_store_count {
+        char6 year_month PK, FK "기준월"
+        char10 adm_dong_code PK, FK "읍면동"
+        varchar scls_code PK, FK "업종 소분류"
+        int store_count "점포 수 (중복 제외)"
+    }
+
+    %% ───── sub4 시간대·연령대 소비 ─────
+    sub4_card_time_monthly {
+        char6 year_month PK "YYYYMM, 2017-01~2026-09"
+        varchar time_type PK "오전, 점심, 오후, 저녁, 밤"
+        varchar user_type PK "이용자 유형 7개"
+        varchar age_range PK "연령대 8개"
+        int amount_million "이용금액 (백만 원)"
+    }
+    sub4_holiday_monthly {
+        char6 year_month PK "YYYYMM, 2017-01~2026-12"
+        smallint holiday_count "공휴일 수"
+        smallint weekday_holiday_count "평일 공휴일 수"
+    }
+
+    %% ───── sub5 물가지수 동향 ─────
+    sub5_price_index_yearly {
+        char4 year PK "YYYY, 2020~2024"
+        numeric consumer_price "소비자물가지수 (2020=100)"
+        numeric living_price "생활물가지수"
+        numeric fresh_food_price "신선식품지수"
+        varchar base_note "기준 표기"
+        date data_date "데이터 기준 일자"
+    }
+    sub5_consumer_survey_monthly {
+        char6 year_month PK "YYYYMM, 값 있는 달 45개월"
+        varchar category "지표 분류"
+        varchar indicator PK "예: 소비자심리지수"
+        varchar region PK "제주"
+        varchar stat_type PK "원자료, 전기대비증감, 전기대비증감률"
+        numeric value "값"
+    }
+
+    %% ───── 관리용 ─────
+    schema_migrations {
+        char12 version PK "마이그레이션 버전"
+        varchar scope "common, sub1~sub5"
+        varchar name "파일 설명"
+        char64 checksum "파일 체크섬"
+        timestamptz applied_at "적용 시각"
+    }
