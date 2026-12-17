@@ -145,6 +145,10 @@
 
 파일: `frontend/pages/sub5.html`, `frontend/js/sub5/`. 공통 컴포넌트 스타일은 `frontend/css/style.css`를 쓰고, 주제 구분색은 `--color-topic-sub5`입니다. Tailwind는 제거하고 순수 CSS(BEM, `frontend/css/sub5.css`)로 구현했습니다(확인 필요 목록 16번).
 
+구현된 화면(인사이트·질문하기 답변이 채워진 상태, 2026-12-17):
+
+![sub5 대시보드 화면](../images/sub5_대시보드_AI응답.png)
+
 ### 4.1 구성 요소 (위에서 아래 순서)
 | # | 영역 | 내용 |
 | --- | --- | --- |
