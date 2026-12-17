@@ -10,6 +10,8 @@
   이용건수 30건 미만은 순위에서 뺌. sub1 자료가 2026-09까지라 결합 분석은 조회 끝 월을 그 달로 자른다.
 """
 
+import json
+import re
 import statistics
 from collections import defaultdict
 
@@ -114,8 +116,9 @@ INSIGHT_FOCUS = [
     'risks 3개: 도민 사장님의 사업 위험(비수기 공백, 음식점 밀집 경쟁, 줄어드는 업종, 가격 부담). 데이터 한계는 쓰지 마',
     'actions 3개: 사장님이 직접 할 일(입지 후보, 업종·메뉴, 계절 운영, 가격). "추가 분석하라"는 쓰지 마',
     '단정하지 말고 "~로 보인다"로 써. 1건당 소비는 순위 근거로 쓰지 마',
-    # AI 서버 답이 약 850자에서 잘려 JSON 이 안 닫힌 적이 있어(2026-12-15) 전체 답을 짧게 제한한다.
-    '전체 답 600자 이내, 문장마다 80자 이내. 바로 JSON 으로 답하고 끝까지 닫아',
+    # AI 서버는 응답 시간 약 10초 전후에서 답을 자르는 일이 있다(2026-12-17 확인: 600자 지시 → 303자·9.9초, 1500자 지시 → 853자·9.3초 모두 끊김).
+    # 서버가 느린 때에도 10초 안에 끝나도록 600자 → 450자로 줄였다. 그래도 끊기면 salvage_truncated_insight 가 온전한 부분을 살린다.
+    'summary 는 문장마다 70자 이내, risks·actions 는 항목마다 50자 이내. 전체 답 450자 이내. 바로 JSON 으로 답하고 끝까지 닫아',
 ]
 LIMITS = [
     '내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임',
@@ -605,7 +608,7 @@ async def get_insight(session: Session, cond: Sub2Condition) -> dict:
         role=INSIGHT_ROLE, topic=INSIGHT_TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
         focus=INSIGHT_FOCUS,
     )
-    return fit_insight_output(result)
+    return fit_insight_output(salvage_truncated_insight(result))
 
 
 async def get_chat(session: Session, request) -> str:
@@ -616,7 +619,58 @@ async def get_chat(session: Session, request) -> str:
     messages = fit_chat_messages(ai_summary, conditions, messages)
     answer = await create_chat_answer(
         role=ROLE, topic=TOPIC, summary=ai_summary, messages=messages, conditions=conditions)
-    return _cut(answer, OUTPUT_MAX_CHARS)
+    return _cut(trim_truncated_answer(answer), OUTPUT_MAX_CHARS)
+
+
+# ---------------------------------------------------------------- AI 서버가 끊은 답 다듬기
+# AI 서버는 응답 시간 약 10초 전후에서 답을 자르는 일이 있다(2026-12-17, sub2 트러블슈팅 S2-12). 서버 설정은 바꿀 수 없으므로
+# 끊긴 답에서 온전한 부분만 살린다. 규칙은 sub5 의 salvage_truncated_insight(S5-13)와 같고, 공통 파서는 고치지 않는다.
+
+_JSON_STR = r'"((?:[^"\\]|\\.)*)"'   # JSON 문자열 하나(따옴표 짝이 맞는 것만)
+_SENTENCE_END = re.compile(r'[.!?。](?=\s|$)')   # 소수점(13.7)은 뒤에 숫자가 와서 걸리지 않는다
+TRUNCATED_NOTE = '(AI 서버 응답 시간 제한으로 답변 뒷부분이 잘렸습니다.)'
+
+
+def salvage_truncated_insight(result: dict) -> dict:
+    """끊긴 JSON(parsed=false)에서 온전한 summary 와 따옴표가 닫힌 risks·actions 항목만 살려 parsed=true 로 돌려준다.
+
+    summary 가 끊겼거나 JSON 이 아니면 그대로 돌려준다(화면은 원문 표시 + 「다시 만들기」).
+    """
+    if result.get('parsed'):
+        return result
+    raw = result.get('summary') or ''
+    start = raw.find('{')
+    match = re.search(r'"summary"\s*:\s*' + _JSON_STR, raw[start:]) if start >= 0 else None
+    if not match:
+        return result
+
+    def load(text: str) -> str:
+        try:
+            return json.loads(f'"{text}"')
+        except ValueError:
+            return text
+
+    def items(key: str, next_key: str | None) -> list[str]:
+        found = re.search(rf'"{key}"\s*:\s*\[', raw)
+        if not found:
+            return []
+        end = raw.find(f'"{next_key}"', found.end()) if next_key else -1
+        body = raw[found.end():end if end >= 0 else len(raw)]
+        return [load(item) for item in re.findall(_JSON_STR, body)]
+
+    return {'summary': load(match.group(1)).strip(), 'risks': items('risks', 'actions'),
+            'actions': items('actions', None), 'parsed': True}
+
+
+def trim_truncated_answer(answer: str) -> str:
+    """질문하기 답이 문장 중간에서 끝났으면 마지막 완결 문장까지만 남기고 잘렸다는 안내를 붙인다."""
+    text = (answer or '').rstrip()
+    if not text or text[-1] in '.!?。' or text.endswith('다'):
+        return text
+    ends = [m.end() for m in _SENTENCE_END.finditer(text)]
+    if not ends:
+        return text
+    return f'{text[:ends[-1]].rstrip()} {TRUNCATED_NOTE}'
 
 
 def fit_chat_messages(ai_summary: dict, conditions: dict, messages: list[dict]) -> list[dict]:
@@ -720,6 +774,16 @@ AI_LIMITS = ('삼겹살은 판매 단위가 달라 200g 환산 후로만 비교,
              '2026-10 도민 급증 원인 미확인, 외식 소비·외식물가는 제주 전체 값, 10개월이라 계절 영향 섞임, 상관은 인과 아님')
 
 
+# 공항이 있어 내비 도착이 몰리는 읍면동. 도착 대비 음식점이 적게 나오지만 실제 공급 부족이 아니다.
+# '주의' 문장만으로는 AI 가 이 동을 입지 후보로 추천한 적이 있어(2026-12-17 실측 5회 중 1회, S2-13) 목록의 이름 옆에 직접 표시한다.
+AIRPORT_DONGS = {'용담2동'}
+
+
+def _ai_dong(name: str) -> str:
+    """AI 프롬프트용 읍면동 이름: 공항 동은 '(공항)'을 붙인다. 화면 응답은 바꾸지 않는다."""
+    return f'{name}(공항)' if name in AIRPORT_DONGS else name
+
+
 def _ai_supply(s: SummaryResult) -> dict:
     p = s.supply
     if not p.available:
@@ -731,10 +795,10 @@ def _ai_supply(s: SummaryResult) -> dict:
         '기준월': p.year_month,
         '제주 기준선(섬 제외)': f'관광객 비중 {_pct(p.tourist_share_jeju)}, 도착 1만 건당 음식점 {p.store_density_jeju:.0f}곳',
         '유형별 읍면동 수': _join(f'{name} {n}' for name, n in counts.items()),
-        '도착 1만 건당 음식점 수 적은 5곳': _join(f'{d.dong} {d.store_density:.0f}' for d in density[:5]),
-        '도착 1만 건당 음식점 수 많은 5곳': _join(f'{d.dong} {d.store_density:.0f}' for d in density[-5:]),
-        '음식점 1곳당 관광객 음식점 소비 상위 3': _join(f'{d.dong} {_won(d.spend_per_store)}' for d in per_store[:3]),
-        '주의': '점포 수·내비·카드 모두 같은 한 달 값, 용담2동은 공항이라 도착이 많음, 1곳당 소비는 내국인 관광객 BC카드만',
+        '도착 1만 건당 음식점 수 적은 5곳': _join(f'{_ai_dong(d.dong)} {d.store_density:.0f}' for d in density[:5]),
+        '도착 1만 건당 음식점 수 많은 5곳': _join(f'{_ai_dong(d.dong)} {d.store_density:.0f}' for d in density[-5:]),
+        '음식점 1곳당 관광객 음식점 소비 상위 3': _join(f'{_ai_dong(d.dong)} {_won(d.spend_per_store)}' for d in per_store[:3]),
+        '주의': '점포 수·내비·카드 모두 같은 한 달 값, (공항) 동은 공항 도착이 몰려 음식점이 적게 보일 뿐이라 입지 후보가 아님, 1곳당 소비는 내국인 관광객 BC카드만',
     }
 
 
@@ -743,7 +807,7 @@ def _ai_combined(s: SummaryResult) -> dict:
     if not c.available:
         return {'안내': c.period_note}
     ranked = [d for d in c.dongs if d.ranked]
-    item = lambda d: f'{d.dong} {_won(d.spend_per_arrival)}' + ('*' if d.low_vehicle else '')
+    item = lambda d: f'{_ai_dong(d.dong)} {_won(d.spend_per_arrival)}' + ('*' if d.low_vehicle else '')
     resident = [i for i in s.dining.composition if i.share_of_resident_total is not None][:3]
     return {
         '기간': f'{c.ym_from}~{c.ym_to}',

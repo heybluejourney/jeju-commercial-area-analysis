@@ -221,6 +221,17 @@ def test_supply_snapshot_reference_values(session):
     assert sum(d.food_stores or 0 for d in s.dongs) == sum(repo.sum_food_stores_by_dong(session, '202609').values())
 
 
+def test_ai_marks_airport_dong(session):
+    """AI 프롬프트에서만 용담2동에 '(공항)'을 붙여 입지 후보로 추천하지 않게 한다. 화면 응답 이름은 그대로다."""
+    s = service.calc_summary(session, Sub2Condition())
+    supply = service._ai_supply(s)
+    assert supply['도착 1만 건당 음식점 수 적은 5곳'].startswith('용담2동(공항) ')
+    assert '입지 후보가 아님' in supply['주의']
+    combined = service._ai_combined(s)
+    assert '용담2동(공항)' in combined['관광객 도착 1건당 내국인 관광객 카드 소비 상위 5(*=차량 의존도 낮음)']
+    assert s.supply.dongs[0].dong == '용담2동'   # 응답은 바꾸지 않음
+
+
 def test_supply_ignores_conditions(session):
     """기간·지역을 바꿔도 상권 공급은 같은 스냅샷이다(화면은 고른 읍면동만 강조)."""
     a = service.calc_summary(session, Sub2Condition()).supply
@@ -314,3 +325,47 @@ def test_fit_insight_output_cuts_long_result():
     assert total <= service.OUTPUT_MAX_CHARS
     assert fitted['summary'] == '가' * 3000 and fitted['risks'][1].endswith('…') and fitted['actions'] == []
     assert fitted['parsed'] is False
+
+
+# ---------------------------------------------------------------- AI 서버가 약 10초에서 끊은 답 다듬기 (S2-12)
+
+TRUNCATED_INSIGHT = ('{"summary": "예래동·이호동은 도착 대비 음식점이 적어 보인다. 제주 칼국수는 가장 비싸 보인다.", '
+                     '"risks": ["남원읍은 비수기 공백이 커 보인다.", "육류요리(-4.5%)는 줄어 진입 부담이 커 보인다."], '
+                     '"actions": ["예래동·이호동·도두동처')   # 2026-12-17 실제로 333자·9.8초에서 끊긴 답의 모양
+
+
+def test_salvage_truncated_insight_keeps_complete_parts():
+    """끊긴 JSON 에서 온전한 summary 와 닫힌 항목만 살리고, 끊긴 마지막 항목은 버린다."""
+    result = service.salvage_truncated_insight({'summary': TRUNCATED_INSIGHT, 'risks': [], 'actions': [], 'parsed': False})
+    assert result['parsed'] is True
+    assert result['summary'].startswith('예래동·이호동은') and result['summary'].endswith('비싸 보인다.')
+    assert result['risks'] == ['남원읍은 비수기 공백이 커 보인다.', '육류요리(-4.5%)는 줄어 진입 부담이 커 보인다.']
+    assert result['actions'] == []
+
+
+def test_salvage_truncated_insight_leaves_unusable_text():
+    """summary 가 끊겼거나 JSON 이 아니면 그대로, 이미 parsed 면 손대지 않는다."""
+    for raw in ('{"summary": "요약이 중간에 끊', '그냥 문장입니다.'):
+        original = {'summary': raw, 'risks': [], 'actions': [], 'parsed': False}
+        assert service.salvage_truncated_insight(original) == original
+    done = {'summary': 'a', 'risks': ['b'], 'actions': [], 'parsed': True}
+    assert service.salvage_truncated_insight(done) is done
+
+
+def test_get_insight_salvages_truncated_ai_answer(session, monkeypatch):
+    """인사이트 API 경로에서 끊긴 답이 살아나 parsed=true 로 나간다."""
+    async def fake_generate(prompt):
+        return TRUNCATED_INSIGHT
+
+    monkeypatch.setattr('app.common.ai_client.generate', fake_generate)
+    result = asyncio.run(service.get_insight(session, Sub2Condition()))
+    assert result['parsed'] is True and len(result['risks']) == 2
+
+
+def test_trim_truncated_answer():
+    """질문 답이 문장 중간에서 끝나면 마지막 완결 문장까지만 남기고 안내를 붙인다. 소수점에서는 자르지 않는다."""
+    cut = '눈여겨볼 점은 유형이 14곳으로 가장 많다는 것입니다. 육류요리는 -4.5% 줄고 일식(+13.7%), 치킨(+'
+    assert service.trim_truncated_answer(cut) == f'눈여겨볼 점은 유형이 14곳으로 가장 많다는 것입니다. {service.TRUNCATED_NOTE}'
+    for whole in ('끝까지 쓴 답입니다.', '끝까지 쓴 답이다', ''):
+        assert service.trim_truncated_answer(whole) == whole
+    assert service.trim_truncated_answer('마침표가 하나도 없는 답 13.7') == '마침표가 하나도 없는 답 13.7'

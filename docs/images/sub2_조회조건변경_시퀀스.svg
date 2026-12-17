@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2544" viewBox="0 0 1600 2544" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker><marker id="ae" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/></marker></defs>
+<rect width="1600" height="2544" fill="#ffffff"/>
+<text x="800.0" y="38.0" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub2 조회 조건 변경 시 화면 · 백엔드 · DB · AI 흐름</text>
+<text x="800.0" y="64.0" text-anchor="middle" font-size="14" fill="#64748b">기간(시작·끝 월) · 시 · 읍면동 중 하나를 바꾸면 같은 render()가 실행된다. 아래는 시 버튼(제주시)을 누른 예</text>
+<line x1="90" y1="135" x2="90" y2="2524" stroke="#64748b" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="10" y="87" width="160" height="46" rx="8" fill="#64748b"/>
+<text x="90.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">사용자</text>
+<line x1="300" y1="135" x2="300" y2="2524" stroke="#2563eb" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="220" y="87" width="160" height="46" rx="8" fill="#2563eb"/>
+<text x="300.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">화면</text>
+<text x="300.0" y="124.0" text-anchor="middle" font-size="10.5" fill="#fff">js/sub2/main.js</text>
+<line x1="540" y1="135" x2="540" y2="2524" stroke="#7c3aed" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="460" y="87" width="160" height="46" rx="8" fill="#7c3aed"/>
+<text x="540.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">router</text>
+<text x="540.0" y="124.0" text-anchor="middle" font-size="10.5" fill="#fff">routers/sub2.py</text>
+<line x1="800" y1="135" x2="800" y2="2524" stroke="#059669" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="720" y="87" width="160" height="46" rx="8" fill="#059669"/>
+<text x="800.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">service</text>
+<text x="800.0" y="124.0" text-anchor="middle" font-size="10.5" fill="#fff">services/sub2.py</text>
+<line x1="1070" y1="135" x2="1070" y2="2524" stroke="#d97706" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="990" y="87" width="160" height="46" rx="8" fill="#d97706"/>
+<text x="1070.0" y="107.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">repository</text>
+<text x="1070.0" y="124.0" text-anchor="middle" font-size="10.5" fill="#fff">repositories/sub2.py</text>
+<line x1="1290" y1="135" x2="1290" y2="2524" stroke="#dc2626" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="1210" y="87" width="160" height="46" rx="8" fill="#dc2626"/>
+<text x="1290.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PostgreSQL</text>
+<line x1="1480" y1="135" x2="1480" y2="2524" stroke="#475569" stroke-width="1" stroke-dasharray="5 5" stroke-opacity=".35"/>
+<rect x="1400" y="87" width="160" height="46" rx="8" fill="#475569"/>
+<text x="1480.0" y="115.0" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">AI 서버</text>
+<rect x="20" y="165" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34.0" y="184.0" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">① 조건 변경 → 화면 상태 갱신 (기간 select · 시 버튼 · 읍면동 select 모두 render()로 이어짐)</text>
+<text x="195.0" y="221.0" text-anchor="middle" font-size="12.5" fill="#0f172a">시 버튼 클릭 (예: 제주시)</text>
+<line x1="90" y1="227" x2="300" y2="227" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="60.0" y="259" width="480.0" height="48" rx="6" fill="#eef4ff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="300.0" y="279.0" text-anchor="middle" font-size="12.5" fill="#0f172a">sigungu-group click 핸들러 (이벤트 위임)</text>
+<text x="300.0" y="296.0" text-anchor="middle" font-size="12.5" fill="#0f172a">state.sigungu = &#x27;제주시&#x27;, fillSigungu()로 버튼 aria-pressed 변경</text>
+<rect x="179.2" y="331" width="241.5" height="65" rx="6" fill="#eef4ff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="300.0" y="351.0" text-anchor="middle" font-size="12.5" fill="#0f172a">fillDongSelect()</text>
+<text x="300.0" y="368.0" text-anchor="middle" font-size="12.5" fill="#0f172a">읍면동 목록을 그 시로 걸러 교체</text>
+<text x="300.0" y="385.0" text-anchor="middle" font-size="12.5" fill="#0f172a">(맞지 않는 동은 &#x27;전체&#x27;로)</text>
+<rect x="64.8" y="420" width="470.5" height="48" rx="6" fill="#eef4ff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="300.0" y="440.0" text-anchor="middle" font-size="12.5" fill="#0f172a">render(): summarySeq++</text>
+<text x="300.0" y="457.0" text-anchor="middle" font-size="12.5" fill="#0f172a">resetInsight(): 보이던 인사이트를 지우고 버튼 안내 (AI 호출 없음)</text>
+<rect x="20" y="492" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34.0" y="511.0" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">② /summary: 유입 패턴 · 도민 외식 · 외식물가 · 유입 대비 소비(sub1) · 상권 공급(sub3)</text>
+<text x="420.0" y="548.0" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub2/summary</text>
+<text x="420.0" y="564.0" text-anchor="middle" font-size="12.5" fill="#0f172a">?ymFrom&amp;ymTo&amp;sigungu&amp;dong</text>
+<line x1="300" y1="570" x2="540" y2="570" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="670.0" y="608.0" text-anchor="middle" font-size="12.5" fill="#0f172a">calc_summary(session, cond)</text>
+<line x1="540" y1="614" x2="800" y2="614" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="935.0" y="652.0" text-anchor="middle" font-size="12.5" fill="#0f172a">list_year_months()</text>
+<line x1="800" y1="658" x2="1070" y2="658" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="696.0" text-anchor="start" font-size="12.5" fill="#0f172a">내비·음식점 세부·외식물가에 모두 있는 월</text>
+<line x1="1070" y1="702" x2="1290" y2="702" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1180.0" y="740.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">월 목록 (202601~202610)</text>
+<line x1="1290" y1="746" x2="1070" y2="746" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<rect x="646.8" y="778" width="306.5" height="31" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="798.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_resolve_period(): 범위 밖 기간이면 422</text>
+<text x="935.0" y="839.0" text-anchor="middle" font-size="12.5" fill="#0f172a">find_dong_codes(sigungu, dong)</text>
+<line x1="800" y1="845" x2="1070" y2="845" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="883.0" text-anchor="start" font-size="12.5" fill="#0f172a">SELECT common_region WHERE sigungu_name / emd_name</text>
+<line x1="1070" y1="889" x2="1290" y2="889" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1180.0" y="927.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">행정동 코드 목록 (dong_codes)</text>
+<line x1="1290" y1="933" x2="1070" y2="933" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<rect x="566.8" y="965" width="466.5" height="31" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="985.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_resolve_dongs(): 없는 시·읍면동, 그 시에 속하지 않는 동이면 404</text>
+<text x="935.0" y="1026.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_calc_inflow →</text>
+<text x="935.0" y="1042.0" text-anchor="middle" font-size="12.5" fill="#0f172a">sum_nav(…, dong_codes)</text>
+<line x1="800" y1="1048" x2="1070" y2="1048" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="1086.0" text-anchor="start" font-size="12.5" fill="#0f172a">SUM(arrival_count) FROM sub2_nav_arrival_monthly</text>
+<text x="1078.0" y="1102.0" text-anchor="start" font-size="12.5" fill="#0f172a">WHERE adm_dong_code IN dong_codes</text>
+<line x1="1070" y1="1108" x2="1290" y2="1108" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1180.0" y="1146.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">월별·읍면동별 도착 수</text>
+<line x1="1290" y1="1152" x2="1070" y2="1152" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<rect x="611.8" y="1184" width="376.5" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="1204.0" text-anchor="middle" font-size="12.5" fill="#0f172a">월 추이 · 관광객 비중 · 계절 변동폭 계산 (Python)</text>
+<text x="800.0" y="1221.0" text-anchor="middle" font-size="12.5" fill="#0f172a">우도면·추자면 제외, 관광객 5만 건 미만은 변동폭 제외</text>
+<text x="935.0" y="1262.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_calc_dining → sum_dining_spend()</text>
+<line x1="800" y1="1268" x2="1070" y2="1268" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="935.0" y="1306.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_calc_price →</text>
+<text x="935.0" y="1322.0" text-anchor="middle" font-size="12.5" fill="#0f172a">list_dining_prices(기간)</text>
+<line x1="800" y1="1328" x2="1070" y2="1328" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="1366.0" text-anchor="start" font-size="12.5" fill="#0f172a">sub2_dining_spend_monthly · sub2_dining_price_monthly</text>
+<line x1="1070" y1="1372" x2="1290" y2="1372" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="577.5" y="1404" width="445.0" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="1424.0" text-anchor="middle" font-size="12.5" fill="#0f172a">도민 외식 19개 업종 구성·증감, 외식물가 제주 vs 다른 시도 15개</text>
+<text x="800.0" y="1441.0" text-anchor="middle" font-size="12.5" fill="#0f172a">지역 조건 없이 제주 전체 (dong_codes 안 넘김)</text>
+<text x="935.0" y="1482.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_calc_combined →</text>
+<text x="935.0" y="1498.0" text-anchor="middle" font-size="12.5" fill="#0f172a">sum_card · sum_visitors_by_dong</text>
+<line x1="800" y1="1504" x2="1070" y2="1504" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="1542.0" text-anchor="start" font-size="12.5" fill="#0f172a">sub1 카드·방문객 (읽기만, 2026-09까지)</text>
+<line x1="1070" y1="1548" x2="1290" y2="1548" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="590.8" y="1580" width="418.5" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="1600.0" text-anchor="middle" font-size="12.5" fill="#0f172a">관광객 도착 1건당 내국인 관광객 카드 소비, 차량 의존도</text>
+<text x="800.0" y="1617.0" text-anchor="middle" font-size="12.5" fill="#0f172a">카드 이용 30건 미만은 순위 제외, 기간은 sub1 마지막 달까지</text>
+<text x="935.0" y="1658.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_calc_supply →</text>
+<text x="935.0" y="1674.0" text-anchor="middle" font-size="12.5" fill="#0f172a">sum_food_stores_by_dong(202609)</text>
+<line x1="800" y1="1680" x2="1070" y2="1680" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1078.0" y="1718.0" text-anchor="start" font-size="12.5" fill="#0f172a">sub3 음식 점포 수 + 같은 달 내비·카드</text>
+<line x1="1070" y1="1724" x2="1290" y2="1724" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="514.8" y="1756" width="570.5" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="1776.0" text-anchor="middle" font-size="12.5" fill="#0f172a">도착 1만 건당 음식점 수 · 음식점 1곳당 소비 · 4가지 유형 분류</text>
+<text x="800.0" y="1793.0" text-anchor="middle" font-size="12.5" fill="#0f172a">지역 조건 없이 제주 전체 43곳, 기준선은 섬 제외 (관광객 비중 51.1%, 음식점 134곳)</text>
+<text x="670.0" y="1834.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">SummaryResult</text>
+<line x1="800" y1="1840" x2="540" y2="1840" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<text x="420.0" y="1878.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">JSON (camelCase)</text>
+<line x1="540" y1="1884" x2="300" y2="1884" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<rect x="57.5" y="1916" width="485.0" height="48" rx="6" fill="#eef4ff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="300.0" y="1936.0" text-anchor="middle" font-size="12.5" fill="#0f172a">seq 확인 → renderKpis / NavMonth / Share / Season / Combined</text>
+<text x="300.0" y="1953.0" text-anchor="middle" font-size="12.5" fill="#0f172a">/ Supply / Composition / Price / Compare / Footer, chat.reset()</text>
+<rect x="20" y="1988" width="1560" height="28" rx="6" fill="#f1f5f9"/>
+<text x="34.0" y="2007.0" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (「AI 인사이트 만들기」 버튼을 누를 때만, 실패해도 차트 유지)</text>
+<rect x="144.5" y="2038" width="311.0" height="48" rx="6" fill="#eef4ff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="300.0" y="2058.0" text-anchor="middle" font-size="12.5" fill="#0f172a">버튼 클릭 → loadInsight(): insightSeq++</text>
+<text x="300.0" y="2075.0" text-anchor="middle" font-size="12.5" fill="#0f172a">그사이 조건이 바뀌면 옛 조건의 결과는 버림</text>
+<text x="420.0" y="2116.0" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub2/insight?(같은 조건)</text>
+<line x1="300" y1="2122" x2="540" y2="2122" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="670.0" y="2160.0" text-anchor="middle" font-size="12.5" fill="#0f172a">get_insight() →</text>
+<text x="670.0" y="2176.0" text-anchor="middle" font-size="12.5" fill="#0f172a">calc_summary()</text>
+<line x1="540" y1="2182" x2="800" y2="2182" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="808.0" y="2220.0" text-anchor="start" font-size="12.5" fill="#0f172a">(②와 같은 집계 조회 반복)</text>
+<line x1="800" y1="2226" x2="1290" y2="2226" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="587.8" y="2258" width="424.5" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="2278.0" text-anchor="middle" font-size="12.5" fill="#0f172a">_ai_summary(): 집계값을 한 줄 문장으로 압축 (원본 행 없음)</text>
+<text x="800.0" y="2295.0" text-anchor="middle" font-size="12.5" fill="#0f172a">용담2동(공항) 표시, 데이터 한계 AI_LIMITS</text>
+<text x="1140.0" y="2336.0" text-anchor="middle" font-size="12.5" fill="#0f172a">create_insight() → build_prompt() → ai_client.generate()</text>
+<line x1="800" y1="2342" x2="1480" y2="2342" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1140.0" y="2380.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">summary / risks / actions   (약 10초 전후에서 끊길 수 있음)</text>
+<line x1="1480" y1="2386" x2="800" y2="2386" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<rect x="554.0" y="2418" width="492.0" height="48" rx="6" fill="#e8f7ef" stroke="#059669" stroke-width="1.2"/>
+<text x="800.0" y="2438.0" text-anchor="middle" font-size="12.5" fill="#0f172a">parse_ai_result → salvage_truncated_insight → fit_insight_output</text>
+<text x="800.0" y="2455.0" text-anchor="middle" font-size="12.5" fill="#0f172a">끊긴 JSON은 온전한 summary와 닫힌 항목만 살림</text>
+<text x="550.0" y="2496.0" text-anchor="middle" font-size="12.5" fill="#94a3b8">InsightResult → renderInsight() + boldInsight()</text>
+<line x1="800" y1="2502" x2="300" y2="2502" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+</svg>
