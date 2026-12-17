@@ -75,9 +75,9 @@
 <text x="300" y="1228" text-anchor="middle" font-size="12.5" fill="#0f172a">seq 확인 → renderKpis / Charts / Heatmap / Rank</text>
 <text x="300" y="1245" text-anchor="middle" font-size="12.5" fill="#0f172a">푸터 갱신, chat.reset()</text>
 <rect x="20" y="1289" width="1560" height="28" rx="6" fill="#f1f5f9"/>
-<text x="34" y="1308" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (차트와 별도, 실패해도 차트 유지)</text>
+<text x="34" y="1308" font-size="14" font-weight="700" fill="#0f172a">③ /insight: AI 인사이트 (버튼을 누를 때만 호출, 실패해도 차트 유지)</text>
 <rect x="109.29999999999998" y="1343" width="381.40000000000003" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
-<text x="300" y="1363" text-anchor="middle" font-size="12.5" fill="#0f172a">refreshInsight() debounce 250ms → loadInsight()</text>
+<text x="300" y="1363" text-anchor="middle" font-size="12.5" fill="#0f172a">「AI 인사이트 만들기」 클릭 → loadInsight()</text>
 <line x1="300" y1="1413" x2="538" y2="1413" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="420.0" y="1406" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub3/insight?(같은 조건)</text>
 <line x1="540" y1="1457" x2="798" y2="1457" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>

@@ -87,6 +87,7 @@ routers/sub3.py: get_options()
 ```
 [사용자 클릭]
  → main.js: bindEvents() 핸들러 → state 변경 → render()
+ → resetInsightIfChanged()   조건이 바뀌었으면 보이던 인사이트를 지우고 버튼 안내 표시 (AI 는 부르지 않음)
  → api.get('/api/sub3/summary', {segment, region, industry, dong})     common/api.js
  ═══════════════ HTTP GET ═══════════════
  → routers/sub3.py: get_summary(cond: Sub3Condition)                   쿼리 파라미터 검증(schemas/sub3.py)
@@ -100,7 +101,7 @@ routers/sub3.py: get_options()
  → SummaryResult 반환 (JSON)
  ═══════════════ HTTP 응답 ═══════════════
  → main.js: renderKpis → renderCharts(Chart.js) → renderHeatmap → renderRank → 푸터 출처 갱신
- → refreshInsight()  (시나리오 ③)  +  chat.reset()  (대화 초기화)
+ → chat.reset()  (대화 초기화)
 ```
 
 - 비중·쏠림 지수 = (동네 안 업종 비중) ÷ (같은 구분 안 제주 전체 업종 비중)
@@ -121,9 +122,11 @@ repositories/sub3.py (select(...))
 ## 5. 시나리오 ③ AI 인사이트 (`/api/sub3/insight`)
 
 차트와 **별도 요청**이다. AI 가 느리거나 실패(502)해도 차트는 이미 표시된 상태를 유지하기 위함.
+조건을 바꿔도 자동으로 부르지 않고 **「AI 인사이트 만들기」 버튼을 누를 때만** 부른다(팀 AI 호출 한도 1분 10회 보호).
 
 ```
-main.js: refreshInsight()(debounce 250ms) → loadInsight()
+[「AI 인사이트 만들기」 클릭]
+ → main.js: loadInsight()   버튼 잠금, "생성하고 있습니다" 표시
  → api.getInsight('/api/sub3/insight', 조건)        (타임아웃 40초)
  ═══════════════ HTTP GET ═══════════════
  → routers/sub3.py: get_insight()  (async)
@@ -135,7 +138,8 @@ main.js: refreshInsight()(debounce 250ms) → loadInsight()
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
            └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions
  ═══════════════ HTTP 응답 ═══════════════
- → utils.js: renderInsight(insightArea, {state:'done', data})
+ → utils.js: renderInsight(insightArea, {state:'done', data}) → "기준: 구분 · 지역 · 업종" 표시, 버튼은 「다시 만들기」
+   (그사이 조건이 바뀌었으면 insightSeq 가 달라 응답을 버린다)
 ```
 
 - AI 서버 실패는 모두 `ai_client._bad_gateway()` 에서 **502** 로 변환 → 프론트는 `#insight-error` 와 "다시 시도" 버튼 표시

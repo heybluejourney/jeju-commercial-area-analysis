@@ -24,3 +24,6 @@
 .rank__mark { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; background: var(--color-text); opacity: 0.45; }
 .rank__value { text-align: right; font-weight: 700; }
 .rank__legend { margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* 인사이트를 만든 조건 표시 */
+.insight-basis { margin: -0.25rem 0 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); }
