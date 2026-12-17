@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1627" viewBox="0 0 1600 1627" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/></marker></defs>
+<rect width="1600" height="1627" fill="#ffffff"/>
+<text x="800.0" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">sub4 방문객 유형 변경 시 화면 · 백엔드 · DB 흐름</text>
+<line x1="90" y1="111" x2="90" y2="1607" stroke="#64748b" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="10" y="63" width="160" height="46" rx="8" fill="#64748b"/>
+<text x="90" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">사용자</text>
+<line x1="300" y1="111" x2="300" y2="1607" stroke="#2563eb" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="220" y="63" width="160" height="46" rx="8" fill="#2563eb"/>
+<text x="300" y="83" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">화면</text>
+<text x="300" y="100" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">main.js</text>
+<line x1="540" y1="111" x2="540" y2="1607" stroke="#7c3aed" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="460" y="63" width="160" height="46" rx="8" fill="#7c3aed"/>
+<text x="540" y="83" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">router</text>
+<text x="540" y="100" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">routers/sub4.py</text>
+<line x1="800" y1="111" x2="800" y2="1607" stroke="#059669" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="720" y="63" width="160" height="46" rx="8" fill="#059669"/>
+<text x="800" y="83" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">service</text>
+<text x="800" y="100" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">services/sub4.py</text>
+<line x1="1070" y1="111" x2="1070" y2="1607" stroke="#d97706" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="990" y="63" width="160" height="46" rx="8" fill="#d97706"/>
+<text x="1070" y="83" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">repository</text>
+<text x="1070" y="100" text-anchor="middle" font-size="11" fill="#fff" fill-opacity=".9">repositories/sub4.py</text>
+<line x1="1290" y1="111" x2="1290" y2="1607" stroke="#dc2626" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="1210" y="63" width="160" height="46" rx="8" fill="#dc2626"/>
+<text x="1290" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PostgreSQL</text>
+<line x1="1480" y1="111" x2="1480" y2="1607" stroke="#475569" stroke-opacity=".35" stroke-dasharray="5 5"/>
+<rect x="1400" y="63" width="160" height="46" rx="8" fill="#475569"/>
+<text x="1480" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">AI 서버</text>
+<rect x="704" y="781" width="662" height="174" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M704,781 h44.6 v14 l-8,8 h-36.6 z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="713" y="797" font-size="13" font-weight="700" fill="#0f172a">opt</text>
+<text x="758.6" y="797" font-size="12.5" font-weight="700" fill="#64748b">[한 유형을 골랐을 때만]</text>
+<rect x="190" y="476" width="1190" height="637" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M190,476 h44.6 v14 l-8,8 h-36.6 z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="199" y="492" font-size="13" font-weight="700" fill="#0f172a">alt</text>
+<text x="244.6" y="492" font-size="12.5" font-weight="700" fill="#64748b">[없는 방문객 유형]</text>
+<line x1="190" y1="598" x2="1380" y2="598" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="199" y="614" font-size="12.5" font-weight="700" fill="#64748b">[있는 유형]</text>
+<rect x="14" y="1243" width="1556" height="338" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M14,1243 h44.6 v14 l-8,8 h-36.6 z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="23" y="1259" font-size="13" font-weight="700" fill="#0f172a">opt</text>
+<text x="68.6" y="1259" font-size="12.5" font-weight="700" fill="#64748b">[사용자가 「AI 인사이트 만들기」를 누르면]</text>
+<text x="195.0" y="153" text-anchor="middle" font-size="12.5" fill="#0f172a">방문객 유형 선택 (예: 외국인 관광객)</text>
+<line x1="90" y1="160" x2="298" y2="160" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="163.1" y="190" width="273.8" height="47" rx="2" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="300" y="210" text-anchor="middle" font-size="12.5" fill="#0f172a">visitor-select change 핸들러</text>
+<text x="300" y="227" text-anchor="middle" font-size="12.5" fill="#0f172a">state.visitorType = '외국인 관광객'</text>
+<rect x="150.6" y="263" width="298.8" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="283" text-anchor="middle" font-size="12.5" fill="#0f172a">render() (loadSeq 증가, 오류 박스 숨김)</text>
+<text x="420.0" y="326" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub4/summary?year&amp;visitorType</text>
+<line x1="300" y1="333" x2="538" y2="333" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670.0" y="370" text-anchor="middle" font-size="12.5" fill="#0f172a">get_summary(session, year, visitor_type)</text>
+<line x1="540" y1="377" x2="798" y2="377" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="683.6" y="407" width="232.8" height="47" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+<text x="800" y="427" text-anchor="middle" font-size="12.5" fill="#0f172a">visitor_to_user_types()</text>
+<text x="800" y="444" text-anchor="middle" font-size="12.5" fill="#0f172a">→ 일본, 중국, 동남아, 기타외국</text>
+<text x="670.0" y="521" text-anchor="middle" font-size="12.5" fill="#64748b">UnknownVisitorTypeError</text>
+<line x1="800" y1="528" x2="542" y2="528" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="420.0" y="565" text-anchor="middle" font-size="12.5" fill="#64748b">404 (DB 조회 없음)</text>
+<line x1="540" y1="572" x2="302" y2="572" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="935.0" y="643" text-anchor="middle" font-size="12.5" fill="#0f172a">집계 함수 5개 (months, 법인 제외, include_user_types)</text>
+<line x1="800" y1="650" x2="1068" y2="650" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1180.0" y="687" text-anchor="middle" font-size="12.5" fill="#0f172a">SELECT SUM(amount_million) GROUP BY ...</text>
+<text x="1180.0" y="704" text-anchor="middle" font-size="12.5" fill="#0f172a">WHERE user_type IN (고른 원본 유형)</text>
+<line x1="1070" y1="711" x2="1288" y2="711" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1180.0" y="748" text-anchor="middle" font-size="12.5" fill="#64748b">합계 행</text>
+<line x1="1290" y1="755" x2="1072" y2="755" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="935.0" y="826" text-anchor="middle" font-size="12.5" fill="#0f172a">sum_by_user_type() (유형으로 좁히지 않음)</text>
+<line x1="800" y1="833" x2="1068" y2="833" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1180.0" y="870" text-anchor="middle" font-size="12.5" fill="#0f172a">원본 유형별 합계 (법인 제외)</text>
+<line x1="1070" y1="877" x2="1288" y2="877" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="711.5" y="907" width="177.0" height="30" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+<text x="800" y="927" text-anchor="middle" font-size="12.5" fill="#0f172a">calc_visitor_share()</text>
+<rect x="679.2" y="977" width="241.5" height="30" rx="6" fill="#059669" fill-opacity=".1" stroke="#059669"/>
+<text x="800" y="997" text-anchor="middle" font-size="12.5" fill="#0f172a">calc_summary() 비율, 정렬, KPI</text>
+<text x="670.0" y="1040" text-anchor="middle" font-size="12.5" fill="#64748b">Sub4Summary</text>
+<line x1="800" y1="1047" x2="542" y2="1047" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="420.0" y="1084" text-anchor="middle" font-size="12.5" fill="#64748b">JSON (camelCase)</text>
+<line x1="540" y1="1091" x2="302" y2="1091" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<rect x="133.9" y="1135" width="332.2" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="1155" text-anchor="middle" font-size="12.5" fill="#0f172a">paint() 패널 숨김·표시, 한 줄·KPI·차트·히트맵</text>
+<rect x="132.1" y="1191" width="335.7" height="30" rx="6" fill="#2563eb" fill-opacity=".1" stroke="#2563eb"/>
+<text x="300" y="1211" text-anchor="middle" font-size="12.5" fill="#0f172a">resetInsight(), chat.reset() (AI 호출 없음)</text>
+<text x="195.0" y="1288" text-anchor="middle" font-size="12.5" fill="#0f172a">버튼 클릭</text>
+<line x1="90" y1="1295" x2="298" y2="1295" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="420.0" y="1332" text-anchor="middle" font-size="12.5" fill="#0f172a">GET /api/sub4/insight?(같은 조건)</text>
+<line x1="300" y1="1339" x2="538" y2="1339" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670.0" y="1376" text-anchor="middle" font-size="12.5" fill="#0f172a">get_insight() → get_summary() 다시 실행</text>
+<line x1="540" y1="1383" x2="798" y2="1383" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1045.0" y="1420" text-anchor="middle" font-size="12.5" fill="#0f172a">(같은 집계 조회 반복)</text>
+<line x1="800" y1="1427" x2="1288" y2="1427" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1140.0" y="1464" text-anchor="middle" font-size="12.5" fill="#0f172a">create_insight(줄인 집계값, 조건)</text>
+<line x1="800" y1="1471" x2="1478" y2="1471" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1140.0" y="1508" text-anchor="middle" font-size="12.5" fill="#64748b">summary / risks / actions</text>
+<line x1="1480" y1="1515" x2="802" y2="1515" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="550.0" y="1552" text-anchor="middle" font-size="12.5" fill="#64748b">InsightResult → renderInsight()</text>
+<line x1="800" y1="1559" x2="302" y2="1559" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+</svg>

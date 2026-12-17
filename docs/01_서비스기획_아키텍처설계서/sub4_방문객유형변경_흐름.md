@@ -5,6 +5,10 @@
 
 ## 1. 전체 흐름
 
+![sub4 방문객 유형 변경 시퀀스](../images/sub4_방문객유형변경_시퀀스.png)
+
+(벡터 원본: `docs/images/sub4_방문객유형변경_시퀀스.svg`)
+
 ```mermaid
 sequenceDiagram
     actor U as 사용자
@@ -62,6 +66,10 @@ sequenceDiagram
 | ④ insight | **자동으로 부르지 않는다.** 버튼을 누를 때만 `GET /api/sub4/insight`를 부른다. 실패해도 차트는 유지된다. |
 
 ## 2. get_summary 안에서 visitorType이 쓰이는 방식
+
+![get_summary 흐름](../images/sub4_방문객유형변경_get_summary.png)
+
+(벡터 원본: `docs/images/sub4_방문객유형변경_get_summary.svg`)
 
 ```mermaid
 flowchart TD
