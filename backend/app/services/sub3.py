@@ -162,8 +162,10 @@ async def get_insight(session: Session, cond: Sub3Condition) -> dict:
         role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
         focus=[
             '점포가 많은 업종과 지역의 특징',
-            '쏠림 지수가 높은 곳(그 업종이 제주 평균보다 몰려 있는 곳)과 낮은 곳',
+            '쏠림 지수가 높은 곳(그 업종이 제주 평균보다 몰려 있는 곳)',
             '점포 수만으로 경쟁 강도를 단정할 수 없는 이유(매출·유동인구 미반영)',
+            'actions 는 창업·입지 검토나 현장 점검처럼 사용자가 실제로 할 행동으로만 써. 차트·그래프·히트맵·지도 같은 시각화 제안은 쓰지 마(이 화면에 이미 차트가 있고 지도는 없어)',
+            '집계 데이터에 없는 값(예: 쏠림 지수가 낮은 곳)은 "데이터에 없다"고 쓰지 말고 아예 언급하지 마',
             INSIGHT_LENGTH_RULE,
         ],
     )
