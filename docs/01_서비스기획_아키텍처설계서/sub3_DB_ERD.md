@@ -348,8 +348,8 @@ LIMIT 10;
 
 | 주제 | 연계 방법 | 비고 |
 | --- | --- | --- |
-| sub1 SKT 방문객 | `common_region.adm_dong_code`(10자리)로 직접 조인 | 변환 불필요. 읍면동 43개 코드·이름이 sub3와 모두 같음 |
-| sub1 BC카드 소비 | `common_region.ijto_code7`로 연결하고 sub3와는 `adm_dong_code`로 만남 | sub1 `preprocess.py`가 이미 `common_region` 기준 |
+| sub1 SKT 방문객 | `sub1_visitors_monthly.adm_dong_code`(10자리, FK → `common_region`)로 직접 조인 | 변환 불필요. 읍면동 43개 코드·이름이 sub3와 모두 같음. 3,483행(2020-01~2026-09) |
+| sub1 BC카드 소비 | `sub1_card_consumption_monthly.adm_dong_code`(10자리, FK → `common_region`)로 직접 조인 | 원본 7자리 코드는 sub1 `preprocess.py`가 `common_region.ijto_code7`로 10자리로 바꿔 적재. 48,598행(2020-01~2026-09). sub5도 이 테이블을 읽기만 함 |
 | sub2 내비게이션 | `common_region.ijto_code8` | 내비 8자리 코드 43개와 일치 확인(sub2, 2026-12-10) |
 | 공통 코드표 | `common_region`(결정). `sub3_dong`은 만들지 않음 | `CLAUDE.md` 확인 필요 18번과 같은 방향 |
 
