@@ -79,9 +79,9 @@
 <text x="1235.0" y="1240.0" text-anchor="middle" font-size="10.5" fill="#334155">질문하기는 그대로 502</text>
 <line x1="1235.0" y1="1136.0" x2="1235.0" y2="1160.0" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ae)"/>
 <rect x="60.0" y="1200.0" width="560.0" height="84.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
-<text x="340.0" y="1229.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">parse_ai_result(raw) → fit_insight_output()</text>
-<text x="340.0" y="1246.5" text-anchor="middle" font-size="11.5" fill="#334155">JSON이면 parsed=true, 아니면 원문을 summary에 (parsed=false)</text>
-<text x="340.0" y="1263.5" text-anchor="middle" font-size="11.5" fill="#334155">응답이 3,800자를 넘으면 자름 · 정상이면 fallback=false</text>
+<text x="340.0" y="1229.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">parse_ai_result → salvage_truncated_insight → fit_insight_output</text>
+<text x="340.0" y="1246.5" text-anchor="middle" font-size="11.5" fill="#334155">JSON이면 parsed=true, 끊긴 JSON은 온전한 부분만 살려 parsed=true</text>
+<text x="340.0" y="1263.5" text-anchor="middle" font-size="11.5" fill="#334155">JSON이 아니면 원문을 summary에(parsed=false) · 3,800자 넘으면 자름 · fallback=false</text>
 <rect x="780.0" y="1200.0" width="290.0" height="70.0" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
 <text x="925.0" y="1231.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">답변 문자열(3,800자 상한)</text>
 <text x="925.0" y="1248.0" text-anchor="middle" font-size="11.5" fill="#334155">ChatResult { answer }</text>
@@ -90,8 +90,8 @@
 <line x1="800.0" y1="1130.0" x2="925.0" y2="1200.0" stroke="#334155" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="902.5" y="1159.0" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">질문하기</text>
 <rect x="60.0" y="1320.0" width="560.0" height="64.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
-<text x="340.0" y="1348.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">renderInsight() (화면)</text>
-<text x="340.0" y="1365.0" text-anchor="middle" font-size="11.5" fill="#334155">summary · risks · actions, fallback이면 규칙 요약 안내, 차트는 유지</text>
+<text x="340.0" y="1348.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">renderInsight() + boldInsight() (화면)</text>
+<text x="340.0" y="1365.0" text-anchor="middle" font-size="11.5" fill="#334155">summary · risks · actions, **굵게**는 굵은 글씨로, fallback이면 규칙 요약 안내</text>
 <rect x="780.0" y="1320.0" width="290.0" height="64.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
 <text x="925.0" y="1348.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">말풍선 (chat.js)</text>
 <text x="925.0" y="1365.0" text-anchor="middle" font-size="11.5" fill="#334155">대화는 저장하지 않음</text>

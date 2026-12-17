@@ -379,6 +379,13 @@ const showInsightIdle = (changed) => {
   setInsightButton('idle');
 };
 
+// AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. renderInsight 가 이미 HTML 을 이스케이프한 뒤라 안전하고, 짝이 안 맞는 ** 는 지운다.
+const boldInsight = (container) => {
+  container.querySelectorAll('.insight-card__summary, .insight-card__list li').forEach((el) => {
+    el.innerHTML = el.innerHTML.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '');
+  });
+};
+
 let insightSeq = 0;
 let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
 const loadInsight = async () => {
@@ -392,6 +399,7 @@ const loadInsight = async () => {
     const data = await api.getInsight('/api/sub5/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
+    boldInsight(insightArea);
     if (data.fallback) {   // AI 서버를 쓸 수 없어 백엔드가 집계값으로 만든 규칙 요약: AI 분석이 아님을 분명히 알린다
       insightArea.insertAdjacentHTML('afterbegin', '<p class="insight-card__notice">AI 서버에 연결하지 못해 집계값으로 규칙에 따라 만든 요약입니다(AI 분석이 아닙니다). 연결되면 「다시 만들기」를 눌러 주세요.</p>');
     }

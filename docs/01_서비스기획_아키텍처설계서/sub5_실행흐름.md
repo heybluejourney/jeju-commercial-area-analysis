@@ -167,13 +167,16 @@ main.js: 「AI 인사이트 만들기」 버튼 클릭 → loadInsight()   (조�
            ├ common/prompt.py: build_prompt()        프롬프트 조립
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
            └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions
+      ├ salvage_truncated_insight()       AI 가 JSON 을 중간에 끊어 파싱이 실패하면 온전한 summary·항목만 살려 parsed=true (S5-13)
       └ fit_insight_output()              응답이 3,800자를 넘으면 자름 (프롬프트도 3,800자 이하로 압축해 보냄)
  ═══════════════ HTTP 응답 ═══════════════
  → utils.js: renderInsight(insightArea, {state:'done', data})
+ → sub5/main.js: boldInsight(insightArea)   **굵게** 를 <strong> 으로 바꿈(S5-14)
 ```
 
 - 프롬프트는 3,800자 이하다(압축 뒤 인사이트 약 2,260자). 질문하기는 `fit_chat_messages()` 가 오래된 대화부터 덜어낸다.
 - AI 서버 실패는 모두 `ai_client` 에서 **502** 로 변환된다. `/insight` 는 이 502 를 받으면 `build_rule_insight()` 가 집계값으로 만든 규칙 요약(`fallback: true`)을 200 으로 돌려주고, 프론트는 "AI 분석이 아님" 안내를 붙여 보여 준다. `/chat` 은 그대로 502 → 프론트 오류 안내
+- AI 는 분량을 1,000자 안팎으로 짧게 쓰도록 지시받는다(서버가 긴 답을 끊을 수 있음). 그래도 끊기면 `salvage_truncated_insight()` 가 온전한 부분만 살린다.
 - 토큰은 백엔드 `.env` 에만 있고 브라우저는 AI 서버를 직접 호출하지 않는다.
 - 인사이트는 저장하지 않고 요청마다 새로 만든다. 같은 조건이어도 문구가 달라질 수 있다.
 
