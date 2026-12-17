@@ -218,3 +218,31 @@ def test_ai_summary_has_aggregates_only():
 def test_conditions_for_prompt():
     assert service._conditions(summary(region='제주시')) == {
         '분석 구분': '일반 상권형', '시·군': '제주시', '업종': '전체', '읍면동': '전체', '기준월': '202609'}
+
+
+# ---------------------------------------------------------------- 쏠림 지수 가중 평균 = 1.0 (공식 검증)
+
+def test_concentration_weighted_average_is_one(monkeypatch):
+    """한 업종에서 동네별 쏠림 지수를 동네 점포 수 비중으로 가중 평균하면 정확히 1.0이다.
+
+    Σ(지수 × 동네 점포 수 ÷ 구분 전체 점포 수) = Σ(동네의 업종 점포 수) ÷ 업종 전체 점포 수 = 1.
+    분모(구분 안의 합계)나 분자를 잘못 잡으면 깨진다. 최소 점포 기준과 개수 제한은 모든 칸을 받으려고 푼다.
+    """
+    monkeypatch.setattr(service, 'min_stores_for', lambda seg: MinStores(applied=0, all_industries=0, selected_industry=0))
+    monkeypatch.setattr(service, 'CONCENTRATION_TOP', 1000)
+    dong_total, grand = {}, sum(c.store_count for c in COUNTS)
+    for c in COUNTS:
+        dong_total[c.emd_name] = dong_total.get(c.emd_name, 0) + c.store_count
+
+    cells = summary().concentration
+    assert len(cells) == len(COUNTS)   # 점포가 있는 칸이 모두 나온다
+    for view in ('음식', '소매'):
+        weighted = sum(c.index * dong_total[c.dong] / grand for c in cells if c.industry == view)
+        assert weighted == pytest.approx(1.0)
+
+
+def test_concentration_weighted_average_breaks_if_min_stores_excludes_cells():
+    """반대 확인: 기준 미만 칸을 빼면(기본 기준 50) 가중 평균이 1.0 아래로 내려간다. 그래서 위 테스트는 기준을 푼다."""
+    dong_total = {'A': 100, 'B': 100, 'C': 40}
+    weighted = sum(c.index * dong_total[c.dong] / 240 for c in summary().concentration if c.industry == '소매')
+    assert weighted < 1.0
