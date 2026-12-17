@@ -6,7 +6,9 @@
 카드 자료는 sub1 BC카드(주력)만 쓴다. sub4 카드와 한 계산 안에서 섞지 않는다.
 """
 
+import json
 import math
+import re
 from dataclasses import dataclass
 
 from fastapi import HTTPException
@@ -60,7 +62,7 @@ FOCUS = [
     '소비자심리는 보조 근거로만 쓴다. 도민 소비와의 관계는 뚜렷하지 않고, 상관은 참고값이며 원인으로 단정하지 않는다.',
     '소비자심리 연도별 값은 \'평균\'이 있는 해만 언급하고, 평균이 없는 해(자료가 적음)는 심리 상태를 말하지 않는다. 시점이 다른 값을 한 문장에 섞지 않는다.',
     '이상치(outlier)를 제외한 기준임을 밝힌다.',
-    '답변 분량: summary 는 3문장 이내, risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다. 답변 전체는 3800자를 넘기지 않는다.',
+    '답변 분량: summary 는 3문장 이내(350자 안팎), risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다. 답변 전체는 1000자 안팎으로 짧게 쓴다(AI 서버가 긴 답을 중간에 끊을 수 있다).',
 ]
 LIMITS = [
     '이상치(outlier) 행을 제외한 값이다.',
@@ -441,6 +443,40 @@ def _cut(text: str, limit: int) -> str:
     return text[:limit - 1] + '…' if limit > 0 else ''
 
 
+_STR = r'"((?:[^"\\]|\\.)*)"'   # JSON 문자열 하나(따옴표 짝이 맞는 것만)
+
+
+def salvage_truncated_insight(result: dict) -> dict:
+    """AI 서버가 JSON 을 중간에 끊어 보낸 경우(parsed=false), 끝까지 쓴 부분만 살려 parsed=true 로 돌려준다.
+
+    summary 가 온전히 있어야 살린다. risks·actions 는 따옴표가 닫힌 항목만 남기고 끊긴 마지막 항목은 버린다.
+    살릴 수 없으면(JSON 이 아니거나 summary 가 끊김) 그대로 돌려준다.
+    """
+    if result.get('parsed'):
+        return result
+    raw = result.get('summary') or ''
+    start = raw.find('{')
+    match = re.search(r'"summary"\s*:\s*' + _STR, raw[start:]) if start >= 0 else None
+    if not match:
+        return result
+
+    def _load(text: str) -> str:
+        try:
+            return json.loads(f'"{text}"')
+        except ValueError:
+            return text
+
+    def _items(key: str, next_key: str | None) -> list[str]:
+        found = re.search(rf'"{key}"\s*:\s*\[', raw)
+        if not found:
+            return []
+        end = raw.find(f'"{next_key}"', found.end()) if next_key else -1
+        body = raw[found.end():end if end >= 0 else len(raw)]
+        return [_load(item) for item in re.findall(_STR, body)]
+
+    return {'summary': _load(match.group(1)).strip(), 'risks': _items('risks', 'actions'), 'actions': _items('actions', None), 'parsed': True}
+
+
 def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
     """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
 
@@ -499,7 +535,7 @@ def build_rule_insight(summary: SummaryResult) -> dict:
 async def get_insight(session: Session, cond: Sub5Condition) -> dict:
     data, conditions = _prompt_data(session, cond)
     try:
-        return {**fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS)), 'fallback': False}
+        return {**fit_insight_output(salvage_truncated_insight(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))), 'fallback': False}
     except HTTPException as error:
         if error.status_code != 502:
             raise

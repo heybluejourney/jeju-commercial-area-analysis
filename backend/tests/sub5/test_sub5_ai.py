@@ -104,7 +104,7 @@ def test_insight_prompt_within_limit(client, prompts, region, visitor, years):
 def test_insight_prompt_is_compact_text(client, prompts):
     client.get(f'{BASE}/insight')
     prompt = prompts[0]
-    assert '명목' in prompt and '실질' in prompt and '3800자' in prompt   # 압축 문장 + 분량 지시
+    assert '명목' in prompt and '실질' in prompt and '1000자' in prompt   # 압축 문장 + 분량 지시
 
 
 def test_chat_long_history_within_limit(client, prompts):
@@ -166,3 +166,37 @@ def test_rule_insight_no_price_year(client, monkeypatch):
     monkeypatch.setattr(ai_client, 'generate', broken)
     body = client.get(f'{BASE}/insight', params={'fromYear': 2024, 'toYear': 2025}).json()
     assert body['fallback'] is True and '물가지수가 없어 실질 증감을 계산하지 못했습니다' in body['summary']
+
+
+# ---------------------------------------------------------------- 끊긴 JSON 응답 살리기
+
+def test_salvage_truncated_insight_keeps_complete_parts():
+    from app.services.sub5 import salvage_truncated_insight
+    raw = ('{"summary": "2022년 실질은 +5.4%입니다.", "risks": ["명목만 늘었습니다.", "소매업은 [주의] 정체."], '
+           '"actions": ["막대그래프로 보세요.", "도민 생활권과 소매업은 실질 감소 원인을 이후 연도 자료와 함께 점')
+    result = salvage_truncated_insight({'summary': raw, 'risks': [], 'actions': [], 'parsed': False})
+    assert result['parsed'] is True
+    assert result['summary'] == '2022년 실질은 +5.4%입니다.'
+    assert result['risks'] == ['명목만 늘었습니다.', '소매업은 [주의] 정체.']
+    assert result['actions'] == ['막대그래프로 보세요.']   # 끊긴 마지막 항목은 버린다
+
+
+def test_salvage_truncated_insight_leaves_unusable_text():
+    from app.services.sub5 import salvage_truncated_insight
+    for raw in ('{"summary": "요약이 중간에 끊', '그냥 문장입니다.'):
+        original = {'summary': raw, 'risks': [], 'actions': [], 'parsed': False}
+        assert salvage_truncated_insight(original) == original
+    done = {'summary': 'a', 'risks': ['b'], 'actions': [], 'parsed': True}
+    assert salvage_truncated_insight(done) is done
+
+
+def test_get_insight_salvages_truncated_ai_answer(client, monkeypatch):
+    raw = '{"summary": "요약입니다.", "risks": ["위험 하나."], "actions": ["조치 하나.", "끊긴 조'
+
+    async def fake_create_insight(*args, **kwargs):
+        return {'summary': raw, 'risks': [], 'actions': [], 'parsed': False}
+
+    monkeypatch.setattr(service, 'create_insight', fake_create_insight)
+    body = client.get(f'{BASE}/insight').json()
+    assert body['parsed'] is True and body['fallback'] is False
+    assert body['summary'] == '요약입니다.' and body['actions'] == ['조치 하나.']
