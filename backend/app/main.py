@@ -61,4 +61,17 @@ async def health():
 # 프론트엔드(정적 파일)를 같은 서버에서 서빙한다. 화면과 API 가 같은 출처라 CORS 설정이 필요 없다.
 # API 라우트가 모두 등록된 뒤 맨 끝에 마운트해야 /api/... 요청을 가리지 않는다.
 # 접속: http://localhost:8000/ (메인), http://localhost:8000/pages/sub3.html (주제별)
-app.mount('/', StaticFiles(directory=ROOT_DIR / 'frontend', html=True), name='frontend')
+class FrontendFiles(StaticFiles):
+    """화면 파일(HTML·CSS·JS)을 브라우저가 옛 것으로 오래 쓰지 않게 한다.
+
+    Cache-Control 이 없으면 브라우저가 수정 시각으로 보관 기간을 짐작해 옛 JS 를 그대로 쓸 수 있다.
+    no-cache 는 "쓰기 전에 서버에 바뀌었는지 물어보라"는 뜻이라 바뀌지 않았으면 304 로 가볍게 끝난다.
+    """
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers['Cache-Control'] = 'no-cache'
+        return response
+
+
+app.mount('/', FrontendFiles(directory=ROOT_DIR / 'frontend', html=True), name='frontend')
