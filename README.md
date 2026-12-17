@@ -119,8 +119,8 @@ AICommericalAreaAnalysis/
    ```
    - Swagger 문서: http://localhost:8000/docs
    - 상태 확인: http://localhost:8000/api/health → `{"status":"ok","database":"ok","aiServer":"ok"}`
-5. 프론트엔드 실행: VS Code Live Server로 `frontend/index.html`을 엽니다 (`http://localhost:5500`).
-   ES 모듈을 쓰므로 파일을 더블클릭(`file://`)해서 열면 동작하지 않습니다.
+5. 프론트엔드: 4번 서버가 `frontend/`를 함께 서빙하므로 http://localhost:8000/ (메인), http://localhost:8000/pages/sub1.html ~ `sub5.html`(주제별)로 엽니다. 별도 프론트 서버나 CORS 설정은 필요 없습니다.
+   ES 모듈을 쓰므로 파일을 더블클릭(`file://`)해서 열면 동작하지 않습니다. 화면 스타일은 `css/style.css`(공통) + `css/subN.css`(주제) + `css/glass.css`(주제별 배경 틴트·리퀴드 글래스)입니다.
 6. 테스트 (`backend` 폴더에서): `pytest tests`
 7. 데이터 수집·적재: 주제별 `backend/collectors/subN/`의 안내를 따릅니다.
 
@@ -131,7 +131,7 @@ AICommericalAreaAnalysis/
 | 문서 | 위치 |
 | --- | --- |
 | 프로젝트 가이드 (주제, 데이터, 규칙, 작업 계획) | [CLAUDE.md](CLAUDE.md) |
-| 서비스 기획 및 아키텍처 설계서 | `docs/01_서비스기획_아키텍처설계서/` (작성 예정) |
-| 구축 및 운영 가이드 | `docs/02_구축운영가이드/` (작성 예정) |
-| 트러블슈팅 보고서 | `docs/03_트러블슈팅보고서/` (작성 예정) |
+| 서비스 기획 및 아키텍처 설계서 | `docs/01_서비스기획_아키텍처설계서/` (공통 + 주제별) |
+| 구축 및 운영 가이드 | `docs/02_구축운영가이드/` (주제별 서버 실행·검증) |
+| 트러블슈팅 보고서 | `docs/03_트러블슈팅보고서/` (주제별) |
 | 발표 자료 | `docs/04_발표자료/` (작성 예정) |

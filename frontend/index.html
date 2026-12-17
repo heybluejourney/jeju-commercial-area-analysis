@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>제주 소비 인사이트 대시보드</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/glass.css">
 </head>
-<body>
+<body data-topic="main">
   <header id="site-header"></header>
 
   <main class="page">
-    <!-- 첫 화면(헤드라인 + 주제별 핵심 수치 타일 + 사진·다섯 주제 소개)과 시안 A·B·C 전환은 js/main.js 가 그린다.
+    <!-- 첫 화면(4열 벤토: 헤드라인 + 주제별 핵심 수치 타일 + 사진·다섯 주제 소개)은 js/main.js 가 그린다.
          주제 이동은 상단 헤더 메뉴와 타일이 맡으므로 주제 버튼 목록은 두지 않는다 -->
     <section id="hero" class="hero" aria-labelledby="hero-title"></section>
 
-    <!-- 주제별 인사이트 요약(핵심 수치 → 강조 차트 → 요약)은 js/main.js 가 그린다 -->
+    <!-- 주제별 인사이트 요약(접기·펼치기, 강조 차트 → 요약)은 js/main.js 가 그린다. 패널의 유리 느낌은 css/glass.css -->
+
     <section id="insight-section" class="insight-board" aria-labelledby="insight-title"></section>
 
     <footer class="page__footer">
