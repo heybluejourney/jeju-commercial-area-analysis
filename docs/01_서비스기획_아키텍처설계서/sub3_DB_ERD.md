@@ -1,9 +1,9 @@
 # sub3 DB 설계서 (ERD)
 
-- 작성일: 2026-12-09, 수정: 2026-12-10 (공통 코드표 `common_region` 채택, 중복 점포 제외, 업종 구분 반영)
+- 작성일: 2026-12-09, 수정: 2026-12-17 (12-10 공통 코드표 `common_region` 채택·중복 점포 제외·업종 구분 반영, 12-11 마이그레이션 적용·적재, 12-17 확인 필요 항목 확정 반영)
 - 대상: sub3 점포·경쟁 강도 (소상공인시장진흥공단 상가(상권)정보)
 - 상위 문서: `sub3.md`(주제 설계), `00_공통설계서.md` 5.3 DB 설계 원칙
-- 상태: **제안**. 아직 sub3 마이그레이션 파일을 만들지 않았습니다(`common_region`은 `202612101123__common__create_region.sql`로 이미 있음). `⚠️ 확인 필요`는 확정 전 항목입니다.
+- 상태: **적용 완료**. `202612110926__sub3__create_tables.sql`로 공용 DB에 테이블을 만들었고 `load.py`로 적재했습니다(`common_region`은 `202612101123__common__create_region.sql`). 선택 테이블 `sub3_store`는 만들지 않았습니다(5.5절). `⚠️ 확인 필요`는 확정 전 항목입니다.
 
 ---
 
@@ -154,7 +154,7 @@ erDiagram
 - 247행(코드표 전체). 점포가 있는 소분류는 245개이고 `I20601`(분류 안된 외국식 음식점)·`M10499`(기타 회계 관련 서비스업)는 점포가 없습니다. 코드표는 `collect.py`가 저장한 `smallUpjongList.json`에서 만들므로 점포 없는 업종도 남습니다(결정: 코드표 전체 사용).
 - 구분 기준: 대분류 음식·소매·숙박·수리개인·예술스포츠·교육은 `general`, 과학·기술·시설관리·임대·부동산·보건의료는 `specialized`. 예외로 `N10501`, `N10901`은 `general`입니다.
 - **`view_code` 하나는 `segment` 하나에만 속해야 합니다**(적재 검증). 그래서 같은 화면 묶음이 두 구분에 걸치는 일이 없습니다.
-- `⚠️ 확인 필요`: `기타 운송장비 대여업`(`N10999`, 215건)은 일반 상권으로 옮길지 정해지지 않아 분리 그룹에 있습니다. 옮기면 `GENERAL_SMALL_EXCEPTIONS`에 추가하고 `view_code`를 `N1G`로 묶습니다.
+- `기타 운송장비 대여업`(`N10999`, 215건)은 일반 상권으로 옮기지 않고 분리 그룹에 둡니다(2026-12-17 확정). 옮기려면 `GENERAL_SMALL_EXCEPTIONS`에 추가하고 `view_code`를 `N1G`로 묶습니다.
 
 ### 5.4 `sub3_store_count` 읍면동 × 업종 점포 수 (중심 테이블)
 
@@ -186,9 +186,9 @@ erDiagram
 - 현재 `stores_quality.csv`에는 상호명·지점명·도로명주소가 없습니다. 개별 점포 정보를 화면에 보여 주려면 `preprocess.py`의 출력에 컬럼을 추가해야 합니다.
 - 지도에서는 건물(`bld_mng_no`)당 마커 1개로 묶어 점포 수를 크기로 표현합니다(결정 11). 건물 단위로 볼 기준(`BUILDING_MIN_STORES`, 초기값 100)은 지도를 만들 때 분포를 보고 조정합니다.
 
-## 6. DDL 초안
+## 6. DDL
 
-마이그레이션 파일은 `python database/migrate.py new sub3 create_tables`로 만들어 아래 내용을 넣습니다. `common_region`은 `202612101123__common__create_region.sql`에서 먼저 만들어지므로 그 뒤에 적용됩니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
+아래는 `202612110926__sub3__create_tables.sql`의 핵심 내용입니다(`python database/migrate.py new sub3 create_tables`로 만들어 적용). 전체 COMMENT는 실제 파일을 봅니다. `common_region`은 `202612101123__common__create_region.sql`에서 먼저 만들어지므로 그 뒤에 적용됩니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
 
 ```sql
 -- [sub3] 상가(상권)정보 점포 수 (읍면동 × 업종). 소상공인시장진흥공단, 공공데이터포털 15012005
@@ -200,7 +200,8 @@ CREATE TABLE sub3_snapshot (
     collected_at     TIMESTAMP    NOT NULL,
     total_count      INTEGER      NOT NULL CHECK (total_count >= 0),
     duplicate_count  INTEGER      NOT NULL CHECK (duplicate_count >= 0),
-    source_endpoint  VARCHAR(40)  NOT NULL
+    source_endpoint  VARCHAR(40)  NOT NULL,
+    CHECK (duplicate_count <= total_count)
 );
 
 CREATE TABLE sub3_industry (
@@ -247,9 +248,9 @@ data/raw/sub3/stores_jeju.jsonl  ──preprocess.py──▶  data/processed/su
 | --- | --- |
 | `preprocess.py` (작성·실행 완료) | 읍면동 코드·이름을 `common/region.csv`와 대조 → 중복 점포 표시 → (`adm_dong_code`, `scls_code`)로 묶어 점포 수 계산. 출력 `store_count.csv`(6,101행), `industry.csv`(247행), `stores_quality.csv`(59,100행) |
 | `load.py` (작성·적재 완료, 2026-12-11) | 기준월 → 업종 코드표 → 점포 수 순서로 적재(외래 키 순서). 자기 주제 테이블을 비운 뒤 다시 채운다. 읍면동 코드표는 `common_region`이 이미 있으므로 적재하지 않는다 |
-| 검증 | 아래 8장 기준으로 행 수·합계를 확인하고 어긋나면 실패 처리 |
+| 검증 | 아래 8장 기준으로 행 수·합계를 확인하고 어긋나면 실패 처리(`load.py`가 수행) |
 
-**누적 정책**: 기본은 단일 스냅샷입니다. 비우기 규칙(`load.py`는 자기 주제 테이블을 비우고 다시 채움)에 따라 매번 전부 교체합니다. 월별 추이를 보려면 비우는 대신 해당 `year_month` 행만 지우고 다시 넣는 방식으로 바꿔야 합니다. ⚠️ 확인 필요
+**누적 정책**: 기본은 단일 스냅샷입니다. 비우기 규칙(`load.py`는 자기 주제 테이블을 비우고 다시 채움)에 따라 매번 전부 교체합니다. 월별 추이를 보려면 비우는 대신 해당 `year_month` 행만 지우고 다시 넣는 방식으로 바꿔야 합니다(2026-12-17 단일 스냅샷 교체로 확정).
 
 ## 8. 적재 검증 기준 (2026-09 스냅샷, 가공 결과로 확인한 값)
 
@@ -288,7 +289,7 @@ data/raw/sub3/stores_jeju.jsonl  ──preprocess.py──▶  data/processed/su
 | `GET /api/sub3/summary` | 업종 구성, 읍면동 순위, 히트맵, 쏠림 지수. **분석 구분(`segment`)을 조건으로 받음**(기본 `general`) | `sub3_store_count` + 코드표 |
 | `GET /api/sub3/insight`, `POST /api/sub3/chat` | `summary`와 같은 집계값(`calc_summary`)을 프롬프트에 넣음 | 위와 동일 |
 
-`segment` 조건은 API 설계(`sub3.md` 5.1)에도 추가해야 합니다(11장 #7).
+`segment` 조건은 API(`sub3.md` 5.1)에 반영되어 있습니다(기본 `general`).
 
 **업종 묶음별 점포 수** (조건: 구분, 시군구. 읍면동은 `WHERE`에 추가)
 ```sql
@@ -325,12 +326,12 @@ JOIN common_region r ON r.adm_dong_code = cell.adm_dong_code
 CROSS JOIN grand g
 WHERE cell.n >= :min_n
 ORDER BY lq DESC
-LIMIT 8;
+LIMIT 10;
 ```
-- 같은 정의로 가공 결과(`data/processed/sub3/*.csv`)를 계산한 값입니다. DB 적재(2026-12-11)는 `load.py`가 행 수, 합계(58,688 + 412 = 59,100), 구분별 점포 수(`general` 50,158, `specialized` 8,530)를 확인했습니다. 이 쿼리로 다시 확인하는 일은 남아 있습니다(검증 전).
+- 같은 정의로 가공 결과(`data/processed/sub3/*.csv`)를 계산한 값입니다. DB 적재(2026-12-11)는 `load.py`가 행 수, 합계(58,688 + 412 = 59,100), 구분별 점포 수(`general` 50,158, `specialized` 8,530)를 확인했습니다. 아래 쏠림 지수 1위 값은 API `summary`의 `concentration[0]`과 같음을 확인했습니다(일반 상권형 용담2동 5.41, 전문·사무서비스형 우도면 3.67, 2026-12-17).
   - 일반 상권형(`:min_n = 100`): 용담2동 여행·렌터카 5.41, 연동 여행·렌터카 3.05, 한경면 숙박 3.00, 구좌읍 숙박 2.85, 일도1동 소매 2.58. 노형동 음식은 37.0% ÷ 38.3% = 0.96입니다.
   - 전문·사무서비스형(`:min_n = 30`): 우도면 시설관리·임대 3.67(44건), 노형동 보건의료 2.49(94건), 도두동 시설관리·임대 1.95(31건), 용담2동 시설관리·임대 1.84, 용담1동 시설관리·임대 1.76.
-  - 이전 문서·화면 시안의 값(도두동 시설관리·임대 3.22, 노형동 음식 0.90 등)은 전체 업종을 한 분모로 계산한 값이라 달라졌습니다. `sub3.md`와 시안(`sub3.html`)의 예시도 바꿔야 합니다.
+  - 초기 문서·화면 시안의 값(도두동 시설관리·임대 3.22, 노형동 음식 0.90 등)은 전체 업종을 한 분모로 계산한 값이라 위 값으로 바뀌었고, `sub3.md`와 화면(API 연동)에도 반영했습니다.
 - 제주 전체 지수를 비교 기준으로 쓰므로 `view_total`, `grand`는 시·군 필터와 상관없이 **제주 전체(선택한 구분 안)** 에서 구합니다(시·군을 골라도 기준은 제주 평균). 필터를 적용하려면 `dong_total`과 최종 `JOIN`에만 시군구 조건을 추가합니다.
 - **제외 기준(`:min_n`)은 구분별로 다르게 둡니다**: 점포 수가 적은 분리 그룹은 같은 기준을 쓰면 대부분 빠지기 때문입니다. 읍면동 × 업종 묶음 칸 기준으로 보면 다음과 같습니다.
 
@@ -349,7 +350,7 @@ LIMIT 8;
 | --- | --- | --- |
 | sub1 SKT 방문객 | `common_region.adm_dong_code`(10자리)로 직접 조인 | 변환 불필요. 읍면동 43개 코드·이름이 sub3와 모두 같음 |
 | sub1 BC카드 소비 | `common_region.ijto_code7`로 연결하고 sub3와는 `adm_dong_code`로 만남 | sub1 `preprocess.py`가 이미 `common_region` 기준 |
-| sub2 내비게이션 | `common_region.ijto_code8` | ⚠️ sub2 자료로 일치 여부는 sub2 담당자 확인 필요(공통 코드표 주석에 같은 표기) |
+| sub2 내비게이션 | `common_region.ijto_code8` | 내비 8자리 코드 43개와 일치 확인(sub2, 2026-12-10) |
 | 공통 코드표 | `common_region`(결정). `sub3_dong`은 만들지 않음 | `CLAUDE.md` 확인 필요 18번과 같은 방향 |
 
 ## 11. 확인 필요 목록
@@ -362,8 +363,8 @@ LIMIT 8;
 | 4 | ✅ 업종 코드표 출처 | 코드표 전체(247행) 사용. 점포가 없는 소분류 2개도 남음 |
 | 5 | 행정동 개편 대응 | 기준월마다 행정동 코드가 바뀌면 `common_region`에 이력이 필요. 단일 스냅샷에서는 무관. 가공은 코드·이름이 코드표와 다르면 멈춤 |
 | 6 | ✅ 쏠림 지수 제외 기준은 설정 값으로 분리 | 쿼리의 `:min_n`은 설정에서 읽은 값을 바인딩. 구분별로 다름(general 100/30, specialized 30/10). 상세는 9장, `sub3.md` 3.2 |
-| 7 | 쏠림 지수·히트맵·API의 구분(`segment`) 반영 | `sub3.md` 3.2·5.1, `sub3.html` 시안, `calc_summary` 모두 구분 단위로 바꿔야 함. 화면에서 구분을 탭으로 나눌지는 프론트 담당 확인 |
-| 8 | 화면 라벨 | 분리 그룹에는 "시설관리·임대(여행·렌터카 제외)", 일반 상권에는 "여행·렌터카"로 표기(추천안 반영). `view_name`을 그대로 쓰면 됨 |
+| 7 | ✅ 쏠림 지수·히트맵·API의 구분(`segment`) 반영 | `sub3.md` 3.2·5.1, 화면, `calc_summary` 모두 구분 단위로 반영 완료(2026-12-11). 화면은 구분 선택 상자로 구현 |
+| 8 | ✅ 화면 라벨 | 분리 그룹에는 "시설관리·임대(여행·렌터카 제외)", 일반 상권에는 "여행·렌터카"로 표기(추천안 반영). `view_name`을 그대로 쓰면 됨 |
 | 9 | ✅ `기타 운송장비 대여업`(215건) 구분 | 분리 그룹 유지(2026-12-17 확정) |
 | 10 | ✅ `미정` 이름 2건 | 중복 판정에 그대로 둠(2026-12-17 확정) |
 | 11 | ✅ 건물 단위 좌표 기준(`BUILDING_MIN_STORES` = 100) | 현재 839건이 `building_coord`. 지도는 만들지 않으며, 만든다면 이 기준 사용(2026-12-17 확정) |

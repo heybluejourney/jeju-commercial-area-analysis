@@ -30,7 +30,9 @@ HEATMAP_TOP = 10           # 히트맵에 보여 줄 읍면동 수
 DETAIL_TOP = 8             # 업종을 골랐을 때 세부 업종 막대 개수
 CONCENTRATION_TOP = 10     # 쏠림 지수 목록 개수
 
-PROMPT_MAX_CHARS = 4000   # AI 서버가 받는 프롬프트 최대 글자 수 (넘으면 400)
+# AI 서버는 프롬프트를 4000자까지만 받는다(넘으면 400). 팀 공통으로 여유를 두어 입력·출력 모두 3800자 이내로 맞춘다(2026-12-17, sub1·sub2·sub5 와 같음).
+PROMPT_MAX_CHARS = 3800   # 입력(프롬프트) 상한
+OUTPUT_MAX_CHARS = 3800   # 출력(인사이트 summary + risks + actions 합계, 질문 답변) 상한
 # AI 서버가 긴 답을 중간에 자르면 JSON 이 깨져 parsed=False 가 되므로 분량을 정한다(sub4 와 같은 방식)
 INSIGHT_LENGTH_RULE = '답변 분량: summary 는 3문장 이내, risks·actions 는 각 2~3개로 항목마다 한 문장(80자 안팎)으로 쓴다.'
 
@@ -158,7 +160,7 @@ def calc_summary(session: Session, cond: Sub3Condition) -> SummaryResult:
 
 async def get_insight(session: Session, cond: Sub3Condition) -> dict:
     summary = calc_summary(session, cond)
-    return await create_insight(
+    result = await create_insight(
         role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
         focus=[
             '점포가 많은 업종과 지역의 특징',
@@ -169,6 +171,7 @@ async def get_insight(session: Session, cond: Sub3Condition) -> dict:
             INSIGHT_LENGTH_RULE,
         ],
     )
+    return fit_insight_output(result)
 
 
 async def get_chat(session: Session, request) -> str:
@@ -176,7 +179,8 @@ async def get_chat(session: Session, request) -> str:
     summary = calc_summary(session, cond)
     data, conditions = _ai_summary(summary), _conditions(summary)
     messages = fit_chat_messages(data, conditions, [{'role': m.role, 'content': m.content} for m in request.messages])
-    return await create_chat_answer(role=ROLE, topic=TOPIC, summary=data, messages=messages, conditions=conditions)
+    answer = await create_chat_answer(role=ROLE, topic=TOPIC, summary=data, messages=messages, conditions=conditions)
+    return _cut(answer, OUTPUT_MAX_CHARS)
 
 
 def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> list[dict]:
@@ -185,6 +189,36 @@ def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> lis
     while len(messages) > 1 and len(build_chat_prompt(ROLE, TOPIC, data, messages, conditions)) > PROMPT_MAX_CHARS:
         messages.pop(0)
     return messages
+
+
+def _cut(text: str, limit: int) -> str:
+    """limit 자를 넘으면 잘라 끝에 '…' 를 붙인다(결과도 limit 자 이내)."""
+    text = text or ''
+    if len(text) <= limit:
+        return text
+    return text[:limit - 1] + '…' if limit > 0 else ''
+
+
+def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
+    """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
+
+    분량 지시(INSIGHT_LENGTH_RULE)로 보통은 수백 자라 그대로 돌려준다. JSON 이 아니어서 원문이 summary 에 들어온 경우
+    (parsed=false) 등 길게 온 답만 summary → risks → actions 순서로 남은 글자 안에서 자른다.
+    """
+    budget = limit
+    summary = _cut(result.get('summary', ''), budget)
+    budget -= len(summary)
+    fitted = {}
+    for key in ('risks', 'actions'):
+        items = []
+        for item in result.get(key, []):
+            if budget <= 0:
+                break
+            item = _cut(item, budget)
+            items.append(item)
+            budget -= len(item)
+        fitted[key] = items
+    return {**result, 'summary': summary, **fitted}
 
 
 def _conditions(s: SummaryResult) -> dict:
