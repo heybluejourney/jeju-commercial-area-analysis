@@ -1030,6 +1030,13 @@ const showInsightIdle = (changed) => {
   setInsightButton('idle');
 };
 
+// AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. renderInsight 가 이미 HTML 을 이스케이프한 뒤라 안전하고, 짝이 안 맞는 ** 는 지운다.
+const boldInsight = (container) => {
+  container.querySelectorAll('.insight-card__summary, .insight-card__list li').forEach((el) => {
+    el.innerHTML = el.innerHTML.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '');
+  });
+};
+
 let insightSeq = 0;
 let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
 const loadInsight = async () => {
@@ -1043,6 +1050,7 @@ const loadInsight = async () => {
     const data = await api.getInsight('/api/sub2/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
+    boldInsight(insightArea);
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
     insightShown = true;
