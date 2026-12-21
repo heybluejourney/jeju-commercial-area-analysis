@@ -25,23 +25,7 @@ board = {
         {'who': '누구나', 'name': S4, 'about': 'AI에게 묻고 이어서 한 번 더 묻는다', 'apis': [CHA]},
         {'who': '누구나', 'name': S5, 'about': '서버를 껐다 켠 뒤에도 같은 화면이 나오는지 본다', 'apis': []},
     ],
-    'issues': [
-        {'id': 'P2', 'title': '짝이 맞지 않는 유니코드가 들어가면 서버 오류(500)가 남',
-         'what': '질문에 깨진 유니코드(예: \\ud800)를 넣거나, AI 답변이나 인사이트 JSON에 깨진 유니코드가 들어 있으면 500이 난다. 한국어 안내 없이 서버 오류가 된다.',
-         'fix': 'AI에게 보내기 전과 사용자에게 돌려주기 전에 깨진 글자를 바꾸거나(대체 문자), 400/422로 거절한다.', 'where': 'backend/app/common/ai_client.py, backend/app/services/sub5.py',
-         'tests': ['test_B7_broken_unicode', 'test_H2_insight_odd_reply[broken_unicode]', 'test_H2_chat_odd_answer_text[broken_unicode]'],
-         'effect': {CHA: '질문하면 「서버 오류」만 나오고 이유를 알 수 없다.', INS: '인사이트 영역이 서버 오류가 된다(차트는 영향 없음).'}},
-        {'id': 'P3', 'title': 'AI 답이 아주 깊게 겹친 구조면 서버 오류(500)가 남',
-         'what': 'AI가 `[[[[…` 처럼 아주 깊은 구조를 돌려주면 JSON을 읽다가 재귀 한도 오류가 나서 500이 된다. 이런 답은 「해석 실패(parsed false)」로 처리돼야 한다.',
-         'fix': 'JSON을 읽을 때 ValueError뿐 아니라 RecursionError도 잡는다.', 'where': 'backend/app/common/prompt.py (_extract_json)',
-         'tests': ['test_H2_insight_odd_reply[deep_nesting]'], 'effect': {INS: 'AI가 이상한 답을 하면 인사이트 영역이 서버 오류가 된다.'}},
-        {'id': 'P4', 'title': 'AI 서버가 result를 글자가 아닌 값으로 주면 서버 오류(500)가 남',
-         'what': 'AI 서버 응답의 result가 null, 숫자, 배열, 객체, true이면 `.strip()`에서 오류가 나 500이 된다. result 칸이 없을 때는 502와 한국어 안내가 나온다.',
-         'fix': '글자(str)가 아니면 result가 없는 것과 같이 502로 처리한다.', 'where': 'backend/app/common/ai_client.py (generate)',
-         'tests': ['test_H2_chat_odd_http_body[result_null]', 'test_H2_chat_odd_http_body[result_number]', 'test_H2_chat_odd_http_body[result_array]',
-                   'test_H2_chat_odd_http_body[result_object]', 'test_H2_chat_odd_http_body[result_true]'],
-         'effect': {CHA: 'AI 서버가 이상한 응답을 주면 질문하기가 서버 오류가 된다(502 안내가 아님).'}},
-    ],
+    'issues': [],   # 2026-12-21: 깨진 유니코드 500, 깊은 JSON 500, AI result 타입 500 세 건은 고쳤고 해당 테스트가 모두 통과한다
     'decisions': [
         {'id': 'Q1', 'question': '공백만 있는 질문(" ")도 빈 질문처럼 거절할까요?', 'now': '길이 검사를 통과해 AI에게 넘어가고, AI는 질문이 없다며 일반 요약을 답합니다. AI 호출 한도(1분 10회)만 씁니다.',
          'why': '명세에 공백만 있는 질문의 처리가 없습니다. 사용자는 실수로 빈 칸을 보냈을 수 있고, 그때마다 AI 한도를 씁니다.', 'options': ['공백만 있으면 422로 거절한다', '지금처럼 AI에게 넘긴다'], 'recommend': 0,
@@ -55,6 +39,7 @@ board = {
          'tests': ['test_K6_answer_with_secret_is_filtered'], 'effect': {CHA: 'AI가 비밀을 말하면 그대로 화면에 나갑니다.'}},
     ],
     'interpretations': [
+        '2026-12-21 처음 점검에서 찾은 문제 3건(깨진 유니코드 500, 깊게 겹친 JSON 500, AI 서버 result가 글자가 아닐 때 500)은 수정했고, 같은 테스트가 모두 통과한다.',
         '명세 문서는 `docs/01_서비스기획_아키텍처설계서/sub5.md`(설계서)와 라우터·스키마 코드다. 별도 SPEC.md는 없다.',
         '앱은 `backend/app`이고, 이 점검은 sub5 API 5개만 본다. 다른 주제의 API(sub1~sub4)와 `/api/health`는 이번 범위가 아니다.',
         '공용 PostgreSQL이 아니라 같은 SQL이 도는 메모리 SQLite에 작은 표본 데이터(방문객 3 × 업종 3 × 읍면동 4 × 6년)를 넣어 실행했다. 앱 코드는 바꾸지 않았다.',

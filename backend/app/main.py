@@ -6,7 +6,10 @@ Swagger: http://localhost:8000/docs
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -50,6 +53,22 @@ app.add_middleware(
 
 for router in TOPIC_ROUTERS:
     app.include_router(router)
+
+
+def _clean(value):
+    if isinstance(value, str):
+        return ai_client.clean_text(value)
+    if isinstance(value, list):
+        return [_clean(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _clean(item) for key, item in value.items()}
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    """422 응답. 오류에 되돌려 주는 입력값에 짝이 맞지 않는 유니코드가 있으면 응답을 만들 때 500 이 나므로 먼저 바꾼다."""
+    return JSONResponse(status_code=422, content={'detail': _clean(jsonable_encoder(exc.errors()))})
 
 
 @app.get('/api/health', response_model=HealthResult, tags=['공통'], summary='서버 상태 확인',

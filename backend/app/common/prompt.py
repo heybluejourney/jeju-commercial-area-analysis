@@ -10,6 +10,8 @@
 import json
 import re
 
+from app.common.ai_client import clean_text
+
 OUTPUT_RULE = (
     '반드시 JSON 한 개로만 답해. 설명이나 코드블록 없이 아래 형식만 출력해:\n'
     '{"summary": "핵심 요약 2~3문장", "risks": ["위험 요인", ...], "actions": ["실행 제안", ...]}'
@@ -47,12 +49,12 @@ def parse_ai_result(text: str) -> dict:
     data = _extract_json(text)
     if isinstance(data, dict) and isinstance(data.get('summary'), str):
         return {
-            'summary': data['summary'].strip(),
-            'risks': _to_str_list(data.get('risks')),
-            'actions': _to_str_list(data.get('actions')),
+            'summary': clean_text(data['summary'].strip()),
+            'risks': [clean_text(item) for item in _to_str_list(data.get('risks'))],
+            'actions': [clean_text(item) for item in _to_str_list(data.get('actions'))],
             'parsed': True,
         }
-    return {'summary': (text or '').strip(), 'risks': [], 'actions': [], 'parsed': False}
+    return {'summary': clean_text((text or '').strip()), 'risks': [], 'actions': [], 'parsed': False}
 
 
 def _to_json(value):
@@ -75,7 +77,7 @@ def _extract_json(text):
     for candidate in candidates:
         try:
             return json.loads(candidate)
-        except ValueError:
+        except (ValueError, RecursionError):   # 아주 깊게 겹친 구조는 RecursionError 로 실패한다
             continue
     return None
 

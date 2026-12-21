@@ -58,7 +58,7 @@ def build_chat_prompt(role: str, topic: str, summary: dict, messages: list[dict]
 async def create_chat_answer(role: str, topic: str, summary: dict, messages: list[dict], conditions: dict | None = None) -> str:
     """AI 서버에 질문을 보내고 답변 문자열을 돌려준다. 실패하면 ai_client 가 502 를 낸다."""
     prompt = build_chat_prompt(role, topic, summary, messages, conditions)
-    return (await ai_client.generate(prompt)).strip()
+    return ai_client.clean_text((await ai_client.generate(prompt)).strip())
 
 
 def _clip(text: str) -> str:

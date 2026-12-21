@@ -26,6 +26,11 @@ def _log_reason(res) -> None:
     logger.warning('AI 서버 %s 응답: %s', res.status_code, str(reason)[:LOG_DETAIL_MAX])
 
 
+def clean_text(text):
+    """짝이 맞지 않는 유니코드(서로게이트)를 '?' 로 바꾼다. 그대로 두면 JSON 으로 보내거나 응답을 만들 때 500 이 난다."""
+    return text.encode('utf-8', 'replace').decode('utf-8') if isinstance(text, str) else text
+
+
 def _bad_gateway(message):
     return HTTPException(status_code=502, detail=f'AI 서버 호출 실패: {message}')
 
@@ -35,6 +40,7 @@ async def generate(prompt: str) -> str:
     if not settings.ai_team_token:
         raise _bad_gateway('AI_TEAM_TOKEN 이 설정되지 않았습니다. 프로젝트 루트의 .env 를 확인하세요.')
 
+    prompt = clean_text(prompt)
     url = f'{settings.ai_server_url}/ai/generate'
     headers = {'X-Team-Token': settings.ai_team_token}
     try:
@@ -61,9 +67,12 @@ async def generate(prompt: str) -> str:
         raise _bad_gateway(f'AI 서버가 {res.status_code} 를 돌려주었습니다.')
 
     try:
-        return res.json()['result']
+        result = res.json()['result']
     except (ValueError, KeyError, TypeError) as exc:
         raise _bad_gateway('응답에 result 가 없습니다.') from exc
+    if not isinstance(result, str):   # null, 숫자, 배열, 객체 등은 글자가 아니므로 result 가 없는 것과 같이 502
+        raise _bad_gateway('응답의 result 가 글자가 아닙니다.')
+    return clean_text(result)
 
 
 async def health() -> str:

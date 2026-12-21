@@ -4132,16 +4132,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "깨진 유니코드 질문: 응답 코드 500: 기대 True / 실제 False\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\ud800\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_unicode\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Input should be a valid string, unable to parse raw data as a unicode string\",\"input\":\"?\"}]}",
     "changed": false
    }
   ],
@@ -4150,10 +4150,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "깨진 유니코드 질문: 응답 코드 500",
-    "ok": false,
+    "sample": "깨진 유니코드 질문: 응답 코드 422",
+    "ok": true,
     "want": "true",
-    "got": "false"
+    "got": "true"
    }
   ],
   "rejected": 0,
@@ -6241,16 +6241,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "아주 깊은 구조: 응답 코드: 기대 200 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
     "url": "/api/sub5/insight",
     "params": null,
     "body": null,
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 200,
+    "resp": "{\"summary\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ …",
     "changed": false
    }
   ],
@@ -6260,9 +6260,27 @@
     "status": null,
     "kind": null,
     "sample": "아주 깊은 구조: 응답 코드",
-    "ok": false,
+    "ok": true,
     "want": "200",
-    "got": "500"
+    "got": "200"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "아주 깊은 구조: parsed",
+    "ok": true,
+    "want": "false",
+    "got": "false"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "아주 깊은 구조: 응답 칸 타입",
+    "ok": true,
+    "want": "true",
+    "got": "true"
    }
   ],
   "rejected": 0,
@@ -6274,16 +6292,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "깨진 유니코드: 응답 코드: 기대 200 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
     "url": "/api/sub5/insight",
     "params": null,
     "body": null,
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 200,
+    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true,\"fallback\":false}",
     "changed": false
    }
   ],
@@ -6293,9 +6311,27 @@
     "status": null,
     "kind": null,
     "sample": "깨진 유니코드: 응답 코드",
-    "ok": false,
+    "ok": true,
     "want": "200",
-    "got": "500"
+    "got": "200"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "깨진 유니코드: parsed",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "깨진 유니코드: 응답 칸 타입",
+    "ok": true,
+    "want": "true",
+    "got": "true"
    }
   ],
   "rejected": 0,
@@ -6307,16 +6343,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "result가 null: 응답 코드 500: 기대 502 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 502,
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 응답의 result 가 글자가 아닙니다.\"}",
     "changed": false
    }
   ],
@@ -6325,10 +6361,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "result가 null: 응답 코드 500",
-    "ok": false,
+    "sample": "result가 null: 응답 코드 502",
+    "ok": true,
     "want": "502",
-    "got": "500"
+    "got": "502"
    }
   ],
   "rejected": 0,
@@ -6340,16 +6376,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "result가 숫자: 응답 코드 500: 기대 502 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 502,
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 응답의 result 가 글자가 아닙니다.\"}",
     "changed": false
    }
   ],
@@ -6358,10 +6394,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "result가 숫자: 응답 코드 500",
-    "ok": false,
+    "sample": "result가 숫자: 응답 코드 502",
+    "ok": true,
     "want": "502",
-    "got": "500"
+    "got": "502"
    }
   ],
   "rejected": 0,
@@ -6373,16 +6409,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "result가 배열: 응답 코드 500: 기대 502 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 502,
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 응답의 result 가 글자가 아닙니다.\"}",
     "changed": false
    }
   ],
@@ -6391,10 +6427,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "result가 배열: 응답 코드 500",
-    "ok": false,
+    "sample": "result가 배열: 응답 코드 502",
+    "ok": true,
     "want": "502",
-    "got": "500"
+    "got": "502"
    }
   ],
   "rejected": 0,
@@ -6406,16 +6442,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "result가 객체: 응답 코드 500: 기대 502 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 502,
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 응답의 result 가 글자가 아닙니다.\"}",
     "changed": false
    }
   ],
@@ -6424,10 +6460,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "result가 객체: 응답 코드 500",
-    "ok": false,
+    "sample": "result가 객체: 응답 코드 502",
+    "ok": true,
     "want": "502",
-    "got": "500"
+    "got": "502"
    }
   ],
   "rejected": 0,
@@ -6439,16 +6475,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "result가 true: 응답 코드 500: 기대 502 / 실제 500\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 502,
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 응답의 result 가 글자가 아닙니다.\"}",
     "changed": false
    }
   ],
@@ -6457,10 +6493,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "result가 true: 응답 코드 500",
-    "ok": false,
+    "sample": "result가 true: 응답 코드 502",
+    "ok": true,
     "want": "502",
-    "got": "500"
+    "got": "502"
    }
   ],
   "rejected": 0,
@@ -6703,16 +6739,16 @@
   "items": [
    "H2"
   ],
-  "passed": false,
-  "error": "깨진 유니코드: 응답 코드 500: 기대 True / 실제 False\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 200,
+    "resp": "{\"answer\":\"?\"}",
     "changed": false
    }
   ],
@@ -6721,10 +6757,10 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "깨진 유니코드: 응답 코드 500",
-    "ok": false,
+    "sample": "깨진 유니코드: 응답 코드 200",
+    "ok": true,
     "want": "true",
-    "got": "false"
+    "got": "true"
    }
   ],
   "rejected": 0,
