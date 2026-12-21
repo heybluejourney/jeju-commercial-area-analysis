@@ -1,0 +1,6685 @@
+[
+ {
+  "id": "a1",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "a2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonths": [
+    "202601",
+    "202602",
+    "202603",
+    "202604"
+   ],
+   "sigungus": [
+    "전체",
+    "제주시",
+    "서귀포시"
+   ],
+   "dongs": [
+    {
+     "name": "애월읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "우도면",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "일도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "용담2동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "남원읍",
+     "sigungu": "서귀포시"
+    },
+    {
+     "name": "정방동",
+     "sigungu": "서귀포시"
+    }
+   ],
+   "excludedMenus": [
+    {
+     "code": "BD",
+     "name": "삼겹살 환산 전",
+     "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+    }
+   ],
+   "excludedDongs": [
+    {
+     "code": "5011032000",
+     "name": "추자면",
+     "reason": "섬 지역: 차량 도착이 거의 없어 지수 왜곡"
+    },
+    {
+     "code": "5011033000",
+     "name": "우도면",
+     "reason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202601",
+   "ymTo": "202604",
+   "sigungu": "전체",
+   "dong": "전체",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202604",
+     "value": 133200,
+     "prevValue": 107080,
+     "changeRate": 0.2439
+    },
+    "residentArrivals": {
+     "yearMonth": "202604",
+     "value": 48010,
+     "prevValue": 48010,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 13400000,
+     "prevValue": 13400000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "용담2동",
+     "sigungu": "제주시",
+     "touristShare": 0.8333
+    },
+    "diningSpend": {
+     "yearMonth": "202604",
+     "value": 1805000,
+     "prevValue": 1960000,
+     "changeRate": -0.0791
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "남원읍",
+     "sigungu": "서귀포시",
+     "spendPerArrival": 400.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "tourist": 129100,
+      "resident": 48010,
+      "residentShare": 0.2711,
+      "note": null
+     },
+     {
+      "yearMonth": "202602",
+      "tourist": 91050,
+      "resident": 48010,
+      "residentShare": 0.3452,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 107080,
+      "resident": 48010,
+      "residentShare": 0.3096,
+      "note": null
+     },
+     {
+      "yearMonth": "202604",
+      "tourist": 133200,
+      "resident": 48010,
+      "residentShare": 0.2649,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "tourist": 200000,
+      "resident": 40000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "tourist": 60000,
+      "resident": 12000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "tourist": 65000,
+      "resident": 20000,
+      "touristShare": 0.7647,
+      "excludedReason": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "tourist": 115000,
+      "resident": 40000,
+      "touristShare": 0.7419,
+      "excludedReason": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "tourist": 20000,
+      "resident": 80000,
+      "touristShare": 0.2,
+      "excludedReason": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "tourist": 430,
+      "resident": 40,
+      "touristShare": null,
+      "excludedReason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "maxMonth": "202601",
+      "maxCount": 24000,
+      "minMonth": "202602",
+      "minCount": 6000,
+      "ratio": 4.0,
+      "note": "서귀포 시내 호텔 도착이 1월(9,306건)과 8월(8,682건) 모두 많은 숙박 거점으로, 1월이 근소하게 최대"
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "maxMonth": "202604",
+      "maxCount": 20000,
+      "minMonth": "202602",
+      "minCount": 10000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 40000,
+      "minMonth": "202602",
+      "minCount": 20000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 50000,
+      "minMonth": "202601",
+      "minCount": 50000,
+      "ratio": 1.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.7055
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "amount": 1810000,
+      "changeRate": null,
+      "vsAvgRate": -0.021
+     },
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.0156
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.0602
+     },
+     {
+      "yearMonth": "202604",
+      "amount": 1805000,
+      "changeRate": -0.0791,
+      "vsAvgRate": -0.0237
+     }
+    ],
+    "monthlyAvg": 1848750,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 4200000,
+      "share": 0.568,
+      "shareOfResidentTotal": 0.1375
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 1950000,
+      "share": 0.2637,
+      "shareOfResidentTotal": 0.0563
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 1200000,
+      "share": 0.1623,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 45000,
+      "share": 0.0061,
+      "shareOfResidentTotal": 0.0017
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 500000,
+      "toAmount": 600000,
+      "changeRate": 0.2,
+      "shareFrom": 0.2762,
+      "shareTo": 0.3324
+     }
+    ],
+    "decreases": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1000000,
+      "toAmount": 900000,
+      "changeRate": -0.1,
+      "shareFrom": 0.5525,
+      "shareTo": 0.4986
+     }
+    ],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 24000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 17000,
+      "priceLast": 18000,
+      "changeRate": 0.058823529411764705,
+      "changedMonths": [
+       "202602",
+       "202603",
+       "202604"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8500,
+      "priceLast": 8000,
+      "changeRate": -0.058823529411764705,
+      "changedMonths": [
+       "202602"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 18000,
+      "othersAvg": 18000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202601",
+    "ymTo": "202603",
+    "periodNote": "sub1 카드·방문객 자료가 2026-03까지라 결합 분석은 2026-01~2026-03 기준입니다.",
+    "dongs": [
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "touristArrivals": 45000,
+      "touristSpend": 18000000,
+      "useCount": 270,
+      "spendPerArrival": 400.0,
+      "domesticVisitors": 120000,
+      "vehicleDependency": 375.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "숙박업",
+        "amount": 12000000,
+        "share": 0.6667
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "touristArrivals": 75000,
+      "touristSpend": 18000000,
+      "useCount": 510,
+      "spendPerArrival": 240.0,
+      "domesticVisitors": 300000,
+      "vehicleDependency": 250.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": 3000000,
+        "share": 0.1667
+       },
+       {
+        "name": "음식점업",
+        "amount": 9000000,
+        "share": 0.5
+       },
+       {
+        "name": "숙박업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "touristArrivals": 15000,
+      "touristSpend": 3000000,
+      "useCount": 30,
+      "spendPerArrival": 200.0,
+      "domesticVisitors": 150000,
+      "vehicleDependency": 100.0,
+      "lowVehicle": true,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 3000000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "touristArrivals": 150000,
+      "touristSpend": 918000000,
+      "useCount": 601,
+      "spendPerArrival": 6120.0,
+      "domesticVisitors": 1200000,
+      "vehicleDependency": 125.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 18000000,
+        "share": 0.0196
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": 900000000,
+        "share": 0.9804
+       }
+      ],
+      "ranked": true,
+      "rankNote": "단발성 고액 결제 의심 칸 1개는 순위 계산에서 뺌"
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "touristArrivals": 230,
+      "touristSpend": 1500000,
+      "useCount": 120,
+      "spendPerArrival": null,
+      "domesticVisitors": 3000,
+      "vehicleDependency": null,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 1500000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "touristArrivals": 42000,
+      "touristSpend": 2700000,
+      "useCount": 27,
+      "spendPerArrival": 64.3,
+      "domesticVisitors": 90000,
+      "vehicleDependency": 466.67,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 2700000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202602",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202603",
+      "share": 0.375
+     }
+    ],
+    "restaurantSharePeriod": 0.375
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202601",
+   "ymTo": "202604",
+   "sigungu": "서귀포시",
+   "dong": "전체",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202604",
+     "value": 38000,
+     "prevValue": 27000,
+     "changeRate": 0.4074
+    },
+    "residentArrivals": {
+     "yearMonth": "202604",
+     "value": 8000,
+     "prevValue": 8000,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 2900000,
+     "prevValue": 2900000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "정방동",
+     "sigungu": "서귀포시",
+     "touristShare": 0.8333
+    },
+    "diningSpend": {
+     "yearMonth": "202604",
+     "value": 1805000,
+     "prevValue": 1960000,
+     "changeRate": -0.0791
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "남원읍",
+     "sigungu": "서귀포시",
+     "spendPerArrival": 400.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "tourist": 44000,
+      "resident": 8000,
+      "residentShare": 0.1538,
+      "note": null
+     },
+     {
+      "yearMonth": "202602",
+      "tourist": 16000,
+      "resident": 8000,
+      "residentShare": 0.3333,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 27000,
+      "resident": 8000,
+      "residentShare": 0.2286,
+      "note": null
+     },
+     {
+      "yearMonth": "202604",
+      "tourist": 38000,
+      "resident": 8000,
+      "residentShare": 0.1739,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "tourist": 60000,
+      "resident": 12000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "tourist": 65000,
+      "resident": 20000,
+      "touristShare": 0.7647,
+      "excludedReason": null
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "maxMonth": "202601",
+      "maxCount": 24000,
+      "minMonth": "202602",
+      "minCount": 6000,
+      "ratio": 4.0,
+      "note": "서귀포 시내 호텔 도착이 1월(9,306건)과 8월(8,682건) 모두 많은 숙박 거점으로, 1월이 근소하게 최대"
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "maxMonth": "202604",
+      "maxCount": 20000,
+      "minMonth": "202602",
+      "minCount": 10000,
+      "ratio": 2.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.7055
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "amount": 1810000,
+      "changeRate": null,
+      "vsAvgRate": -0.021
+     },
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.0156
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.0602
+     },
+     {
+      "yearMonth": "202604",
+      "amount": 1805000,
+      "changeRate": -0.0791,
+      "vsAvgRate": -0.0237
+     }
+    ],
+    "monthlyAvg": 1848750,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 4200000,
+      "share": 0.568,
+      "shareOfResidentTotal": 0.1375
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 1950000,
+      "share": 0.2637,
+      "shareOfResidentTotal": 0.0563
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 1200000,
+      "share": 0.1623,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 45000,
+      "share": 0.0061,
+      "shareOfResidentTotal": 0.0017
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 500000,
+      "toAmount": 600000,
+      "changeRate": 0.2,
+      "shareFrom": 0.2762,
+      "shareTo": 0.3324
+     }
+    ],
+    "decreases": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1000000,
+      "toAmount": 900000,
+      "changeRate": -0.1,
+      "shareFrom": 0.5525,
+      "shareTo": 0.4986
+     }
+    ],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 24000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 17000,
+      "priceLast": 18000,
+      "changeRate": 0.058823529411764705,
+      "changedMonths": [
+       "202602",
+       "202603",
+       "202604"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8500,
+      "priceLast": 8000,
+      "changeRate": -0.058823529411764705,
+      "changedMonths": [
+       "202602"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 18000,
+      "othersAvg": 18000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202601",
+    "ymTo": "202603",
+    "periodNote": "sub1 카드·방문객 자료가 2026-03까지라 결합 분석은 2026-01~2026-03 기준입니다.",
+    "dongs": [
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "touristArrivals": 45000,
+      "touristSpend": 18000000,
+      "useCount": 270,
+      "spendPerArrival": 400.0,
+      "domesticVisitors": 120000,
+      "vehicleDependency": 375.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "숙박업",
+        "amount": 12000000,
+        "share": 0.6667
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "touristArrivals": 42000,
+      "touristSpend": 2700000,
+      "useCount": 27,
+      "spendPerArrival": 64.3,
+      "domesticVisitors": 90000,
+      "vehicleDependency": 466.67,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 2700000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": null
+     },
+     {
+      "yearMonth": "202602",
+      "share": null
+     },
+     {
+      "yearMonth": "202603",
+      "share": null
+     }
+    ],
+    "restaurantSharePeriod": null
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202601",
+   "ymTo": "202604",
+   "sigungu": "제주시",
+   "dong": "애월읍",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202604",
+     "value": 40000,
+     "prevValue": 25000,
+     "changeRate": 0.6
+    },
+    "residentArrivals": {
+     "yearMonth": "202604",
+     "value": 10000,
+     "prevValue": 10000,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 3000000,
+     "prevValue": 3000000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "애월읍",
+     "sigungu": "제주시",
+     "touristShare": 0.7419
+    },
+    "diningSpend": {
+     "yearMonth": "202604",
+     "value": 1805000,
+     "prevValue": 1960000,
+     "changeRate": -0.0791
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "애월읍",
+     "sigungu": "제주시",
+     "spendPerArrival": 240.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "tourist": 30000,
+      "resident": 10000,
+      "residentShare": 0.25,
+      "note": null
+     },
+     {
+      "yearMonth": "202602",
+      "tourist": 20000,
+      "resident": 10000,
+      "residentShare": 0.3333,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 25000,
+      "resident": 10000,
+      "residentShare": 0.2857,
+      "note": null
+     },
+     {
+      "yearMonth": "202604",
+      "tourist": 40000,
+      "resident": 10000,
+      "residentShare": 0.2,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "tourist": 115000,
+      "resident": 40000,
+      "touristShare": 0.7419,
+      "excludedReason": null
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 40000,
+      "minMonth": "202602",
+      "minCount": 20000,
+      "ratio": 2.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.7055
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "amount": 1810000,
+      "changeRate": null,
+      "vsAvgRate": -0.021
+     },
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.0156
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.0602
+     },
+     {
+      "yearMonth": "202604",
+      "amount": 1805000,
+      "changeRate": -0.0791,
+      "vsAvgRate": -0.0237
+     }
+    ],
+    "monthlyAvg": 1848750,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 4200000,
+      "share": 0.568,
+      "shareOfResidentTotal": 0.1375
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 1950000,
+      "share": 0.2637,
+      "shareOfResidentTotal": 0.0563
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 1200000,
+      "share": 0.1623,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 45000,
+      "share": 0.0061,
+      "shareOfResidentTotal": 0.0017
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 500000,
+      "toAmount": 600000,
+      "changeRate": 0.2,
+      "shareFrom": 0.2762,
+      "shareTo": 0.3324
+     }
+    ],
+    "decreases": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1000000,
+      "toAmount": 900000,
+      "changeRate": -0.1,
+      "shareFrom": 0.5525,
+      "shareTo": 0.4986
+     }
+    ],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 24000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 17000,
+      "priceLast": 18000,
+      "changeRate": 0.058823529411764705,
+      "changedMonths": [
+       "202602",
+       "202603",
+       "202604"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8500,
+      "priceLast": 8000,
+      "changeRate": -0.058823529411764705,
+      "changedMonths": [
+       "202602"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 18000,
+      "othersAvg": 18000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202601",
+    "ymTo": "202603",
+    "periodNote": "sub1 카드·방문객 자료가 2026-03까지라 결합 분석은 2026-01~2026-03 기준입니다.",
+    "dongs": [
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "touristArrivals": 75000,
+      "touristSpend": 18000000,
+      "useCount": 510,
+      "spendPerArrival": 240.0,
+      "domesticVisitors": 300000,
+      "vehicleDependency": 250.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": 3000000,
+        "share": 0.1667
+       },
+       {
+        "name": "음식점업",
+        "amount": 9000000,
+        "share": 0.5
+       },
+       {
+        "name": "숙박업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": 0.25
+     },
+     {
+      "yearMonth": "202602",
+      "share": 0.25
+     },
+     {
+      "yearMonth": "202603",
+      "share": 0.25
+     }
+    ],
+    "restaurantSharePeriod": 0.25
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b4",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202602",
+   "ymTo": "202603",
+   "sigungu": "전체",
+   "dong": "전체",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202603",
+     "value": 107080,
+     "prevValue": 91050,
+     "changeRate": 0.1761
+    },
+    "residentArrivals": {
+     "yearMonth": "202603",
+     "value": 48010,
+     "prevValue": 48010,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 13400000,
+     "prevValue": 13400000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "용담2동",
+     "sigungu": "제주시",
+     "touristShare": 0.8333
+    },
+    "diningSpend": {
+     "yearMonth": "202603",
+     "value": 1960000,
+     "prevValue": 1820000,
+     "changeRate": 0.0769
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "남원읍",
+     "sigungu": "서귀포시",
+     "spendPerArrival": 480.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202602",
+      "tourist": 91050,
+      "resident": 48010,
+      "residentShare": 0.3452,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 107080,
+      "resident": 48010,
+      "residentShare": 0.3096,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "tourist": 100000,
+      "resident": 20000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "tourist": 18000,
+      "resident": 6000,
+      "touristShare": 0.75,
+      "excludedReason": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "tourist": 25000,
+      "resident": 10000,
+      "touristShare": 0.7143,
+      "excludedReason": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "tourist": 45000,
+      "resident": 20000,
+      "touristShare": 0.6923,
+      "excludedReason": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "tourist": 10000,
+      "resident": 40000,
+      "touristShare": 0.2,
+      "excludedReason": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "tourist": 130,
+      "resident": 20,
+      "touristShare": null,
+      "excludedReason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "maxMonth": "202603",
+      "maxCount": 50000,
+      "minMonth": "202602",
+      "minCount": 50000,
+      "ratio": 1.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.6735
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.037
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.037
+     }
+    ],
+    "monthlyAvg": 1890000,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 2300000,
+      "share": 0.6085,
+      "shareOfResidentTotal": 0.1437
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 850000,
+      "share": 0.2249,
+      "shareOfResidentTotal": 0.0531
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 600000,
+      "share": 0.1587,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 30000,
+      "share": 0.0079,
+      "shareOfResidentTotal": 0.0019
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 400000,
+      "toAmount": 450000,
+      "changeRate": 0.125,
+      "shareFrom": 0.2198,
+      "shareTo": 0.2296
+     },
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1100000,
+      "toAmount": 1200000,
+      "changeRate": 0.0909,
+      "shareFrom": 0.6044,
+      "shareTo": 0.6122
+     }
+    ],
+    "decreases": [],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 16000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8000,
+      "priceLast": 8000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 18000,
+      "priceLast": 17500,
+      "changeRate": -0.027777777777777776,
+      "changedMonths": [
+       "202603"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 17500,
+      "othersAvg": 18000.0,
+      "priceRatio": 0.9722,
+      "rank": 3,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202602",
+    "ymTo": "202603",
+    "periodNote": null,
+    "dongs": [
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "touristArrivals": 25000,
+      "touristSpend": 12000000,
+      "useCount": 180,
+      "spendPerArrival": 480.0,
+      "domesticVisitors": 80000,
+      "vehicleDependency": 312.5,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 4000000,
+        "share": 0.3333
+       },
+       {
+        "name": "숙박업",
+        "amount": 8000000,
+        "share": 0.6667
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "touristArrivals": 45000,
+      "touristSpend": 12000000,
+      "useCount": 340,
+      "spendPerArrival": 266.7,
+      "domesticVisitors": 200000,
+      "vehicleDependency": 225.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": 2000000,
+        "share": 0.1667
+       },
+       {
+        "name": "음식점업",
+        "amount": 6000000,
+        "share": 0.5
+       },
+       {
+        "name": "숙박업",
+        "amount": 4000000,
+        "share": 0.3333
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "touristArrivals": 100000,
+      "touristSpend": 912000000,
+      "useCount": 401,
+      "spendPerArrival": 9120.0,
+      "domesticVisitors": 800000,
+      "vehicleDependency": 125.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 12000000,
+        "share": 0.0132
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": 900000000,
+        "share": 0.9868
+       }
+      ],
+      "ranked": true,
+      "rankNote": "단발성 고액 결제 의심 칸 1개는 순위 계산에서 뺌"
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "touristArrivals": 130,
+      "touristSpend": 1000000,
+      "useCount": 80,
+      "spendPerArrival": null,
+      "domesticVisitors": 2000,
+      "vehicleDependency": null,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 1000000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "touristArrivals": 10000,
+      "touristSpend": 2000000,
+      "useCount": 20,
+      "spendPerArrival": 200.0,
+      "domesticVisitors": 100000,
+      "vehicleDependency": 100.0,
+      "lowVehicle": true,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 2000000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "touristArrivals": 18000,
+      "touristSpend": 1800000,
+      "useCount": 18,
+      "spendPerArrival": 100.0,
+      "domesticVisitors": 60000,
+      "vehicleDependency": 300.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 1800000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202602",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202603",
+      "share": 0.375
+     }
+    ],
+    "restaurantSharePeriod": 0.375
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b5",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202601",
+   "ymTo": "202604",
+   "sigungu": "전체",
+   "dong": "전체",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202604",
+     "value": 133200,
+     "prevValue": 107080,
+     "changeRate": 0.2439
+    },
+    "residentArrivals": {
+     "yearMonth": "202604",
+     "value": 48010,
+     "prevValue": 48010,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 13400000,
+     "prevValue": 13400000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "용담2동",
+     "sigungu": "제주시",
+     "touristShare": 0.8333
+    },
+    "diningSpend": {
+     "yearMonth": "202604",
+     "value": 1805000,
+     "prevValue": 1960000,
+     "changeRate": -0.0791
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "남원읍",
+     "sigungu": "서귀포시",
+     "spendPerArrival": 400.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "tourist": 129100,
+      "resident": 48010,
+      "residentShare": 0.2711,
+      "note": null
+     },
+     {
+      "yearMonth": "202602",
+      "tourist": 91050,
+      "resident": 48010,
+      "residentShare": 0.3452,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 107080,
+      "resident": 48010,
+      "residentShare": 0.3096,
+      "note": null
+     },
+     {
+      "yearMonth": "202604",
+      "tourist": 133200,
+      "resident": 48010,
+      "residentShare": 0.2649,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "tourist": 200000,
+      "resident": 40000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "tourist": 60000,
+      "resident": 12000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "tourist": 65000,
+      "resident": 20000,
+      "touristShare": 0.7647,
+      "excludedReason": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "tourist": 115000,
+      "resident": 40000,
+      "touristShare": 0.7419,
+      "excludedReason": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "tourist": 20000,
+      "resident": 80000,
+      "touristShare": 0.2,
+      "excludedReason": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "tourist": 430,
+      "resident": 40,
+      "touristShare": null,
+      "excludedReason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "maxMonth": "202601",
+      "maxCount": 24000,
+      "minMonth": "202602",
+      "minCount": 6000,
+      "ratio": 4.0,
+      "note": "서귀포 시내 호텔 도착이 1월(9,306건)과 8월(8,682건) 모두 많은 숙박 거점으로, 1월이 근소하게 최대"
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "maxMonth": "202604",
+      "maxCount": 20000,
+      "minMonth": "202602",
+      "minCount": 10000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 40000,
+      "minMonth": "202602",
+      "minCount": 20000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 50000,
+      "minMonth": "202601",
+      "minCount": 50000,
+      "ratio": 1.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.7055
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "amount": 1810000,
+      "changeRate": null,
+      "vsAvgRate": -0.021
+     },
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.0156
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.0602
+     },
+     {
+      "yearMonth": "202604",
+      "amount": 1805000,
+      "changeRate": -0.0791,
+      "vsAvgRate": -0.0237
+     }
+    ],
+    "monthlyAvg": 1848750,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 4200000,
+      "share": 0.568,
+      "shareOfResidentTotal": 0.1375
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 1950000,
+      "share": 0.2637,
+      "shareOfResidentTotal": 0.0563
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 1200000,
+      "share": 0.1623,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 45000,
+      "share": 0.0061,
+      "shareOfResidentTotal": 0.0017
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 500000,
+      "toAmount": 600000,
+      "changeRate": 0.2,
+      "shareFrom": 0.2762,
+      "shareTo": 0.3324
+     }
+    ],
+    "decreases": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1000000,
+      "toAmount": 900000,
+      "changeRate": -0.1,
+      "shareFrom": 0.5525,
+      "shareTo": 0.4986
+     }
+    ],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 24000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 17000,
+      "priceLast": 18000,
+      "changeRate": 0.058823529411764705,
+      "changedMonths": [
+       "202602",
+       "202603",
+       "202604"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8500,
+      "priceLast": 8000,
+      "changeRate": -0.058823529411764705,
+      "changedMonths": [
+       "202602"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 18000,
+      "othersAvg": 18000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202601",
+    "ymTo": "202603",
+    "periodNote": "sub1 카드·방문객 자료가 2026-03까지라 결합 분석은 2026-01~2026-03 기준입니다.",
+    "dongs": [
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "touristArrivals": 45000,
+      "touristSpend": 18000000,
+      "useCount": 270,
+      "spendPerArrival": 400.0,
+      "domesticVisitors": 120000,
+      "vehicleDependency": 375.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "숙박업",
+        "amount": 12000000,
+        "share": 0.6667
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "touristArrivals": 75000,
+      "touristSpend": 18000000,
+      "useCount": 510,
+      "spendPerArrival": 240.0,
+      "domesticVisitors": 300000,
+      "vehicleDependency": 250.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": 3000000,
+        "share": 0.1667
+       },
+       {
+        "name": "음식점업",
+        "amount": 9000000,
+        "share": 0.5
+       },
+       {
+        "name": "숙박업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "touristArrivals": 15000,
+      "touristSpend": 3000000,
+      "useCount": 30,
+      "spendPerArrival": 200.0,
+      "domesticVisitors": 150000,
+      "vehicleDependency": 100.0,
+      "lowVehicle": true,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 3000000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "touristArrivals": 150000,
+      "touristSpend": 918000000,
+      "useCount": 601,
+      "spendPerArrival": 6120.0,
+      "domesticVisitors": 1200000,
+      "vehicleDependency": 125.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 18000000,
+        "share": 0.0196
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": 900000000,
+        "share": 0.9804
+       }
+      ],
+      "ranked": true,
+      "rankNote": "단발성 고액 결제 의심 칸 1개는 순위 계산에서 뺌"
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "touristArrivals": 230,
+      "touristSpend": 1500000,
+      "useCount": 120,
+      "spendPerArrival": null,
+      "domesticVisitors": 3000,
+      "vehicleDependency": null,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 1500000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "touristArrivals": 42000,
+      "touristSpend": 2700000,
+      "useCount": 27,
+      "spendPerArrival": 64.3,
+      "domesticVisitors": 90000,
+      "vehicleDependency": 466.67,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 2700000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202602",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202603",
+      "share": 0.375
+     }
+    ],
+    "restaurantSharePeriod": 0.375
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b6",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "b7",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "b8",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "ymFrom": "202601",
+   "ymTo": "202604",
+   "sigungu": "전체",
+   "dong": "전체",
+   "kpi": {
+    "touristArrivals": {
+     "yearMonth": "202604",
+     "value": 133200,
+     "prevValue": 107080,
+     "changeRate": 0.2439
+    },
+    "residentArrivals": {
+     "yearMonth": "202604",
+     "value": 48010,
+     "prevValue": 48010,
+     "changeRate": 0.0
+    },
+    "touristDiningSpend": {
+     "yearMonth": "202603",
+     "value": 13400000,
+     "prevValue": 13400000,
+     "changeRate": 0.0
+    },
+    "topTouristShareDong": {
+     "dong": "용담2동",
+     "sigungu": "제주시",
+     "touristShare": 0.8333
+    },
+    "diningSpend": {
+     "yearMonth": "202604",
+     "value": 1805000,
+     "prevValue": 1960000,
+     "changeRate": -0.0791
+    },
+    "priciestMenu": {
+     "code": "BA",
+     "name": "냉면",
+     "jejuPrice": 12000,
+     "othersAvg": 11000.0,
+     "priceRatio": 1.0909
+    },
+    "topSpendPerArrivalDong": {
+     "dong": "남원읍",
+     "sigungu": "서귀포시",
+     "spendPerArrival": 400.0,
+     "lowVehicle": false
+    }
+   },
+   "inflow": {
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "tourist": 129100,
+      "resident": 48010,
+      "residentShare": 0.2711,
+      "note": null
+     },
+     {
+      "yearMonth": "202602",
+      "tourist": 91050,
+      "resident": 48010,
+      "residentShare": 0.3452,
+      "note": null
+     },
+     {
+      "yearMonth": "202603",
+      "tourist": 107080,
+      "resident": 48010,
+      "residentShare": 0.3096,
+      "note": null
+     },
+     {
+      "yearMonth": "202604",
+      "tourist": 133200,
+      "resident": 48010,
+      "residentShare": 0.2649,
+      "note": null
+     }
+    ],
+    "byDong": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "tourist": 200000,
+      "resident": 40000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "tourist": 60000,
+      "resident": 12000,
+      "touristShare": 0.8333,
+      "excludedReason": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "tourist": 65000,
+      "resident": 20000,
+      "touristShare": 0.7647,
+      "excludedReason": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "tourist": 115000,
+      "resident": 40000,
+      "touristShare": 0.7419,
+      "excludedReason": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "tourist": 20000,
+      "resident": 80000,
+      "touristShare": 0.2,
+      "excludedReason": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "tourist": 430,
+      "resident": 40,
+      "touristShare": null,
+      "excludedReason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "seasonality": [
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "maxMonth": "202601",
+      "maxCount": 24000,
+      "minMonth": "202602",
+      "minCount": 6000,
+      "ratio": 4.0,
+      "note": "서귀포 시내 호텔 도착이 1월(9,306건)과 8월(8,682건) 모두 많은 숙박 거점으로, 1월이 근소하게 최대"
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "maxMonth": "202604",
+      "maxCount": 20000,
+      "minMonth": "202602",
+      "minCount": 10000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 40000,
+      "minMonth": "202602",
+      "minCount": 20000,
+      "ratio": 2.0,
+      "note": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "maxMonth": "202604",
+      "maxCount": 50000,
+      "minMonth": "202601",
+      "minCount": 50000,
+      "ratio": 1.0,
+      "note": null
+     }
+    ],
+    "seasonalityMinArrivals": 50000,
+    "touristShareJeju": 0.7055
+   },
+   "dining": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). BC카드 도민·개인 외식 결제, 음식점 세부업종 19개",
+    "monthly": [
+     {
+      "yearMonth": "202601",
+      "amount": 1810000,
+      "changeRate": null,
+      "vsAvgRate": -0.021
+     },
+     {
+      "yearMonth": "202602",
+      "amount": 1820000,
+      "changeRate": 0.0055,
+      "vsAvgRate": -0.0156
+     },
+     {
+      "yearMonth": "202603",
+      "amount": 1960000,
+      "changeRate": 0.0769,
+      "vsAvgRate": 0.0602
+     },
+     {
+      "yearMonth": "202604",
+      "amount": 1805000,
+      "changeRate": -0.0791,
+      "vsAvgRate": -0.0237
+     }
+    ],
+    "monthlyAvg": 1848750,
+    "composition": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "amount": 4200000,
+      "share": 0.568,
+      "shareOfResidentTotal": 0.1375
+     },
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "amount": 1950000,
+      "share": 0.2637,
+      "shareOfResidentTotal": 0.0563
+     },
+     {
+      "code": "5615",
+      "name": "제과점업",
+      "amount": 1200000,
+      "share": 0.1623,
+      "shareOfResidentTotal": 0.0375
+     },
+     {
+      "code": "56199",
+      "name": "기타 간이 음식점업",
+      "amount": 45000,
+      "share": 0.0061,
+      "shareOfResidentTotal": 0.0017
+     }
+    ],
+    "increases": [
+     {
+      "code": "56221",
+      "name": "커피 전문점",
+      "fromAmount": 500000,
+      "toAmount": 600000,
+      "changeRate": 0.2,
+      "shareFrom": 0.2762,
+      "shareTo": 0.3324
+     }
+    ],
+    "decreases": [
+     {
+      "code": "56111",
+      "name": "한식 일반 음식점업",
+      "fromAmount": 1000000,
+      "toAmount": 900000,
+      "changeRate": -0.1,
+      "shareFrom": 0.5525,
+      "shareTo": 0.4986
+     }
+    ],
+    "minShareForRank": 0.01,
+    "residentTotalAmount": 24000000
+   },
+   "price": {
+    "scopeNote": "제주 전체 기준(시·읍면동 조건 미적용). 행정안전부 지방물가정보 외식비",
+    "changes": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "priceFirst": 11000,
+      "priceLast": 12000,
+      "changeRate": 0.09090909090909091,
+      "changedMonths": [
+       "202603"
+      ]
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "priceFirst": 17000,
+      "priceLast": 18000,
+      "changeRate": 0.058823529411764705,
+      "changedMonths": [
+       "202602",
+       "202603",
+       "202604"
+      ]
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "priceFirst": 9000,
+      "priceLast": 9000,
+      "changeRate": 0.0,
+      "changedMonths": []
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "priceFirst": 8500,
+      "priceLast": 8000,
+      "changeRate": -0.058823529411764705,
+      "changedMonths": [
+       "202602"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "code": "BA",
+      "name": "냉면",
+      "jejuPrice": 12000,
+      "othersAvg": 11000.0,
+      "priceRatio": 1.0909,
+      "rank": 1,
+      "rankTotal": 4
+     },
+     {
+      "code": "BC",
+      "name": "김치찌개 백반",
+      "jejuPrice": 8000,
+      "othersAvg": 8000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BE",
+      "name": "삼겹살 환산 후",
+      "jejuPrice": 18000,
+      "othersAvg": 18000.0,
+      "priceRatio": 1.0,
+      "rank": 2,
+      "rankTotal": 4
+     },
+     {
+      "code": "BB",
+      "name": "비빔밥",
+      "jejuPrice": 9000,
+      "othersAvg": 10000.0,
+      "priceRatio": 0.9,
+      "rank": 4,
+      "rankTotal": 4
+     }
+    ],
+    "excludedMenus": [
+     {
+      "code": "BD",
+      "name": "삼겹살 환산 전",
+      "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+     }
+    ]
+   },
+   "combined": {
+    "available": true,
+    "ymFrom": "202601",
+    "ymTo": "202603",
+    "periodNote": "sub1 카드·방문객 자료가 2026-03까지라 결합 분석은 2026-01~2026-03 기준입니다.",
+    "dongs": [
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "touristArrivals": 45000,
+      "touristSpend": 18000000,
+      "useCount": 270,
+      "spendPerArrival": 400.0,
+      "domesticVisitors": 120000,
+      "vehicleDependency": 375.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "숙박업",
+        "amount": 12000000,
+        "share": 0.6667
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "touristArrivals": 75000,
+      "touristSpend": 18000000,
+      "useCount": 510,
+      "spendPerArrival": 240.0,
+      "domesticVisitors": 300000,
+      "vehicleDependency": 250.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": 3000000,
+        "share": 0.1667
+       },
+       {
+        "name": "음식점업",
+        "amount": 9000000,
+        "share": 0.5
+       },
+       {
+        "name": "숙박업",
+        "amount": 6000000,
+        "share": 0.3333
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "touristArrivals": 15000,
+      "touristSpend": 3000000,
+      "useCount": 30,
+      "spendPerArrival": 200.0,
+      "domesticVisitors": 150000,
+      "vehicleDependency": 100.0,
+      "lowVehicle": true,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 3000000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": true,
+      "rankNote": null
+     },
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "touristArrivals": 150000,
+      "touristSpend": 918000000,
+      "useCount": 601,
+      "spendPerArrival": 6120.0,
+      "domesticVisitors": 1200000,
+      "vehicleDependency": 125.0,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 18000000,
+        "share": 0.0196
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": 900000000,
+        "share": 0.9804
+       }
+      ],
+      "ranked": true,
+      "rankNote": "단발성 고액 결제 의심 칸 1개는 순위 계산에서 뺌"
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "touristArrivals": 230,
+      "touristSpend": 1500000,
+      "useCount": 120,
+      "spendPerArrival": null,
+      "domesticVisitors": 3000,
+      "vehicleDependency": null,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 1500000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "touristArrivals": 42000,
+      "touristSpend": 2700000,
+      "useCount": 27,
+      "spendPerArrival": 64.3,
+      "domesticVisitors": 90000,
+      "vehicleDependency": 466.67,
+      "lowVehicle": false,
+      "industries": [
+       {
+        "name": "소매업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "음식점업",
+        "amount": 2700000,
+        "share": 1.0
+       },
+       {
+        "name": "숙박업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "예술스포츠여가업",
+        "amount": null,
+        "share": null
+       },
+       {
+        "name": "기타서비스업",
+        "amount": null,
+        "share": null
+       }
+      ],
+      "ranked": false,
+      "rankNote": "카드 이용건수 30건 미만"
+     }
+    ],
+    "minUseCount": 30,
+    "lowVehicleThreshold": 112.5,
+    "restaurantShareTrend": [
+     {
+      "yearMonth": "202601",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202602",
+      "share": 0.375
+     },
+     {
+      "yearMonth": "202603",
+      "share": 0.375
+     }
+    ],
+    "restaurantSharePeriod": 0.375
+   },
+   "supply": {
+    "available": true,
+    "yearMonth": "202603",
+    "note": null,
+    "touristShareJeju": 0.6903,
+    "storeDensityJeju": 12.26,
+    "dongs": [
+     {
+      "dong": "용담2동",
+      "sigungu": "제주시",
+      "foodStores": 20,
+      "arrivals": 60000,
+      "touristShare": 0.8333,
+      "storeDensity": 3.33,
+      "touristFoodSpend": 6000000,
+      "spendPerStore": 300000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "남원읍",
+      "sigungu": "서귀포시",
+      "foodStores": 10,
+      "arrivals": 20000,
+      "touristShare": 0.75,
+      "storeDensity": 5.0,
+      "touristFoodSpend": 2000000,
+      "spendPerStore": 200000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "애월읍",
+      "sigungu": "제주시",
+      "foodStores": 40,
+      "arrivals": 35000,
+      "touristShare": 0.7143,
+      "storeDensity": 11.43,
+      "touristFoodSpend": 3000000,
+      "spendPerStore": 75000.0,
+      "type": "tourist_short",
+      "note": null
+     },
+     {
+      "dong": "정방동",
+      "sigungu": "서귀포시",
+      "foodStores": 40,
+      "arrivals": 15000,
+      "touristShare": 0.8,
+      "storeDensity": 26.67,
+      "touristFoodSpend": 900000,
+      "spendPerStore": null,
+      "type": "tourist_dense",
+      "note": null
+     },
+     {
+      "dong": "일도1동",
+      "sigungu": "제주시",
+      "foodStores": 80,
+      "arrivals": 25000,
+      "touristShare": 0.2,
+      "storeDensity": 32.0,
+      "touristFoodSpend": 1000000,
+      "spendPerStore": null,
+      "type": "local_dense",
+      "note": null
+     },
+     {
+      "dong": "우도면",
+      "sigungu": "제주시",
+      "foodStores": 5,
+      "arrivals": 90,
+      "touristShare": null,
+      "storeDensity": null,
+      "touristFoodSpend": 500000,
+      "spendPerStore": null,
+      "type": "excluded",
+      "note": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+     }
+    ],
+    "groups": [
+     {
+      "code": "all",
+      "name": "전체",
+      "mclsNames": [
+       "한식",
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 195,
+      "storeDensityJeju": 12.26,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 20,
+        "storeDensity": 3.33,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 40,
+        "storeDensity": 11.43,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 40,
+        "storeDensity": 26.67,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 80,
+        "storeDensity": 32.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "korean",
+      "name": "한식",
+      "mclsNames": [
+       "한식"
+      ],
+      "storesJeju": 130,
+      "storeDensityJeju": 8.06,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 15,
+        "storeDensity": 2.5,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 10,
+        "storeDensity": 5.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 30,
+        "storeDensity": 8.57,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 50,
+        "storeDensity": 20.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 5,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "snack",
+      "name": "간이(분식·빵·치킨 등)",
+      "mclsNames": [
+       "기타 간이"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "cafe",
+      "name": "카페",
+      "mclsNames": [
+       "비알코올 음료점업"
+      ],
+      "storesJeju": 65,
+      "storeDensityJeju": 4.19,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 5,
+        "storeDensity": 0.83,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 10,
+        "storeDensity": 2.86,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 20,
+        "storeDensity": 13.33,
+        "type": "tourist_dense"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 30,
+        "storeDensity": 12.0,
+        "type": "local_dense"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "pub",
+      "name": "주점",
+      "mclsNames": [
+       "주점"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "western",
+      "name": "서양식",
+      "mclsNames": [
+       "서양식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "chinese",
+      "name": "중식",
+      "mclsNames": [
+       "중식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "japanese",
+      "name": "일식",
+      "mclsNames": [
+       "일식"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     },
+     {
+      "code": "other",
+      "name": "그 밖(동남아·구내식당·뷔페)",
+      "mclsNames": [
+       "동남아시아",
+       "구내식당·뷔페"
+      ],
+      "storesJeju": 0,
+      "storeDensityJeju": 0.0,
+      "dongs": [
+       {
+        "dong": "용담2동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "남원읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "애월읍",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "정방동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "tourist_short"
+       },
+       {
+        "dong": "일도1동",
+        "stores": 0,
+        "storeDensity": 0.0,
+        "type": "local_short"
+       },
+       {
+        "dong": "우도면",
+        "stores": 0,
+        "storeDensity": null,
+        "type": "excluded"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": [
+    "내비 도착은 내비 이용자 표본이라 실제 방문자 수가 아니며, 지역끼리·월끼리 비교하는 상대 지표임",
+    "도민은 생활권 안에서 내비를 덜 써서 도착이 적게 잡히므로 관광객 비중이 실제보다 높게 나옴",
+    "2026-10 도민 도착 급증은 원인이 확인되지 않음(연휴 영향 + 집계 방식 변경 가능성)",
+    "외식 소비는 BC카드 도민·개인 결제 기준이며 세부업종 자료는 지역 구분이 없는 제주 전체 값임",
+    "외식물가는 조사 업소 평균이라 10개월 동안 가격이 그대로인 메뉴가 많고, 메뉴 가격과 업종 소비의 관계는 분석하지 않음",
+    "삼겹살은 판매 단위가 시도마다 달라 200g 환산 가격으로만 비교함",
+    "기간이 10개월뿐이라 증감에 계절 영향이 섞임",
+    "상관은 인과가 아님",
+    "유입 대비 소비·차량 의존도는 sub1 카드·방문객 자료가 2026-09까지라 결합 기간이 그 달까지임",
+    "도착 1건당 소비는 BC카드 한 카드사, 가맹점 소재 읍면동 기준이며, 차 없이 오는 방문객의 소비도 분자에 들어가 차량 의존도가 낮은 곳(구도심·시내)에서 부풀려짐",
+    "SKT 방문객은 연인원·읍면동 간 중복 포함 추정치라 차량 의존도는 상대 지표로만 봄",
+    "내비 관광객은 내·외국인 구분이 없어 내국인 관광객으로 간주함(유입 대비 소비·차량 의존도의 분자·분모 짝)",
+    "카드 자료가 없는 칸은 0이 아니라 자료 없음으로 두고, 단발성 고액 결제 의심 칸과 이용건수 30건 미만은 순위에서 뺌"
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b9",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "없는 읍면동입니다: 없는동"
+  },
+  "after": []
+ },
+ {
+  "id": "b10",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "애월읍은(는) 서귀포시에 속하지 않습니다."
+  },
+  "after": []
+ },
+ {
+  "id": "b11",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": "조회 기간은 202601~202604 안에서 고르세요: 202611"
+  },
+  "after": []
+ },
+ {
+  "id": "b12",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "query"
+     ],
+     "msg": "Value error, 시작 월(ymFrom)이 끝 월(ymTo)보다 늦습니다.",
+     "input": {
+      "ymFrom": "202603",
+      "ymTo": "202602"
+     },
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b13",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "string_pattern_mismatch",
+     "loc": [
+      "query",
+      "ymFrom"
+     ],
+     "msg": "String should match pattern '^20[0-9]{2}(0[1-9]|1[0-2])$'",
+     "input": "2026-01",
+     "ctx": {
+      "pattern": "^20[0-9]{2}(0[1-9]|1[0-2])$"
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "c1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c3",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "없는 시입니다: 울릉군"
+  },
+  "after": []
+ },
+ {
+  "id": "c4",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "d1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d4",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages",
+      0,
+      "content"
+     ],
+     "msg": "Value error, 메시지 내용이 비어 있습니다.",
+     "input": " ",
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d5",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages"
+     ],
+     "msg": "Value error, messages 의 마지막은 사용자 질문(user)이어야 합니다.",
+     "input": [
+      {
+       "role": "assistant",
+       "content": "안녕"
+      }
+     ],
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d6",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "e1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonths": [
+    "202601",
+    "202602",
+    "202603",
+    "202604"
+   ],
+   "sigungus": [
+    "전체",
+    "제주시",
+    "서귀포시"
+   ],
+   "dongs": [
+    {
+     "name": "애월읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "우도면",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "일도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "용담2동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "남원읍",
+     "sigungu": "서귀포시"
+    },
+    {
+     "name": "정방동",
+     "sigungu": "서귀포시"
+    }
+   ],
+   "excludedMenus": [
+    {
+     "code": "BD",
+     "name": "삼겹살 환산 전",
+     "reason": "1인분 판매 단위가 시도·업소마다 100~250g으로 달라 가격을 그대로 비교할 수 없습니다. 200g으로 환산한 \"삼겹살 환산 후\"로 비교합니다 (2026-10 제주 가격이 다른 시도 평균의 120.5%로 보이지만, 환산 후는 99.5%)."
+    }
+   ],
+   "excludedDongs": [
+    {
+     "code": "5011032000",
+     "name": "추자면",
+     "reason": "섬 지역: 차량 도착이 거의 없어 지수 왜곡"
+    },
+    {
+     "code": "5011033000",
+     "name": "우도면",
+     "reason": "섬 지역: 차량 반입 제한으로 지수 왜곡"
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "e2",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ }
+]
