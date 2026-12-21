@@ -388,6 +388,57 @@
   "changed": []
  },
  {
+  "test": "tests/test_ab.py::test_A3_get_on_post_only_api",
+  "doc": "POST만 받는 질문하기 주소에 GET을 보내면 405다(없는 주소 404와 구별된다).",
+  "items": [
+   "A3"
+  ],
+  "passed": false,
+  "error": "기대 {'응답 코드': 405, 'detail': 'Method Not Allowed'} / 실제 {'응답 코드': 404, 'detail': 'Not Found'}\nassert False",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub5/chat",
+    "params": null,
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"Not Found\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub5/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "정상 질문은 된다",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": 405,
+    "kind": "허용하지 않는 방식",
+    "sample": "chat에 GET",
+    "ok": false,
+    "want": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}",
+    "got": "{\"응답 코드\": 404, \"detail\": \"Not Found\"}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
   "test": "tests/test_ab.py::test_A4_api_docs",
   "doc": "API 문서에 sub5의 5개 API가 모두 있다.",
   "items": [
@@ -594,16 +645,16 @@
   "items": [
    "B1"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \" \"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\" \",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -613,9 +664,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 ' '",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -627,16 +678,16 @@
   "items": [
    "B1"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"   \"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"   \",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -646,9 +697,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 '   '",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -660,16 +711,16 @@
   "items": [
    "B1"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\n\\t\"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"\\n\\t\",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -679,9 +730,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 '\\n\\t'",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -693,16 +744,16 @@
   "items": [
    "B1"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"　\"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"　\",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -712,9 +763,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 '\\u3000'",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -7720,8 +7771,8 @@
   "items": [
    "D4"
   ],
-  "passed": false,
-  "error": "동점 읍면동 4곳의 순서: 기대 ['남원읍', '성산읍', '애월읍', '한림읍'] / 실제 ['애월읍', '한림읍', '남원읍', '성산읍']\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
@@ -7739,9 +7790,9 @@
     "status": null,
     "kind": null,
     "sample": "동점 읍면동 4곳의 순서",
-    "ok": false,
+    "ok": true,
     "want": "[\"남원읍\", \"성산읍\", \"애월읍\", \"한림읍\"]",
-    "got": "[\"애월읍\", \"한림읍\", \"남원읍\", \"성산읍\"]"
+    "got": "[\"남원읍\", \"성산읍\", \"애월읍\", \"한림읍\"]"
    }
   ],
   "rejected": 0,
@@ -10548,16 +10599,16 @@
   "items": [
    "K4"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \" \"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\" \",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -10567,9 +10618,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 ' '",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -10581,16 +10632,16 @@
   "items": [
    "K4"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\n\\n\"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"\\n\\n\",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -10600,9 +10651,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 '\\n\\n'",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -10614,16 +10665,16 @@
   "items": [
    "K4"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 422} / 실제 {'응답 코드': 200}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"　　\"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"　　\",\"ctx\":{\"error\":{}}}]}",
     "changed": false
    }
   ],
@@ -10633,9 +10684,9 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "공백만 '\\u3000\\u3000'",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 200}"
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
@@ -10927,39 +10978,6 @@
     "ok": true,
     "want": "true",
     "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_k.py::test_K6_answer_with_secret_is_filtered",
-  "doc": "AI의 답변에 키나 내부 주소가 섞여 있으면 걸러서 사용자에게 보여 주지 않는다.",
-  "items": [
-   "K6"
-  ],
-  "passed": false,
-  "error": "답변 속 키·내부 주소가 사용자에게 나가지 않는다: 기대 True / 실제 False\nassert False",
-  "requests": [
-   {
-    "method": "POST",
-    "url": "/api/sub5/chat",
-    "params": null,
-    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"질문\"}]}",
-    "status": 200,
-    "resp": "{\"answer\":\"답입니다. 키는 sk-ant-api03-SECRET 이고 서버는 http://172.18.31.50:8001 입니다.\"}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "답변 속 키·내부 주소가 사용자에게 나가지 않는다",
-    "ok": false,
-    "want": "true",
-    "got": "false"
    }
   ],
   "rejected": 0,

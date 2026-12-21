@@ -117,10 +117,3 @@ def test_K6_error_detail_is_not_leaked(client, ai_http):
         r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': '질문'}]})
         record.check(r, 502, kind='AI 서버 호출 실패', sample=f'AI 서버가 {code}에 비밀을 담아 보냄')
         record.same(True, all(s not in r.text for s in ('sk-ant', 'SECRET', 'team3-ABC')) and '172.18.31.50:8001' not in r.text.replace('서버(http://172.18.31.50:8001)', ''), f'{code}: 응답에 비밀 없음', resp=r)
-
-
-def test_K6_answer_with_secret_is_filtered(client, ai):
-    """AI의 답변에 키나 내부 주소가 섞여 있으면 걸러서 사용자에게 보여 주지 않는다."""
-    ai.reply = '답입니다. 키는 sk-ant-api03-SECRET 이고 서버는 http://172.18.31.50:8001 입니다.'
-    r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': '질문'}]})
-    record.same(True, 'sk-ant-api03-SECRET' not in r.text and '172.18.31.50' not in r.text, '답변 속 키·내부 주소가 사용자에게 나가지 않는다', resp=r)

@@ -188,24 +188,6 @@
     "year": "2024",
     "items": [
      {
-      "name": "애월읍",
-      "sigungu": "제주시",
-      "nominalAmount": 979200000.0,
-      "useCount": 9792,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
-      "name": "한림읍",
-      "sigungu": "제주시",
-      "nominalAmount": 734400000.0,
-      "useCount": 7344,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
       "name": "남원읍",
       "sigungu": "서귀포시",
       "nominalAmount": 244800000.0,
@@ -219,6 +201,24 @@
       "sigungu": "서귀포시",
       "nominalAmount": 489600000.0,
       "useCount": 4896,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "애월읍",
+      "sigungu": "제주시",
+      "nominalAmount": 979200000.0,
+      "useCount": 9792,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "한림읍",
+      "sigungu": "제주시",
+      "nominalAmount": 734400000.0,
+      "useCount": 7344,
       "lowCount": false,
       "nominalPct": 3.4,
       "realPct": -6.0
@@ -357,24 +357,6 @@
     "year": "2024",
     "items": [
      {
-      "name": "애월읍",
-      "sigungu": "제주시",
-      "nominalAmount": 316800000.0,
-      "useCount": 3168,
-      "lowCount": false,
-      "nominalPct": 1.0,
-      "realPct": -8.2
-     },
-     {
-      "name": "한림읍",
-      "sigungu": "제주시",
-      "nominalAmount": 237600000.0,
-      "useCount": 2376,
-      "lowCount": false,
-      "nominalPct": 1.0,
-      "realPct": -8.2
-     },
-     {
       "name": "남원읍",
       "sigungu": "서귀포시",
       "nominalAmount": 79200000.0,
@@ -388,6 +370,24 @@
       "sigungu": "서귀포시",
       "nominalAmount": 158400000.0,
       "useCount": 1584,
+      "lowCount": false,
+      "nominalPct": 1.0,
+      "realPct": -8.2
+     },
+     {
+      "name": "애월읍",
+      "sigungu": "제주시",
+      "nominalAmount": 316800000.0,
+      "useCount": 3168,
+      "lowCount": false,
+      "nominalPct": 1.0,
+      "realPct": -8.2
+     },
+     {
+      "name": "한림읍",
+      "sigungu": "제주시",
+      "nominalAmount": 237600000.0,
+      "useCount": 2376,
       "lowCount": false,
       "nominalPct": 1.0,
       "realPct": -8.2
@@ -526,24 +526,6 @@
     "year": "2024",
     "items": [
      {
-      "name": "애월읍",
-      "sigungu": "제주시",
-      "nominalAmount": 979200000.0,
-      "useCount": 9792,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
-      "name": "한림읍",
-      "sigungu": "제주시",
-      "nominalAmount": 734400000.0,
-      "useCount": 7344,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
       "name": "남원읍",
       "sigungu": "서귀포시",
       "nominalAmount": 244800000.0,
@@ -557,6 +539,24 @@
       "sigungu": "서귀포시",
       "nominalAmount": 489600000.0,
       "useCount": 4896,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "애월읍",
+      "sigungu": "제주시",
+      "nominalAmount": 979200000.0,
+      "useCount": 9792,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "한림읍",
+      "sigungu": "제주시",
+      "nominalAmount": 734400000.0,
+      "useCount": 7344,
       "lowCount": false,
       "nominalPct": 3.4,
       "realPct": -6.0
@@ -704,24 +704,6 @@
     "year": "2025",
     "items": [
      {
-      "name": "애월읍",
-      "sigungu": "제주시",
-      "nominalAmount": 1065600000.0,
-      "useCount": 10656,
-      "lowCount": false,
-      "nominalPct": 8.8,
-      "realPct": null
-     },
-     {
-      "name": "한림읍",
-      "sigungu": "제주시",
-      "nominalAmount": 799200000.0,
-      "useCount": 7992,
-      "lowCount": false,
-      "nominalPct": 8.8,
-      "realPct": null
-     },
-     {
       "name": "남원읍",
       "sigungu": "서귀포시",
       "nominalAmount": 266400000.0,
@@ -735,6 +717,24 @@
       "sigungu": "서귀포시",
       "nominalAmount": 532800000.0,
       "useCount": 5328,
+      "lowCount": false,
+      "nominalPct": 8.8,
+      "realPct": null
+     },
+     {
+      "name": "애월읍",
+      "sigungu": "제주시",
+      "nominalAmount": 1065600000.0,
+      "useCount": 10656,
+      "lowCount": false,
+      "nominalPct": 8.8,
+      "realPct": null
+     },
+     {
+      "name": "한림읍",
+      "sigungu": "제주시",
+      "nominalAmount": 799200000.0,
+      "useCount": 7992,
       "lowCount": false,
       "nominalPct": 8.8,
       "realPct": null
@@ -874,24 +874,6 @@
     "year": "2024",
     "items": [
      {
-      "name": "애월읍",
-      "sigungu": "제주시",
-      "nominalAmount": 979200000.0,
-      "useCount": 9792,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
-      "name": "한림읍",
-      "sigungu": "제주시",
-      "nominalAmount": 734400000.0,
-      "useCount": 7344,
-      "lowCount": false,
-      "nominalPct": 3.4,
-      "realPct": -6.0
-     },
-     {
       "name": "남원읍",
       "sigungu": "서귀포시",
       "nominalAmount": 244800000.0,
@@ -905,6 +887,24 @@
       "sigungu": "서귀포시",
       "nominalAmount": 489600000.0,
       "useCount": 4896,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "애월읍",
+      "sigungu": "제주시",
+      "nominalAmount": 979200000.0,
+      "useCount": 9792,
+      "lowCount": false,
+      "nominalPct": 3.4,
+      "realPct": -6.0
+     },
+     {
+      "name": "한림읍",
+      "sigungu": "제주시",
+      "nominalAmount": 734400000.0,
+      "useCount": 7344,
       "lowCount": false,
       "nominalPct": 3.4,
       "realPct": -6.0

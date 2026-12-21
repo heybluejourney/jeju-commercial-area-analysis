@@ -13,8 +13,8 @@ M = [
  ('연평균 최소 달 6→3', 'backend/app/services/sub5.py', 'MIN_SENTIMENT_MONTHS = 6', 'MIN_SENTIMENT_MONTHS = 3'),
  ('프롬프트 상한 3800→4500', 'backend/app/services/sub5.py', 'PROMPT_MAX_CHARS = 3800', 'PROMPT_MAX_CHARS = 4500'),
  ('출력 상한 3800→9000', 'backend/app/services/sub5.py', 'OUTPUT_MAX_CHARS = 3800', 'OUTPUT_MAX_CHARS = 9000'),
- ('순위에서 건수 적음을 앞으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0))', 'return (value is None, value is None, -(value or 0))'),
- ('순위를 오름차순으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0))', 'return (item.low_count or value is None, value is None, (value or 0))'),
+ ('순위에서 건수 적음을 앞으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0), item.name)', 'return (value is None, value is None, -(value or 0), item.name)'),
+ ('순위를 오름차순으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0), item.name)', 'return (item.low_count or value is None, value is None, (value or 0), item.name)'),
  ('연도 거꾸로 바꾸기 빼기', 'backend/app/schemas/sub5.py', 'if self.from_year > self.to_year:', 'if False:'),
  ('12개월 안 찬 연도 허용', 'backend/app/services/sub5.py', "if str(year) not in complete:\n            raise _not_found(f'{year}년은", "if False:\n            raise _not_found(f'{year}년은"),
  ('없는 방문객 유형 404 빼기', 'backend/app/services/sub5.py', "if cond.visitor_type not in repo.list_visitor_types(session):", "if False:"),
@@ -23,6 +23,8 @@ M = [
  ('규칙 요약 fallback 표시 빼기', 'backend/app/services/sub5.py', "'parsed': True, 'fallback': True}", "'parsed': True, 'fallback': False}"),
  ('질문 최대 500→5000자', 'backend/app/schemas/common.py', 'max_length=500', 'max_length=5000'),
  ('질문 최대 21개→50개', 'backend/app/schemas/common.py', 'max_length=21', 'max_length=50'),
+ ('공백만 있는 질문을 거절하지 않는다', 'backend/app/schemas/common.py', 'if not content.strip():', 'if False:'),
+ ('동률 그룹을 이름순으로 정렬하지 않는다', 'backend/app/services/sub5.py', '-(value or 0), item.name)', '-(value or 0), 0)'),
  ('연도 최소 2020→2000', 'backend/app/schemas/sub5.py', 'ge=2020, le=2100, description=\'시작', 'ge=2000, le=2100, description=\'시작'),
 ]
 def sh(cmd, t):
@@ -39,7 +41,7 @@ for d in ('backend', 'qa_kit', 'frontend'):
 shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=IGN)
 CWD = W / 'qa' / SUB
 cmd = [sys.executable,'-m','pytest','tests','-p','qa_kit.record','-q','-x' if False else '-q','--deselect','tests/test_def.py::test_I1_board_steps']
-base = fails(sh(cmd, 120)); print('기준 실패', len(base)); assert len(base) == 18, base
+base = fails(sh(cmd, 120)); print('기준 실패', len(base)); assert len(base) == 1, base
 res = []
 for i,(name,f,a,b) in enumerate(M,1):
     path = W/f; src = path.read_text(encoding='utf8')

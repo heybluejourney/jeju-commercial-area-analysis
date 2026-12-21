@@ -75,6 +75,13 @@ def test_A3_error_shapes(client):
     record.check(r, 404, kind='없는 주소', sample='없는 API 주소', detail='Not Found')
 
 
+def test_A3_get_on_post_only_api(client, ai):
+    """POST만 받는 질문하기 주소에 GET을 보내면 405다(없는 주소 404와 구별된다)."""
+    r = client.get(CHAT)
+    record.check(client.post(CHAT, json={'messages': [{'role': 'user', 'content': '질문'}]}), 200, sample='정상 질문은 된다')
+    record.check(r, 405, kind='허용하지 않는 방식', sample='chat에 GET', detail='Method Not Allowed')
+
+
 def test_A4_api_docs(client):
     """API 문서에 sub5의 5개 API가 모두 있다."""
     r = client.get('/openapi.json')

@@ -23,7 +23,14 @@ class InsightResult(CamelModel):
 
 class ChatMessage(CamelModel):
     role: Literal['user', 'assistant'] = Field(description='말한 사람: user(사용자) 또는 assistant(AI)')
-    content: str = Field(min_length=1, max_length=500, description='메시지 내용')
+    content: str = Field(min_length=1, max_length=500, description='메시지 내용. 공백만 있는 메시지는 거절한다')
+
+    @field_validator('content')
+    @classmethod
+    def not_blank(cls, content):
+        if not content.strip():
+            raise ValueError('메시지 내용이 비어 있습니다.')
+        return content
 
 
 class ChatRequest(CamelModel):

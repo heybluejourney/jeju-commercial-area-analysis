@@ -148,9 +148,9 @@ def build_group_items(groups: dict[str, dict[str, tuple[float, int]]], price: di
 
 
 def _rank(item: GroupItem):
-    """실질 증감률이 큰 순. 물가가 없으면 명목 증감률로. 이용건수가 적은 그룹과 증감률이 없는 그룹은 맨 뒤."""
+    """실질 증감률이 큰 순. 물가가 없으면 명목 증감률로. 이용건수가 적은 그룹과 증감률이 없는 그룹은 맨 뒤. 같으면 이름 가나다순."""
     value = item.real_pct if item.real_pct is not None else item.nominal_pct
-    return (item.low_count or value is None, value is None, -(value or 0))
+    return (item.low_count or value is None, value is None, -(value or 0), item.name)
 
 
 def _round(value: float | None, digits: int = 1) -> float | None:
