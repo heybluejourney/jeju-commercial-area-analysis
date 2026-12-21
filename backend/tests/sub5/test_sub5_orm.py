@@ -11,9 +11,7 @@ import csv
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, func, inspect, select
-from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy import func, inspect, select
 
 from app.core.config import settings
 from app.models.sub5 import Sub5ConsumerSurveyMonthly as Survey, Sub5PriceIndexYearly as Price
@@ -42,28 +40,6 @@ def _expected() -> tuple[int, int, int, int]:
 
 
 PRICE_ROWS, SURVEY_ROWS, SURVEY_MONTHS, SENTIMENT_MONTHS = _expected()
-
-
-@pytest.fixture(scope='module')
-def engine():
-    if not settings.database_url:
-        pytest.skip('DATABASE_URL 이 없어 DB 테스트를 건너뜁니다.')
-    url = settings.database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
-    eng = create_engine(url, pool_pre_ping=True)
-    try:
-        with eng.connect():
-            pass
-    except OperationalError:
-        pytest.skip('DB 에 연결할 수 없어 DB 테스트를 건너뜁니다.')
-    yield eng
-    eng.dispose()
-
-
-@pytest.fixture
-def session(engine):
-    with Session(engine) as s:
-        yield s
-        s.rollback()   # 읽기만 하지만, 혹시 바뀐 것이 있어도 남기지 않는다
 
 
 def _card_total(session, years, exclude_outlier):

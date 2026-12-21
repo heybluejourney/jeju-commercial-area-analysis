@@ -7,18 +7,12 @@ AI 서버는 프롬프트가 4000자를 넘으면 400 으로 거절한다. sub5 
 
 import pytest
 from fastapi import HTTPException
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.exc import OperationalError
 
 from app.common import ai_client
-from app.core.config import settings
-from app.main import app
 from app.services import sub5 as service
 
 BASE = '/api/sub5'
 LIMIT = service.PROMPT_MAX_CHARS
-JSON_ANSWER = '{"summary": "요약", "risks": ["위험"], "actions": ["제안"]}'
 
 
 # ───────── DB 가 필요 없는 단위 검증 ─────────
@@ -61,35 +55,6 @@ def test_fit_chat_messages_drops_oldest_and_keeps_last_question():
 
 
 # ───────── 실제 DB 를 읽는 검증 ─────────
-
-@pytest.fixture(scope='module')
-def client():
-    if not settings.database_url:
-        pytest.skip('DATABASE_URL 이 없어 DB 테스트를 건너뜁니다.')
-    url = settings.database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
-    eng = create_engine(url, pool_pre_ping=True)
-    try:
-        with eng.connect():
-            pass
-    except OperationalError:
-        pytest.skip('DB 에 연결할 수 없어 DB 테스트를 건너뜁니다.')
-    finally:
-        eng.dispose()
-    with TestClient(app) as c:
-        yield c
-
-
-@pytest.fixture
-def prompts(monkeypatch):
-    sent = []
-
-    async def fake_generate(prompt):
-        sent.append(prompt)
-        return JSON_ANSWER
-
-    monkeypatch.setattr(ai_client, 'generate', fake_generate)
-    return sent
-
 
 @pytest.mark.parametrize('region', ['전체', '제주시', '서귀포시'])
 @pytest.mark.parametrize('visitor', ['전체', '도민', '내국인 관광객', '외국인 관광객'])

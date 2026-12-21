@@ -80,3 +80,64 @@ def test_group_text_excludes_low_count_from_ranking():
     assert '순위에서 뺀 곳 2곳' in ranked
     full = service._group_text(comparison)      # 순위가 아닌 전체 나열(방문객 유형·업종)은 빼지 않고 표시만 붙인다
     assert '[이용건수 적음]' in full and '[이용건수가 적어 증감률 생략]' in full
+
+
+# ---------------------------------------------------------------- calc_summary (실제 DB 읽기 전용)
+
+def _cond(**kwargs):
+    return Sub5Condition(**kwargs)
+
+
+def test_calc_summary_default(session):
+    summary = service.calc_summary(session, _cond())
+    assert [row.year for row in summary.years] == ['2021', '2022', '2023', '2024']
+    assert summary.kpi.year == '2024' and summary.kpi.real_pct == summary.years[-1].real_pct
+    assert summary.outlier_excluded is True
+
+
+def test_calc_summary_visitor_types_add_up_to_all(session):
+    total = service.calc_summary(session, _cond())
+    types = service.get_options(session).visitor_types
+    parts = [service.calc_summary(session, _cond(visitor_type=name)) for name in types]
+    for index, row in enumerate(total.years):
+        assert sum(part.years[index].nominal_amount for part in parts) == pytest.approx(row.nominal_amount, abs=len(types))
+
+
+def test_calc_summary_regions_add_up_to_all(session):
+    total = service.calc_summary(session, _cond())
+    parts = [service.calc_summary(session, _cond(region=name)) for name in service.SIGUNGU]
+    for index, row in enumerate(total.years):
+        assert sum(part.years[index].nominal_amount for part in parts) == pytest.approx(row.nominal_amount, abs=len(parts))
+
+
+def test_group_comparison_ignores_its_own_condition(session):
+    """그룹 비교는 자기 기준의 조건은 적용하지 않는다(도민을 골라도 방문객 유형 비교는 세 유형 모두, 읍면동 조건을 줘도 읍면동 비교는 전체 읍면동)."""
+    summary = service.calc_summary(session, _cond(visitor_type='도민', region='제주시', dong='애월읍', industry='음식점업'))
+    assert {item.name for item in summary.by_visitor_type.items} == {'도민', '내국인 관광객', '외국인 관광객'}
+    dong_names = {item.name for item in summary.by_dong.items}
+    assert '애월읍' in dong_names and len(dong_names) > 1
+    assert {item.sigungu for item in summary.by_dong.items} == {'제주시', '서귀포시'}
+
+
+def test_group_items_follow_count_thresholds(session):
+    """어떤 조건이든 이용건수 30건 미만이면 low_count, 10건 미만이면 증감률이 없다."""
+    for cond in [_cond(), _cond(visitor_type='외국인 관광객'), _cond(industry='숙박업'), _cond(visitor_type='도민', industry='예술스포츠여가업')]:
+        summary = service.calc_summary(session, cond)
+        for comparison in (summary.by_visitor_type, summary.by_industry, summary.by_dong):
+            for item in comparison.items:
+                assert item.low_count == (item.use_count < service.MIN_COUNT_RANK), (cond, item)
+                if item.use_count < service.MIN_COUNT_RATE:
+                    assert item.nominal_pct is None and item.real_pct is None, (cond, item)
+
+
+def test_group_items_put_low_count_last(session):
+    items = service.calc_summary(session, _cond(visitor_type='외국인 관광객')).by_dong.items
+    flags = [item.low_count for item in items]
+    assert flags == sorted(flags)   # 이용건수가 충분한 그룹이 먼저, 적은 그룹은 맨 뒤
+
+
+def test_calc_summary_period_edges(session):
+    one_year = service.calc_summary(session, _cond(from_year=2024, to_year=2024))
+    assert [row.year for row in one_year.years] == ['2024']
+    reversed_years = service.calc_summary(session, _cond(from_year=2024, to_year=2021))
+    assert [row.year for row in reversed_years.years] == ['2021', '2022', '2023', '2024']

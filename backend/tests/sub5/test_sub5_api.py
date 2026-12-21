@@ -6,33 +6,10 @@
 """
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.exc import OperationalError
-
-from app.core.config import settings
-from app.main import app
 from app.services import sub5 as service
 
 BASE = '/api/sub5'
 REAL_PCT = {'2021': 5.7, '2022': 5.4, '2023': -5.6, '2024': -1.5}   # 전체 조건 실질 증감(%)
-
-
-@pytest.fixture(scope='module')
-def client():
-    if not settings.database_url:
-        pytest.skip('DATABASE_URL 이 없어 DB 테스트를 건너뜁니다.')
-    url = settings.database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
-    eng = create_engine(url, pool_pre_ping=True)
-    try:
-        with eng.connect():
-            pass
-    except OperationalError:
-        pytest.skip('DB 에 연결할 수 없어 DB 테스트를 건너뜁니다.')
-    finally:
-        eng.dispose()
-    with TestClient(app) as c:
-        yield c
 
 
 def test_options(client):
@@ -167,3 +144,56 @@ def test_chat_passes_conversation(client, monkeypatch):
 def test_chat_requires_user_last_message(client):
     res = client.post(f'{BASE}/chat', json={'messages': [{'role': 'assistant', 'content': '안녕'}]})
     assert res.status_code == 422
+
+
+# ---------------------------------------------------------------- 응답 형식(camelCase)과 잘못된 요청
+
+def test_summary_response_shape_is_camel_case(client):
+    body = client.get(f'{BASE}/summary').json()
+    assert {'outlierExcluded', 'source', 'years', 'kpi', 'byVisitorType', 'byIndustry', 'byDong', 'notes'} <= body.keys()
+    assert {'nominalAmount', 'nominalPct', 'priceIndex', 'pricePct', 'realAmount', 'realPct'} <= body['years'][0].keys()
+    assert {'year', 'nominalPct', 'pricePct', 'realPct'} <= body['kpi'].keys()
+    assert {'dimension', 'year', 'items'} <= body['byDong'].keys()
+    assert {'name', 'sigungu', 'nominalAmount', 'useCount', 'lowCount', 'nominalPct', 'realPct'} <= body['byDong']['items'][0].keys()
+    assert not any('_' in key for key in body)   # 스네이크케이스 이름이 새어 나오지 않는다
+
+
+def test_insight_response_shape(client, prompts):
+    body = client.get(f'{BASE}/insight').json()
+    assert {'summary', 'risks', 'actions', 'parsed', 'fallback'} <= body.keys()
+
+
+@pytest.mark.parametrize('params', [
+    {'visitorType': '없는유형'},
+    {'industry': '없는업종'},
+    {'region': '울릉군'},
+    {'dong': '없는동'},
+    {'toYear': 2026},
+])
+def test_unknown_condition_is_404_and_does_not_call_ai(client, prompts, params):
+    assert client.get(f'{BASE}/insight', params=params).status_code == 404
+    assert client.post(f'{BASE}/chat', json={**params, 'messages': [{'role': 'user', 'content': '질문'}]}).status_code == 404
+    assert prompts == []
+
+
+@pytest.mark.parametrize('params', [{'fromYear': 2019}, {'toYear': 'abc'}, {'fromYear': 3000}])
+def test_invalid_year_is_422(client, prompts, params):
+    assert client.get(f'{BASE}/summary', params=params).status_code == 422
+    assert client.get(f'{BASE}/insight', params=params).status_code == 422
+    assert prompts == []
+
+
+def test_chat_invalid_requests_are_422_and_do_not_call_ai(client, prompts):
+    user = {'role': 'user', 'content': '질문'}
+    bad_bodies = [
+        {'messages': []},                                                              # 빈 대화
+        {},                                                                            # messages 없음
+        {'messages': [{'role': 'user', 'content': ''}]},                               # 빈 내용
+        {'messages': [{'role': 'user', 'content': '가' * 501}]},                       # 500자 초과
+        {'messages': [{'role': 'system', 'content': '질문'}]},                         # 허용되지 않는 role
+        {'messages': [user, {'role': 'assistant', 'content': '답'}]},                  # 마지막이 사용자 질문이 아님
+        {'messages': [user] * 22},                                                     # 21개 초과
+    ]
+    for body in bad_bodies:
+        assert client.post(f'{BASE}/chat', json=body).status_code == 422, body
+    assert prompts == []
