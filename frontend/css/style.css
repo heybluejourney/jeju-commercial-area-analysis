@@ -266,6 +266,14 @@ table { border-collapse: collapse; }
 .state { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 0.875rem 1.25rem; border-radius: var(--radius); font-size: 0.9375rem; }
 .state--error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 .state[hidden] { display: none; }
+.state--info { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-muted); }
+
+/* AI 영역(인사이트 패널·질문하기를 담은 grid, 인사이트 오류 안내)은 layout.js 가 AI 서버 연결을 확인해
+   body[data-ai="ok"] 를 단 뒤에만 보인다. 각 주제 HTML 은 고치지 않도록 #insight-area 를 담은 grid 를 :has 로 찾는다.
+   그 밖에 AI 를 안내하는 글·요소(메인 화면 등)는 .ai-only 를 달면 같은 규칙으로 숨는다 */
+body:not([data-ai='ok']) .grid:has(#insight-area),
+body:not([data-ai='ok']) #insight-error,
+body:not([data-ai='ok']) .ai-only { display: none; }
 
 /* 보조 설명 목록 */
 .note-list { list-style: disc; padding-left: 1.125rem; font-size: 0.8125rem; color: var(--color-text-muted); line-height: 1.8; }
