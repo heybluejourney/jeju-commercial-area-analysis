@@ -1,7 +1,7 @@
 """sub1 가공 데이터를 PostgreSQL 에 적재한다.
 
 입력: data/processed/sub1/*.csv (preprocess.py 결과)
-선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
+선행: alembic upgrade head (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
 순서: 공통 읍면동 코드표(common_region) 확인 → sub1 테이블 2개 비우기(TRUNCATE) → CSV COPY
       → 테이블마다 행 수·합계 검증, 카드 테이블은 이상치 표시(outlier) 셀 수도 검증
       읍면동 코드표는 팀 공통 테이블(common_region, 마이그레이션이 채움)을 외래 키로 참조하므로 여기서 적재하지 않는다.
@@ -118,7 +118,7 @@ def main():
             for table in [REGION_TABLE, *table_names]:
                 cur.execute('SELECT to_regclass(%s)', (table,))
                 if cur.fetchone()[0] is None:
-                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 alembic upgrade head 를 실행하세요.')
             cur.execute(f'SELECT COUNT(*) FROM {REGION_TABLE}')
             region_count = cur.fetchone()[0]
             if region_count != REGION_COUNT:
