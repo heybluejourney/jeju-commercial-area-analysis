@@ -1,7 +1,7 @@
 """sub4 가공 CSV 2개를 PostgreSQL 테이블에 적재한다.
 
 실행: 저장소 루트에서 python backend/collectors/sub4/load.py
-순서: ① DB 접속 → ② 테이블 비우기 → ③ CSV 넣기 → ④ 행 수·합계 확인 → ⑤ 결과 출력
+순서: ① DB 접속 → ② 테이블 비우기 → ③ CSV 넣기 → ④ 행 수·합계 확인 → ⑤ 결과 출력 → ⑥ 공휴일 표에 빠진 달 확인
 모든 작업은 트랜잭션 하나로 묶여 있어서, 중간에 실패하면 DB는 실행 전 그대로 남는다.
 테이블은 만들지 않는다. 먼저 alembic upgrade head 를 실행해 둔다.
 """
@@ -49,6 +49,27 @@ def read_csv(path, sum_column):
     return columns, len(rows), total  # 컬럼 이름, 행 수, 합계
 
 
+# 카드 자료에는 있는데 공휴일 표에는 없는 달. 월별 추이 API 가 두 표를 내부 조인하므로 이런 달은 화면에서 통째로 사라진다
+# (시간대 합계와 월별 합계가 달라짐). 그래서 적재 단계에서 막는다(2026-12-22 팀 결정 Q4, SPEC_sub4.md 규칙 18).
+MISSING_HOLIDAY_MONTHS_SQL = '''
+    SELECT DISTINCT c.year_month
+    FROM sub4_card_time_monthly c
+    LEFT JOIN sub4_holiday_monthly h ON h.year_month = c.year_month
+    WHERE h.year_month IS NULL
+    ORDER BY c.year_month
+'''
+
+
+def check_holiday_months(missing_months):
+    """공휴일 표에 빠진 달이 있으면 오류를 낸다(→ 트랜잭션 전체 취소). 없으면 아무 일도 하지 않는다."""
+    if missing_months:
+        shown = ', '.join(missing_months[:12]) + (' …' if len(missing_months) > 12 else '')
+        raise RuntimeError(
+            f'공휴일 표(sub4_holiday_monthly)에 빠진 달 {len(missing_months)}개: {shown}. '
+            'collect_holidays.py 와 preprocess.py 로 공휴일 자료를 다시 만든 뒤 적재하세요.'
+        )
+
+
 def main():
     # 시작 전 점검: CSV 파일이 모두 있는지 확인
     for table, file_name, sum_column in TABLES:
@@ -90,6 +111,11 @@ def main():
 
             # ⑤ 결과 출력
             print(f'  적재: {table} {db_rows:,}행, {sum_column} 합계 {db_total:,}')
+
+        # ⑥ 카드 자료의 모든 달에 공휴일 행이 있는지 확인 (빠지면 오류 → 전체 취소)
+        cur.execute(MISSING_HOLIDAY_MONTHS_SQL)
+        check_holiday_months([row[0] for row in cur.fetchall()])
+        print('  확인: 카드 자료의 모든 달에 공휴일 행이 있음')
 
     print('완료')  # with 블록을 빠져나오면서 커밋됨
 

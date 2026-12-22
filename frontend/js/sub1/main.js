@@ -1386,7 +1386,7 @@ const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오
 // 인사이트는 버튼 없이 바로 보여 준다(2026-12-22 강사 피드백). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로
 // - 조건이 바뀌면 INSIGHT_WAIT_MS 동안 기다렸다가 마지막 조건으로 한 번만 부르고(칩을 연달아 눌러도 한 번),
 // - 같은 조건의 결과는 백엔드가 보관해 두었다가 다시 준다(common/insight.py create_insight_cached). 「다시 만들기」만 refresh=true.
-const INSIGHT_WAIT_MS = 800;
+const INSIGHT_WAIT_MS = 1000;   // 다섯 주제 공통 1초 (2026-12-22 팀 결정 C4, 전에는 0.8초)
 const INSIGHT_BUTTON = { idle: '다시 만들기', done: '다시 만들기', loading: '만드는 중…' };
 const setInsightButton = (mode) => {
   const button = $('insight-refresh');

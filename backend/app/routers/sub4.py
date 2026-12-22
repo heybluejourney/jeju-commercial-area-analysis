@@ -67,7 +67,7 @@ def get_summary(cond: Annotated[Sub4Condition, Query()], session: Session = Depe
     description=(
         'summary 와 같은 조건(year, visitorType)으로 집계한 값만 AI 서버에 보내 '
         '요약(summary)·위험 요인(risks)·실행 제안(actions)을 만듭니다.\n\n'
-        '- 요청마다 새로 생성하며 저장하지 않습니다. 같은 조건이어도 문구가 달라질 수 있습니다.\n'
+        '- 같은 조건(같은 집계값)의 결과는 서버 메모리에 30분 보관해 AI 를 다시 부르지 않고 돌려줍니다. refresh=true 면 새로 만듭니다. DB 에는 저장하지 않습니다.\n'
         '- AI 서버 한도(프롬프트 4000자)에 맞춰 집계값을 한 줄 문자열로 줄여 보냅니다.\n'
         '- AI 응답이 JSON 이 아니면(목업 응답 등) 받은 원문을 summary 에 넣고 parsed=false 로 돌려줍니다.\n'
         '- AI 서버 연결 실패·시간 초과·토큰 오류(401)·사용 범위 오류(400) 등은 502 이며, 원인은 detail 에 한국어로 담습니다.\n'
@@ -75,9 +75,13 @@ def get_summary(cond: Annotated[Sub4Condition, Query()], session: Session = Depe
     ),
     responses=ERRORS_AI,
 )
-async def get_insight(cond: Annotated[Sub4Condition, Query()], session: Session = Depends(get_session)) -> InsightResult:
+async def get_insight(
+    cond: Annotated[Sub4Condition, Query()],
+    refresh: Annotated[bool, Query(description='true 면 서버에 보관한 결과를 쓰지 않고 새로 만듭니다(같은 조건으로 「다시 만들기」). 기본은 false')] = False,
+    session: Session = Depends(get_session),
+) -> InsightResult:
     try:
-        return await service.get_insight(session, cond.year or None, cond.visitor_type)
+        return await service.get_insight(session, cond.year or None, cond.visitor_type, refresh)
     except service.NoDataError as exc:
         raise _not_found(exc) from exc
 

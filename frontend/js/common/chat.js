@@ -15,16 +15,30 @@
  *
  * 백엔드 연결 전에는 sampleAnswer(question) 를 넘기면 API 대신 그 함수로 답하고 "예시 응답" 표시를 붙인다.
  * 규칙: 브라우저는 AI 서버를 직접 부르지 않는다(api.js 를 통해 팀 백엔드만 호출).
- *       AI 서버는 대화를 기억하지 못하므로 매 질문마다 대화 전체를 보낸다.
+ *       AI 서버는 대화를 기억하지 못하므로 매 질문마다 대화를 보낸다.
+ *       단, 요청 검증(messages 21개·메시지 500자, schemas/common.py)을 넘지 않게 이전 대화는 최근 10개만,
+ *       메시지는 500자까지 잘라 보낸다(toRequestMessages, 2026-12-22 팀 결정 C1). 백엔드도 최근 10개만 프롬프트에 넣는다.
  */
 
 import { api } from './api.js';
 
 const CHAT_TIMEOUT_MS = 40000;   // AI 응답은 느릴 수 있다 (서버 AI_TIMEOUT_SECONDS 보다 길게).
 const MAX_QUESTION_LENGTH = 300;
+const MAX_HISTORY = 10;            // 함께 보낼 이전 대화 수 (백엔드 common/chat.py 의 MAX_HISTORY 와 같다)
+const MAX_MESSAGE_LENGTH = 500;     // 메시지 하나의 최대 글자 수 (백엔드 ChatMessage 의 max_length 와 같다)
 let chatSeq = 0;
 
 const RETRY_TEXT = '잠시 후 다시 시도해 주세요.';
+
+/**
+ * 요청에 실을 대화를 만든다: 마지막 질문 + 그 앞의 최근 MAX_HISTORY 개, 각 메시지는 MAX_MESSAGE_LENGTH 자까지.
+ * 화면의 대화 기록(messages)은 그대로 두고 보낼 사본만 줄인다. AI 답이 500자를 넘거나(실제 최대 942자)
+ * 열 번 넘게 이어 물어도 422 로 거절되지 않게 한다.
+ */
+export const toRequestMessages = (messages) => messages
+  .slice(-(MAX_HISTORY + 1))
+  // 글자 수는 백엔드(파이썬 len)와 같게 코드 포인트로 센다. 이모지를 반으로 자르지 않는다.
+  .map(({ role, content }) => ({ role, content: Array.from(content).slice(0, MAX_MESSAGE_LENGTH).join('') }));
 
 /**
  * 질문하기 실패 안내 문구. api.js 의 502 문구는 인사이트용("AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")이라
@@ -134,7 +148,7 @@ export const initChat = (container, options) => {
     try {
       const answer = sampleAnswer
         ? await new Promise((resolve) => setTimeout(() => resolve(sampleAnswer(question)), 500))
-        : (await api.post(endpoint, { ...getContext(), messages }, { timeoutMs: CHAT_TIMEOUT_MS })).answer;
+        : (await api.post(endpoint, { ...getContext(), messages: toRequestMessages(messages) }, { timeoutMs: CHAT_TIMEOUT_MS })).answer;
       waiting.remove();
       addBubble('assistant', answer, { tag: sampleAnswer ? '예시 응답' : '' });
       messages.push({ role: 'assistant', content: answer });

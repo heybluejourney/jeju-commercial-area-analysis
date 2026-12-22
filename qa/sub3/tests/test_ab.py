@@ -125,27 +125,58 @@ def test_B1_question_length_counts_spaces(client, ai, text, status):
     record.check(r, status, kind='잘못된 입력', sample=f'공백 포함 {len(text)}자')
 
 
-SPACED = [('region', ' 제주시'), ('region', '제주시 '), ('industry', '음식 '), ('industry', '음 식'), ('dong', ' 연동'), ('dong', '애월  읍')]
+# 팀 결정 C3(2026-12-22, SPEC_common.md C10): 앞뒤 공백은 지우고 본다(전에는 404). 안쪽 공백이 다르면 그대로 없는 이름(404)
+TRIMMED = [('region', ' 제주시', '제주시'), ('region', '제주시 ', '제주시'), ('industry', '음식 ', '음식'), ('dong', ' 연동', '연동'),
+           ('dong', '연동\u3000', '연동')]
+INNER = [('industry', '음 식'), ('dong', '애월  읍')]
+T_IDS = [f'{f}={v!r}' for f, v, _ in TRIMMED]
+I_IDS = [f'{f}={v!r}' for f, v in INNER]
 
 
-@pytest.mark.parametrize('field,value', SPACED, ids=[f'{f}={v!r}' for f, v in SPACED])
-def test_B2_condition_spaces_summary(client, field, value):
-    """조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary."""
+@pytest.mark.parametrize('field,value,clean', TRIMMED, ids=T_IDS)
+def test_B2_condition_spaces_summary(client, field, value, clean):
+    """조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다."""
+    r = client.get(SUM, params={field: value})
+    record.check(r, 200, sample=f'{field} {value!r}')
+    record.same(client.get(SUM, params={field: clean}).json(), r.json(), f'{clean!r} 와 같은 결과', resp=r)
+
+
+@pytest.mark.parametrize('field,value', INNER, ids=I_IDS)
+def test_B2_condition_inner_spaces_summary(client, field, value):
+    """안쪽 공백이 다르면 없는 이름(404)이다 — summary."""
     r = client.get(SUM, params={field: value})
     record.check(r, 404, kind='없는 조건', sample=f'{field} {value!r}')
 
 
-@pytest.mark.parametrize('field,value', SPACED, ids=[f'{f}={v!r}' for f, v in SPACED])
-def test_B2_condition_spaces_insight(client, ai, field, value):
-    """같은 규칙 — insight. AI 를 부르지 않는다."""
+@pytest.mark.parametrize('field,value,clean', TRIMMED, ids=T_IDS)
+def test_B2_condition_spaces_insight(client, ai, field, value, clean):
+    """같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다."""
+    r = client.get(INS, params={field: value})
+    record.check(r, 200, sample=f'{field} {value!r}')
+    client.get(INS, params={field: clean, 'refresh': 'true'})
+    record.same(ai.prompts[0], ai.prompts[-1], f'{clean!r} 와 같은 프롬프트', resp=r)
+
+
+@pytest.mark.parametrize('field,value', INNER, ids=I_IDS)
+def test_B2_condition_inner_spaces_insight(client, ai, field, value):
+    """안쪽 공백이 다르면 404 — insight. AI 를 부르지 않는다."""
     r = client.get(INS, params={field: value})
     record.check(r, 404, kind='없는 조건', sample=f'{field} {value!r}')
     record.same(0, len(ai.prompts), 'AI 호출 0번', resp=r)
 
 
-@pytest.mark.parametrize('field,value', SPACED, ids=[f'{f}={v!r}' for f, v in SPACED])
-def test_B2_condition_spaces_chat(client, ai, field, value):
-    """같은 규칙 — chat 본문. AI 를 부르지 않는다."""
+@pytest.mark.parametrize('field,value,clean', TRIMMED, ids=T_IDS)
+def test_B2_condition_spaces_chat(client, ai, field, value, clean):
+    """같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다."""
+    r = client.post(CHAT, json={'messages': Q, field: value})
+    record.check(r, 200, sample=f'{field} {value!r}')
+    client.post(CHAT, json={'messages': Q, field: clean})
+    record.same(ai.prompts[0], ai.prompts[-1], f'{clean!r} 와 같은 프롬프트', resp=r)
+
+
+@pytest.mark.parametrize('field,value', INNER, ids=I_IDS)
+def test_B2_condition_inner_spaces_chat(client, ai, field, value):
+    """안쪽 공백이 다르면 404 — chat 본문. AI 를 부르지 않는다."""
     r = client.post(CHAT, json={'messages': Q, field: value})
     record.check(r, 404, kind='없는 조건', sample=f'{field} {value!r}')
     record.same(0, len(ai.prompts), 'AI 호출 0번', resp=r)
@@ -159,7 +190,16 @@ def test_B2_question_spaces(client, ai, text, sent):
     record.same(True, ai.prompts[-1].endswith(f'[사용자 질문]\n{sent}'), 'AI에 보낸 질문', resp=r)
 
 
-SEGMENT_BAD = ['', ' ', 'GENERAL', 'General', 'general ', ' specialized', '일반 상권형', 'gen', 'generalx', 'ｇｅｎｅｒａｌ', 'specialized\n', '1']
+SEGMENT_BAD = ['', ' ', 'GENERAL', 'General', '일반 상권형', 'gen', 'generalx', 'ｇｅｎｅｒａｌ', '1']
+SEGMENT_SPACED = ['general ', ' specialized', 'specialized\n']   # 앞뒤 공백은 지우고 본다(팀 결정 C3, 2026-12-22)
+
+
+@pytest.mark.parametrize('value', SEGMENT_SPACED, ids=[repr(v) for v in SEGMENT_SPACED])
+def test_B4_segment_code_spaces_are_trimmed(client, value):
+    """구분 코드의 앞뒤 공백은 지운다 — 공백을 뺀 코드와 같은 결과다."""
+    r = client.get(SUM, params={'segment': value})
+    record.check(r, 200, sample=f'segment {value!r}')
+    record.same(client.get(SUM, params={'segment': value.strip()}).json(), r.json(), f'{value.strip()!r} 와 같은 결과', resp=r)
 
 
 @pytest.mark.parametrize('value', SEGMENT_BAD, ids=[repr(v) for v in SEGMENT_BAD])

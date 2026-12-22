@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from app.schemas.common import CamelModel, ChatRequest, InsightResult
+from app.schemas.common import CamelModel, ChatRequest, ConditionModel, InsightResult
 
 # 그룹 비교 기준: 방문객 유형 / 업종 / 읍면동
 Dimension = Literal['visitorType', 'industry', 'dong']
@@ -16,8 +16,11 @@ Dimension = Literal['visitorType', 'industry', 'dong']
 
 # ---------------------------------------------------------------- 요청
 
-class Sub5Condition(CamelModel):
-    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다."""
+class Sub5Condition(ConditionModel):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
+
+    ConditionModel(공통)이 글자 칸의 앞뒤 공백을 지우고 깨진 유니코드를 '?' 로 바꿔 받는다(2026-12-22 팀 결정 C3).
+    """
 
     from_year: int = Field(default=2021, ge=2020, le=2100, description='시작 연도. 전년 대비 증감을 내려면 전년 자료가 필요하므로 2021 부터 증감률이 나온다. 끝 연도보다 크면 두 값을 바꿔서 조회한다')
     to_year: int = Field(default=2024, ge=2020, le=2100, description='끝 연도. 12개월 자료가 모두 있는 연도만 쓸 수 있다')

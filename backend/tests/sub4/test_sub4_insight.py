@@ -126,3 +126,35 @@ def test_prompts_within_ai_limit(real_db, year):
         chat = build_chat_prompt(service.ROLE, service.TOPIC, data, fitted, conditions)
         assert len(chat) <= service.PROMPT_MAX_CHARS, (year, visitor_type, len(chat))
         assert fitted[-1] == longest_chat[-1]
+
+
+# ⑦ 2026-12-22 팀 결정: 연도는 보통 숫자만(Q2), 빈 방문객 유형은 전체(Q3), 앞뒤 공백은 지움(C3), 인사이트는 서버 보관(C4)
+@pytest.mark.parametrize('year', ['２０２５', '٢٠٢٥', '२०२५'])
+def test_non_ascii_digit_year_is_422(client, fake_db, fake_ai, year):
+    assert client.get(URL, params={'year': year}).status_code == 422
+    assert client.get('/api/sub4/summary', params={'year': year}).status_code == 422
+    assert fake_ai['prompts'] == []
+
+
+def test_blank_visitor_type_is_all(client, fake_db, fake_ai):
+    res = client.get(URL, params={'visitorType': ''})
+    assert res.status_code == 200
+    assert fake_db['sum_by_time']['include'] is None   # 전체: 유형으로 좁히지 않음
+    assert '"방문객 유형": "전체"' in fake_ai['prompts'][0]
+
+
+def test_condition_spaces_are_trimmed(client, fake_db, fake_ai):
+    res = client.get(URL, params={'year': ' 2025 ', 'visitorType': ' 도민 '})
+    assert res.status_code == 200
+    assert fake_db['sum_by_time']['months'] == service.year_to_months('2025')
+    assert '"방문객 유형": "도민"' in fake_ai['prompts'][0]
+
+
+def test_same_condition_reuses_insight_and_refresh_makes_new(client, fake_db, fake_ai):
+    first = client.get(URL, params={'year': '2025'})
+    again = client.get(URL, params={'year': '2025'})
+    assert first.status_code == again.status_code == 200
+    assert again.json() == first.json()
+    assert len(fake_ai['prompts']) == 1          # 같은 조건은 보관 결과(AI 미호출)
+    assert client.get(URL, params={'year': '2025', 'refresh': 'true'}).status_code == 200
+    assert len(fake_ai['prompts']) == 2          # refresh=true 면 새로

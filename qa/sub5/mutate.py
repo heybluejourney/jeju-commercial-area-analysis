@@ -12,6 +12,7 @@ M = [
  ('상관 최소 짝 10→5', 'backend/app/services/sub5.py', 'MIN_PAIRS = 10', 'MIN_PAIRS = 5'),
  ('연평균 최소 달 6→3', 'backend/app/services/sub5.py', 'MIN_SENTIMENT_MONTHS = 6', 'MIN_SENTIMENT_MONTHS = 3'),
  ('프롬프트 상한 3800→4500', 'backend/app/services/sub5.py', 'PROMPT_MAX_CHARS = 3800', 'PROMPT_MAX_CHARS = 4500'),
+ ('조건 앞뒤 공백을 지우지 않는다(팀 결정 C3)', 'backend/app/schemas/common.py', 'return value.strip() if isinstance(value, str) else value', 'return value'),
  ('출력 상한 3800→9000', 'backend/app/services/sub5.py', 'OUTPUT_MAX_CHARS = 3800', 'OUTPUT_MAX_CHARS = 9000'),
  ('순위에서 건수 적음을 앞으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0), item.name)', 'return (value is None, value is None, -(value or 0), item.name)'),
  ('순위를 오름차순으로', 'backend/app/services/sub5.py', 'return (item.low_count or value is None, value is None, -(value or 0), item.name)', 'return (item.low_count or value is None, value is None, (value or 0), item.name)'),

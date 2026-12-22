@@ -645,7 +645,7 @@
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_summary[region=' \\uc81c\\uc8fc\\uc2dc']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
+  "doc": "조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -659,28 +659,48 @@
      "region": " 제주시"
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다:  제주시\"}",
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"제주시\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1158,\"topItem\":{\"name\":\"음식\",\"value\":578},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":578},{\"name\":\"소매\",\"value\":349},{\"name\":\"숙박\",\"value\":231}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{\"name\":\"조천읍\",\"value\":5},{\"name\":\"일도1동\",\"value\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"제주시\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1158,\"topItem\":{\"name\":\"음식\",\"value\":578},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":578},{\"name\":\"소매\",\"value\":349},{\"name\":\"숙박\",\"value\":231}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{\"name\":\"조천읍\",\"value\":5},{\"name\":\"일도1동\",\"value\" …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region ' 제주시'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'제주시' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"제주시\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1158, \"topItem\": {\"name\": \"음식\", \"value\": 578}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 578}, {\" …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"제주시\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1158, \"topItem\": {\"name\": \"음식\", \"value\": 578}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 578}, {\" …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_summary[region='\\uc81c\\uc8fc\\uc2dc ']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
+  "doc": "조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -694,28 +714,48 @@
      "region": "제주시 "
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다: 제주시 \"}",
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"제주시\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1158,\"topItem\":{\"name\":\"음식\",\"value\":578},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":578},{\"name\":\"소매\",\"value\":349},{\"name\":\"숙박\",\"value\":231}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{\"name\":\"조천읍\",\"value\":5},{\"name\":\"일도1동\",\"value\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"제주시\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1158,\"topItem\":{\"name\":\"음식\",\"value\":578},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":578},{\"name\":\"소매\",\"value\":349},{\"name\":\"숙박\",\"value\":231}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{\"name\":\"조천읍\",\"value\":5},{\"name\":\"일도1동\",\"value\" …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region '제주시 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'제주시' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"제주시\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1158, \"topItem\": {\"name\": \"음식\", \"value\": 578}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 578}, {\" …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"제주시\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1158, \"topItem\": {\"name\": \"음식\", \"value\": 578}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 578}, {\" …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_summary[industry='\\uc74c\\uc2dd ']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
+  "doc": "조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -729,28 +769,158 @@
      "industry": "음식 "
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"선택한 분석 구분에 없는 업종입니다: 음식 \"}",
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"음식\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":668,\"topItem\":{\"name\":\"한식\",\"value\":338},\"topDong\":{\"name\":\"노형동\",\"value\":250},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"한식\",\"value\":338},{\"name\":\"카페\",\"value\":150},{\"name\":\"중식\",\"value\":70},{\"name\":\"서양식\",\"value\":30},{\"name\":\"일식\",\"value\":30},{\"name\":\"분식\",\"value\":22},{\"name\":\"주점\",\"value\":14},{\"name\":\"제과\",\"value\":9}],\"dongChart\":[{\"name\":\"노형동\",\"value\":250},{\"name\":\"연동\",\"value\":200},{\"n …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "industry": "음식"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"음식\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":668,\"topItem\":{\"name\":\"한식\",\"value\":338},\"topDong\":{\"name\":\"노형동\",\"value\":250},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"한식\",\"value\":338},{\"name\":\"카페\",\"value\":150},{\"name\":\"중식\",\"value\":70},{\"name\":\"서양식\",\"value\":30},{\"name\":\"일식\",\"value\":30},{\"name\":\"분식\",\"value\":22},{\"name\":\"주점\",\"value\":14},{\"name\":\"제과\",\"value\":9}],\"dongChart\":[{\"name\":\"노형동\",\"value\":250},{\"name\":\"연동\",\"value\":200},{\"n …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "industry '음식 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'음식' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"음식\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 668, \"topItem\": {\"name\": \"한식\", \"value\": 338}, \"topDong\": {\"name\": \"노형동\", \"value\": 250}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"한식\", \"value\": 338}, {\"nam …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"음식\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 668, \"topItem\": {\"name\": \"한식\", \"value\": 338}, \"topDong\": {\"name\": \"노형동\", \"value\": 250}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"한식\", \"value\": 338}, {\"nam …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_summary[industry='\\uc74c \\uc2dd']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_summary[dong=' \\uc5f0\\ub3d9']",
+  "doc": "조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "dong": " 연동"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"연동\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":330,\"topItem\":{\"name\":\"음식\",\"value\":200},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":3,\"dongRankTotal\":12},\"industryChart\":[{\"name\":\"음식\",\"value\":200},{\"name\":\"소매\",\"value\":100},{\"name\":\"숙박\",\"value\":30}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{ …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "dong": "연동"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"연동\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":330,\"topItem\":{\"name\":\"음식\",\"value\":200},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":3,\"dongRankTotal\":12},\"industryChart\":[{\"name\":\"음식\",\"value\":200},{\"name\":\"소매\",\"value\":100},{\"name\":\"숙박\",\"value\":30}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{ …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong ' 연동'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"연동\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 330, \"topItem\": {\"name\": \"음식\", \"value\": 200}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": 3, \"dongRankTotal\": 12}, \"industryChart\": [{\"name\": \"음식\", \"value\": 200}, {\"name\":  …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"연동\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 330, \"topItem\": {\"name\": \"음식\", \"value\": 200}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": 3, \"dongRankTotal\": 12}, \"industryChart\": [{\"name\": \"음식\", \"value\": 200}, {\"name\":  …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_spaces_summary[dong='\\uc5f0\\ub3d9\\\\u3000']",
+  "doc": "조건 이름의 앞뒤 공백은 지운다 — summary. 공백을 뺀 이름과 같은 결과다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "dong": "연동　"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"연동\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":330,\"topItem\":{\"name\":\"음식\",\"value\":200},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":3,\"dongRankTotal\":12},\"industryChart\":[{\"name\":\"음식\",\"value\":200},{\"name\":\"소매\",\"value\":100},{\"name\":\"숙박\",\"value\":30}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{ …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "dong": "연동"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"연동\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":330,\"topItem\":{\"name\":\"음식\",\"value\":200},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":3,\"dongRankTotal\":12},\"industryChart\":[{\"name\":\"음식\",\"value\":200},{\"name\":\"소매\",\"value\":100},{\"name\":\"숙박\",\"value\":30}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{ …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong '연동\\u3000'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"연동\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 330, \"topItem\": {\"name\": \"음식\", \"value\": 200}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": 3, \"dongRankTotal\": 12}, \"industryChart\": [{\"name\": \"음식\", \"value\": 200}, {\"name\":  …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"연동\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 330, \"topItem\": {\"name\": \"음식\", \"value\": 200}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": 3, \"dongRankTotal\": 12}, \"industryChart\": [{\"name\": \"음식\", \"value\": 200}, {\"name\":  …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_summary[industry='\\uc74c \\uc2dd']",
+  "doc": "안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
   "items": [
    "B2"
   ],
@@ -784,43 +954,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_summary[dong=' \\uc5f0\\ub3d9']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
-  "items": [
-   "B2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub3/summary",
-    "params": {
-     "dong": " 연동"
-    },
-    "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 읍면동입니다:  연동\"}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
-    "sample": "dong ' 연동'",
-    "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_summary[dong='\\uc560\\uc6d4  \\uc74d']",
-  "doc": "조건 이름에 공백이 붙거나 안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_summary[dong='\\uc560\\uc6d4  \\uc74d']",
+  "doc": "안쪽 공백이 다르면 없는 이름(404)이다 — summary.",
   "items": [
    "B2"
   ],
@@ -855,7 +990,7 @@
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_insight[region=' \\uc81c\\uc8fc\\uc2dc']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다.",
   "items": [
    "B2"
   ],
@@ -869,37 +1004,49 @@
      "region": " 제주시"
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다:  제주시\"}",
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "region": "제주시",
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region ' 제주시'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'제주시' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_insight[region='\\uc81c\\uc8fc\\uc2dc ']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다.",
   "items": [
    "B2"
   ],
@@ -913,37 +1060,49 @@
      "region": "제주시 "
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다: 제주시 \"}",
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "region": "제주시",
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region '제주시 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'제주시' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_insight[industry='\\uc74c\\uc2dd ']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다.",
   "items": [
    "B2"
   ],
@@ -957,37 +1116,161 @@
      "industry": "음식 "
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"선택한 분석 구분에 없는 업종입니다: 음식 \"}",
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "industry": "음식",
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "industry '음식 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'음식' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"음식\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 668,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"한식\",\n    \"value\": 338\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"한식\",\n      \"점포 수\": 338\n    },\n    {\n      \"이름\": \"카페\",\n      \"점포 수\": 150\n    },\n    {\n      \"이름\": \"중식\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"음식\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 668,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"한식\",\n    \"value\": 338\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"한식\",\n      \"점포 수\": 338\n    },\n    {\n      \"이름\": \"카페\",\n      \"점포 수\": 150\n    },\n    {\n      \"이름\": \"중식\",\n      \" …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_insight[industry='\\uc74c \\uc2dd']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_insight[dong=' \\uc5f0\\ub3d9']",
+  "doc": "같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "dong": " 연동"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "dong": "연동",
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong ' 연동'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 프롬프트",
+    "ok": true,
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_spaces_insight[dong='\\uc5f0\\ub3d9\\\\u3000']",
+  "doc": "같은 규칙 — insight. 공백을 뺀 이름과 같은 프롬프트로 AI 를 한 번 부른다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "dong": "연동　"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "dong": "연동",
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong '연동\\u3000'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 프롬프트",
+    "ok": true,
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_insight[industry='\\uc74c \\uc2dd']",
+  "doc": "안쪽 공백이 다르면 404 — insight. AI 를 부르지 않는다.",
   "items": [
    "B2"
   ],
@@ -1030,52 +1313,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_insight[dong=' \\uc5f0\\ub3d9']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
-  "items": [
-   "B2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub3/insight",
-    "params": {
-     "dong": " 연동"
-    },
-    "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 읍면동입니다:  연동\"}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
-    "sample": "dong ' 연동'",
-    "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "AI 호출 0번",
-    "ok": true,
-    "want": "0",
-    "got": "0"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_insight[dong='\\uc560\\uc6d4  \\uc74d']",
-  "doc": "같은 규칙 — insight. AI 를 부르지 않는다.",
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_insight[dong='\\uc560\\uc6d4  \\uc74d']",
+  "doc": "안쪽 공백이 다르면 404 — insight. AI 를 부르지 않는다.",
   "items": [
    "B2"
   ],
@@ -1119,7 +1358,7 @@
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_chat[region=' \\uc81c\\uc8fc\\uc2dc']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다.",
   "items": [
    "B2"
   ],
@@ -1131,37 +1370,46 @@
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"region\": \" 제주시\"}",
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다:  제주시\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"region\": \"제주시\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region ' 제주시'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'제주시' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_chat[region='\\uc81c\\uc8fc\\uc2dc ']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다.",
   "items": [
    "B2"
   ],
@@ -1173,37 +1421,46 @@
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"region\": \"제주시 \"}",
-    "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다: 제주시 \"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"region\": \"제주시\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "region '제주시 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'제주시' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"제주시\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 1158,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 578\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 578\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 349\n    },\n    {\n      \"이름\": \"숙박\",\n      …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
   "test": "tests/test_ab.py::test_B2_condition_spaces_chat[industry='\\uc74c\\uc2dd ']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
+  "doc": "같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다.",
   "items": [
    "B2"
   ],
@@ -1215,37 +1472,148 @@
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"industry\": \"음식 \"}",
-    "status": 404,
-    "resp": "{\"detail\":\"선택한 분석 구분에 없는 업종입니다: 음식 \"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"industry\": \"음식\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "industry '음식 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "AI 호출 0번",
+    "sample": "'음식' 와 같은 프롬프트",
     "ok": true,
-    "want": "0",
-    "got": "0"
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"음식\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 668,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"한식\",\n    \"value\": 338\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"한식\",\n      \"점포 수\": 338\n    },\n    {\n      \"이름\": \"카페\",\n      \"점포 수\": 150\n    },\n    {\n      \"이름\": \"중식\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"음식\",\n  \"읍면동\": \"전체\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 668,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"한식\",\n    \"value\": 338\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"한식\",\n      \"점포 수\": 338\n    },\n    {\n      \"이름\": \"카페\",\n      \"점포 수\": 150\n    },\n    {\n      \"이름\": \"중식\",\n      \" …"
    }
   ],
-  "rejected": 1,
+  "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_chat[industry='\\uc74c \\uc2dd']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_chat[dong=' \\uc5f0\\ub3d9']",
+  "doc": "같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"dong\": \" 연동\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"dong\": \"연동\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong ' 연동'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 프롬프트",
+    "ok": true,
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_spaces_chat[dong='\\uc5f0\\ub3d9\\\\u3000']",
+  "doc": "같은 규칙 — chat 본문. 공백을 뺀 이름과 같은 프롬프트다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"dong\": \"연동　\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub3/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"dong\": \"연동\"}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "dong '연동\\u3000'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'연동' 와 같은 프롬프트",
+    "ok": true,
+    "want": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …",
+    "got": "너는 제주 상권 데이터 분석가야.\n\n[분석 주제]\n제주 지역·업종별 점포 수와 경쟁 강도(업종 쏠림 지수)\n\n[조회 조건]\n{\n  \"분석 구분\": \"일반 상권형\",\n  \"시·군\": \"전체\",\n  \"업종\": \"전체\",\n  \"읍면동\": \"연동\",\n  \"기준월\": \"202609\"\n}\n\n[집계 데이터]\n{\n  \"총 점포 수\": 330,\n  \"점포가 가장 많은 항목\": {\n    \"name\": \"음식\",\n    \"value\": 200\n  },\n  \"업종별 점포 수(또는 세부 업종)\": [\n    {\n      \"이름\": \"음식\",\n      \"점포 수\": 200\n    },\n    {\n      \"이름\": \"소매\",\n      \"점포 수\": 100\n    },\n    {\n      \"이름\": \"숙박\",\n      \" …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_chat[industry='\\uc74c \\uc2dd']",
+  "doc": "안쪽 공백이 다르면 404 — chat 본문. AI 를 부르지 않는다.",
   "items": [
    "B2"
   ],
@@ -1286,50 +1654,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_chat[dong=' \\uc5f0\\ub3d9']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
-  "items": [
-   "B2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "POST",
-    "url": "/api/sub3/chat",
-    "params": null,
-    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"점포가 가장 많은 동네는 어디야?\"}], \"dong\": \" 연동\"}",
-    "status": 404,
-    "resp": "{\"detail\":\"없는 읍면동입니다:  연동\"}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
-    "sample": "dong ' 연동'",
-    "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "AI 호출 0번",
-    "ok": true,
-    "want": "0",
-    "got": "0"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_chat[dong='\\uc560\\uc6d4  \\uc74d']",
-  "doc": "같은 규칙 — chat 본문. AI 를 부르지 않는다.",
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_chat[dong='\\uc560\\uc6d4  \\uc74d']",
+  "doc": "안쪽 공백이 다르면 404 — chat 본문. AI 를 부르지 않는다.",
   "items": [
    "B2"
   ],
@@ -1454,6 +1780,171 @@
   "changed": []
  },
  {
+  "test": "tests/test_ab.py::test_B4_segment_code_spaces_are_trimmed['general ']",
+  "doc": "구분 코드의 앞뒤 공백은 지운다 — 공백을 뺀 코드와 같은 결과다.",
+  "items": [
+   "B4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "general "
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1458,\"topItem\":{\"name\":\"음식\",\"value\":668},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":668},{\"name\":\"소매\",\"value\":398},{\"name\":\"숙박\",\"value\":392}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"valu …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "general"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":100,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":1458,\"topItem\":{\"name\":\"음식\",\"value\":668},\"topDong\":{\"name\":\"노형동\",\"value\":400},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"음식\",\"value\":668},{\"name\":\"소매\",\"value\":398},{\"name\":\"숙박\",\"value\":392}],\"dongChart\":[{\"name\":\"노형동\",\"value\":400},{\"name\":\"애월읍\",\"value\":400},{\"name\":\"연동\",\"value\":330},{\"name\":\"성산읍\",\"value\":200},{\"name\":\"남원읍\",\"value\":100},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"valu …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "segment 'general '",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'general' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1458, \"topItem\": {\"name\": \"음식\", \"value\": 668}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 668}, {\"n …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"general\", \"segmentName\": \"일반 상권형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 100, \"allIndustries\": 100, \"selectedIndustry\": 30}, \"kpi\": {\"totalCount\": 1458, \"topItem\": {\"name\": \"음식\", \"value\": 668}, \"topDong\": {\"name\": \"노형동\", \"value\": 400}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"음식\", \"value\": 668}, {\"n …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B4_segment_code_spaces_are_trimmed[' specialized']",
+  "doc": "구분 코드의 앞뒤 공백은 지운다 — 공백을 뺀 코드와 같은 결과다.",
+  "items": [
+   "B4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": " specialized"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"specialized\",\"segmentName\":\"전문·사무서비스형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":30,\"selectedIndustry\":10},\"kpi\":{\"totalCount\":139,\"topItem\":{\"name\":\"부동산\",\"value\":109},\"topDong\":{\"name\":\"연동\",\"value\":50},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"부동산\",\"value\":109},{\"name\":\"보건의료\",\"value\":30}],\"dongChart\":[{\"name\":\"연동\",\"value\":50},{\"name\":\"애월읍\",\"value\":40},{\"name\":\"노형동\",\"value\":39},{\"name\":\"성산읍\",\"value\":10}],\"heatmap\":{\"dongs\":[\"연동\",\"애월읍\",\"노형동\",\"성산읍\"],\"industries\":[\"부동산\",\"보건의료\"],\"cells\":[{\"dong\":\"연동\",\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "specialized"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"specialized\",\"segmentName\":\"전문·사무서비스형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":30,\"selectedIndustry\":10},\"kpi\":{\"totalCount\":139,\"topItem\":{\"name\":\"부동산\",\"value\":109},\"topDong\":{\"name\":\"연동\",\"value\":50},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"부동산\",\"value\":109},{\"name\":\"보건의료\",\"value\":30}],\"dongChart\":[{\"name\":\"연동\",\"value\":50},{\"name\":\"애월읍\",\"value\":40},{\"name\":\"노형동\",\"value\":39},{\"name\":\"성산읍\",\"value\":10}],\"heatmap\":{\"dongs\":[\"연동\",\"애월읍\",\"노형동\",\"성산읍\"],\"industries\":[\"부동산\",\"보건의료\"],\"cells\":[{\"dong\":\"연동\",\" …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "segment ' specialized'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'specialized' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"specialized\", \"segmentName\": \"전문·사무서비스형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 30, \"selectedIndustry\": 10}, \"kpi\": {\"totalCount\": 139, \"topItem\": {\"name\": \"부동산\", \"value\": 109}, \"topDong\": {\"name\": \"연동\", \"value\": 50}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"부동산\", \"value\": 109}, …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"specialized\", \"segmentName\": \"전문·사무서비스형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 30, \"selectedIndustry\": 10}, \"kpi\": {\"totalCount\": 139, \"topItem\": {\"name\": \"부동산\", \"value\": 109}, \"topDong\": {\"name\": \"연동\", \"value\": 50}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"부동산\", \"value\": 109}, …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B4_segment_code_spaces_are_trimmed['specialized\\\\n']",
+  "doc": "구분 코드의 앞뒤 공백은 지운다 — 공백을 뺀 코드와 같은 결과다.",
+  "items": [
+   "B4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "specialized\n"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"specialized\",\"segmentName\":\"전문·사무서비스형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":30,\"selectedIndustry\":10},\"kpi\":{\"totalCount\":139,\"topItem\":{\"name\":\"부동산\",\"value\":109},\"topDong\":{\"name\":\"연동\",\"value\":50},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"부동산\",\"value\":109},{\"name\":\"보건의료\",\"value\":30}],\"dongChart\":[{\"name\":\"연동\",\"value\":50},{\"name\":\"애월읍\",\"value\":40},{\"name\":\"노형동\",\"value\":39},{\"name\":\"성산읍\",\"value\":10}],\"heatmap\":{\"dongs\":[\"연동\",\"애월읍\",\"노형동\",\"성산읍\"],\"industries\":[\"부동산\",\"보건의료\"],\"cells\":[{\"dong\":\"연동\",\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "specialized"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"specialized\",\"segmentName\":\"전문·사무서비스형\",\"region\":\"전체\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":30,\"selectedIndustry\":10},\"kpi\":{\"totalCount\":139,\"topItem\":{\"name\":\"부동산\",\"value\":109},\"topDong\":{\"name\":\"연동\",\"value\":50},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"부동산\",\"value\":109},{\"name\":\"보건의료\",\"value\":30}],\"dongChart\":[{\"name\":\"연동\",\"value\":50},{\"name\":\"애월읍\",\"value\":40},{\"name\":\"노형동\",\"value\":39},{\"name\":\"성산읍\",\"value\":10}],\"heatmap\":{\"dongs\":[\"연동\",\"애월읍\",\"노형동\",\"성산읍\"],\"industries\":[\"부동산\",\"보건의료\"],\"cells\":[{\"dong\":\"연동\",\" …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "segment 'specialized\\n'",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "'specialized' 와 같은 결과",
+    "ok": true,
+    "want": "{\"yearMonth\": \"202609\", \"segment\": \"specialized\", \"segmentName\": \"전문·사무서비스형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 30, \"selectedIndustry\": 10}, \"kpi\": {\"totalCount\": 139, \"topItem\": {\"name\": \"부동산\", \"value\": 109}, \"topDong\": {\"name\": \"연동\", \"value\": 50}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"부동산\", \"value\": 109}, …",
+    "got": "{\"yearMonth\": \"202609\", \"segment\": \"specialized\", \"segmentName\": \"전문·사무서비스형\", \"region\": \"전체\", \"industry\": \"전체\", \"dong\": \"전체\", \"minStores\": {\"applied\": 30, \"allIndustries\": 30, \"selectedIndustry\": 10}, \"kpi\": {\"totalCount\": 139, \"topItem\": {\"name\": \"부동산\", \"value\": 109}, \"topDong\": {\"name\": \"연동\", \"value\": 50}, \"dongRank\": null, \"dongRankTotal\": null}, \"industryChart\": [{\"name\": \"부동산\", \"value\": 109}, …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
   "test": "tests/test_ab.py::test_B4_segment_code_summary['']",
   "doc": "구분 코드는 general·specialized 두 가지뿐이다. 빈 값·대소문자·공백·전각·한글 이름은 422 — summary.",
   "items": [
@@ -1505,7 +1996,7 @@
     },
     "body": null,
     "status": 422,
-    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"segment\"],\"msg\":\"Input should be 'general' or 'specialized'\",\"input\":\" \",\"ctx\":{\"expected\":\"'general' or 'specialized'\"}}]}",
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"segment\"],\"msg\":\"Input should be 'general' or 'specialized'\",\"input\":\"\",\"ctx\":{\"expected\":\"'general' or 'specialized'\"}}]}",
     "changed": false
    }
   ],
@@ -1585,76 +2076,6 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "segment 'General'",
-    "ok": true,
-    "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 422}"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B4_segment_code_summary['general ']",
-  "doc": "구분 코드는 general·specialized 두 가지뿐이다. 빈 값·대소문자·공백·전각·한글 이름은 422 — summary.",
-  "items": [
-   "B4"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub3/summary",
-    "params": {
-     "segment": "general "
-    },
-    "body": null,
-    "status": 422,
-    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"segment\"],\"msg\":\"Input should be 'general' or 'specialized'\",\"input\":\"general \",\"ctx\":{\"expected\":\"'general' or 'specialized'\"}}]}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 422,
-    "kind": "잘못된 입력",
-    "sample": "segment 'general '",
-    "ok": true,
-    "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 422}"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B4_segment_code_summary[' specialized']",
-  "doc": "구분 코드는 general·specialized 두 가지뿐이다. 빈 값·대소문자·공백·전각·한글 이름은 422 — summary.",
-  "items": [
-   "B4"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub3/summary",
-    "params": {
-     "segment": " specialized"
-    },
-    "body": null,
-    "status": 422,
-    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"segment\"],\"msg\":\"Input should be 'general' or 'specialized'\",\"input\":\" specialized\",\"ctx\":{\"expected\":\"'general' or 'specialized'\"}}]}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 422,
-    "kind": "잘못된 입력",
-    "sample": "segment ' specialized'",
     "ok": true,
     "want": "{\"응답 코드\": 422}",
     "got": "{\"응답 코드\": 422}"
@@ -1795,41 +2216,6 @@
     "status": 422,
     "kind": "잘못된 입력",
     "sample": "segment 'ｇｅｎｅｒａｌ'",
-    "ok": true,
-    "want": "{\"응답 코드\": 422}",
-    "got": "{\"응답 코드\": 422}"
-   }
-  ],
-  "rejected": 1,
-  "changed": []
- },
- {
-  "test": "tests/test_ab.py::test_B4_segment_code_summary['specialized\\\\n']",
-  "doc": "구분 코드는 general·specialized 두 가지뿐이다. 빈 값·대소문자·공백·전각·한글 이름은 422 — summary.",
-  "items": [
-   "B4"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub3/summary",
-    "params": {
-     "segment": "specialized\n"
-    },
-    "body": null,
-    "status": 422,
-    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"segment\"],\"msg\":\"Input should be 'general' or 'specialized'\",\"input\":\"specialized\\n\",\"ctx\":{\"expected\":\"'general' or 'specialized'\"}}]}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 422,
-    "kind": "잘못된 입력",
-    "sample": "segment 'specialized\\n'",
     "ok": true,
     "want": "{\"응답 코드\": 422}",
     "got": "{\"응답 코드\": 422}"
@@ -6540,7 +6926,9 @@
    {
     "method": "GET",
     "url": "/api/sub3/insight",
-    "params": null,
+    "params": {
+     "refresh": "true"
+    },
     "body": null,
     "status": 200,
     "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
@@ -6594,7 +6982,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트 3611자, 마지막 질문 남음",
+    "sample": "프롬프트 3677자, 마지막 질문 남음",
     "ok": true,
     "want": "[true, true]",
     "got": "[true, true]"
@@ -6906,6 +7294,121 @@
    }
   ],
   "rejected": 2,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H4_insight_same_condition_is_reused",
+  "doc": "같은 조건으로 다시 부르면 서버가 보관한 결과를 주고 AI 를 다시 부르지 않는다.",
+  "items": [
+   "H4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "같은 조건 두 번",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "AI 1번, 같은 결과",
+    "ok": true,
+    "want": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true}]",
+    "got": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true}]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H4_insight_refresh_makes_new",
+  "doc": "refresh=true(화면의 「다시 만들기」)면 보관 결과 대신 새로 만든다. 다른 조건은 따로 만든다.",
+  "items": [
+   "H4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": {
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "refresh=true",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "기본 + 다시 만들기 + 다른 조건 = AI 3번",
+    "ok": true,
+    "want": "3",
+    "got": "3"
+   }
+  ],
+  "rejected": 0,
   "changed": []
  },
  {
