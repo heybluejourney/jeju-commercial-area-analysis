@@ -104,16 +104,21 @@ def monthly_trend_with_holiday(
     session: Session, months: list[str] | None = None, exclude_user_types: Sequence[str] | None = None,
     include_user_types: Sequence[str] | None = None,
 ) -> list[dict]:
-    """월별 금액 합계 + 그 달 공휴일 수 (year_month 로 조인). months 를 주면 그 달만."""
+    """월별 금액 합계 + 그 달 공휴일 수 (year_month 로 조인). months 를 주면 그 달만.
+
+    공휴일 자료가 없는 달도 매출이 합계에서 빠지지 않도록 LEFT OUTER JOIN 을 쓴다.
+    그런 달은 공휴일 수를 0 으로 채우고 holiday_missing=True 로 표시한다 (공휴일 비교 계산에서 빼려고).
+    """
     stmt = (
         select(
             Card.year_month,
             func.sum(Card.amount_million).label('amount_million'),
-            Holiday.holiday_count,
-            Holiday.weekday_holiday_count,
+            func.coalesce(Holiday.holiday_count, 0).label('holiday_count'),
+            func.coalesce(Holiday.weekday_holiday_count, 0).label('weekday_holiday_count'),
+            Holiday.year_month.is_(None).label('holiday_missing'),
         )
-        .join(Holiday, Holiday.year_month == Card.year_month)
-        .group_by(Card.year_month, Holiday.holiday_count, Holiday.weekday_holiday_count)
+        .outerjoin(Holiday, Holiday.year_month == Card.year_month)
+        .group_by(Card.year_month, Holiday.year_month, Holiday.holiday_count, Holiday.weekday_holiday_count)
         .order_by(Card.year_month)
     )
     stmt = _filter(stmt, months, exclude_user_types, include_user_types)
