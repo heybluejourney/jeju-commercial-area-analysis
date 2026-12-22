@@ -12,7 +12,7 @@
 
 1. `python backend/collectors/sub5/collect.py`: 물가지수 API 수집 → `data/raw/sub5/` (루트 `.env`의 `DATA_GO_KR_API_KEY` 필요, Encoding 키). 소비자동향조사는 파일을 직접 내려받아 `data/raw/sub5/`에 둡니다.
 2. `python backend/collectors/sub5/preprocess.py`: 가공 → `data/processed/sub5/*.csv`
-3. `python database/migrate.py up`: 테이블 생성(마이그레이션 `202612091117__sub5__create_tables.sql`)
+3. `alembic upgrade head`: 테이블 생성(리비전 `202612091117_sub5_create_tables`, 예전 `migrate.py`는 사용 중지)
 4. `python backend/collectors/sub5/load.py`: sub5 테이블만 비우고 다시 적재 + 행 수·합계 검증(트랜잭션 하나, 몇 번 실행해도 결과 같음)
 
 ## 화면·API
