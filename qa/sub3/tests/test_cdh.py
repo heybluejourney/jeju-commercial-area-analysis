@@ -310,7 +310,7 @@ def test_H4_ai_called_once_when_needed(client, ai):
 
 
 def test_H4_ai_not_called_for_data_apis(client, ai):
-    """선택지·차트 조회는 AI 를 부르지 않는다(인사이트는 버튼을 눌렀을 때만)."""
+    """선택지·차트 조회는 AI 를 부르지 않는다(인사이트는 /insight 를 부를 때만. 화면이 조건마다 자동으로 부름)."""
     client.get(f'{B}/options')
     r = client.get(SUM)
     record.same(0, len(ai.prompts), 'options·summary 에서 AI 호출 0번', resp=r)
