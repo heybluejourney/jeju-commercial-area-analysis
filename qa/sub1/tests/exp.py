@@ -62,8 +62,8 @@ YEAR_TOTALS = {y: amount(months_of(y)) for y in YEARS}
 W_SUM = sum(w for _, w in DONGS.values())
 DOMESTIC_SUM = sum(v[0] for v in VISITORS.values())
 FOREIGN_SUM = sum(v[1] for v in VISITORS.values())
-INDEX_DOMESTIC_2024 = [('애월읍', 135.0), ('한림읍', 112.5), ('안덕면', 112.5), ('연동', 90.0), ('성산읍', 75.0)]   # 한림읍·안덕면 동점
-INDEX_FOREIGN_2024 = [('연동', 250.0), ('한림읍', 250.0), ('애월읍', 93.75), ('안덕면', 62.5), ('성산읍', 41.67)]   # 연동·한림읍 동점
+INDEX_DOMESTIC_2024 = [('애월읍', 135.0), ('안덕면', 112.5), ('한림읍', 112.5), ('연동', 90.0), ('성산읍', 75.0)]   # 한림읍·안덕면 동점 → 이름 오름차순
+INDEX_FOREIGN_2024 = [('연동', 250.0), ('한림읍', 250.0), ('애월읍', 93.75), ('안덕면', 62.5), ('성산읍', 41.67)]   # 연동·한림읍 동점 → 이름 오름차순
 
 
 def index_value(dong, kind):

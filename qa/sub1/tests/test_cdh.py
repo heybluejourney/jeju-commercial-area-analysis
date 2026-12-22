@@ -253,6 +253,23 @@ def test_H3_insight_prompt_within_limit(client, ai):
     record.same([True] * 4, [len(p) <= 3800 for p in ai.prompts], f'프롬프트 길이 {[len(p) for p in ai.prompts]}')
 
 
+def test_H3_insight_prompt_is_fitted_to_limit(client, ai, monkeypatch):
+    """집계값이 길어 인사이트 프롬프트가 3,800자를 넘어도, 덜 중요한 항목을 빼서 3,800자 안으로 보낸다(팀 결정 Q2)."""
+    from app.services import sub1 as service
+    original = service.build_insight_summary
+
+    def long_summary(summary):
+        data = original(summary)
+        data['제주_전체_구역별_소비_억원(지역_조건과_무관)'] = '가' * 3000
+        return data
+
+    monkeypatch.setattr(service, 'build_insight_summary', long_summary)
+    r = client.get(INSIGHT)
+    record.check(r, 200, sample='집계값 3,000자 추가')
+    record.same([1, True, True], [len(ai.prompts), len(ai.prompts[-1]) <= 3800, '소비금액_억원' in ai.prompts[-1]],
+                f'AI 1회, 프롬프트 {len(ai.prompts[-1]) if ai.prompts else 0}자, 핵심 값은 남음', resp=r)
+
+
 def test_H4_ai_called_once_when_needed(client, ai):
     """인사이트와 질문하기는 AI를 한 번만 부른다."""
     client.get(INSIGHT)
