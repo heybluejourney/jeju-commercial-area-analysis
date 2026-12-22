@@ -1,5 +1,5 @@
 ---
-title: 제주 소비 인사이트 대시보드 · 팀 전체 DB ERD (공용 PostgreSQL public, 테이블 14개, 2026-12-17 기준)
+title: 제주 소비 인사이트 대시보드 · 팀 전체 DB ERD (공용 PostgreSQL public, 테이블 15개, 2026-12-17 기준, 관리용은 2026-12-22)
 ---
 %% 실선(||--o{) = DB 외래 키 제약, 점선(..) = FK 없이 백엔드 코드가 읽어 결합
 %% 설명은 00_전체_DB_ERD.md, 그림은 docs/images/전체_DB_ERD.png 를 함께 본다
@@ -133,8 +133,11 @@ erDiagram
     }
 
     %% ───── 관리용 ─────
+    alembic_version {
+        varchar32 version_num PK "Alembic이 적용한 마지막 리비전 (2026-12-22부터)"
+    }
     schema_migrations {
-        char12 version PK "마이그레이션 버전 (10개 적용)"
+        char12 version PK "예전 migrate.py 기록 (10개, 사용 중지·이력 보존)"
         varchar scope "common, sub1~sub5"
         varchar name "파일 설명"
         char64 checksum "파일 체크섬"

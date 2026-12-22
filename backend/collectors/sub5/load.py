@@ -1,7 +1,7 @@
 """sub5 가공 데이터를 PostgreSQL 에 적재한다.
 
 입력: data/processed/sub5/*.csv (preprocess.py 결과)
-선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
+선행: alembic upgrade head (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
 순서: sub5 테이블 비우기(TRUNCATE) → CSV COPY → 행 수·합계 검증
       모든 단계가 트랜잭션 하나로 묶여 있어 중간에 실패하면 아무것도 바뀌지 않는다. 몇 번 실행해도 결과가 같다.
 
@@ -81,7 +81,7 @@ def main():
             for table in table_names:
                 cur.execute('SELECT to_regclass(%s)', (table,))
                 if cur.fetchone()[0] is None:
-                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 alembic upgrade head 를 실행하세요.')
             cur.execute(f'TRUNCATE {", ".join(table_names)}')
             print(f'초기화: {len(table_names)}개 테이블 비움')
 
