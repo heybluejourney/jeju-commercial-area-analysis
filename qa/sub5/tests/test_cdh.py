@@ -20,7 +20,7 @@ def test_C4_public_api_needs_no_token(client, ai, method, path):
 
 
 def test_C3_token_missing_or_empty(client, ai_http, monkeypatch):
-    """AI 토큰이 없거나 빈 값이면 AI를 부르지 않고 한국어 안내와 함께 502, 인사이트는 규칙 요약이다."""
+    """AI 토큰이 없거나 빈 값이면 AI를 부르지 않고 한국어 안내와 함께 502다. 조건별 요약은 AI를 쓰지 않아 그대로 200이다."""
     from app.common import ai_client
     for value, label in ((None, '값 없음'), ('', '빈 값')):
         ai_client.settings.ai_team_token = value
@@ -28,7 +28,7 @@ def test_C3_token_missing_or_empty(client, ai_http, monkeypatch):
         record.check(r, 502, kind='AI 서버 호출 실패', sample=f'토큰 {label}')
         record.same(True, 'AI_TEAM_TOKEN' in r.json()['detail'] and ai_http.calls == 0, f'토큰 {label}: 원인 안내와 AI 미호출', resp=r)
         r = client.get(f'{B}/insight')
-        record.check(r, 200, sample=f'토큰 {label}: 인사이트는 규칙 요약', fallback=True, parsed=True)
+        record.check(r, 200, sample=f'토큰 {label}: 조건별 요약은 AI를 안 써서 그대로', parsed=True)
 
 
 def test_C3_server_url_changed_and_changed_while_running(client, ai_http):
@@ -54,16 +54,15 @@ def test_C3_server_url_changed_and_changed_while_running(client, ai_http):
 
 
 def test_C8_prompts_have_no_phone_number(client, ai):
-    """AI에게 보낸 글에서 숫자만 뽑아도 전화번호가 없다(하이픈을 뺀 번호 포함)."""
-    client.get(f'{B}/insight')
+    """AI에게 보낸 글과 조건별 요약에서 숫자만 뽑아도 전화번호가 없다(하이픈을 뺀 번호 포함)."""
     client.post(CHAT, json={'messages': Q})
-    client.get(f'{B}/insight', params={'visitorType': '도민', 'region': '제주시', 'dong': '애월읍'})
-    record.same([[], [], []], [phone_like(p) for p in ai.prompts], '인사이트·질문하기 프롬프트 3개에 전화번호 없음')
+    client.post(CHAT, json={'visitorType': '도민', 'region': '제주시', 'dong': '애월읍', 'messages': Q})
+    insight = [client.get(f'{B}/insight').text, client.get(f'{B}/insight', params={'visitorType': '도민', 'region': '제주시', 'dong': '애월읍'}).text]
+    record.same([[], [], [], []], [phone_like(p) for p in ai.prompts + insight], '질문하기 프롬프트 2개와 조건별 요약 2개에 전화번호 없음')
 
 
 def test_C8_prompt_has_no_secret(client, ai):
     """AI에게 보낸 글에 토큰이나 내부 주소가 들어 있지 않다."""
-    client.get(f'{B}/insight')
     client.post(CHAT, json={'messages': Q})
     record.same(True, all('test-token' not in p and 'X-Team-Token' not in p and '172.18.' not in p and 'DATABASE_URL' not in p for p in ai.prompts), '토큰·내부 주소·DB 주소 없음')
 
@@ -92,12 +91,12 @@ def test_H1_chat_ai_failure_is_502(client, ai_http, behavior, label):
 
 
 @pytest.mark.parametrize('behavior,label', HTTP_FAILS, ids=[x[1] for x in HTTP_FAILS])
-def test_H1_insight_ai_failure_is_rule_summary(client, ai_http, behavior, label):
-    """AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다."""
+def test_H1_insight_ignores_ai_failure(client, ai_http, behavior, label):
+    """AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다."""
     ai_http.behavior = behavior
     r = client.get(f'{B}/insight')
-    body = record.check(r, 200, sample=label, fallback=True, parsed=True)
-    record.same(True, '2024년' in body['summary'] and bool(body['risks']) and bool(body['actions']), f'{label}: 규칙 요약에 집계값이 들어 있다', resp=r)
+    body = record.check(r, 200, sample=label, parsed=True)
+    record.same(True, '2024년' in body['summary'] and bool(body['risks']) and bool(body['actions']) and ai_http.calls == 0, f'{label}: 집계값 요약이고 AI 호출 0', resp=r)
 
 
 def test_H1_429_message_tells_to_wait(client, ai_http):
@@ -105,39 +104,6 @@ def test_H1_429_message_tells_to_wait(client, ai_http):
     ai_http.behavior = (429, {'detail': 'limit'})
     r = client.post(CHAT, json={'messages': Q})
     record.same(True, '429' in r.json()['detail'] and '잠시 후' in r.json()['detail'], '한도 초과 안내', resp=r)
-
-
-INSIGHT_REPLIES = [
-    ('그냥 문장입니다.', False, '문장', 'sentence'),
-    ('[1, 2, 3]', False, '배열', 'array'),
-    ('null', False, 'null', 'null'),
-    ('true', False, 'true', 'true'),
-    ('12345', False, '숫자 글자', 'number_text'),
-    ('{"risks": ["a"], "actions": ["b"]}', False, 'summary 빠짐', 'no_summary'),
-    ('{"summary": 123}', False, 'summary가 숫자', 'summary_number'),
-    ('{"summary": null}', False, 'summary가 null', 'summary_null'),
-    ('', False, '빈 답', 'empty'),
-    ('   ', False, '공백만', 'whitespace'),
-    ('{"summary": "깨진', False, '끊긴 JSON', 'cut_json'),
-    ('```json\n{"summary": "코드블록", "risks": [], "actions": []}\n```', True, '코드블록 JSON', 'fenced'),
-    ('아래와 같습니다.\n{"summary": "앞뒤 설명", "risks": ["r"], "actions": ["a"]}\n이상입니다.', True, '앞뒤 설명 붙은 JSON', 'text_around'),
-    ('{"summary": "x", "risks": "문자열 하나", "actions": null}', True, 'risks가 문자열', 'risks_string'),
-    ('{"summary": "x", "risks": [1, null, {"a": 1}], "actions": [true]}', True, '목록에 다른 타입', 'list_mixed_types'),
-    ('{"summary": "' + 'a' * 5000 + '", "risks": [], "actions": []}', True, '아주 긴 summary', 'long_summary'),
-    ('[' * 6000, False, '아주 깊은 구조', 'deep_nesting'),
-    ('{"summary": "\\ud800"}', True, '깨진 유니코드', 'broken_unicode'),
-]
-
-
-@pytest.mark.parametrize('reply,parsed,label,key', INSIGHT_REPLIES, ids=[x[3] for x in INSIGHT_REPLIES])
-def test_H2_insight_odd_reply(client, ai, reply, parsed, label, key):
-    """AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다."""
-    ai.reply = reply
-    r = client.get(f'{B}/insight')
-    record.same(200, r.status_code, f'{label}: 응답 코드', resp=r)
-    body = r.json()
-    record.same(parsed, body['parsed'], f'{label}: parsed', resp=r)
-    record.same(True, isinstance(body['summary'], str) and isinstance(body['risks'], list) and isinstance(body['actions'], list) and body['fallback'] is False, f'{label}: 응답 칸 타입', resp=r)
 
 
 CHAT_REPLIES = [
@@ -177,14 +143,14 @@ def test_H3_chat_answer_length_limit(client, ai, n, expected_len):
     record.same(expected_len, len(body['answer']), f'답변 {n}자 → {expected_len}자', resp=r)
 
 
-def test_H3_insight_total_length_limit(client, ai):
-    """인사이트 전체(summary+risks+actions)는 3,800자를 넘지 않는다."""
-    ai.reply = '{"summary": "' + '가' * 3000 + '", "risks": ["' + '나' * 2000 + '"], "actions": ["' + '다' * 2000 + '"]}'
-    body = client.get(f'{B}/insight').json()
-    total = len(body['summary']) + sum(len(x) for x in body['risks'] + body['actions'])
-    record.same(True, total <= 3800, f'합계 {total}자', resp=client.get(f'{B}/insight'))
-    ai.reply = '{"summary": "짧음", "risks": [], "actions": []}'
-    record.same('짧음', client.get(f'{B}/insight').json()['summary'], '짧은 답은 그대로')
+def test_H3_insight_total_length_limit(client):
+    """조건별 요약 전체(summary+risks+actions)는 모든 방문객 유형·시·군 조합에서 3,800자를 넘지 않는다."""
+    worst = 0
+    for visitor in ('전체', '도민', '내국인 관광객', '외국인 관광객'):
+        for region in ('전체', '제주시', '서귀포시'):
+            body = client.get(f'{B}/insight', params={'visitorType': visitor, 'region': region}).json()
+            worst = max(worst, len(body['summary']) + sum(len(x) for x in body['risks'] + body['actions']))
+    record.same(True, worst <= 3800, f'가장 긴 조합 {worst}자')
 
 
 def test_H3_chat_answer_is_trimmed(client, ai):
@@ -205,18 +171,18 @@ def test_H3_prompt_limit(client, ai):
 
 
 def test_H4_ai_called_once_when_needed(client, ai):
-    """인사이트와 질문하기는 AI를 한 번만 부른다."""
+    """조건별 요약은 AI를 부르지 않고, 질문하기만 AI를 한 번 부른다."""
     client.get(f'{B}/insight')
-    record.same(1, len(ai.prompts), '인사이트 1회')
+    record.same(0, len(ai.prompts), '조건별 요약 0회')
     client.post(CHAT, json={'messages': Q})
-    record.same(2, len(ai.prompts), '질문하기 1회 더')
+    record.same(1, len(ai.prompts), '질문하기 1회')
 
 
 def test_H4_ai_not_called_for_data_apis(client, ai):
-    """options·summary·survey는 AI를 부르지 않는다."""
-    for path in ('/options', '/summary', '/survey'):
+    """options·summary·survey·insight는 AI를 부르지 않는다."""
+    for path in ('/options', '/summary', '/survey', '/insight'):
         client.get(B + path)
-    record.same(0, len(ai.prompts), '조회 API 3개 호출 뒤 AI 호출 수')
+    record.same(0, len(ai.prompts), '조회 API 4개 호출 뒤 AI 호출 수')
 
 
 @pytest.mark.parametrize('params', [{'visitorType': '없음'}, {'industry': '없음'}, {'region': '울릉군'}, {'dong': '없는동'}, {'toYear': 2026}, {'fromYear': 2019}])
@@ -225,20 +191,6 @@ def test_H4_ai_not_called_when_input_is_bad(client, ai, params):
     client.get(f'{B}/insight', params=params)
     client.post(CHAT, json={**params, 'messages': Q})
     record.same(0, len(ai.prompts), f'{params}: AI 호출 수')
-
-
-def test_H2_insight_truncated_reply_is_salvaged(client, ai):
-    """AI가 JSON을 중간에 끊어 보내면 완결된 요약과 항목만 살려 parsed를 true로 돌려준다."""
-    ai.reply = '{"summary": "완결된 요약입니다.", "risks": ["위험 하나.", "끊긴 위'
-    r = client.get(f'{B}/insight')
-    record.check(r, 200, sample='끊긴 JSON', parsed=True, summary='완결된 요약입니다.', risks=['위험 하나.'], actions=[])
-
-
-def test_H1_insight_non_502_error_is_passed_through(client, ai):
-    """AI 호출이 502가 아닌 오류(예: 401)로 실패하면 규칙 요약으로 덮지 않고 그대로 돌려준다."""
-    from fastapi import HTTPException
-    ai.error = HTTPException(status_code=401, detail='토큰 오류')
-    record.check(client.get(f'{B}/insight'), 401, kind='권한 없음', sample='401')
 
 
 def test_H3_chat_prompt_keeps_only_last_10_history(client, ai):

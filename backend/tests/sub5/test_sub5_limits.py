@@ -28,28 +28,6 @@ def _longest_chat():
     return history
 
 
-def test_insight_prompt_within_limit_for_every_visitor_industry_region(client, prompts, options):
-    checked = 0
-    for visitor in ['전체', *options['visitorTypes']]:
-        for industry in ['전체', *options['industries']]:
-            for region in options['regions']:
-                res = client.get(f'{BASE}/insight', params={'visitorType': visitor, 'industry': industry, 'region': region})
-                assert res.status_code == 200, (visitor, industry, region, res.text)
-                assert len(prompts[-1]) <= LIMIT, (visitor, industry, region, len(prompts[-1]))
-                checked += 1
-    assert checked == len(prompts) > 0
-
-
-@pytest.mark.parametrize('extra', [{}, {'visitorType': '도민', 'industry': '음식점업'}])
-def test_insight_prompt_within_limit_for_every_dong(client, prompts, options, extra):
-    for dong in options['dongs']:
-        params = {'region': dong['sigungu'], 'dong': dong['name'], **extra}
-        res = client.get(f'{BASE}/insight', params=params)
-        assert res.status_code == 200, (params, res.text)
-        assert len(prompts[-1]) <= LIMIT, (params, len(prompts[-1]))
-    assert len(prompts) == len(options['dongs'])
-
-
 def test_chat_prompt_within_limit_for_longest_conversation(client, prompts, options):
     history = _longest_chat()
     checked = 0

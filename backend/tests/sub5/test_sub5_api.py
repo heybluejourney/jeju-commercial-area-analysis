@@ -106,27 +106,6 @@ def test_survey(client):
     assert sentiment['n'] >= 10 and sentiment['r'] < 0.3     # 도민 소비와의 관계는 뚜렷하지 않음
 
 
-def test_insight_uses_summary_values(client, monkeypatch):
-    captured = {}
-
-    async def fake_create_insight(role, topic, summary, conditions, focus):
-        captured.update(role=role, summary=summary, conditions=conditions)
-        return {'summary': '가짜 요약', 'risks': ['위험'], 'actions': ['제안'], 'parsed': True}
-
-    monkeypatch.setattr(service, 'create_insight', fake_create_insight)
-    res = client.get(f'{BASE}/insight', params={'visitorType': '도민'})
-    assert res.status_code == 200
-    assert res.json()['summary'] == '가짜 요약'
-    assert captured['conditions']['방문객 유형'] == '도민'
-    data = captured['summary']
-    assert data['연도별(명목·물가·실질 증감률)'].count('실질') == 4      # 원본 행이 아니라 압축한 집계 문장만 전달
-    assert all(isinstance(value, str) for value in data.values())
-    assert '한계' in data
-    assert '소비자심리지수 최근값' not in data    # 시점이 다른 최근값 한 개는 넣지 않는다
-    sentiment = data['소비자심리지수 연도별 평균(값이 있는 달 기준, 100=장기 평균)']
-    assert '2021년 ' in sentiment and '2024년 평균 없음' in sentiment   # 2021은 12개월, 2024는 2개월뿐
-
-
 def test_chat_passes_conversation(client, monkeypatch):
     captured = {}
 
@@ -160,7 +139,7 @@ def test_summary_response_shape_is_camel_case(client):
 
 def test_insight_response_shape(client, prompts):
     body = client.get(f'{BASE}/insight').json()
-    assert {'summary', 'risks', 'actions', 'parsed', 'fallback'} <= body.keys()
+    assert {'summary', 'risks', 'actions', 'parsed'} <= body.keys()
 
 
 @pytest.mark.parametrize('params', [

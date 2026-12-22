@@ -195,24 +195,25 @@ def test_F6_dong_region_mismatch(client):
 # ───────── I. 전체 흐름 ─────────
 
 def test_I1_resident_reads_then_asks(client, ai):
-    """사용자 순서: 선택지 → 요약 → 소비자동향 → 인사이트 → 질문. 인사이트 프롬프트에 화면과 같은 숫자가 들어 있다."""
+    """사용자 순서: 선택지 → 요약 → 소비자동향 → 조건별 요약 → 질문. 조건별 요약·질문 프롬프트에 화면과 같은 숫자가 들어 있다."""
     record.check(client.get(f'{B}/options'), 200, sample='1 선택지')
     summary = client.get(f'{B}/summary')
     body = record.check(summary, 200, sample='2 요약', kpi={'year': '2024', 'nominalPct': 3.4, 'pricePct': 10.0, 'realPct': -6.0})
     record.check(client.get(f'{B}/survey'), 200, sample='3 소비자동향')
-    record.check(client.get(f'{B}/insight'), 200, sample='4 인사이트', parsed=True)
-    record.same(True, '2024년 명목 +3.4% 물가 +10.0% 실질 -6.0%' in ai.prompts[-1], '인사이트에 화면과 같은 숫자', resp=summary)
+    insight = client.get(f'{B}/insight')
+    ibody = record.check(insight, 200, sample='4 조건별 요약', parsed=True)
+    record.same(True, '2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0%' in ibody['summary'], '조건별 요약에 화면과 같은 숫자', resp=insight)
     ai.reply = '실질로는 줄었습니다.'
     record.check(client.post(CHAT, json={'messages': Q}), 200, sample='5 질문', answer='실질로는 줄었습니다.')
     record.same(True, '2024년 명목 +3.4% 물가 +10.0% 실질 -6.0%' in ai.prompts[-1], '질문에도 같은 숫자', resp=summary)
 
 
 def test_I1_changes_condition_and_rereads(client, ai):
-    """사용자 순서: 조건 바꾸기(도민) → 요약 → 인사이트. 숫자가 바뀐다."""
+    """사용자 순서: 조건 바꾸기(도민) → 요약 → 조건별 요약. 숫자가 바뀐다."""
     summary = client.get(f'{B}/summary', params={'visitorType': '도민'})
     record.check(summary, 200, sample='도민으로 바꿔 조회', kpi={'year': '2024', 'nominalPct': 1.0, 'pricePct': 10.0, 'realPct': -8.2})
-    client.get(f'{B}/insight', params={'visitorType': '도민'})
-    record.same(True, '"방문객 유형": "도민"' in ai.prompts[-1] and '2024년 명목 +1.0% 물가 +10.0% 실질 -8.2%' in ai.prompts[-1], '인사이트 조건과 숫자가 도민 기준', resp=summary)
+    insight = client.get(f'{B}/insight', params={'visitorType': '도민'})
+    record.same(True, '2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2%' in insight.json()['summary'], '조건별 요약 숫자가 도민 기준', resp=summary)
 
 
 # ───────── J. 데이터베이스 ─────────
@@ -290,9 +291,9 @@ def test_F1_correlation_needs_10_pairs(client_with_data, extra, expect_r):
 
 @pytest.mark.parametrize('months,text', [(5, '2022년 평균 없음(5개월뿐)'), (6, '2022년 120.0(6개월)')], ids=['5months', '6months'])
 def test_F1_sentiment_yearly_average_needs_6_months(client_with_data, ai, months, text):
-    """연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 프롬프트에 넣는다."""
+    """연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 질문하기 프롬프트에 넣는다."""
     keep = [f'2022{m:02d}' for m in (1, 2, 3, 4, 6, 7)][:months]
     client = client_with_data("DELETE FROM sub5_consumer_survey_monthly WHERE indicator = '소비자심리지수' AND year_month LIKE '2022%' AND year_month NOT IN (" + ', '.join(f"'{m}'" for m in keep) + ')')
-    r = client.get(f'{B}/insight')
+    r = client.post(f'{B}/chat', json={'messages': [{'role': 'user', 'content': '소비자심리를 알려 줘'}]})
     record.check(r, 200, sample=f'{months}개월')
-    record.same(True, text in ai.prompts[-1], f'프롬프트에 {text!r}', resp=r)
+    record.same(True, text in ai.prompts[-1], f'질문하기 프롬프트에 {text!r}', resp=r)

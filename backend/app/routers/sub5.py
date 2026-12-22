@@ -37,11 +37,11 @@ def get_survey(session: Session = Depends(get_session)):
     return service.get_survey(session)
 
 
-@router.get('/insight', response_model=Sub5InsightResult, summary='AI 인사이트 생성',
-            description='summary 와 같은 조건으로 집계한 뒤 AI 가 요약·위험 요인·실행 제안을 만듭니다. '
-                        '요청마다 새로 생성합니다. AI 서버 호출에 실패하면 502 대신 집계값으로 규칙에 따라 만든 요약을 돌려주고 fallback 이 true 입니다.')
-async def get_insight(cond: Annotated[Sub5Condition, Query()], session: Session = Depends(get_session)):
-    return await service.get_insight(session, cond)
+@router.get('/insight', response_model=Sub5InsightResult, summary='조건별 요약(AI 사용 안 함)',
+            description='summary 와 같은 조건으로 집계한 뒤 집계값을 정해진 문장 틀에 넣어 요약·위험 요인·실행 제안을 만듭니다. '
+                        'AI 를 부르지 않으므로 같은 조건이면 늘 같은 문장이고 바로 응답합니다. 없는 조건값은 404 입니다.')
+def get_insight(cond: Annotated[Sub5Condition, Query()], session: Session = Depends(get_session)):
+    return service.get_insight(session, cond)
 
 
 @router.post('/chat', response_model=ChatResult, summary='AI에게 질문하기',

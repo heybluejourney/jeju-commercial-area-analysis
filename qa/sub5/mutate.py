@@ -18,9 +18,9 @@ M = [
  ('연도 거꾸로 바꾸기 빼기', 'backend/app/schemas/sub5.py', 'if self.from_year > self.to_year:', 'if False:'),
  ('12개월 안 찬 연도 허용', 'backend/app/services/sub5.py', "if str(year) not in complete:\n            raise _not_found(f'{year}년은", "if False:\n            raise _not_found(f'{year}년은"),
  ('없는 방문객 유형 404 빼기', 'backend/app/services/sub5.py', "if cond.visitor_type not in repo.list_visitor_types(session):", "if False:"),
- ('AI 502에도 규칙 요약 안 함', 'backend/app/services/sub5.py', 'if error.status_code != 502:', 'if True:'),
+ ('명목은 늘고 실질은 준 해 문장 빼기', 'backend/app/services/sub5.py', 'if flipped:', 'if False:'),
  ('질문 이전 대화 10→30', 'backend/app/common/chat.py', 'MAX_HISTORY = 10', 'MAX_HISTORY = 30'),
- ('규칙 요약 fallback 표시 빼기', 'backend/app/services/sub5.py', "'parsed': True, 'fallback': True}", "'parsed': True, 'fallback': False}"),
+ ('실질 마이너스 해 위험 문장 빼기', 'backend/app/services/sub5.py', 'if declined:\n        risks.append', 'if False:\n        risks.append'),
  ('질문 최대 500→5000자', 'backend/app/schemas/common.py', 'max_length=500', 'max_length=5000'),
  ('질문 최대 21개→50개', 'backend/app/schemas/common.py', 'max_length=21', 'max_length=50'),
  ('공백만 있는 질문을 거절하지 않는다', 'backend/app/schemas/common.py', 'if not content.strip():', 'if False:'),
@@ -41,7 +41,7 @@ for d in ('backend', 'qa_kit', 'frontend'):
 shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=IGN)
 CWD = W / 'qa' / SUB
 cmd = [sys.executable,'-m','pytest','tests','-p','qa_kit.record','-q','-x' if False else '-q','--deselect','tests/test_def.py::test_I1_board_steps']
-base = fails(sh(cmd, 120)); print('기준 실패', len(base)); assert len(base) == 1, base
+base = fails(sh(cmd, 120)); print('기준 실패', len(base)); assert not base, base
 res = []
 for i,(name,f,a,b) in enumerate(M,1):
     path = W/f; src = path.read_text(encoding='utf8')

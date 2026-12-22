@@ -35,9 +35,7 @@ class Sub5Condition(CamelModel):
 
 
 class Sub5InsightResult(InsightResult):
-    """인사이트 응답. AI 서버를 쓸 수 없을 때 규칙으로 만든 요약이면 fallback 이 true 다."""
-
-    fallback: bool = Field(default=False, description='AI 서버 호출에 실패해 집계값으로 규칙에 따라 만든 요약이면 true. AI 분석이 아니므로 화면에 그렇게 표시한다')
+    """조건별 요약 응답. AI 를 쓰지 않고 집계값으로 만든 고정 문장이라 같은 조건이면 늘 같다(parsed 는 늘 true)."""
 
 
 class Sub5ChatRequest(ChatRequest, Sub5Condition):
