@@ -393,16 +393,16 @@
   "items": [
    "A3"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 405, 'detail': 'Method Not Allowed'} / 실제 {'응답 코드': 404, 'detail': 'Not Found'}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
     "url": "/api/sub5/chat",
     "params": null,
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"Not Found\"}",
+    "status": 405,
+    "resp": "{\"detail\":\"Method Not Allowed\"}",
     "changed": false
    },
    {
@@ -430,9 +430,9 @@
     "status": 405,
     "kind": "허용하지 않는 방식",
     "sample": "chat에 GET",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}",
-    "got": "{\"응답 코드\": 404, \"detail\": \"Not Found\"}"
+    "got": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}"
    }
   ],
   "rejected": 0,
