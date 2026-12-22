@@ -95,7 +95,7 @@ class Kpi(CamelModel):
     resident_arrivals: MonthValue = Field(description='KPI 2. 도민 도착 수(끝 월, 지역 조건 적용)')
     tourist_dining_spend: MonthValue | None = Field(
         default=None, description='KPI 3. 관광객 외식 소비 = sub1 내국인 관광객 음식점업 카드 소비(원). '
-                                  'sub1 자료 끝 월(지금 2026-09)까지라 조회 끝 월과 다를 수 있음. 지역 조건 적용. 기간에 sub1 자료가 없으면 null'),
+                                  'sub1 자료 끝 월(지금 2026-09)까지라 조회 끝 월과 다를 수 있음. 지역 조건 적용. 기간에 sub1 자료가 없으면 null')
     top_tourist_share_dong: DongShare | None = Field(
         description='기간 중 관광객 비중 1위 읍면동(지역 조건 안에서, 제외 읍면동 빼고). 대상이 없으면 null')
     dining_spend: MonthValue = Field(description='KPI 4. 도민 외식 소비(끝 월, 제주 전체: 음식점 세부 원본에 지역 구분 없음)')
