@@ -4858,7 +4858,7 @@
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
