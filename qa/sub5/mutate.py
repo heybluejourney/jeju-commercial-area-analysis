@@ -39,6 +39,7 @@ IGN = shutil.ignore_patterns('__pycache__', '.pytest_cache')
 for d in ('backend', 'qa_kit', 'frontend'):
     shutil.copytree(SRC / d, W / d, ignore=IGN)
 shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=IGN)
+shutil.copytree(SRC / 'qa' / 'common', W / 'qa' / 'common', ignore=IGN)   # 공통 입력 검증 테스트(test_common.py 가 불러옴)
 CWD = W / 'qa' / SUB
 cmd = [sys.executable,'-m','pytest','tests','-p','qa_kit.record','-q','-x' if False else '-q','--deselect','tests/test_def.py::test_I1_board_steps']
 base = fails(sh(cmd, 120)); print('기준 실패', len(base)); assert not base, base

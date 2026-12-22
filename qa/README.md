@@ -12,7 +12,7 @@ qa/
 ├── sub2/, sub3/, sub4/ # 담당자가 같은 구조로 만든다(명세 docs/SPEC_subN.md)
 └── sub5/
     ├── tests/          # 테스트(test_*.py), 가짜 DB(fakedb.py), 손계산 기대값(exp.py), 보드 정의(build_board.py)
-    │   └── test_common.py  # qa/common 공통 테스트를 불러오는 파일 (sub3 적용)
+    │   └── test_common.py  # qa/common 공통 테스트를 불러오는 파일 (sub3, sub5 적용)
     ├── qa_result/      # records.json, steps.json, board.json, 테스트_보드.html (자동 생성)
     └── mutate.py       # 변이 테스트(앱 복사본은 프로젝트 밖 임시 폴더)
 ```
