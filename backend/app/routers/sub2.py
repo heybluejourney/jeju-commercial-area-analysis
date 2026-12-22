@@ -44,10 +44,12 @@ def get_summary(cond: Annotated[Sub2Condition, Query()], session: Session = Depe
 
 @router.get('/insight', response_model=InsightResult, responses=ERRORS_AI, summary='AI 인사이트 생성',
             description='같은 조건으로 집계한 값(원본 행 없이 합계·상위·하위)과 데이터 한계를 AI 서버에 보내 '
-                        'summary·risks·actions 를 만듭니다. 요청할 때마다 새로 생성하며 저장하지 않으므로 '
-                        '응답이 느리거나 문구가 달라질 수 있습니다.')
-async def get_insight(cond: Annotated[Sub2Condition, Query()], session: Session = Depends(get_session)):
-    return await service.get_insight(session, cond)
+                        'summary·risks·actions 를 만듭니다. 화면이 열리거나 조건이 바뀌면 자동으로 부릅니다. '
+                        '같은 조건·같은 집계값(같은 프롬프트)의 결과는 서버 메모리에 30분 보관해 AI 를 다시 부르지 않고, '
+                        'refresh=true 면 새로 만듭니다. DB 에는 저장하지 않습니다.')
+async def get_insight(cond: Annotated[Sub2Condition, Query()], refresh: Annotated[bool, Query(description='true 면 서버에 보관한 결과를 쓰지 않고 새로 만듭니다(화면의 「다시 만들기」). 기본은 false')] = False,
+                      session: Session = Depends(get_session)):
+    return await service.get_insight(session, cond, refresh)
 
 
 @router.post('/chat', response_model=ChatResult, responses=ERRORS_AI, summary='AI에게 질문하기',

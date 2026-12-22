@@ -7910,7 +7910,9 @@
    {
     "method": "GET",
     "url": "/api/sub1/insight",
-    "params": null,
+    "params": {
+     "refresh": "true"
+    },
     "body": null,
     "status": 200,
     "resp": "{\"summary\":\"짧음\",\"risks\":[],\"actions\":[],\"parsed\":true}",
@@ -7931,10 +7933,180 @@
     "req": 1,
     "status": 200,
     "kind": "정상 동작",
-    "sample": "짧은 답은 그대로",
+    "sample": "짧은 답은 그대로(다시 만들기)",
     "ok": true,
     "want": "{\"응답 코드\": 200, \"summary\": \"짧음\"}",
     "got": "{\"응답 코드\": 200, \"summary\": \"짧음\"}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H4_insight_same_condition_is_reused",
+  "doc": "인사이트는 화면이 열릴 때 자동으로 부르므로, 같은 조건이면 서버에 보관한 결과를 다시 쓰고 AI는 한 번만 부른다(2026-12-22).",
+  "items": [
+   "H4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": {
+     "year": "2024"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": {
+     "year": " 2024 "
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": {
+     "year": "2023"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"다른 답\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "AI 1회, 같은 결과",
+    "ok": true,
+    "want": "[1, true]",
+    "got": "[1, true]"
+   },
+   {
+    "req": 2,
+    "status": null,
+    "kind": null,
+    "sample": "조건이 다르면 새로 만든다",
+    "ok": true,
+    "want": "2",
+    "got": "2"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H4_insight_refresh_makes_new",
+  "doc": "refresh=true(「다시 만들기」)면 보관한 결과를 쓰지 않고 새로 만든다.",
+  "items": [
+   "H4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": {
+     "refresh": "true"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"새 답\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"새 답\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "refresh=true",
+    "ok": true,
+    "want": "{\"응답 코드\": 200, \"summary\": \"새 답\"}",
+    "got": "{\"응답 코드\": 200, \"summary\": \"새 답\"}"
+   },
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "다시 만든 결과를 이후에도 쓴다",
+    "ok": true,
+    "want": "[2, \"새 답\"]",
+    "got": "[2, \"새 답\"]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H4_insight_failure_and_unparsed_are_not_reused",
+  "doc": "JSON으로 읽지 못한 답(parsed=false)은 보관하지 않아 다음 요청에서 다시 AI를 부른다.",
+  "items": [
+   "H4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"그냥 글자\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub1/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"제대로 된 답\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "해석 실패는 보관하지 않음",
+    "ok": true,
+    "want": "[false, true, 2]",
+    "got": "[false, true, 2]"
    }
   ],
   "rejected": 0,

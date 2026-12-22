@@ -226,7 +226,35 @@ def test_H3_insight_long_parts_are_cut_in_order(client, ai):
     body = r.json()
     record.same([3000, [800], []], [len(body['summary']), [len(x) for x in body['risks']], body['actions']], 'summary 그대로, risks 800자, actions 없음', resp=r)
     ai.reply = '{"summary": "짧음", "risks": [], "actions": []}'
-    record.check(client.get(INSIGHT), 200, sample='짧은 답은 그대로', summary='짧음')
+    record.check(client.get(INSIGHT, params={'refresh': 'true'}), 200, sample='짧은 답은 그대로(다시 만들기)', summary='짧음')
+
+
+def test_H4_insight_same_condition_is_reused(client, ai):
+    """인사이트는 화면이 열릴 때 자동으로 부르므로, 같은 조건이면 서버에 보관한 결과를 다시 쓰고 AI는 한 번만 부른다(2026-12-22)."""
+    first = client.get(INSIGHT, params={'year': '2024'})
+    ai.reply = '{"summary": "다른 답", "risks": [], "actions": []}'
+    second = client.get(INSIGHT, params={'year': ' 2024 '})   # 앞뒤 공백은 같은 조건
+    record.same([1, True], [len(ai.prompts), first.json() == second.json()], 'AI 1회, 같은 결과', resp=second)
+    client.get(INSIGHT, params={'year': '2023'})
+    record.same(2, len(ai.prompts), '조건이 다르면 새로 만든다')
+
+
+def test_H4_insight_refresh_makes_new(client, ai):
+    """refresh=true(「다시 만들기」)면 보관한 결과를 쓰지 않고 새로 만든다."""
+    client.get(INSIGHT)
+    ai.reply = '{"summary": "새 답", "risks": [], "actions": []}'
+    r = client.get(INSIGHT, params={'refresh': 'true'})
+    record.check(r, 200, sample='refresh=true', summary='새 답')
+    record.same([2, '새 답'], [len(ai.prompts), client.get(INSIGHT).json()['summary']], '다시 만든 결과를 이후에도 쓴다', resp=r)
+
+
+def test_H4_insight_failure_and_unparsed_are_not_reused(client, ai):
+    """JSON으로 읽지 못한 답(parsed=false)은 보관하지 않아 다음 요청에서 다시 AI를 부른다."""
+    ai.reply = '그냥 글자'
+    first = client.get(INSIGHT)
+    ai.reply = '{"summary": "제대로 된 답", "risks": [], "actions": []}'
+    second = client.get(INSIGHT)
+    record.same([False, True, 2], [first.json()['parsed'], second.json()['parsed'], len(ai.prompts)], '해석 실패는 보관하지 않음', resp=second)
 
 
 def test_H3_chat_answer_is_trimmed(client, ai):
