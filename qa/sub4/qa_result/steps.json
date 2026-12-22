@@ -1,0 +1,2080 @@
+[
+ {
+  "id": "a1",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "a2",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "a3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "hourly": [
+    {
+     "timeType": "오전",
+     "amountMillion": 1311,
+     "ratio": 11.98
+    },
+    {
+     "timeType": "점심",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "timeType": "오후",
+     "amountMillion": 3021,
+     "ratio": 27.6
+    },
+    {
+     "timeType": "저녁",
+     "amountMillion": 2736,
+     "ratio": 25.0
+    },
+    {
+     "timeType": "밤",
+     "amountMillion": 1824,
+     "ratio": 16.67
+    }
+   ],
+   "userAge": [
+    {
+     "userType": "도민",
+     "ageRange": "20대",
+     "amountMillion": 684,
+     "ratio": 6.25
+    },
+    {
+     "userType": "도민",
+     "ageRange": "30대",
+     "amountMillion": 1368,
+     "ratio": 12.5
+    },
+    {
+     "userType": "도민",
+     "ageRange": "40대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "20대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "30대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 684,
+     "ratio": 6.25
+    },
+    {
+     "userType": "외국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    }
+   ],
+   "userTime": [
+    {
+     "userType": "도민",
+     "timeType": "오전",
+     "amountMillion": 684,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "점심",
+     "amountMillion": 1026,
+     "ratio": 25.0
+    },
+    {
+     "userType": "도민",
+     "timeType": "오후",
+     "amountMillion": 1368,
+     "ratio": 33.33
+    },
+    {
+     "userType": "도민",
+     "timeType": "저녁",
+     "amountMillion": 684,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "밤",
+     "amountMillion": 342,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 399,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 798,
+     "ratio": 16.67
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 1197,
+     "ratio": 25.0
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 1596,
+     "ratio": 33.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 798,
+     "ratio": 16.67
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 684,
+     "ratio": 33.33
+    }
+   ],
+   "ageTime": [
+    {
+     "ageRange": "20대",
+     "timeType": "오전",
+     "amountMillion": 285,
+     "ratio": 10.42
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "점심",
+     "amountMillion": 513,
+     "ratio": 18.75
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "오후",
+     "amountMillion": 741,
+     "ratio": 27.08
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "저녁",
+     "amountMillion": 798,
+     "ratio": 29.17
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "밤",
+     "amountMillion": 399,
+     "ratio": 14.58
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오전",
+     "amountMillion": 399,
+     "ratio": 11.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "점심",
+     "amountMillion": 684,
+     "ratio": 20.0
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오후",
+     "amountMillion": 969,
+     "ratio": 28.33
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "저녁",
+     "amountMillion": 912,
+     "ratio": 26.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "밤",
+     "amountMillion": 456,
+     "ratio": 13.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오전",
+     "amountMillion": 342,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "점심",
+     "amountMillion": 513,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오후",
+     "amountMillion": 684,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "저녁",
+     "amountMillion": 342,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "밤",
+     "amountMillion": 171,
+     "ratio": 8.33
+    }
+   ],
+   "trend": [
+    {
+     "yearMonth": "201701",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201702",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201703",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201704",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201705",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201706",
+     "amountMillion": 192,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201707",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201708",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201709",
+     "amountMillion": 192,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201710",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201711",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201712",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201801",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201802",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201803",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201804",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201805",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201806",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201807",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201808",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201809",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201810",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201811",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201812",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201901",
+     "amountMillion": 1152,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201902",
+     "amountMillion": 576,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201903",
+     "amountMillion": 576,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    }
+   ],
+   "kpi": {
+    "topTime": {
+     "timeType": "오후",
+     "ratio": 27.6
+    },
+    "secondTime": {
+     "timeType": "저녁",
+     "ratio": 25.0
+    },
+    "topAge": {
+     "ageRange": "30대",
+     "ratio": 31.25
+    },
+    "unknownAgeRatio": 25.0,
+    "residentRatio": 37.5,
+    "visitorType": null,
+    "visitorShare": null,
+    "holidayGap": {
+     "manyIndex": 158.6,
+     "fewIndex": 79.5,
+     "gap": 79.1,
+     "manyMonths": 7,
+     "fewMonths": 11
+    }
+   }
+  },
+  "after": []
+ },
+ {
+  "id": "b1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "hourly": [
+    {
+     "timeType": "오전",
+     "amountMillion": 690,
+     "ratio": 11.98
+    },
+    {
+     "timeType": "점심",
+     "amountMillion": 1080,
+     "ratio": 18.75
+    },
+    {
+     "timeType": "오후",
+     "amountMillion": 1590,
+     "ratio": 27.6
+    },
+    {
+     "timeType": "저녁",
+     "amountMillion": 1440,
+     "ratio": 25.0
+    },
+    {
+     "timeType": "밤",
+     "amountMillion": 960,
+     "ratio": 16.67
+    }
+   ],
+   "userAge": [
+    {
+     "userType": "도민",
+     "ageRange": "20대",
+     "amountMillion": 360,
+     "ratio": 6.25
+    },
+    {
+     "userType": "도민",
+     "ageRange": "30대",
+     "amountMillion": 720,
+     "ratio": 12.5
+    },
+    {
+     "userType": "도민",
+     "ageRange": "40대",
+     "amountMillion": 1080,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "20대",
+     "amountMillion": 1080,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "30대",
+     "amountMillion": 1080,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 360,
+     "ratio": 6.25
+    },
+    {
+     "userType": "외국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 1080,
+     "ratio": 18.75
+    }
+   ],
+   "userTime": [
+    {
+     "userType": "도민",
+     "timeType": "오전",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "점심",
+     "amountMillion": 540,
+     "ratio": 25.0
+    },
+    {
+     "userType": "도민",
+     "timeType": "오후",
+     "amountMillion": 720,
+     "ratio": 33.33
+    },
+    {
+     "userType": "도민",
+     "timeType": "저녁",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "밤",
+     "amountMillion": 180,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 210,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 420,
+     "ratio": 16.67
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 630,
+     "ratio": 25.0
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 840,
+     "ratio": 33.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 420,
+     "ratio": 16.67
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 120,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 120,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 240,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 240,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 360,
+     "ratio": 33.33
+    }
+   ],
+   "ageTime": [
+    {
+     "ageRange": "20대",
+     "timeType": "오전",
+     "amountMillion": 150,
+     "ratio": 10.42
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "점심",
+     "amountMillion": 270,
+     "ratio": 18.75
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "오후",
+     "amountMillion": 390,
+     "ratio": 27.08
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "저녁",
+     "amountMillion": 420,
+     "ratio": 29.17
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "밤",
+     "amountMillion": 210,
+     "ratio": 14.58
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오전",
+     "amountMillion": 210,
+     "ratio": 11.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "점심",
+     "amountMillion": 360,
+     "ratio": 20.0
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오후",
+     "amountMillion": 510,
+     "ratio": 28.33
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "저녁",
+     "amountMillion": 480,
+     "ratio": 26.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "밤",
+     "amountMillion": 240,
+     "ratio": 13.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오전",
+     "amountMillion": 180,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "점심",
+     "amountMillion": 270,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오후",
+     "amountMillion": 360,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "저녁",
+     "amountMillion": 180,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "밤",
+     "amountMillion": 90,
+     "ratio": 8.33
+    }
+   ],
+   "trend": [
+    {
+     "yearMonth": "201801",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201802",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201803",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201804",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201805",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201806",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201807",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201808",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201809",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201810",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201811",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201812",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    }
+   ],
+   "kpi": {
+    "topTime": {
+     "timeType": "오후",
+     "ratio": 27.6
+    },
+    "secondTime": {
+     "timeType": "저녁",
+     "ratio": 25.0
+    },
+    "topAge": {
+     "ageRange": "30대",
+     "ratio": 31.25
+    },
+    "unknownAgeRatio": 25.0,
+    "residentRatio": 37.5,
+    "visitorType": null,
+    "visitorShare": null,
+    "holidayGap": {
+     "manyIndex": 160.0,
+     "fewIndex": 80.0,
+     "gap": 80.0,
+     "manyMonths": 3,
+     "fewMonths": 5
+    }
+   }
+  },
+  "after": []
+ },
+ {
+  "id": "b2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "hourly": [
+    {
+     "timeType": "오전",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "timeType": "점심",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "timeType": "오후",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "timeType": "저녁",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "timeType": "밤",
+     "amountMillion": 684,
+     "ratio": 33.33
+    }
+   ],
+   "userAge": [
+    {
+     "userType": "외국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 2052,
+     "ratio": 100.0
+    }
+   ],
+   "userTime": [
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 684,
+     "ratio": 33.33
+    }
+   ],
+   "ageTime": [],
+   "trend": [
+    {
+     "yearMonth": "201701",
+     "amountMillion": 72,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201702",
+     "amountMillion": 36,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201703",
+     "amountMillion": 36,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201704",
+     "amountMillion": 36,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201705",
+     "amountMillion": 72,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201706",
+     "amountMillion": 36,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201707",
+     "amountMillion": 36,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201708",
+     "amountMillion": 36,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201709",
+     "amountMillion": 36,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201710",
+     "amountMillion": 72,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201711",
+     "amountMillion": 36,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201712",
+     "amountMillion": 36,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201801",
+     "amountMillion": 144,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201802",
+     "amountMillion": 72,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201803",
+     "amountMillion": 72,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201804",
+     "amountMillion": 72,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201805",
+     "amountMillion": 144,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201806",
+     "amountMillion": 72,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201807",
+     "amountMillion": 72,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201808",
+     "amountMillion": 72,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201809",
+     "amountMillion": 72,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201810",
+     "amountMillion": 144,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201811",
+     "amountMillion": 72,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201812",
+     "amountMillion": 72,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201901",
+     "amountMillion": 216,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201902",
+     "amountMillion": 108,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201903",
+     "amountMillion": 108,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    }
+   ],
+   "kpi": {
+    "topTime": {
+     "timeType": "밤",
+     "ratio": 33.33
+    },
+    "secondTime": {
+     "timeType": "오후",
+     "ratio": 22.22
+    },
+    "topAge": null,
+    "unknownAgeRatio": 100.0,
+    "residentRatio": null,
+    "visitorType": "외국인 관광객",
+    "visitorShare": 18.75,
+    "holidayGap": {
+     "manyIndex": 158.6,
+     "fewIndex": 79.5,
+     "gap": 79.1,
+     "manyMonths": 7,
+     "fewMonths": 11
+    }
+   }
+  },
+  "after": []
+ },
+ {
+  "id": "b3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "hourly": [
+    {
+     "timeType": "오전",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "timeType": "점심",
+     "amountMillion": 540,
+     "ratio": 25.0
+    },
+    {
+     "timeType": "오후",
+     "amountMillion": 720,
+     "ratio": 33.33
+    },
+    {
+     "timeType": "저녁",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "timeType": "밤",
+     "amountMillion": 180,
+     "ratio": 8.33
+    }
+   ],
+   "userAge": [
+    {
+     "userType": "도민",
+     "ageRange": "20대",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "ageRange": "30대",
+     "amountMillion": 720,
+     "ratio": 33.33
+    },
+    {
+     "userType": "도민",
+     "ageRange": "40대",
+     "amountMillion": 1080,
+     "ratio": 50.0
+    }
+   ],
+   "userTime": [
+    {
+     "userType": "도민",
+     "timeType": "오전",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "점심",
+     "amountMillion": 540,
+     "ratio": 25.0
+    },
+    {
+     "userType": "도민",
+     "timeType": "오후",
+     "amountMillion": 720,
+     "ratio": 33.33
+    },
+    {
+     "userType": "도민",
+     "timeType": "저녁",
+     "amountMillion": 360,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "밤",
+     "amountMillion": 180,
+     "ratio": 8.33
+    }
+   ],
+   "ageTime": [
+    {
+     "ageRange": "20대",
+     "timeType": "오전",
+     "amountMillion": 60,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "점심",
+     "amountMillion": 90,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "오후",
+     "amountMillion": 120,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "저녁",
+     "amountMillion": 60,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "밤",
+     "amountMillion": 30,
+     "ratio": 8.33
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오전",
+     "amountMillion": 120,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "점심",
+     "amountMillion": 180,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오후",
+     "amountMillion": 240,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "저녁",
+     "amountMillion": 120,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "밤",
+     "amountMillion": 60,
+     "ratio": 8.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오전",
+     "amountMillion": 180,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "점심",
+     "amountMillion": 270,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오후",
+     "amountMillion": 360,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "저녁",
+     "amountMillion": 180,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "밤",
+     "amountMillion": 90,
+     "ratio": 8.33
+    }
+   ],
+   "trend": [
+    {
+     "yearMonth": "201801",
+     "amountMillion": 288,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201802",
+     "amountMillion": 144,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201803",
+     "amountMillion": 144,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201804",
+     "amountMillion": 144,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201805",
+     "amountMillion": 288,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201806",
+     "amountMillion": 144,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201807",
+     "amountMillion": 144,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201808",
+     "amountMillion": 144,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201809",
+     "amountMillion": 144,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201810",
+     "amountMillion": 288,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201811",
+     "amountMillion": 144,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201812",
+     "amountMillion": 144,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    }
+   ],
+   "kpi": {
+    "topTime": {
+     "timeType": "오후",
+     "ratio": 33.33
+    },
+    "secondTime": {
+     "timeType": "점심",
+     "ratio": 25.0
+    },
+    "topAge": {
+     "ageRange": "40대",
+     "ratio": 50.0
+    },
+    "unknownAgeRatio": 0.0,
+    "residentRatio": null,
+    "visitorType": "도민",
+    "visitorShare": 37.5,
+    "holidayGap": {
+     "manyIndex": 160.0,
+     "fewIndex": 80.0,
+     "gap": 80.0,
+     "manyMonths": 3,
+     "fewMonths": 5
+    }
+   }
+  },
+  "after": []
+ },
+ {
+  "id": "b4",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "b5",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "2016년 데이터가 없습니다."
+  },
+  "after": []
+ },
+ {
+  "id": "b6",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "string_pattern_mismatch",
+     "loc": [
+      "query",
+      "year"
+     ],
+     "msg": "String should match pattern '^(\\d{4})?$'",
+     "input": "abcd",
+     "ctx": {
+      "pattern": "^(\\d{4})?$"
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "b7",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "방문객 유형 '관광객'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객"
+  },
+  "after": []
+ },
+ {
+  "id": "c1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c4",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "2016년 데이터가 없습니다."
+  },
+  "after": []
+ },
+ {
+  "id": "c5",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "d1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d4",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "too_short",
+     "loc": [
+      "body",
+      "messages"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "input": [],
+     "ctx": {
+      "field_type": "List",
+      "min_length": 1,
+      "actual_length": 0
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d5",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages"
+     ],
+     "msg": "Value error, messages 의 마지막은 사용자 질문(user)이어야 합니다.",
+     "input": [
+      {
+       "role": "assistant",
+       "content": "안녕하세요"
+      }
+     ],
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d6",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages",
+      0,
+      "content"
+     ],
+     "msg": "Value error, 메시지 내용이 비어 있습니다.",
+     "input": " ",
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d7",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "string_too_long",
+     "loc": [
+      "body",
+      "messages",
+      1,
+      "content"
+     ],
+     "msg": "String should have at most 500 characters",
+     "input": "오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. 오후 비율이 가장 높습니다. ",
+     "ctx": {
+      "max_length": 500
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d8",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "d9",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "e1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "hourly": [
+    {
+     "timeType": "오전",
+     "amountMillion": 1311,
+     "ratio": 11.98
+    },
+    {
+     "timeType": "점심",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "timeType": "오후",
+     "amountMillion": 3021,
+     "ratio": 27.6
+    },
+    {
+     "timeType": "저녁",
+     "amountMillion": 2736,
+     "ratio": 25.0
+    },
+    {
+     "timeType": "밤",
+     "amountMillion": 1824,
+     "ratio": 16.67
+    }
+   ],
+   "userAge": [
+    {
+     "userType": "도민",
+     "ageRange": "20대",
+     "amountMillion": 684,
+     "ratio": 6.25
+    },
+    {
+     "userType": "도민",
+     "ageRange": "30대",
+     "amountMillion": 1368,
+     "ratio": 12.5
+    },
+    {
+     "userType": "도민",
+     "ageRange": "40대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "20대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "30대",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    },
+    {
+     "userType": "내국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 684,
+     "ratio": 6.25
+    },
+    {
+     "userType": "외국인 관광객",
+     "ageRange": "알수없음",
+     "amountMillion": 2052,
+     "ratio": 18.75
+    }
+   ],
+   "userTime": [
+    {
+     "userType": "도민",
+     "timeType": "오전",
+     "amountMillion": 684,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "점심",
+     "amountMillion": 1026,
+     "ratio": 25.0
+    },
+    {
+     "userType": "도민",
+     "timeType": "오후",
+     "amountMillion": 1368,
+     "ratio": 33.33
+    },
+    {
+     "userType": "도민",
+     "timeType": "저녁",
+     "amountMillion": 684,
+     "ratio": 16.67
+    },
+    {
+     "userType": "도민",
+     "timeType": "밤",
+     "amountMillion": 342,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 399,
+     "ratio": 8.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 798,
+     "ratio": 16.67
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 1197,
+     "ratio": 25.0
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 1596,
+     "ratio": 33.33
+    },
+    {
+     "userType": "내국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 798,
+     "ratio": 16.67
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오전",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "점심",
+     "amountMillion": 228,
+     "ratio": 11.11
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "오후",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "저녁",
+     "amountMillion": 456,
+     "ratio": 22.22
+    },
+    {
+     "userType": "외국인 관광객",
+     "timeType": "밤",
+     "amountMillion": 684,
+     "ratio": 33.33
+    }
+   ],
+   "ageTime": [
+    {
+     "ageRange": "20대",
+     "timeType": "오전",
+     "amountMillion": 285,
+     "ratio": 10.42
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "점심",
+     "amountMillion": 513,
+     "ratio": 18.75
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "오후",
+     "amountMillion": 741,
+     "ratio": 27.08
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "저녁",
+     "amountMillion": 798,
+     "ratio": 29.17
+    },
+    {
+     "ageRange": "20대",
+     "timeType": "밤",
+     "amountMillion": 399,
+     "ratio": 14.58
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오전",
+     "amountMillion": 399,
+     "ratio": 11.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "점심",
+     "amountMillion": 684,
+     "ratio": 20.0
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "오후",
+     "amountMillion": 969,
+     "ratio": 28.33
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "저녁",
+     "amountMillion": 912,
+     "ratio": 26.67
+    },
+    {
+     "ageRange": "30대",
+     "timeType": "밤",
+     "amountMillion": 456,
+     "ratio": 13.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오전",
+     "amountMillion": 342,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "점심",
+     "amountMillion": 513,
+     "ratio": 25.0
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "오후",
+     "amountMillion": 684,
+     "ratio": 33.33
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "저녁",
+     "amountMillion": 342,
+     "ratio": 16.67
+    },
+    {
+     "ageRange": "40대",
+     "timeType": "밤",
+     "amountMillion": 171,
+     "ratio": 8.33
+    }
+   ],
+   "trend": [
+    {
+     "yearMonth": "201701",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201702",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201703",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201704",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201705",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201706",
+     "amountMillion": 192,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201707",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201708",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201709",
+     "amountMillion": 192,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201710",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201711",
+     "amountMillion": 192,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201712",
+     "amountMillion": 192,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201801",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201802",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201803",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201804",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201805",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201806",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201807",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201808",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201809",
+     "amountMillion": 384,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201810",
+     "amountMillion": 768,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201811",
+     "amountMillion": 384,
+     "holidayCount": 0,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201812",
+     "amountMillion": 384,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    },
+    {
+     "yearMonth": "201901",
+     "amountMillion": 1152,
+     "holidayCount": 2,
+     "weekdayHolidayCount": 2
+    },
+    {
+     "yearMonth": "201902",
+     "amountMillion": 576,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 0
+    },
+    {
+     "yearMonth": "201903",
+     "amountMillion": 576,
+     "holidayCount": 1,
+     "weekdayHolidayCount": 1
+    }
+   ],
+   "kpi": {
+    "topTime": {
+     "timeType": "오후",
+     "ratio": 27.6
+    },
+    "secondTime": {
+     "timeType": "저녁",
+     "ratio": 25.0
+    },
+    "topAge": {
+     "ageRange": "30대",
+     "ratio": 31.25
+    },
+    "unknownAgeRatio": 25.0,
+    "residentRatio": 37.5,
+    "visitorType": null,
+    "visitorShare": null,
+    "holidayGap": {
+     "manyIndex": 158.6,
+     "fewIndex": 79.5,
+     "gap": 79.1,
+     "manyMonths": 7,
+     "fewMonths": 11
+    }
+   }
+  },
+  "after": []
+ },
+ {
+  "id": "e2",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ }
+]
