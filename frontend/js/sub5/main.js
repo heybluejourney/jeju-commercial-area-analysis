@@ -24,7 +24,7 @@ const MIN_COUNT_RANK = 30;   // 백엔드(services/sub5.py)와 같은 값: 이�
 const DONG_SHOWN = 5;   // 읍면동 차트: 실질 증감 상위·하위 각 5곳
 
 const $ = (id) => document.getElementById(id);
-const insightArea = $('insight-area');
+const insightArea = $('brief-area');
 const state = { fromYear: 2021, toYear: 2024, visitorType: '전체', industry: '전체', region: '전체', dong: '전체' };
 const charts = {};
 let options = null;   // /api/sub5/options 응답
@@ -365,21 +365,21 @@ let insightSeq = 0;
 const loadInsight = async () => {
   const seq = ++insightSeq;
   const basis = `${periodLabel()} · ${scopeLabel()} · ${visitorLabel()} · ${industryLabel()}`;
-  $('insight-error').hidden = true;
+  $('brief-error').hidden = true;
   insightArea.setAttribute('aria-busy', 'true');
   try {
     const data = await api.get('/api/sub5/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
-    $('insight-basis').textContent = `기준: ${basis}`;
-    $('insight-basis').hidden = false;
+    $('brief-basis').textContent = `기준: ${basis}`;
+    $('brief-basis').hidden = false;
   } catch (error) {
     if (seq !== insightSeq) return;
     insightArea.innerHTML = '';
     insightArea.setAttribute('aria-busy', 'false');
-    $('insight-basis').hidden = true;
-    $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
-    $('insight-error').hidden = false;
+    $('brief-basis').hidden = true;
+    $('brief-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
+    $('brief-error').hidden = false;
   }
 };
 
@@ -466,7 +466,7 @@ const bindEvents = () => {
   });
   $('dong-select').addEventListener('change', (event) => { state.dong = event.target.value; render(); });
   $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
-  $('insight-retry').addEventListener('click', loadInsight);
+  $('brief-retry').addEventListener('click', loadInsight);
   $('summary-retry').addEventListener('click', render);
   $('survey-retry').addEventListener('click', loadSurvey);
 };

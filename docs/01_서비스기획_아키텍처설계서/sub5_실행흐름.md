@@ -15,7 +15,7 @@
 [백엔드]  main.py → routers/sub5.py → services/sub5.py ─┬→ repositories/sub5.py ─┬→ models/sub5.py ─→ [DB] sub5_* 테이블
                                                          │                        ├→ models/common.py ─→ [DB] common_region
                                                          │                        └→ 테이블 정의(CARD) ─→ [DB] sub1_card_consumption_monthly (읽기만)
-                                                         └→ common/insight.py · chat.py · prompt.py → ai_client.py ─→ [AI 서버]
+                                                         └→ common/chat.py → ai_client.py ─→ [AI 서버]   (질문하기만. 조건별 요약 /insight 는 AI 를 쓰지 않음)
 ```
 
 sub3와 다른 점 세 가지
@@ -36,8 +36,8 @@ sub3와 다른 점 세 가지
 | 리포지토리 | `backend/app/repositories/sub5.py` | 조회 쿼리(집계까지만, 증감률 계산 안 함) |
 | 모델 | `backend/app/models/sub5.py`, `models/common.py`, `models/base.py` | 물가·소비자동향·읍면동 테이블 ↔ 클래스 매핑 |
 | 코어 | `backend/app/core/config.py`, `core/database.py` | .env 설정, DB 엔진·세션 |
-| AI 공통 | `backend/app/common/insight.py`, `chat.py`, `prompt.py`, `ai_client.py` | 프롬프트 생성, AI 서버 호출 |
-| DB | `database/migrations/202612091117__sub5__create_tables.sql` | 테이블 2개 생성(물가 연 단위, 소비자동향 월 단위) |
+| AI 공통 | `backend/app/common/chat.py`, `ai_client.py` | 질문하기 프롬프트 생성, AI 서버 호출(조건별 요약은 쓰지 않음) |
+| DB | `database/alembic/versions/202612091117_sub5_create_tables.py`(안의 SQL은 `database/migrations/202612091117__sub5__create_tables.sql`) | 테이블 2개 생성(물가 연 단위, 소비자동향 월 단위) |
 
 ## 2. 서버 시작 시 (사용자 요청 이전)
 
@@ -47,7 +47,7 @@ sub3와 다른 점 세 가지
 4. `lifespan` → `core/database.py: open_pool()` 이 SQLAlchemy 엔진과 psycopg 풀을 생성 (DB 가 꺼져 있어도 서버는 뜸)
 5. 맨 마지막에 `StaticFiles` 로 `frontend/` 를 `/` 에 마운트 → 화면과 API 가 같은 출처(8000 포트)
    - 그래서 `file://` 로 열거나 Live Server(5500)로 열면 화면이 안 뜨거나 API 호출이 막힌다(`docs/03_트러블슈팅보고서/sub5_트러블슈팅보고서.md` S5-07).
-   - `AI_TEAM_TOKEN` 이 비어 있으면 서버는 뜨지만 `/chat` 은 502, `/insight` 는 규칙 요약(`fallback: true`)이 된다(S5-10).
+   - `AI_TEAM_TOKEN` 이 비어 있으면 서버는 뜨지만 `/chat` 은 502 가 된다. `/insight`(조건별 요약)는 AI 를 쓰지 않아 영향이 없다(S5-10, 2026-12-22 변경).
 
 ## 3. 시나리오 ① 페이지 접속
 
@@ -115,7 +115,7 @@ routers/sub5.py: get_options()                          (줄 22)
 - 실질 증감 = `(명목 ÷ 물가지수 × 100)`의 전년 대비 증감률. 물가지수가 없는 연도(2025)나 전년 자료가 없는 연도(2020)는 `null` 이고, 그룹 차트는 명목 증감으로 대신 그린다(`nominalOnly`).
 - 이상치(`quality_flag='outlier'`) 행은 모든 카드 조회에서 제외한다(`_NOT_OUTLIER`). sub1 화면과 금액이 조금 다를 수 있다.
 - 끝 연도 자료가 12개월 모두 있지 않으면(예: 2026) 404 이고, 화면은 오류 박스와 "다시 시도" 버튼을 보여 준다(`showSummaryError`).
-- 화면은 `summarySeq` 로 더 새로운 조회가 있으면 이전 응답을 버린다. 응답이 성공했을 때만 인사이트를 요청하고 대화를 초기화한다.
+- 화면은 `summarySeq` 로 더 새로운 조회가 있으면 이전 응답을 버린다. 응답이 성공했을 때 대화를 초기화하고, 이어서 조건별 요약도 다시 불러온다.
 
 ### DB 접근 경로
 
@@ -149,36 +149,26 @@ main.js: loadSurvey()                                                  (줄 344)
 - 소비자동향조사는 제주 거주자 설문이라 관광객이 섞인 카드 전체가 아니라 **도민** 카드와 비교한다.
 - 상관은 표본이 작은 참고값이며 인과가 아니다.
 
-## 6. 시나리오 ④ AI 인사이트 (`/api/sub5/insight`)
+## 6. 시나리오 ④ 조건별 요약 (`/api/sub5/insight`, AI 를 쓰지 않음)
 
-차트와 **별도 요청**이다. AI 가 느리거나 실패(502)해도 차트는 이미 표시된 상태를 유지하기 위함.
+차트와 **별도 요청**이다. 요약이 실패해도 차트는 이미 표시된 상태를 유지한다. 2026-12-22 부터 AI 를 부르지 않는다(같은 조건이면 늘 같은 답이라 AI 가 필요 없다).
 
 ```
-main.js: 「AI 인사이트 만들기」 버튼 클릭 → loadInsight()   (조건 변경 때는 resetInsight() 가 안내만 보이고 AI 는 부르지 않음)
- → api.getInsight('/api/sub5/insight', 조건)        (타임아웃 40초)
+main.js: render() 끝에서 loadInsight()   (페이지를 열 때와 조건이 바뀔 때마다 자동, 버튼 없음)
+ → api.get('/api/sub5/insight', 조건)
  ═══════════════ HTTP GET ═══════════════
- → routers/sub5.py: get_insight()  (async)                               (줄 43)
- → services/sub5.py: get_insight()                                       (줄 398)
-      ├ calc_summary()                    ← 시나리오 ②와 동일(DB 조회 포함)
-      ├ get_survey()                      ← 시나리오 ③과 동일(상관 근거)
-      ├ repo.survey_values('소비자심리지수') → 연도별 평균 계산용 (값이 있는 달이 6개월 이상인 해만)
-      ├ build_insight_summary()           집계값만 AI 입력용 dict 로 축약 (한 줄 문장으로 압축, 원본 행은 보내지 않음)
-      └ common/insight.py: create_insight(ROLE, TOPIC, summary, 조건, FOCUS)
-           ├ common/prompt.py: build_prompt()        프롬프트 조립
-           ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
-           └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions
-      ├ salvage_truncated_insight()       AI 가 JSON 을 중간에 끊어 파싱이 실패하면 온전한 summary·항목만 살려 parsed=true (S5-13)
-      └ fit_insight_output()              응답이 3,800자를 넘으면 자름 (프롬프트도 3,800자 이하로 압축해 보냄)
- ═══════════════ HTTP 응답 ═══════════════
- → utils.js: renderInsight(insightArea, {state:'done', data})
- → sub5/main.js: boldInsight(insightArea)   **굵게** 를 <strong> 으로 바꿈(S5-14)
+ → routers/sub5.py: get_insight()  (동기 함수)                           (줄 43)
+ → services/sub5.py: get_insight()                                       (줄 466)
+      ├ calc_summary()                    ← 시나리오 ②와 동일(DB 조회 포함, 없는 조건은 404)
+      └ build_rule_insight(summary)       집계값을 정해진 문장 틀에 넣어 summary·risks(3개 이내)·actions 를 만든다
+ ═══════════════ HTTP 응답 ═══════════════   {summary, risks, actions, parsed: true}
+ → utils.js: renderInsight(briefArea, {state:'done', data})   → 요약 위에 「기준: …」 줄 표시
 ```
 
-- 프롬프트는 3,800자 이하다(압축 뒤 인사이트 약 2,260자). 질문하기는 `fit_chat_messages()` 가 오래된 대화부터 덜어낸다.
-- AI 서버 실패는 모두 `ai_client` 에서 **502** 로 변환된다. `/insight` 는 이 502 를 받으면 `build_rule_insight()` 가 집계값으로 만든 규칙 요약(`fallback: true`)을 200 으로 돌려주고, 프론트는 "AI 분석이 아님" 안내를 붙여 보여 준다. `/chat` 은 그대로 502 → 프론트 오류 안내
-- AI 는 분량을 1,000자 안팎으로 짧게 쓰도록 지시받는다(서버가 긴 답을 끊을 수 있음). 그래도 끊기면 `salvage_truncated_insight()` 가 온전한 부분만 살린다.
-- 토큰은 백엔드 `.env` 에만 있고 브라우저는 AI 서버를 직접 호출하지 않는다.
-- 인사이트는 저장하지 않고 요청마다 새로 만든다. 같은 조건이어도 문구가 달라질 수 있다.
+- AI 서버 상태(꺼짐·토큰 없음·한도 초과)와 상관없이 200 이다. 없는 조건은 404, 연도 형식 오류는 422 다.
+- 화면은 AI 서버 연결 여부와 상관없이 요약을 보여 준다. 공통 규칙(`layout.js`·`style.css`)이 `#insight-area` 를 담은 영역을 AI 미연결 때 숨기므로, 요약은 `#brief-area` 를 쓰고 AI 영역(질문하기)만 `#insight-area` 표시 칸을 둔다.
+- 저장하지 않고 요청마다 만들지만 같은 조건이면 늘 같은 문장이다.
+- (이전 방식) 2026-12-16~17 에는 AI 인사이트(`create_insight` → `build_prompt` → `ai_client.generate` → `parse_ai_result`)였고, AI 실패 시 `fallback`, 끊긴 응답 복구, 굵은 글씨 변환이 있었다. 모두 2026-12-22 에 지웠다(트러블슈팅 S5-10~S5-14).
 
 ## 7. 시나리오 ⑤ AI에게 질문하기 (`POST /api/sub5/chat`)
 
@@ -202,10 +192,10 @@ main.js: 「AI 인사이트 만들기」 버튼 클릭 → loadInsight()   (조�
 사용자 요청과 무관한 오프라인 파이프라인이다.
 
 ```
-1) database/migrate.py up
-     └ migrations/202612091117__sub5__create_tables.sql   → sub5_price_index_yearly, sub5_consumer_survey_monthly 생성
-        (202612091518__sub5__drop_card_amount_monthly.sql 은 쓰지 않기로 한 카드 테이블을 지움)
-        (공통 지역: 202612101123__common__create_region.sql → common_region)
+1) alembic upgrade head   (예전 python database/migrate.py up 은 사용 중지)
+     └ 202612091117_sub5_create_tables   → sub5_price_index_yearly, sub5_consumer_survey_monthly 생성
+        (202612091518_sub5_drop_card_amount_monthly 는 쓰지 않기로 한 카드 테이블을 지움)
+        (공통 지역: 202612101123_common_create_region → common_region)
 2) backend/collectors/sub5/collect.py     물가지수 API 수집 → data/raw/sub5/price_index_api.json
    (소비자동향조사는 KOSIS 에서 직접 받아 data/raw/sub5/소비자 동향 조사.csv 로 변환해 둠)
 3) backend/collectors/sub5/preprocess.py  가공 → data/processed/sub5/ (price_index_yearly.csv, consumer_survey_monthly.csv)
