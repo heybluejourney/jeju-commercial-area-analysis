@@ -188,7 +188,7 @@ erDiagram
 
 ## 6. DDL
 
-아래는 `202612110926__sub3__create_tables.sql`의 핵심 내용입니다(`python database/migrate.py new sub3 create_tables`로 만들어 적용). 전체 COMMENT는 실제 파일을 봅니다. `common_region`은 `202612101123__common__create_region.sql`에서 먼저 만들어지므로 그 뒤에 적용됩니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
+아래는 `202612110926__sub3__create_tables.sql`의 핵심 내용입니다(`migrate.py`로 만들어 적용, 2026-12-22부터 Alembic 리비전 `202612110926`이 실행). 전체 COMMENT는 실제 파일을 봅니다. `common_region`은 `202612101123__common__create_region.sql`에서 먼저 만들어지므로 그 뒤에 적용됩니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
 
 ```sql
 -- [sub3] 상가(상권)정보 점포 수 (읍면동 × 업종). 소상공인시장진흥공단, 공공데이터포털 15012005

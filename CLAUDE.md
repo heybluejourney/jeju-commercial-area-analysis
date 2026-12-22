@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
   - 프론트엔드: HTML, CSS, JavaScript (PC 화면 기준, 반응형 미적용). TailwindCSS는 쓰지 않고 순수 CSS로 작성합니다. 차트는 Chart.js(CDN)를 쓰고, sub4의 연령대 × 시간대 히트맵만 ECharts(CDN)를 씁니다.
-  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 `database/migrate.py`)
+  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 Alembic(`alembic.ini`, `database/alembic/`))
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
 
@@ -26,7 +26,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `sub1` | 지역별(읍/면/동 기준) 도민·내국인 관광객·외국인 관광객 소비 동향 | 지역별(읍/면/동 기준), 방문객 유형별, 연간, 업종(테마)별 이용금액 추이 | 제주관광빅데이터플랫폼 BC카드 개인 소비(지역별 소비), SKT 방문객(읍면동) | 수집·가공·적재 완료(카드 48,598행·방문객 3,483행, 2020-01~2026-09, `common_region` 참조), API(`options`·`overview`·`summary`·`insight`·`chat`)와 화면 연동 완료(2026-12-11, 2026-12-14 화면을 분석 기간 전체 중심으로 개편: 완결된 해 2020~2025 / 진행 중인 해 2026년 1~9월, 조회 조건은 지역·기간(전체 또는 연간)·업종 칩, 상세는 접기). 인사이트는 버튼을 눌러 생성하고, AI 입력·출력은 각 3,800자 이내로 제한(2026-12-16). 실제 AI 응답(인사이트·질문하기)은 3팀 토큰으로 확인 완료(2026-12-16). 메인 화면(`index.html`·`main.js`) 개편 확정·반영(2026-12-16): 주제 버튼 목록을 없애고 첫 화면을 4열 벤토형(헤드라인 「소비 데이터로 읽는 제주」 + 주제별 핵심 수치 타일 5개 + 사진·다섯 주제 소개, `frontend/images/`)으로, 그 아래 「주제별 인사이트 요약」(강조 차트 → 굵은 요약 문장 + 회색 기준 설명)은 접어 두고 눌러서 펼침. 요약은 타일 수치와 겹치지 않게 차트에서 읽히는 내용만 쓰며 AI 호출 없이 각 주제 `card.js`·summary API 값으로 만든 규칙 문장. 주제 순서(`layout.js`의 `TOPICS`)는 sub1 → sub4 → sub3 → sub2 → sub5. sub1 `card.js`에 상위 읍면동·권역 증감률 추가. sub1 화면 문구 정리(2026-12-16): 위치 표시·데이터 기준 줄·안내 문장을 빼고(기준월은 맨 아래 출처 줄로), 소제목을 「기간 + 소비」(예: 2020.01~2026.09 소비)로, 연도 선택 시 「월별 소비 · 전년 동월 비교」로 바꿈. 주제별 배경 틴트 + 약한 리퀴드 글래스를 중간 제출 산출물로 확정(2026-12-17): `css/glass.css`를 모든 페이지가 `<link>`로 불러오고, `<body data-topic="sub1~sub5">`로 주제 대표색 틴트를 고름(메인은 `data-topic="main"`, 배경 틴트 없이 요약 패널·접기 버튼만 유리 느낌). 2026-12-17 전체 테스트 305개 통과, 공용 DB 적재값 재확인(카드 48,598행·방문객 3,483행, 변경 없음). 같은 날 최종 AI 서버 시험(3팀 토큰, `claude-opus-5-5`): 처음엔 AI 서버가 꺼져 502였고, 서버가 다시 켜진 뒤 인사이트 1건·질문하기 2건 모두 200(인사이트 `parsed=true`, 출력 최대 751자). 테스트 `backend/tests/sub1/` 58개. QA 점검(2026-12-22): 명세 `docs/SPEC_sub1.md`(규칙 1~30), `qa/sub1/`(가짜 DB 테스트 298개 모두 통과, 변이 테스트 26/26), 찾은 문제 2건(질문하기 GET 404 → 405, 깨진 유니코드 조건 500 → 404)은 `main.py`·`services/sub1.py`에서 수정(sub5에도 적용). 팀 결정 2건도 같은 날 반영: Q1 값이 같으면 이름 오름차순(가나다순, 달은 이른 달), Q2 인사이트 프롬프트가 3,800자를 넘으면 덜 중요한 집계 항목부터 빼서 맞춤(`fit_insight_data`, 다 빼도 넘으면 AI 호출 없이 502). 강사 피드백 반영(2026-12-22): 인사이트를 버튼 없이 자동 표시(조건 변경 0.8초 뒤 한 번, 같은 프롬프트는 서버 30분 보관 `create_insight_cached`, 「다시 만들기」는 `refresh=true`), QA 301개·변이 28/28. 설계 `docs/01_서비스기획_아키텍처설계서/sub1.md`, 실행·검증 `docs/02_구축운영가이드/04_sub1_서버실행_검증가이드.md` |
 | `sub2` | 제주음식점 외식물가를 반영한 도민외식 업종분석, 유입대비 소비 지역패턴 | 읍면동별 유입(내비게이션 도착) 규모와 월별 추이, 도민 외식 세부업종(19개)별 소비 구성과 월별 추이, 외식물가(9개 메뉴, 제주·다른 시도) 변동과 비교 | 내비게이션 도착, 제주 소비 음식점 세부, 행정안전부 외식물가, sub1 카드·방문객과 sub3 점포 수(읽기만) | 수집·가공·적재 완료(테이블 3개, 2026-12-10), API(`options`·`summary`·`insight`·`chat`)와 화면 연동, sub1·sub3 결합 분석(유입 대비 소비, 상권 분석) 완료(2026-12-15). 실제 AI 응답은 3팀 토큰으로 확인 완료(2026-12-17). 테스트 `backend/tests/sub2/` 45개. 강사 피드백 반영(2026-12-22, sub1 담당이 함께 수정): 인사이트를 버튼 없이 자동 표시(조건 변경 0.8초 뒤 한 번, 같은 프롬프트는 서버 30분 보관, 「다시 만들기」는 `refresh=true`). 설계 `docs/01_서비스기획_아키텍처설계서/sub2.md`, 실행·검증 `docs/02_구축운영가이드/06_sub2_서버실행_검증가이드.md` |
 | `sub3` | 점포·경쟁 강도 | 지역·업종별 점포 수, 경쟁 강도(업종 쏠림 지수) | 상가(상권)정보 | 수집·가공 완료. DB 테이블 생성 완료(`202612110926__sub3__create_tables.sql`: `sub3_snapshot`, `sub3_industry`, `sub3_store_count`, 읍면동은 `common_region` 참조), 적재(`backend/collectors/sub3/load.py`) 완료(2026-12-11, 점포 수 합계 58,688 + 중복 412 = 원본 59,100 검증 통과), API(`options`·`summary`·`insight`·`chat`)와 화면 연동 완료(2026-12-11, 구분 선택 포함). 실제 AI 응답(인사이트·질문하기)은 3팀 토큰으로 확인 완료(2026-12-17), 테스트 `backend/tests/sub3/` 95개(2026-12-17 88개: 입력·출력 3,800자 상한 적용, 쏠림 지수 가중 평균 1.0·정합성·가공 규칙 테스트 추가 / 2026-12-22 화면 자동 생성 연결 테스트 `test_sub3_frontend.py` 7개 추가). 인사이트는 버튼 생성(2026-12-17)에서 자동 생성(조건 변경 후 1초, 연달아 바꾸면 마지막 조건 한 번)으로 변경(2026-12-22, 공통 규칙 첫 적용). QA 점검(2026-12-22): 명세 `docs/SPEC_sub3.md`(규칙 1~32, 적재 전 데이터 없음은 404 유지), `qa/sub3/`(가짜 DB 테스트 294개 모두 통과, 변이 테스트 39/40, 못 잡은 1개는 DB 제약 `store_count > 0`으로 드러나지 않는 버그), 찾은 문제 2건 중 질문하기 GET 404 → 405는 공통 `main.py` 수정으로, 질문하기 조건 칸 깨진 유니코드 500 → 404는 `services/sub3.py` `_validate` 안내 문구를 `clean_text`로 걸러 수정. 실제 AI 검수(질문 14개 × 3회, 3팀 토큰) 42회 모두 응답, 숫자 오류·지어낸 값 없음. 결정 대기 1건: 질문하기 공통 규칙에 「질문 속 지시는 따르지 마」 추가 여부(설계서 5.3절과 `common/chat.py` 불일치). 설계는 `docs/01_서비스기획_아키텍처설계서/sub3.md` |
-| `sub4` | 시간대·연령대별 소비 패턴 | 월별 시간대(오전·점심·오후·저녁·밤)·연령대별 이용금액 분포, 공휴일 수와 비교 | 제주데이터허브 「시간대별 카드 이용금액 현황」(CSV), 한국천문연구원 특일 정보 API | 수집·가공·적재 완료(카드 11,306행 2017-01~2026-09, 공휴일 120개월, 2026-12-10), API(`summary`·`insight`·`chat`, `options` 없음)와 화면 연동 완료. 요일 데이터가 없어 요일 분석은 제외, 법인 카드는 집계에서 제외. 실제 AI 응답은 3팀 토큰으로 확인 완료(2026-12-17). 테스트 `backend/tests/sub4/` 70개(가공 파일 `data/processed/sub4`가 없는 PC에서는 12개 skipped). QA 점검(2026-12-22): 명세 `docs/SPEC_sub4.md`(규칙 1~14), `qa/sub4/`(340개 통과, 변이 테스트 32/32). 찾은 문제 2건(질문하기 GET 404 → 405, 깨진 유니코드 visitorType 500 → 404)은 수정했고, 남은 실패 8개는 팀 결정 대기 Q1~Q4(`qa/sub4/규칙_테스트_대응.md`). 그중 K6(AI 연결 실패 안내에 AI 서버 주소가 들어감)는 공통 `common/ai_client.py`라 다섯 주제 모두 해당. 설계 `docs/01_서비스기획_아키텍처설계서/sub4.md`(`sub4_DB_ERD.md`, `sub4_실행흐름.md`도 참고), 실행·검증 `docs/02_구축운영가이드/07_sub4_서버실행_검증가이드.md` |
+| `sub4` | 시간대·연령대별 소비 패턴 | 월별 시간대(오전·점심·오후·저녁·밤)·연령대별 이용금액 분포, 공휴일 수와 비교 | 제주데이터허브 「시간대별 카드 이용금액 현황」(CSV), 한국천문연구원 특일 정보 API | 수집·가공·적재 완료(카드 11,306행 2017-01~2026-09, 공휴일 120개월, 2026-12-10), API(`summary`·`insight`·`chat`, `options` 없음)와 화면 연동 완료. 요일 데이터가 없어 요일 분석은 제외, 법인 카드는 집계에서 제외. 실제 AI 응답은 3팀 토큰으로 확인 완료(2026-12-17). 테스트 `backend/tests/sub4/` 70개(가공 파일 `data/processed/sub4`가 없는 PC에서는 12개 skipped). QA 점검(2026-12-22): 명세 `docs/SPEC_sub4.md`(규칙 1~14), `qa/sub4/`(340개 통과, 변이 테스트 32/32). 찾은 문제 2건(질문하기 GET 404 → 405, 깨진 유니코드 visitorType 500 → 404)은 수정했고, 남은 실패 8개는 팀 결정 대기 Q1~Q4(`qa/sub4/규칙_테스트_대응.md`). 그중 K6(AI 연결 실패 안내에 AI 서버 주소가 들어감)는 공통 `common/ai_client.py`에서 주소를 빼 해결(2026-12-22, 다섯 주제 모두 적용, 남은 실패 6개). 설계 `docs/01_서비스기획_아키텍처설계서/sub4.md`(`sub4_DB_ERD.md`, `sub4_실행흐름.md`도 참고), 실행·검증 `docs/02_구축운영가이드/07_sub4_서버실행_검증가이드.md` |
 | `sub5` | 제주지역 물가지수 동향 | 카드 소비(매출 대용) 증감과 물가의 관계: 명목 증감을 물가 효과와 실질 증감으로 분해, 방문객 유형·업종·읍면동별 비교, 소비자심리와의 관계 | 제주특별자치도_제주지역물가지수동향(API), 소비자동향조사(한국은행, 지역별)(월), sub1이 적재한 BC카드 개인 소비(`sub1_card_consumption_monthly`, 읽기만 하고 sub5에서는 적재하지 않음). sub4 「시간대별 카드 이용금액 현황」은 이번 범위에서 제외 | 수집·가공·적재 완료(물가지수 5행·소비자동향 2,160행, 2026-12-10), API(`options`·`summary`·`survey`·`insight`·`chat`)와 화면 연동 완료(2026-12-14). 실제 AI 응답(인사이트·질문하기)은 3팀 토큰으로 확인 완료(2026-12-16, 응답 최대 942자). **2026-12-22 sub5 인사이트는 AI를 쓰지 않는 조건별 고정 요약으로 바꿈**: `/insight`는 집계값을 정해진 문장 틀에 넣어 늘 같은 문장을 돌려주고(AI 호출·`fallback` 없음), 화면은 열 때·조회할 때 버튼 없이 자동으로 띄움. 「AI에게 질문하기」만 AI를 부름. 월별 제주 물가는 없어 연 단위(2020~2024)까지 분석 가능, 실질 증감은 2021~2024. 테스트 `backend/tests/sub5/` 91개(이용건수 30건·10건 기준 적용, 질문하기 프롬프트 3,800자 상한, 조건별 요약은 AI 미호출·같은 조건이면 같은 문장, 2026-12-22). QA 점검: 명세 `docs/SPEC_sub5.md`(규칙 1~28), `qa/sub5/`(2026-12-22 조건별 요약 변경 반영 245개 모두 통과). 설계 `docs/01_서비스기획_아키텍처설계서/sub5.md`, 실행·검증 `docs/02_구축운영가이드/05_sub5_서버실행_검증가이드.md`, 문제 기록 `docs/03_트러블슈팅보고서/sub5_트러블슈팅보고서.md` (아래 "sub5 데이터 기준" 참고) |
 
 ## 데이터 출처
@@ -87,6 +87,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 버튼(「AI 인사이트 만들기」/「다시 만들기」)과 오류 시 「다시 시도」는 같은 조건으로 바로 다시 만들 때 씁니다. 누르면 예약된 자동 생성은 취소하고, 만드는 중에는 버튼을 막습니다.
   - 메인 화면은 지금처럼 AI를 부르지 않습니다.
   - 적용 현황(2026-12-22): sub3 완료(조건 변경 후 1초, 참고 구현 `frontend/js/sub3/main.js`의 `resetInsightIfChanged`·`scheduleAutoInsight`·`loadInsight`), sub1·sub2 완료(강사 피드백, 조건 변경 후 0.8초, 같은 조건은 서버 보관 결과를 바로 주고 버튼은 「다시 만들기」(`refresh=true`)만 남김), sub5는 AI 없는 고정 요약을 화면이 자동으로 띄움, sub4는 담당자가 변경 예정(그 전까지는 버튼을 누를 때만 생성). 대기 시간(0.8초/1초)과 결과 보관을 주제마다 맞출지는 팀 결정 대기.
+- **화면 조회 응답은 3초까지만 기다립니다(전 주제 공통, 2026-12-22 결정·구현).** DB·AI 서버가 연결되지 않으면 화면이 응답을 8초 넘게 기다리는 문제가 있어 정한 규칙입니다.
+  - 대상: 화면을 그리는 조회 요청(`api.get`: 주제별 `options`·`summary`·`overview`·`survey`, sub5 고정 요약 `insight` 등). 메인 화면도 포함합니다.
+  - 3초 안에 응답이 없거나 백엔드에 연결되지 않으면 요청을 중단하고 「연결이 되지 않습니다. 다시 시도하여 주십시오.」와 「다시 시도」 버튼만 보여 주며, 화면 내용(`<main>`: 필터·KPI·차트·인사이트·질문하기)은 숨깁니다. 헤더(주제 메뉴)는 그대로 둡니다. 「다시 시도」는 멈춘 요청을 같은 조건으로 다시 보내고, 모두 성공하면 화면을 다시 보여 줍니다. 404·422·503처럼 응답이 온 오류는 지금처럼 각 화면이 안내합니다.
+  - `/api/health`: 3초 안에 오지 않으면 화면 전체는 가리지 않고 AI 미연결로 보아 AI 영역(인사이트·질문하기)만 숨깁니다(헤더 표시 「서버 응답 지연」, 30초마다 다시 확인). AI 서버만 꺼졌을 때도 3초 안에 답하도록 백엔드의 AI 서버 확인은 2초에서 끊습니다(`ai_client.health`).
+  - 제외: AI가 글을 만드는 요청(`api.getInsight`·질문하기 `api.post`)은 정상 응답도 10초 안팎이 걸리므로 지금처럼 40초까지 기다리고, 실패하면 기존 502 안내를 씁니다.
+  - 구현: `js/common/api.js`(기본 시간 제한 3초, `screen: false`면 규칙 제외), 안내 화면은 `js/common/connection.js`, 스타일은 `style.css`의 `body[data-connection='off']`. 주제 화면 코드는 고칠 필요가 없습니다(요청이 늦게 끝난 것처럼 보일 뿐).
 
 ## 프로젝트 폴더 구조
 
@@ -131,8 +137,10 @@ AICommericalAreaAnalysis/
 │       └── sub1/ ... sub5/
 │
 ├── database/                      # PostgreSQL 스키마 (마이그레이션)
-│   ├── migrate.py                 # 마이그레이션 실행기 (up / status / new / mark)
-│   └── migrations/                # {YYYYMMDDHHMM}__{common|subN}__{설명}.sql. 적용된 파일은 수정 금지
+│   ├── alembic/                   # Alembic: env.py, sql_runner.py, versions/{YYYYMMDDHHMM}_{scope}_{설명}.py (적용된 리비전은 수정 금지)
+│   ├── new_migration.py           # 새 리비전 만들기 / 갈라진 head 합치기 (merge)
+│   ├── migrate.py                 # 사용 중지(2026-12-22). 실행하면 Alembic 명령 대응표만 출력
+│   └── migrations/                # Alembic 도입 전 SQL 10개. 같은 번호의 리비전이 실행. 수정·추가 금지
 │
 ├── data/                          # 수집 원본과 가공 결과 (git 제외)
 │   ├── raw/common/, sub1/ ... sub5/
@@ -153,6 +161,7 @@ AICommericalAreaAnalysis/
 │       ├── common/
 │       │   ├── api.js             # 백엔드 API 호출 공통 모듈 (AI 서버 직접 호출 금지)
 │       │   ├── chat.js            # 「AI에게 질문하기」 공통 컴포넌트 (initChat)
+│       │   ├── connection.js      # 화면 조회 3초 규칙의 연결 오류 안내와 「다시 시도」 (api.js가 부름)
 │       │   └── utils.js           # 디바운스·쓰로틀, 포맷 유틸
 │       └── sub1/ ... sub5/        # 주제별 차트, 화면 로직
 │
@@ -166,7 +175,7 @@ AICommericalAreaAnalysis/
 
 **주제 하나를 구현할 때 손대는 위치** (예: `sub1`)
 1. `backend/collectors/sub1/`: 수집하고 가공한 뒤 DB에 적재합니다.
-2. `database/migrations/`: `python database/migrate.py new sub1 create_tables`로 파일을 만들어 테이블을 정의하고, `python database/migrate.py up`으로 적용합니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
+2. `database/alembic/versions/`: `python database/new_migration.py sub1 create_tables`로 리비전 파일을 만들어 `SQL`에 테이블을 정의하고, `alembic upgrade head`로 적용합니다. 적용된 리비전은 수정하지 않고 새 리비전을 추가합니다(`docs/02_구축운영가이드/02_DB_마이그레이션.md`).
 3. `backend/app/{models,schemas,repositories,services,routers}/sub1.py`: API 조회와 AI 인사이트를 만듭니다.
 4. `backend/app/main.py`: 라우터를 등록합니다. 담당자들이 함께 고치는 파일이라 충돌이 나기 쉬우니 한 줄씩만 추가합니다.
 5. `frontend/pages/sub1.html`, `frontend/js/sub1/`: 대시보드를 표시합니다.
@@ -176,7 +185,7 @@ AICommericalAreaAnalysis/
 
 ## 환경변수 (프로젝트 루트 `.env`)
 
-환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, `database/migrate.py`가 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
+환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, Alembic(`database/alembic/env.py`)이 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
 
 ```
 # LLM AI 서버
@@ -202,7 +211,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 
 - KOSIS와 제주데이터허브 자료는 파일로 내려받으므로 인증키가 필요 없습니다. `core/config.py`에 `KOSIS_API_KEY`, `JEJU_DATAHUB_API_KEY`를 읽는 설정이 남아 있지만 쓰는 곳은 없습니다.
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
-- **DB 운영 방식**: 개발 중에도 팀이 **공용 PostgreSQL 서버 1대**를 함께 사용합니다. 접속 정보(`DATABASE_URL`)는 팀 공통 값을 담당자에게 받아 각자 루트 `.env`에만 넣고, 코드와 커밋에는 넣지 않습니다. 서버를 옮길 때도 `DATABASE_URL`만 바꾸면 되게 합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 **자기 주제 테이블만** 비운 뒤 다시 채웁니다. 공용 DB이므로 다른 주제와 `common_` 테이블은 건드리지 않고, 마이그레이션은 `git pull` 뒤 `migrate.py up`으로 먼저 적용하며, 같은 파일이 이미 적용돼 있으면 다시 만들지 않습니다. 공용 DB가 망가져도 마이그레이션과 적재 스크립트로 처음부터 다시 만들 수 있어야 합니다.
+- **DB 운영 방식**: 개발 중에도 팀이 **공용 PostgreSQL 서버 1대**를 함께 사용합니다. 접속 정보(`DATABASE_URL`)는 팀 공통 값을 담당자에게 받아 각자 루트 `.env`에만 넣고, 코드와 커밋에는 넣지 않습니다. 서버를 옮길 때도 `DATABASE_URL`만 바꾸면 되게 합니다. 스키마는 Alembic 리비전(`database/alembic/versions/`, 내용은 SQL)으로만 만들고 바꿉니다(적용된 리비전은 수정하지 않고 새 리비전을 추가, autogenerate 미사용). `load.py`는 테이블을 만들지 않고 **자기 주제 테이블만** 비운 뒤 다시 채웁니다. 공용 DB이므로 다른 주제와 `common_` 테이블은 건드리지 않고, 마이그레이션은 `git pull` 뒤 `alembic upgrade head`로 먼저 적용하며, 이미 적용된 리비전은 다시 실행하지 않습니다. 공용 DB가 망가져도 마이그레이션과 적재 스크립트로 처음부터 다시 만들 수 있어야 합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
@@ -234,6 +243,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
   - `429`: 팀 호출 한도 초과. 연달아 부르지 말고 잠시 후 다시 시도합니다.
   - 연결 실패·시간 초과: PC IP가 `172.18.31.x` 대역인지, AI 서버가 켜져 있는지 확인합니다.
 - `503`: DB 연결 실패 또는 `DATABASE_URL` 미설정입니다. PostgreSQL 서버와 루트 `.env`를 확인합니다.
+- 응답 시간 초과(화면 조회 3초): 상태 코드와 관계없이 화면에는 「연결이 되지 않습니다. 다시 시도하여 주십시오.」만 보여 줍니다(위 "아키텍처"의 3초 규칙). 백엔드 서버·DB·AI 서버 가동 여부를 확인합니다.
 
 ## 코딩 규칙
 
@@ -277,9 +287,10 @@ python -m pytest backend/tests                 # 전체 테스트 (AI 는 가짜
 python -m pytest backend/tests/sub3 -v         # 한 주제만
 python qa/run.py sub1 test                     # QA 점검 (가짜 DB·가짜 AI). board: 보드 생성, mutate: 변이 테스트. pytest로 qa/를 직접 돌리면 실행 위치가 달라 실패가 섞임
 
-python database/migrate.py up                  # 스키마 적용 (git pull 후에도 항상 먼저 실행)
-python database/migrate.py status              # 적용 현황
-python database/migrate.py new sub3 설명       # 새 마이그레이션 파일 (설명은 영문 소문자·밑줄)
+alembic upgrade head                           # 스키마 적용 (git pull 후에도 항상 먼저 실행)
+alembic current                                # 이 DB에 적용된 리비전 (alembic history: 전체 목록)
+python database/new_migration.py sub3 설명     # 새 리비전 파일 (설명은 영문 소문자·밑줄, alembic revision 직접 사용 금지)
+python database/new_migration.py merge         # 브랜치를 합쳐 head가 2개가 되면 하나로 합침
 python backend/collectors/sub2/preprocess.py   # 가공: data/raw → data/processed
 python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 다시 채움 + 행 수·합계 검증
 ```
@@ -295,7 +306,7 @@ python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 
 | 6 | ✅ 제주데이터허브: sub4가 CSV 파일을 내려받아 사용(API 키 사용 안 함). sub2는 제주데이터허브 자료를 쓰지 않음 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
 | 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, sub4 히트맵만 ECharts 사용. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
-| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 백엔드 조회는 ORM이 기본: 라우터에서 `session = Depends(get_session)`(`core/database.py`)으로 ORM 세션을 받아 repository에 넘기고, 모델은 `app/models/`(공통 읍면동 `models/common.py`의 `CommonRegion` 포함). 기존 psycopg 직접 SQL(`get_conn`)도 그대로 쓸 수 있음. 둘 다 같은 `DATABASE_URL`을 읽으며 `.env`에는 `postgresql+psycopg://` 형식을 씀 | 백엔드 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 **2026-12-22 Alembic으로 전환**(기존 SQL 10개를 같은 번호의 리비전으로 감싸고 공용 DB는 `alembic stamp 202612171637`, 예전 `schema_migrations`는 이력으로만 남김. autogenerate는 쓰지 않음). 스키마는 리비전 안의 SQL이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 백엔드 조회는 ORM이 기본: 라우터에서 `session = Depends(get_session)`(`core/database.py`)으로 ORM 세션을 받아 repository에 넘기고, 모델은 `app/models/`(공통 읍면동 `models/common.py`의 `CommonRegion` 포함). 기존 psycopg 직접 SQL(`get_conn`)도 그대로 쓸 수 있음. 둘 다 같은 `DATABASE_URL`을 읽으며 `.env`에는 `postgresql+psycopg://` 형식을 씀 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 | 14 | ✅ 「시간대별 카드 이용금액 현황」 중복 처리: sub4가 적재(11,306행 완료)하고 sub5 카드 테이블은 삭제. sub5는 방문객 유형·업종·읍면동 비교가 가능한 sub1 BC카드를 쓰기로 해(2026-12-10) sub4 테이블은 이번 범위에서 쓰지 않음(2026-12-14, 향후 확장 후보) | sub4, sub5 | 3단계 전 |

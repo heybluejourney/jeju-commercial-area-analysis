@@ -3,7 +3,7 @@
 실행: 저장소 루트에서 python backend/collectors/sub4/load.py
 순서: ① DB 접속 → ② 테이블 비우기 → ③ CSV 넣기 → ④ 행 수·합계 확인 → ⑤ 결과 출력
 모든 작업은 트랜잭션 하나로 묶여 있어서, 중간에 실패하면 DB는 실행 전 그대로 남는다.
-테이블은 만들지 않는다. 먼저 python database/migrate.py up 을 실행해 둔다.
+테이블은 만들지 않는다. 먼저 alembic upgrade head 를 실행해 둔다.
 """
 
 import csv  # CSV 파일을 읽는 표준 라이브러리
@@ -63,7 +63,7 @@ def main():
         for table, file_name, sum_column in TABLES:
             cur.execute('SELECT to_regclass(%s)', (table,))  # 테이블이 없으면 NULL
             if cur.fetchone()[0] is None:
-                raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+                raise SystemExit(f'{table} 테이블이 없습니다. 먼저 alembic upgrade head 를 실행하세요.')
 
         # ② 테이블 비우기 (다시 실행해도 중복으로 쌓이지 않게)
         cur.execute('TRUNCATE sub4_card_time_monthly, sub4_holiday_monthly')
