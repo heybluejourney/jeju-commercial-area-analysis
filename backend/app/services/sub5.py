@@ -1,4 +1,4 @@
-"""sub5 제주지역 물가지수 동향 비즈니스 계층 (calc_summary, 인사이트, 질문하기).
+"""sub5 제주지역 물가지수 동향 비즈니스 계층 (calc_summary, 조건별 요약, 질문하기).
 
 설계: docs/01_서비스기획_아키텍처설계서/sub5.md, sub5_DB_ERD.md
 핵심 계산은 카드 이용금액(명목)을 소비자물가지수로 나눈 실질 금액의 전년 대비 증감률이다.
@@ -6,16 +6,13 @@
 카드 자료는 sub1 BC카드(주력)만 쓴다. sub4 카드와 한 계산 안에서 섞지 않는다.
 """
 
-import json
 import math
-import re
 from dataclasses import dataclass
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
-from app.common.insight import create_insight
 from app.models.common import CommonRegion
 from app.repositories import sub5 as repo
 from app.schemas.common import ChatMessage
@@ -54,16 +51,6 @@ DEFAULT_TO_YEAR = 2024
 
 ROLE = '제주 물가·소비 데이터 분석가'
 TOPIC = '카드 소비 증감과 물가의 관계(명목 증감을 물가 효과와 실질 증감으로 분해)'
-FOCUS = [
-    '가장 먼저, 물가를 빼면 결론이 달라지는 해(명목은 늘었는데 실질은 줄었거나, 감소폭이 더 큰 해)를 짚는다.',
-    '명목 증감을 물가 효과와 실질 증감으로 나눠서 설명한다.',
-    '그룹 간 실질 증감 차이는 물가가 아니라 명목 금액 차이다. 읍면동·업종·방문객 유형에는 제주 전체 물가를 똑같이 적용했다.',
-    '외국인 관광객의 큰 증감률은 코로나로 줄었던 작은 기저에서 회복한 효과일 수 있다.',
-    '소비자심리는 보조 근거로만 쓴다. 도민 소비와의 관계는 뚜렷하지 않고, 상관은 참고값이며 원인으로 단정하지 않는다.',
-    '소비자심리 연도별 값은 \'평균\'이 있는 해만 언급하고, 평균이 없는 해(자료가 적음)는 심리 상태를 말하지 않는다. 시점이 다른 값을 한 문장에 섞지 않는다.',
-    '이상치(outlier)를 제외한 기준임을 밝힌다.',
-    '답변 분량: summary 는 3문장 이내(350자 안팎), risks·actions 는 각 3개 이내로 항목마다 한 문장(80자 안팎)으로 쓴다. 답변 전체는 1000자 안팎으로 짧게 쓴다(AI 서버가 긴 답을 중간에 끊을 수 있다). 핵심 수치나 결론 한두 군데만 **굵게**(별표 두 개로 감싸기) 표시한다.',
-]
 LIMITS = [
     '이상치(outlier) 행을 제외한 값이다.',
     '물가지수는 연 단위 제주 전체 값 하나뿐이라 모든 방문객 유형·업종·읍면동에 똑같이 적용했다.',
@@ -443,64 +430,8 @@ def _cut(text: str, limit: int) -> str:
     return text[:limit - 1] + '…' if limit > 0 else ''
 
 
-_STR = r'"((?:[^"\\]|\\.)*)"'   # JSON 문자열 하나(따옴표 짝이 맞는 것만)
-
-
-def salvage_truncated_insight(result: dict) -> dict:
-    """AI 서버가 JSON 을 중간에 끊어 보낸 경우(parsed=false), 끝까지 쓴 부분만 살려 parsed=true 로 돌려준다.
-
-    summary 가 온전히 있어야 살린다. risks·actions 는 따옴표가 닫힌 항목만 남기고 끊긴 마지막 항목은 버린다.
-    살릴 수 없으면(JSON 이 아니거나 summary 가 끊김) 그대로 돌려준다.
-    """
-    if result.get('parsed'):
-        return result
-    raw = result.get('summary') or ''
-    start = raw.find('{')
-    match = re.search(r'"summary"\s*:\s*' + _STR, raw[start:]) if start >= 0 else None
-    if not match:
-        return result
-
-    def _load(text: str) -> str:
-        try:
-            return json.loads(f'"{text}"')
-        except ValueError:
-            return text
-
-    def _items(key: str, next_key: str | None) -> list[str]:
-        found = re.search(rf'"{key}"\s*:\s*\[', raw)
-        if not found:
-            return []
-        end = raw.find(f'"{next_key}"', found.end()) if next_key else -1
-        body = raw[found.end():end if end >= 0 else len(raw)]
-        return [_load(item) for item in re.findall(_STR, body)]
-
-    return {'summary': _load(match.group(1)).strip(), 'risks': _items('risks', 'actions'), 'actions': _items('actions', None), 'parsed': True}
-
-
-def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
-    """인사이트 출력(summary + risks + actions 글자 수 합계)을 limit 자 이내로 맞춘다.
-
-    FOCUS 로 분량을 정해 두어 보통은 수백 자라 그대로 돌려준다. JSON 이 아니어서 원문이 summary 에 들어온 경우
-    (parsed=false) 등 길게 온 답만 summary → risks → actions 순서로 남은 글자 안에서 자른다.
-    """
-    budget = limit
-    summary = _cut(result.get('summary', ''), budget)
-    budget -= len(summary)
-    fitted = {}
-    for key in ('risks', 'actions'):
-        items = []
-        for item in result.get(key, []):
-            if budget <= 0:
-                break
-            item = _cut(item, budget)
-            items.append(item)
-            budget -= len(item)
-        fitted[key] = items
-    return {**result, 'summary': summary, **fitted}
-
-
 def build_rule_insight(summary: SummaryResult) -> dict:
-    """AI 서버를 쓸 수 없을 때 보여 줄 요약. 집계값을 정해진 문장 틀에 넣을 뿐이며 원인을 해석하지 않는다."""
+    """조건에 따른 고정 요약(AI 를 쓰지 않는다). 집계값을 정해진 문장 틀에 넣을 뿐이며 원인을 해석하지 않는다. 같은 조건이면 늘 같은 문장이다."""
     years = summary.years
     last = summary.kpi
     if years and last.real_pct is not None:
@@ -528,18 +459,13 @@ def build_rule_insight(summary: SummaryResult) -> dict:
     actions = []
     if declined:
         actions.append('실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.')
-    actions.append('AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.')
-    return {'summary': ' '.join(sentences), 'risks': risks[:3], 'actions': actions, 'parsed': True, 'fallback': True}
+    actions.append('위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.')
+    return {'summary': ' '.join(sentences), 'risks': risks[:3], 'actions': actions, 'parsed': True}
 
 
-async def get_insight(session: Session, cond: Sub5Condition) -> dict:
-    data, conditions = _prompt_data(session, cond)
-    try:
-        return {**fit_insight_output(salvage_truncated_insight(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))), 'fallback': False}
-    except HTTPException as error:
-        if error.status_code != 502:
-            raise
-        return build_rule_insight(calc_summary(session, cond))   # AI 서버 장애(토큰·네트워크·한도 초과)여도 규칙 요약은 보여 준다
+def get_insight(session: Session, cond: Sub5Condition) -> dict:
+    """조건별 요약(요약·위험 요인·실행 제안). AI 를 부르지 않고 집계값으로 만든 고정 문장을 돌려준다. 없는 조건은 404."""
+    return build_rule_insight(calc_summary(session, cond))
 
 
 async def get_chat(session: Session, cond: Sub5Condition, messages: list[ChatMessage]) -> str:

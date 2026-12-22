@@ -205,7 +205,7 @@
  },
  {
   "test": "tests/test_ab.py::test_A1_insight",
-  "doc": "인사이트: AI 답을 해석해 summary·risks·actions를 돌려준다.",
+  "doc": "조건별 요약: AI를 부르지 않고 집계값으로 만든 summary·risks·actions를 돌려준다(기본 조건 2021~2024).",
   "items": [
    "A1"
   ],
@@ -218,7 +218,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -229,8 +229,44 @@
     "kind": "정상 동작",
     "sample": "정상 응답",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"fallback\": false}",
-    "got": "{\"응답 코드\": 200, \"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"fallback\": false}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "요약에 화면과 같은 숫자",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "명목은 늘고 실질은 준 해 문장",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "실질 마이너스 해 위험 문장",
+    "ok": true,
+    "want": "실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.",
+    "got": "실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%."
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 수",
+    "ok": true,
+    "want": "0",
+    "got": "0"
    }
   ],
   "rejected": 0,
@@ -4443,7 +4479,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -4496,7 +4532,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_C3_token_missing_or_empty",
-  "doc": "AI 토큰이 없거나 빈 값이면 AI를 부르지 않고 한국어 안내와 함께 502, 인사이트는 규칙 요약이다.",
+  "doc": "AI 토큰이 없거나 빈 값이면 AI를 부르지 않고 한국어 안내와 함께 502다. 조건별 요약은 AI를 쓰지 않아 그대로 200이다.",
   "items": [
    "C3"
   ],
@@ -4518,7 +4554,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -4536,7 +4572,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -4563,10 +4599,10 @@
     "req": 1,
     "status": 200,
     "kind": "정상 동작",
-    "sample": "토큰 값 없음: 인사이트는 규칙 요약",
+    "sample": "토큰 값 없음: 조건별 요약은 AI를 안 써서 그대로",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 2,
@@ -4590,10 +4626,10 @@
     "req": 3,
     "status": 200,
     "kind": "정상 동작",
-    "sample": "토큰 빈 값: 인사이트는 규칙 요약",
+    "sample": "토큰 빈 값: 조건별 요약은 AI를 안 써서 그대로",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    }
   ],
   "rejected": 0,
@@ -4670,7 +4706,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_C8_prompts_have_no_phone_number",
-  "doc": "AI에게 보낸 글에서 숫자만 뽑아도 전화번호가 없다(하이픈을 뺀 번호 포함).",
+  "doc": "AI에게 보낸 글과 조건별 요약에서 숫자만 뽑아도 전화번호가 없다(하이픈을 뺀 번호 포함).",
   "items": [
    "C8"
   ],
@@ -4678,21 +4714,30 @@
   "error": "",
   "requests": [
    {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   },
-   {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
     "status": 200,
     "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub5/chat",
+    "params": null,
+    "body": "{\"visitorType\": \"도민\", \"region\": \"제주시\", \"dong\": \"애월읍\", \"messages\": [{\"role\": \"user\", \"content\": \"물가를 빼면 소비가 늘었어?\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -4705,19 +4750,19 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
-    "req": 2,
+    "req": 3,
     "status": null,
     "kind": null,
-    "sample": "인사이트·질문하기 프롬프트 3개에 전화번호 없음",
+    "sample": "질문하기 프롬프트 2개와 조건별 요약 2개에 전화번호 없음",
     "ok": true,
-    "want": "[[], [], []]",
-    "got": "[[], [], []]"
+    "want": "[[], [], [], []]",
+    "got": "[[], [], [], []]"
    }
   ],
   "rejected": 0,
@@ -4733,15 +4778,6 @@
   "error": "",
   "requests": [
    {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   },
-   {
     "method": "POST",
     "url": "/api/sub5/chat",
     "params": null,
@@ -4753,7 +4789,7 @@
   ],
   "checks": [
    {
-    "req": 1,
+    "req": 0,
     "status": null,
     "kind": null,
     "sample": "토큰·내부 주소·DB 주소 없음",
@@ -5102,8 +5138,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\uc2dc\\uac04 \\ucd08\\uacfc]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\uc2dc\\uac04 \\ucd08\\uacfc]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5116,7 +5152,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5127,14 +5163,14 @@
     "kind": "정상 동작",
     "sample": "시간 초과",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "시간 초과: 규칙 요약에 집계값이 들어 있다",
+    "sample": "시간 초과: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5144,8 +5180,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\uc5f0\\uacb0 \\uc2e4\\ud328]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\uc5f0\\uacb0 \\uc2e4\\ud328]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5158,7 +5194,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5169,14 +5205,14 @@
     "kind": "정상 동작",
     "sample": "연결 실패",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "연결 실패: 규칙 요약에 집계값이 들어 있다",
+    "sample": "연결 실패: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5186,8 +5222,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\ud1a0\\ud070 \\uc624\\ub958 401]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\ud1a0\\ud070 \\uc624\\ub958 401]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5200,7 +5236,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5211,14 +5247,14 @@
     "kind": "정상 동작",
     "sample": "토큰 오류 401",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "토큰 오류 401: 규칙 요약에 집계값이 들어 있다",
+    "sample": "토큰 오류 401: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5228,8 +5264,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\ud615\\uc2dd \\uc624\\ub958 422]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\ud615\\uc2dd \\uc624\\ub958 422]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5242,7 +5278,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5253,14 +5289,14 @@
     "kind": "정상 동작",
     "sample": "형식 오류 422",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "형식 오류 422: 규칙 요약에 집계값이 들어 있다",
+    "sample": "형식 오류 422: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5270,8 +5306,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\uac70\\uc808 400]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\uac70\\uc808 400]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5284,7 +5320,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5295,14 +5331,14 @@
     "kind": "정상 동작",
     "sample": "거절 400",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "거절 400: 규칙 요약에 집계값이 들어 있다",
+    "sample": "거절 400: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5312,8 +5348,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\ud55c\\ub3c4 \\ucd08\\uacfc 429]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\ud55c\\ub3c4 \\ucd08\\uacfc 429]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5326,7 +5362,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5337,14 +5373,14 @@
     "kind": "정상 동작",
     "sample": "한도 초과 429",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "한도 초과 429: 규칙 요약에 집계값이 들어 있다",
+    "sample": "한도 초과 429: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5354,8 +5390,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\uc11c\\ubc84 \\uc624\\ub958 500]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\uc11c\\ubc84 \\uc624\\ub958 500]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5368,7 +5404,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5379,14 +5415,14 @@
     "kind": "정상 동작",
     "sample": "서버 오류 500",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "서버 오류 500: 규칙 요약에 집계값이 들어 있다",
+    "sample": "서버 오류 500: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5396,8 +5432,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H1_insight_ai_failure_is_rule_summary[\\uc11c\\ubc84 \\uc624\\ub958 503]",
-  "doc": "AI 서버가 고장 나도 인사이트는 규칙 요약(fallback)으로 200이다.",
+  "test": "tests/test_cdh.py::test_H1_insight_ignores_ai_failure[\\uc11c\\ubc84 \\uc624\\ub958 503]",
+  "doc": "AI 서버가 고장 나도 조건별 요약은 AI를 쓰지 않으므로 늘 200이고 AI를 부르지 않는다.",
   "items": [
    "H1"
   ],
@@ -5410,7 +5446,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"AI 서버가 연결되면 「다시 만들기」를 눌러 AI 분석을 받아 보세요.\"],\"parsed\":true,\"fallback\":true}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -5421,14 +5457,14 @@
     "kind": "정상 동작",
     "sample": "서버 오류 503",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}",
-    "got": "{\"응답 코드\": 200, \"fallback\": true, \"parsed\": true}"
+    "want": "{\"응답 코드\": 200, \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "서버 오류 503: 규칙 요약에 집계값이 들어 있다",
+    "sample": "서버 오류 503: 집계값 요약이고 AI 호출 0",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -5462,924 +5498,6 @@
     "status": null,
     "kind": null,
     "sample": "한도 초과 안내",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[sentence]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "문장: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "문장: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "문장: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[array]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"[1, 2, 3]\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "배열: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "배열: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "배열: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[null]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"null\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "null: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "null: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "null: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[true]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"true\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "true: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "true: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "true: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[number_text]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"12345\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "숫자 글자: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "숫자 글자: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "숫자 글자: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[no_summary]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"{\\\"risks\\\": [\\\"a\\\"], \\\"actions\\\": [\\\"b\\\"]}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary 빠짐: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary 빠짐: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary 빠짐: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[summary_number]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": 123}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 숫자: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 숫자: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 숫자: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[summary_null]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": null}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 null: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 null: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "summary가 null: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[empty]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "빈 답: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "빈 답: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "빈 답: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[whitespace]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "공백만: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "공백만: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "공백만: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[cut_json]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"깨진\",\"risks\":[],\"actions\":[],\"parsed\":false,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "끊긴 JSON: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "끊긴 JSON: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "끊긴 JSON: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[fenced]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"코드블록\",\"risks\":[],\"actions\":[],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "코드블록 JSON: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "코드블록 JSON: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "코드블록 JSON: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[text_around]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"앞뒤 설명\",\"risks\":[\"r\"],\"actions\":[\"a\"],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "앞뒤 설명 붙은 JSON: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "앞뒤 설명 붙은 JSON: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "앞뒤 설명 붙은 JSON: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[risks_string]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"문자열 하나\"],\"actions\":[],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "risks가 문자열: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "risks가 문자열: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "risks가 문자열: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[list_mixed_types]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"1\",\"None\",\"{'a': 1}\"],\"actions\":[\"True\"],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "목록에 다른 타입: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "목록에 다른 타입: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "목록에 다른 타입: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[long_summary]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa …",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 긴 summary: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 긴 summary: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 긴 summary: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[deep_nesting]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ …",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 깊은 구조: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 깊은 구조: parsed",
-    "ok": true,
-    "want": "false",
-    "got": "false"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "아주 깊은 구조: 응답 칸 타입",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[broken_unicode]",
-  "doc": "AI가 엉뚱한 답을 해도 인사이트는 200이고, 해석했는지(parsed)가 맞다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "깨진 유니코드: 응답 코드",
-    "ok": true,
-    "want": "200",
-    "got": "200"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "깨진 유니코드: parsed",
-    "ok": true,
-    "want": "true",
-    "got": "true"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "깨진 유니코드: 응답 칸 타입",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -7020,7 +6138,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_H3_insight_total_length_limit",
-  "doc": "인사이트 전체(summary+risks+actions)는 3,800자를 넘지 않는다.",
+  "doc": "조건별 요약 전체(summary+risks+actions)는 모든 방문객 유형·시·군 조합에서 3,800자를 넘지 않는다.",
   "items": [
    "H3"
   ],
@@ -7030,49 +6148,157 @@
    {
     "method": "GET",
     "url": "/api/sub5/insight",
-    "params": null,
+    "params": {
+     "visitorType": "전체",
+     "region": "전체"
+    },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가 …",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
     "method": "GET",
     "url": "/api/sub5/insight",
-    "params": null,
+    "params": {
+     "visitorType": "전체",
+     "region": "제주시"
+    },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가 …",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
     "method": "GET",
     "url": "/api/sub5/insight",
-    "params": null,
+    "params": {
+     "visitorType": "전체",
+     "region": "서귀포시"
+    },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"짧음\",\"risks\":[],\"actions\":[],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "도민",
+     "region": "전체"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "도민",
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "도민",
+     "region": "서귀포시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "내국인 관광객",
+     "region": "전체"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +5.0%, 물가 +10.0%, 실질 -4.5% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2022년 -4.5%, 2023년 -9.1%, 2024년 -4.5%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-4.5%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "내국인 관광객",
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +5.0%, 물가 +10.0%, 실질 -4.5% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2022년 -4.5%, 2023년 -9.1%, 2024년 -4.5%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-4.5%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "내국인 관광객",
+     "region": "서귀포시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +5.0%, 물가 +10.0%, 실질 -4.5% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2022년 -4.5%, 2023년 -9.1%, 2024년 -4.5%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-4.5%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "외국인 관광객",
+     "region": "전체"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +0.0%, 물가 +10.0%, 실질 -9.1% 변했습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2021년 -52.4%, 2024년 -9.1%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-9.1%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "외국인 관광객",
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +0.0%, 물가 +10.0%, 실질 -9.1% 변했습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2021년 -52.4%, 2024년 -9.1%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-9.1%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": {
+     "visitorType": "외국인 관광객",
+     "region": "서귀포시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +0.0%, 물가 +10.0%, 실질 -9.1% 변했습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2021년 -52.4%, 2024년 -9.1%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-9.1%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
-    "req": 1,
+    "req": 11,
     "status": null,
     "kind": null,
-    "sample": "합계 3800자",
+    "sample": "가장 긴 조합 354자",
     "ok": true,
     "want": "true",
     "got": "true"
-   },
-   {
-    "req": 2,
-    "status": null,
-    "kind": null,
-    "sample": "짧은 답은 그대로",
-    "ok": true,
-    "want": "짧음",
-    "got": "짧음"
    }
   ],
   "rejected": 0,
@@ -7155,7 +6381,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_H4_ai_called_once_when_needed",
-  "doc": "인사이트와 질문하기는 AI를 한 번만 부른다.",
+  "doc": "조건별 요약은 AI를 부르지 않고, 질문하기만 AI를 한 번 부른다.",
   "items": [
    "H4"
   ],
@@ -7168,7 +6394,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -7186,19 +6412,19 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "인사이트 1회",
+    "sample": "조건별 요약 0회",
     "ok": true,
-    "want": "1",
-    "got": "1"
+    "want": "0",
+    "got": "0"
    },
    {
     "req": 1,
     "status": null,
     "kind": null,
-    "sample": "질문하기 1회 더",
+    "sample": "질문하기 1회",
     "ok": true,
-    "want": "2",
-    "got": "2"
+    "want": "1",
+    "got": "1"
    }
   ],
   "rejected": 0,
@@ -7206,7 +6432,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_H4_ai_not_called_for_data_apis",
-  "doc": "options·summary·survey는 AI를 부르지 않는다.",
+  "doc": "options·summary·survey·insight는 AI를 부르지 않는다.",
   "items": [
    "H4"
   ],
@@ -7239,14 +6465,23 @@
     "status": 200,
     "resp": "{\"outlierExcluded\":true,\"points\":[{\"yearMonth\":\"202101\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"residentCardYoyPct\":10.0},{\"yearMonth\":\"202102\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"residentCardYoyPct\":10.0},{\"yearMonth\":\"202103\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"residentCardYoyPct\":10.0},{\"yearMonth\":\"202104\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"residentCardYoyPct\":10.0},{\"yearMonth\":\"202105\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"residentCardYoyPct\":10.0},{\"yearMonth\":\"202106\",\"consumerSentiment\":120.0,\"spendingOutlook\":null,\"resi …",
     "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
+    "changed": false
    }
   ],
   "checks": [
    {
-    "req": 2,
+    "req": 3,
     "status": null,
     "kind": null,
-    "sample": "조회 API 3개 호출 뒤 AI 호출 수",
+    "sample": "조회 API 4개 호출 뒤 AI 호출 수",
     "ok": true,
     "want": "0",
     "got": "0"
@@ -7514,72 +6749,6 @@
     "ok": true,
     "want": "0",
     "got": "0"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H2_insight_truncated_reply_is_salvaged",
-  "doc": "AI가 JSON을 중간에 끊어 보내면 완결된 요약과 항목만 살려 parsed를 true로 돌려준다.",
-  "items": [
-   "H2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"완결된 요약입니다.\",\"risks\":[\"위험 하나.\"],\"actions\":[],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 200,
-    "kind": "정상 동작",
-    "sample": "끊긴 JSON",
-    "ok": true,
-    "want": "{\"응답 코드\": 200, \"parsed\": true, \"summary\": \"완결된 요약입니다.\", \"risks\": [\"위험 하나.\"], \"actions\": []}",
-    "got": "{\"응답 코드\": 200, \"parsed\": true, \"summary\": \"완결된 요약입니다.\", \"risks\": [\"위험 하나.\"], \"actions\": []}"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_cdh.py::test_H1_insight_non_502_error_is_passed_through",
-  "doc": "AI 호출이 502가 아닌 오류(예: 401)로 실패하면 규칙 요약으로 덮지 않고 그대로 돌려준다.",
-  "items": [
-   "H1"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 401,
-    "resp": "{\"detail\":\"토큰 오류\"}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": 401,
-    "kind": "권한 없음",
-    "sample": "401",
-    "ok": true,
-    "want": "{\"응답 코드\": 401}",
-    "got": "{\"응답 코드\": 401}"
    }
   ],
   "rejected": 0,
@@ -8935,7 +8104,7 @@
  },
  {
   "test": "tests/test_def.py::test_I1_resident_reads_then_asks",
-  "doc": "사용자 순서: 선택지 → 요약 → 소비자동향 → 인사이트 → 질문. 인사이트 프롬프트에 화면과 같은 숫자가 들어 있다.",
+  "doc": "사용자 순서: 선택지 → 요약 → 소비자동향 → 조건별 요약 → 질문. 조건별 요약·질문 프롬프트에 화면과 같은 숫자가 들어 있다.",
   "items": [
    "I1"
   ],
@@ -8975,7 +8144,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -9020,16 +8189,16 @@
     "req": 3,
     "status": 200,
     "kind": "정상 동작",
-    "sample": "4 인사이트",
+    "sample": "4 조건별 요약",
     "ok": true,
     "want": "{\"응답 코드\": 200, \"parsed\": true}",
     "got": "{\"응답 코드\": 200, \"parsed\": true}"
    },
    {
-    "req": 1,
+    "req": 3,
     "status": null,
     "kind": null,
-    "sample": "인사이트에 화면과 같은 숫자",
+    "sample": "조건별 요약에 화면과 같은 숫자",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -9058,7 +8227,7 @@
  },
  {
   "test": "tests/test_def.py::test_I1_changes_condition_and_rereads",
-  "doc": "사용자 순서: 조건 바꾸기(도민) → 요약 → 인사이트. 숫자가 바뀐다.",
+  "doc": "사용자 순서: 조건 바꾸기(도민) → 요약 → 조건별 요약. 숫자가 바뀐다.",
   "items": [
    "I1"
   ],
@@ -9084,7 +8253,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
@@ -9102,7 +8271,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "인사이트 조건과 숫자가 도민 기준",
+    "sample": "조건별 요약 숫자가 도민 기준",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -9474,7 +8643,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -9483,7 +8652,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    },
    {
@@ -9622,7 +8791,7 @@
  },
  {
   "test": "tests/test_def.py::test_F1_sentiment_yearly_average_needs_6_months[5months]",
-  "doc": "연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 프롬프트에 넣는다.",
+  "doc": "연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 질문하기 프롬프트에 넣는다.",
   "items": [
    "F1"
   ],
@@ -9630,12 +8799,12 @@
   "error": "",
   "requests": [
    {
-    "method": "GET",
-    "url": "/api/sub5/insight",
+    "method": "POST",
+    "url": "/api/sub5/chat",
     "params": null,
-    "body": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"소비자심리를 알려 줘\"}]}",
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
     "changed": false
    }
   ],
@@ -9653,7 +8822,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트에 '2022년 평균 없음(5개월뿐)'",
+    "sample": "질문하기 프롬프트에 '2022년 평균 없음(5개월뿐)'",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -9664,7 +8833,7 @@
  },
  {
   "test": "tests/test_def.py::test_F1_sentiment_yearly_average_needs_6_months[6months]",
-  "doc": "연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 프롬프트에 넣는다.",
+  "doc": "연도별 소비자심리 평균은 값이 있는 달이 6개월 이상일 때만 질문하기 프롬프트에 넣는다.",
   "items": [
    "F1"
   ],
@@ -9672,12 +8841,12 @@
   "error": "",
   "requests": [
    {
-    "method": "GET",
-    "url": "/api/sub5/insight",
+    "method": "POST",
+    "url": "/api/sub5/chat",
     "params": null,
-    "body": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"소비자심리를 알려 줘\"}]}",
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
     "changed": false
    }
   ],
@@ -9695,7 +8864,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트에 '2022년 120.0(6개월)'",
+    "sample": "질문하기 프롬프트에 '2022년 120.0(6개월)'",
     "ok": true,
     "want": "true",
     "got": "true"
@@ -9705,14 +8874,25 @@
   "changed": []
  },
  {
-  "test": "tests/test_k.py::test_K1_insight_prompt_has_chosen_target_values[\\ub3c4\\ubbfc]",
-  "doc": "인사이트 프롬프트에 고른 대상의 값이 들어 있고, 다른 대상의 값은 섞이지 않는다.",
+  "test": "tests/test_k.py::test_K1_insight_text_has_chosen_target_values[\\ub3c4\\ubbfc]",
+  "doc": "조건별 요약의 숫자가 같은 조건의 요약(summary) 화면 값과 같다.",
   "items": [
    "K1"
   ],
   "passed": true,
   "error": "",
   "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "visitorType": "도민"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":792000000.0,\"nominalPct\":10.0,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":754285714.0,\"realPct\":4.8},{\"year\":\"2022\",\"nominalAmount\":871200000.0,\"nominalPct\":10.0,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":792000000.0,\"realPct\":5.0},{\"year\":\"2023\",\"nominalAmount\":784080000.0,\"nominalPct\":-10.0,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":712800000.0,\"realPct\":-10.0},{\"year\":\"2024\",\"nominalAmount\":792000000.0,\"nominalPct\":1.0,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\" …",
+    "changed": false
+   },
    {
     "method": "GET",
     "url": "/api/sub5/insight",
@@ -9721,13 +8901,13 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -10.0%, 2024년 -8.2%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-8.2%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
-    "req": 0,
+    "req": 1,
     "status": 200,
     "kind": "정상 동작",
     "sample": "도민",
@@ -9736,30 +8916,21 @@
     "got": "{\"응답 코드\": 200}"
    },
    {
-    "req": 0,
+    "req": 1,
     "status": null,
     "kind": null,
-    "sample": "도민: 들어 있어야 할 값",
+    "sample": "도민: 요약 문장 '2024년에 명목 +1.0%, 물가 +10.0%, 실질 -8.2%'",
     "ok": true,
-    "want": "[]",
-    "got": "[]"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "도민: 섞이면 안 되는 값",
-    "ok": true,
-    "want": "[]",
-    "got": "[]"
+    "want": "true",
+    "got": "true"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_k.py::test_K1_insight_prompt_has_chosen_target_values[\\uc74c\\uc2dd\\uc810\\uc5c5]",
-  "doc": "인사이트 프롬프트에 고른 대상의 값이 들어 있고, 다른 대상의 값은 섞이지 않는다.",
+  "test": "tests/test_k.py::test_K1_insight_text_has_chosen_target_values[\\uc74c\\uc2dd\\uc810\\uc5c5]",
+  "doc": "조건별 요약의 숫자가 같은 조건의 요약(summary) 화면 값과 같다.",
   "items": [
    "K1"
   ],
@@ -9768,19 +8939,30 @@
   "requests": [
    {
     "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "industry": "음식점업"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":804000000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":765714286.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":842400000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":765818182.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":789360000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":717600000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":816000000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\":674 …",
+    "changed": false
+   },
+   {
+    "method": "GET",
     "url": "/api/sub5/insight",
     "params": {
      "industry": "음식점업"
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
-    "req": 0,
+    "req": 1,
     "status": 200,
     "kind": "정상 동작",
     "sample": "음식점업",
@@ -9789,36 +8971,39 @@
     "got": "{\"응답 코드\": 200}"
    },
    {
-    "req": 0,
+    "req": 1,
     "status": null,
     "kind": null,
-    "sample": "음식점업: 들어 있어야 할 값",
+    "sample": "음식점업: 요약 문장 '2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0%'",
     "ok": true,
-    "want": "[]",
-    "got": "[]"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "음식점업: 섞이면 안 되는 값",
-    "ok": true,
-    "want": "[]",
-    "got": "[]"
+    "want": "true",
+    "got": "true"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_k.py::test_K1_insight_prompt_has_chosen_target_values[\\uc560\\uc6d4\\uc74d]",
-  "doc": "인사이트 프롬프트에 고른 대상의 값이 들어 있고, 다른 대상의 값은 섞이지 않는다.",
+  "test": "tests/test_k.py::test_K1_insight_text_has_chosen_target_values[\\uc560\\uc6d4\\uc74d]",
+  "doc": "조건별 요약의 숫자가 같은 조건의 요약(summary) 화면 값과 같다.",
   "items": [
    "K1"
   ],
   "passed": true,
   "error": "",
   "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "region": "제주시",
+     "dong": "애월읍"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":964800000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":918857143.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1010880000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":918981818.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":947232000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":861120000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":979200000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\":80 …",
+    "changed": false
+   },
    {
     "method": "GET",
     "url": "/api/sub5/insight",
@@ -9828,13 +9013,13 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
+    "resp": "{\"summary\":\"2021~2024년 카드 이용금액(이상치 제외)은 2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0% 변했습니다. 2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다.\",\"risks\":[\"실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.\",\"방문객 유형 중 2024년 실질 증감이 가장 낮은 곳은 외국인 관광객(-9.1%)입니다.\",\"업종 중 2024년 실질 증감이 가장 낮은 곳은 음식점업(-6.0%)입니다.\"],\"actions\":[\"실질 증감이 줄어든 해와 그룹을 화면의 연도별·그룹별 차트에서 함께 확인하세요.\",\"위 수치는 화면의 연도별·그룹별 차트와 같은 값입니다. 궁금한 점은 「AI에게 질문하기」로 물어볼 수 있습니다.\"],\"parsed\":true}",
     "changed": false
    }
   ],
   "checks": [
    {
-    "req": 0,
+    "req": 1,
     "status": 200,
     "kind": "정상 동작",
     "sample": "애월읍",
@@ -9843,22 +9028,13 @@
     "got": "{\"응답 코드\": 200}"
    },
    {
-    "req": 0,
+    "req": 1,
     "status": null,
     "kind": null,
-    "sample": "애월읍: 들어 있어야 할 값",
+    "sample": "애월읍: 요약 문장 '2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0%'",
     "ok": true,
-    "want": "[]",
-    "got": "[]"
-   },
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "애월읍: 섞이면 안 되는 값",
-    "ok": true,
-    "want": "[]",
-    "got": "[]"
+    "want": "true",
+    "got": "true"
    }
   ],
   "rejected": 0,
@@ -10138,39 +9314,6 @@
     "ok": true,
     "want": "true",
     "got": "true"
-   }
-  ],
-  "rejected": 0,
-  "changed": []
- },
- {
-  "test": "tests/test_k.py::test_K2_insight_prompt_has_format_rule",
-  "doc": "인사이트 프롬프트에 출력 형식(JSON)과 분량 규칙이 들어 있다.",
-  "items": [
-   "K2"
-  ],
-  "passed": true,
-  "error": "",
-  "requests": [
-   {
-    "method": "GET",
-    "url": "/api/sub5/insight",
-    "params": null,
-    "body": null,
-    "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"fallback\":false}",
-    "changed": false
-   }
-  ],
-  "checks": [
-   {
-    "req": 0,
-    "status": null,
-    "kind": null,
-    "sample": "형식·분량 규칙",
-    "ok": true,
-    "want": "[]",
-    "got": "[]"
    }
   ],
   "rejected": 0,

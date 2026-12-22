@@ -18,13 +18,14 @@ TARGETS = [
 
 
 @pytest.mark.parametrize('label,params,must,never', TARGETS, ids=[t[0] for t in TARGETS])
-def test_K1_insight_prompt_has_chosen_target_values(client, ai, label, params, must, never):
-    """인사이트 프롬프트에 고른 대상의 값이 들어 있고, 다른 대상의 값은 섞이지 않는다."""
+def test_K1_insight_text_has_chosen_target_values(client, label, params, must, never):
+    """조건별 요약의 숫자가 같은 조건의 요약(summary) 화면 값과 같다."""
+    summary = client.get(f'{B}/summary', params=params)
+    kpi = summary.json()['kpi']
     r = client.get(INSIGHT, params=params)
-    record.check(r, 200, sample=label)
-    prompt = ai.prompts[-1]
-    record.same([], [m for m in must if m not in prompt], f'{label}: 들어 있어야 할 값')
-    record.same([], [n for n in never if n in prompt], f'{label}: 섞이면 안 되는 값')
+    body = record.check(r, 200, sample=label)
+    want = f"{kpi['year']}년에 명목 {kpi['nominalPct']:+.1f}%, 물가 {kpi['pricePct']:+.1f}%, 실질 {kpi['realPct']:+.1f}%"
+    record.same(True, want in body['summary'], f'{label}: 요약 문장 {want!r}', resp=r)
 
 
 @pytest.mark.parametrize('label,params,must,never', TARGETS, ids=[t[0] for t in TARGETS])
@@ -44,13 +45,6 @@ def test_K2_rules_and_question_in_prompt(client, ai, question):
     prompt = ai.prompts[-1]
     record.same([], [x for x in RULES if x not in prompt], '답변 규칙 3줄')
     record.same(True, prompt.rstrip().endswith(f'[사용자 질문]\n{question}'), f'질문 {question[:10]!r}가 맨 끝', resp=None)
-
-
-def test_K2_insight_prompt_has_format_rule(client, ai):
-    """인사이트 프롬프트에 출력 형식(JSON)과 분량 규칙이 들어 있다."""
-    client.get(INSIGHT)
-    prompt = ai.prompts[-1]
-    record.same([], [x for x in ['반드시 JSON 한 개로만 답해', '[작성 규칙]', '1000자'] if x not in prompt], '형식·분량 규칙')
 
 
 def test_K3_history_in_order(client, ai):

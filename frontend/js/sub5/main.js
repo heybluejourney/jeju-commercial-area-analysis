@@ -1,6 +1,6 @@
 /**
  * sub5 상세 대시보드 (제주 물가지수 동향).
- * - 요약(/api/sub5/summary), 소비자동향(/api/sub5/survey), 인사이트(/api/sub5/insight)는 따로 불러온다:
+ * - 요약(/api/sub5/summary), 소비자동향(/api/sub5/survey), 조건별 요약(/api/sub5/insight, AI 안 씀)은 따로 불러온다:
  *   인사이트가 실패(502)해도 차트는 보여야 한다.
  * - 증감률·실질 계산은 백엔드가 하고, 화면은 응답을 그리기만 한다.
  */
@@ -356,73 +356,31 @@ const loadSurvey = async () => {
   }
 };
 
-/* ───────── 인사이트 ───────── */
+/* ───────── 조건별 요약 (AI 를 쓰지 않는 고정 문장) ───────── */
 
-// AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 조건을 바꿀 때마다 부르면 다른 팀원 호출까지 막히므로,
-// 인사이트는 「AI 인사이트 만들기」 버튼을 누를 때만 만든다(sub1·sub4 와 같은 방식). 조건이 바뀌면 옛 인사이트를 지우고 안내한다.
-const INSIGHT_BUTTON = { idle: 'AI 인사이트 만들기', done: '다시 만들기', loading: '만드는 중…' };
-const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 502: '오류 · 502', 503: '오류 · 503' };
-
-const setInsightButton = (mode) => {
-  const button = $('insight-refresh');
-  button.textContent = INSIGHT_BUTTON[mode];
-  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
-};
-
-const showInsightIdle = (changed) => {
-  $('insight-error').hidden = true;
-  $('insight-basis').hidden = true;
-  insightArea.setAttribute('aria-busy', 'false');
-  insightArea.innerHTML = `<p class="insight-card__status">${changed ? '조회 조건이 바뀌었습니다. ' : ''}`
-    + '「AI 인사이트 만들기」를 누르면 지금 조건(기간 · 방문객 유형 · 업종 · 지역)으로 AI가 분석합니다.</p>'
-    + '<p class="insight-card__notice">AI 서버는 팀 전체가 1분에 10회까지 쓸 수 있어, 누를 때만 만듭니다. 응답까지 10초 안팎 걸립니다.</p>';
-  setInsightButton('idle');
-};
-
-// AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. renderInsight 가 이미 HTML 을 이스케이프한 뒤라 안전하고, 짝이 안 맞는 ** 는 지운다.
-const boldInsight = (container) => {
-  container.querySelectorAll('.insight-card__summary, .insight-card__list li').forEach((el) => {
-    el.innerHTML = el.innerHTML.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '');
-  });
-};
+// 같은 조건이면 늘 같은 문장이고 바로 응답하므로, 화면을 열거나 조건을 바꿀 때마다 자동으로 불러 이미 띄워 둔다.
+const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 503: '오류 · 503' };
 
 let insightSeq = 0;
-let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
 const loadInsight = async () => {
   const seq = ++insightSeq;
   const basis = `${periodLabel()} · ${scopeLabel()} · ${visitorLabel()} · ${industryLabel()}`;
   $('insight-error').hidden = true;
-  $('insight-basis').hidden = true;
-  setInsightButton('loading');
-  renderInsight(insightArea, { state: 'loading' });
+  insightArea.setAttribute('aria-busy', 'true');
   try {
-    const data = await api.getInsight('/api/sub5/insight', conditionParams());
+    const data = await api.get('/api/sub5/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
-    boldInsight(insightArea);
-    if (data.fallback) {   // AI 서버를 쓸 수 없어 백엔드가 집계값으로 만든 규칙 요약: AI 분석이 아님을 분명히 알린다
-      insightArea.insertAdjacentHTML('afterbegin', '<p class="insight-card__notice">AI 서버에 연결하지 못해 집계값으로 규칙에 따라 만든 요약입니다(AI 분석이 아닙니다). 연결되면 「다시 만들기」를 눌러 주세요.</p>');
-    }
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
-    insightShown = true;
-    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     insightArea.innerHTML = '';
     insightArea.setAttribute('aria-busy', 'false');
+    $('insight-basis').hidden = true;
     $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
     $('insight-error').hidden = false;
-    insightShown = true;
-    setInsightButton('idle');
   }
-};
-
-// 조건이 바뀌면: 만들던 인사이트는 버리고(insightSeq 증가), 보이던 인사이트는 지운 뒤 다시 누르라고 안내한다.
-const resetInsight = () => {
-  insightSeq += 1;
-  showInsightIdle(insightShown);
-  insightShown = false;
 };
 
 /* ───────── 질문하기 (공통 컴포넌트 js/common/chat.js) ───────── */
@@ -471,7 +429,7 @@ let summarySeq = 0;
 const render = async () => {
   const seq = ++summarySeq;
   $('summary-error').hidden = true;
-  resetInsight();   // AI 는 부르지 않고 「AI 인사이트 만들기」 안내로 돌린다(옛 조건의 인사이트가 남지 않게)
+  loadInsight();   // 조건별 요약은 AI 를 쓰지 않아 조건이 바뀔 때마다 바로 다시 띄운다(차트와 따로 불러 서로 영향이 없다)
   try {
     const data = await api.get('/api/sub5/summary', conditionParams());
     if (seq !== summarySeq) return;   // 더 새로운 조회가 있으면 버린다
@@ -508,7 +466,6 @@ const bindEvents = () => {
   });
   $('dong-select').addEventListener('change', (event) => { state.dong = event.target.value; render(); });
   $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
-  $('insight-refresh').addEventListener('click', loadInsight);
   $('insight-retry').addEventListener('click', loadInsight);
   $('summary-retry').addEventListener('click', render);
   $('survey-retry').addEventListener('click', loadSurvey);

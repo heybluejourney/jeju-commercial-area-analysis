@@ -48,9 +48,13 @@ def test_A1_survey(client):
 
 
 def test_A1_insight(client, ai):
-    """인사이트: AI 답을 해석해 summary·risks·actions를 돌려준다."""
+    """조건별 요약: AI를 부르지 않고 집계값으로 만든 summary·risks·actions를 돌려준다(기본 조건 2021~2024)."""
     r = client.get(f'{B}/insight')
-    record.check(r, 200, sample='정상 응답', summary='요약', risks=['위험'], actions=['제안'], parsed=True, fallback=False)
+    body = record.check(r, 200, sample='정상 응답', parsed=True)
+    record.same(True, '2024년에 명목 +3.4%, 물가 +10.0%, 실질 -6.0%' in body['summary'] and bool(body['risks']) and bool(body['actions']), '요약에 화면과 같은 숫자', resp=r)
+    record.same(True, '2024년은 명목으로는 늘었지만 물가를 빼면 줄었습니다' in body['summary'], '명목은 늘고 실질은 준 해 문장', resp=r)
+    record.same('실질 증감이 마이너스인 해: 2023년 -6.3%, 2024년 -6.0%.', body['risks'][0], '실질 마이너스 해 위험 문장', resp=r)
+    record.same(0, len(ai.prompts), 'AI 호출 수')
 
 
 def test_A1_chat(client, ai):
