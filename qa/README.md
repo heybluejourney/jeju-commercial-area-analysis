@@ -5,6 +5,7 @@
 ```
 qa/
 ├── run.py              # 실행기 (주제 이름만 바꿔서 쓴다)
+├── sub1/               # sub1도 sub5와 같은 구조 (명세 docs/SPEC_sub1.md, 규칙_테스트_대응.md)
 ├── sub4/               # sub4 담당자가 같은 구조로 만든다
 └── sub5/
     ├── tests/          # 테스트(test_*.py), 가짜 DB(fakedb.py), 손계산 기대값(exp.py), 보드 정의(build_board.py)
