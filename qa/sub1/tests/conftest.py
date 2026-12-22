@@ -1,0 +1,140 @@
+"""sub1 QA 테스트 공통 설정 (qa_kit/공통_프롬프트.md 5단계).
+
+- 공용 PostgreSQL 대신 메모리 SQLite(fakedb.py)를 쓴다. 앱 코드와 repository SQL 은 그대로다.
+- 실제 AI 서버는 부르지 않는다. 가짜 AI(ai)와, AI 서버 HTTP 응답을 흉내 내는 가짜(ai_http)를 쓴다.
+실행 (저장소 루트): python qa/run.py sub1 test
+"""
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import json as json_module
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = Path(__file__).resolve().parents[3]   # 저장소 루트 (qa/sub1/tests 의 세 단계 위)
+sys.path.insert(0, str(ROOT))                 # qa_kit
+sys.path.insert(0, str(ROOT / 'backend'))
+
+import fakedb  # noqa: E402
+from qa_kit import record  # noqa: E402
+
+from app import main as app_main  # noqa: E402
+from app.common import ai_client  # noqa: E402
+from app.core import database  # noqa: E402
+
+ANSWER = '{"summary": "요약", "risks": ["위험"], "actions": ["제안"]}'
+
+
+@pytest.fixture(scope='session')
+def engine():
+    return fakedb.build()
+
+
+@pytest.fixture
+def client(engine, monkeypatch):
+    def fake_session():
+        with Session(engine) as session:
+            yield session
+
+    monkeypatch.setattr(app_main, 'open_pool', lambda: None)    # 공용 DB 연결을 시도하지 않는다
+    monkeypatch.setattr(app_main, 'close_pool', lambda: None)
+    app_main.app.dependency_overrides[database.get_session] = fake_session
+    try:
+        with TestClient(app_main.app, raise_server_exceptions=False) as c:
+            yield record.Client(c)
+    finally:
+        app_main.app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client_with_data(monkeypatch):
+    """값을 바꾼 새 가짜 DB 로 요청하는 클라이언트를 만든다. 사용: client = client_with_data('UPDATE sub1_card_consumption_monthly SET ...')"""
+    from sqlalchemy import text
+    made = []
+
+    def make(*statements):
+        eng = fakedb.build()
+        with eng.begin() as conn:
+            for statement in statements:
+                conn.execute(text(statement))
+
+        def fake_session():
+            with Session(eng) as session:
+                yield session
+
+        monkeypatch.setattr(app_main, 'open_pool', lambda: None)
+        monkeypatch.setattr(app_main, 'close_pool', lambda: None)
+        app_main.app.dependency_overrides[database.get_session] = fake_session
+        c = TestClient(app_main.app, raise_server_exceptions=False)
+        made.append(c)
+        return record.Client(c)
+
+    yield make
+    app_main.app.dependency_overrides.clear()
+
+
+class FakeAI:
+    """ai_client.generate 를 가짜로 바꾼다. 받은 프롬프트를 prompts 에 남기고 reply 를 돌려준다. error 가 있으면 그것을 낸다."""
+
+    def __init__(self):
+        self.reply = ANSWER
+        self.prompts = []
+        self.error = None
+
+
+@pytest.fixture
+def ai(monkeypatch):
+    fake = FakeAI()
+
+    async def generate(prompt):
+        fake.prompts.append(prompt)
+        if fake.error:
+            raise fake.error
+        return fake.reply
+
+    monkeypatch.setattr(ai_client, 'generate', generate)
+    return fake
+
+
+class FakeHttp:
+    """AI 서버가 HTTP 로 돌려줄 응답을 흉내 낸다. behavior 가 예외면 그 예외를, 아니면 (코드, 본문)을 돌려준다."""
+
+    def __init__(self):
+        self.behavior = (200, {'result': ANSWER})
+        self.calls = 0
+
+
+@pytest.fixture
+def ai_http(monkeypatch):
+    fake = FakeHttp()
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            fake.calls += 1
+            json_module.dumps(json, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode('utf-8')   # httpx 와 같은 방식으로 본문을 만든다(깨진 유니코드는 여기서 오류)
+            if isinstance(fake.behavior, Exception):
+                raise fake.behavior
+            code, body = fake.behavior
+            if isinstance(body, str):
+                return httpx.Response(code, content=body.encode('utf8'), request=httpx.Request('POST', url))
+            return httpx.Response(code, json=body, request=httpx.Request('POST', url))
+
+    monkeypatch.setattr(ai_client.httpx, 'AsyncClient', FakeClient)
+    monkeypatch.setattr(ai_client, 'settings', SimpleNamespace(ai_team_token='test-token', ai_server_url='http://ai.test', ai_timeout_seconds=30))
+    return fake

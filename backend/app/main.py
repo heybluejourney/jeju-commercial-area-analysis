@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Match, Mount
 
 from app.common import ai_client
 from app.core.config import ROOT_DIR, settings
@@ -80,6 +81,19 @@ async def health():
 # 프론트엔드(정적 파일)를 같은 서버에서 서빙한다. 화면과 API 가 같은 출처라 CORS 설정이 필요 없다.
 # API 라우트가 모두 등록된 뒤 맨 끝에 마운트해야 /api/... 요청을 가리지 않는다.
 # 접속: http://localhost:8000/ (메인), http://localhost:8000/pages/sub3.html (주제별)
+def _api_fallback(scope):
+    """API 라우트가 받지 못한 /api/... 요청: 같은 경로에 다른 방식의 API 가 있으면 405(Allow 헤더 포함), 없으면 404."""
+    # include_router 로 붙인 라우트는 FastAPI 가 감싸 두므로(methods 속성이 없다) 방식마다 매칭을 물어 허용 방식을 찾는다.
+    routes = [route for route in app.router.routes if not isinstance(route, Mount)]
+    allowed = [
+        method for method in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+        if any(route.matches({'type': 'http', 'path': scope['path'], 'root_path': '', 'method': method})[0] == Match.FULL for route in routes)
+    ]
+    if allowed:
+        return JSONResponse(status_code=405, content={'detail': 'Method Not Allowed'}, headers={'Allow': ', '.join(allowed)})
+    return JSONResponse(status_code=404, content={'detail': 'Not Found'})
+
+
 class FrontendFiles(StaticFiles):
     """화면 파일(HTML·CSS·JS)을 브라우저가 옛 것으로 오래 쓰지 않게 한다.
 
@@ -88,6 +102,9 @@ class FrontendFiles(StaticFiles):
     """
 
     async def get_response(self, path, scope):
+        # /api/... 는 화면 파일이 아니다. 경로는 있는데 방식이 틀린 요청(예: POST 전용 API 에 GET)은 404 대신 405 로 알린다.
+        if scope['path'].startswith('/api/'):
+            return _api_fallback(scope)
         response = await super().get_response(path, scope)
         response.headers['Cache-Control'] = 'no-cache'
         return response
