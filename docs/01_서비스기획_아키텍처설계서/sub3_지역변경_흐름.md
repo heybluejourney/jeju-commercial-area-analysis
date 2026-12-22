@@ -22,7 +22,7 @@ sequenceDiagram
     U->>FE: 지역 버튼 클릭 (예: 제주시)
     Note over FE: region-group click 핸들러<br/>state.region = '제주시', 버튼 active 변경
     FE->>FE: fillDongSelect() (읍면동 목록 교체)
-    FE->>FE: render() (summarySeq 증가)<br/>resetInsightIfChanged() (보이던 인사이트 지움)
+    FE->>FE: render() (summarySeq 증가)<br/>resetInsightIfChanged() (보이던 인사이트 지움, 자동 생성 대기)
 
     FE->>R: GET /api/sub3/summary?segment&region&industry&dong
     R->>S: calc_summary(session, cond)
@@ -41,7 +41,7 @@ sequenceDiagram
     R-->>FE: JSON (camelCase)
     FE->>FE: renderKpis / Charts / Heatmap / Rank, chat.reset()
 
-    U->>FE: 「AI 인사이트 만들기」 클릭 → loadInsight()
+    FE->>FE: scheduleAutoInsight() → 1초 뒤 loadInsight() (버튼 클릭 없이 자동)
     FE->>R: GET /api/sub3/insight?(같은 조건)
     R->>S: get_insight() → calc_summary() 다시 실행
     S->>DB: (같은 집계 조회 반복)
@@ -54,9 +54,9 @@ sequenceDiagram
 
 | 단계 | 내용 |
 |---|---|
-| ① 클릭 | `region-group` 클릭 핸들러가 `state.region`을 바꾸고 버튼 active 표시를 갱신한다. `fillDongSelect()`가 읍면동 드롭다운을 그 시·군 동네로 교체하고, 맞지 않는 선택은 '전체'로 돌린다. 이어서 `render()`를 호출한다. `render()`는 먼저 `resetInsightIfChanged()`로 보이던 인사이트를 지우고 버튼 안내를 보여 준다. |
+| ① 클릭 | `region-group` 클릭 핸들러가 `state.region`을 바꾸고 버튼 active 표시를 갱신한다. `fillDongSelect()`가 읍면동 드롭다운을 그 시·군 동네로 교체하고, 맞지 않는 선택은 '전체'로 돌린다. 이어서 `render()`를 호출한다. `render()`는 먼저 `resetInsightIfChanged()`로 보이던 인사이트를 지우고 "자동으로 만듭니다" 안내를 보여 준다. |
 | ② summary | `GET /api/sub3/summary`로 KPI·차트·히트맵·쏠림 지수를 한 번에 받아 렌더링한다. `summarySeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. 조건이 바뀌었으므로 `chat.reset()`으로 대화도 새로 시작한다. |
-| ③ insight | 지역을 바꾼 것만으로는 부르지 않는다. 사용자가 「AI 인사이트 만들기」를 누르면 `GET /api/sub3/insight`를 부른다(팀 AI 호출 한도 1분 10회 보호, 2026-12-17 변경). 인사이트가 실패해도 차트는 유지된다. |
+| ③ insight | 버튼을 누르지 않아도 자동으로 부른다(2026-12-22 변경). summary가 성공하면 `scheduleAutoInsight()`가 1초 뒤 `GET /api/sub3/insight`를 예약하고, 그사이 지역을 또 바꾸면 예약을 취소해 마지막 조건으로 한 번만 부른다(팀 AI 호출 한도 1분 10회 보호). 인사이트가 실패해도 차트는 유지된다. |
 
 ## 2. calc_summary 안에서 region이 쓰이는 방식
 
@@ -92,13 +92,14 @@ flowchart TD
 
 | 계층 | 위치 | 함수 / 동작 | 역할 |
 |---|---|---|---|
-| 화면 | `frontend/js/sub3/main.js:311` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active 갱신 |
-| 화면 | `main.js:264` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체 |
-| 화면 | `main.js:281` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기 |
-| 화면 | `main.js:289-292` | `renderKpis/Charts/Heatmap/Rank` | 차트·표 갱신 |
-| 화면 | `main.js:226` | `resetInsightIfChanged()` | 조건이 바뀌면 인사이트를 지우고 버튼 안내 표시(AI 호출 없음) |
-| 화면 | `main.js:299` | `chat.reset()` | 대화 초기화 |
-| 화면 | `main.js:195` | `loadInsight()` | 버튼을 누를 때 `/insight` 호출, 실패해도 차트 유지 |
+| 화면 | `frontend/js/sub3/main.js:329` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active 갱신 |
+| 화면 | `main.js:282` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체 |
+| 화면 | `main.js:299` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기 |
+| 화면 | `main.js:307-310` | `renderKpis/Charts/Heatmap/Rank` | 차트·표 갱신 |
+| 화면 | `main.js:234` | `resetInsightIfChanged()` | 조건이 바뀌면 인사이트·예약을 지우고 자동 생성 대기 |
+| 화면 | `main.js:247` | `scheduleAutoInsight()` | summary 성공 뒤 1초 뒤 `loadInsight()` 예약(연달아 바꾸면 마지막 한 번) |
+| 화면 | `main.js:318` | `chat.reset()` | 대화 초기화 |
+| 화면 | `main.js:201` | `loadInsight()` | 자동 예약 또는 버튼으로 `/insight` 호출, 실패해도 차트 유지 |
 | 라우터 | `backend/app/routers/sub3.py:35` | `get_summary` | 쿼리를 `Sub3Condition`으로 받아 서비스 호출 |
 | 라우터 | `routers/sub3.py:42` | `get_insight` | 서비스 `get_insight` 호출 |
 | 서비스 | `services/sub3.py:68` | `calc_summary` | 집계·필터·KPI·히트맵·쏠림 지수 계산 |

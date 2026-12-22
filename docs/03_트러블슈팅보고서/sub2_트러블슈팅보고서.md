@@ -126,6 +126,7 @@
   - 인사이트는 「AI 인사이트 만들기」 버튼을 누를 때만 만든다. 조건이 바뀌면 보이던 인사이트를 지우고 다시 누르라고 안내하며, 만든 인사이트 위에 기준(기간 · 지역)을 표시한다.
   - 팀 공통으로 입력·출력 모두 3,800자 상한을 둔다(`PROMPT_MAX_CHARS`, `OUTPUT_MAX_CHARS`). 넘는 출력은 잘라 끝에 `…`를 붙인다(`fit_insight_output`, 질문하기는 `_cut`).
 - **재발 방지**: 출력 길이 테스트 3개로 고정했다(`test_chat_answer_cut_to_output_limit`, `test_fit_insight_output_keeps_short_result`, `test_fit_insight_output_cuts_long_result`). 외부 서비스를 부르는 기능은 자동 호출 대신 사용자가 누를 때만 부른다.
+- **후속 (12/22, 강사 피드백)**: 버튼 없이 인사이트가 바로 보이게 다시 자동 호출로 바꿨다. 같은 문제가 되풀이되지 않게 백엔드가 같은 프롬프트의 결과를 30분 보관하고(`common/insight.py`의 `create_insight_cached`, 같은 조건은 AI 호출 0회), 화면은 조건 변경 0.8초 뒤 마지막 조건으로 한 번만 부른다. 「다시 만들기」만 `refresh=true`로 새로 만든다(sub1과 같은 방식).
 
 ## S2-11 실제 AI 인사이트에 `**` 별표가 그대로 보임 (12/17)
 

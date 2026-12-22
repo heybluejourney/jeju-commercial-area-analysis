@@ -128,5 +128,15 @@
   "id": "26",
   "about": "인사이트 프롬프트를 3800자에 맞추지 않는다",
   "caught": true
+ },
+ {
+  "id": "27",
+  "about": "보관한 인사이트를 다시 쓰지 않는다",
+  "caught": true
+ },
+ {
+  "id": "28",
+  "about": "refresh=true 를 무시한다",
+  "caught": true
  }
 ]

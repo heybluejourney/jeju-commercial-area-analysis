@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
-from app.common.insight import create_insight
+from app.common.insight import create_insight_cached
 from app.common.prompt import build_prompt
 from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
 from app.repositories import sub1 as repo
@@ -802,10 +802,12 @@ def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
     return {**result, 'summary': summary, **fitted}
 
 
-async def get_insight(session: Session, cond: Sub1Condition) -> dict:
+async def get_insight(session: Session, cond: Sub1Condition, refresh: bool = False) -> dict:
+    """화면이 열리거나 조건이 바뀌면 자동으로 부른다(2026-12-22 강사 피드백). 같은 프롬프트의 결과는 서버에 잠시 보관해 다시 쓰고,
+    refresh=True(「다시 만들기」)면 새로 만든다. 보관 규칙은 common/insight.py 의 create_insight_cached."""
     data, conditions = _prompt_data(session, cond)
     data = fit_insight_data(data, conditions)
-    return fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))
+    return fit_insight_output(await create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh=refresh))
 
 
 async def get_chat(session: Session, cond: Sub1Condition, messages: list[ChatMessage]) -> str:
