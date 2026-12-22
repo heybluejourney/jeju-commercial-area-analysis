@@ -131,9 +131,9 @@ INSIGHT_REPLIES = [
     ('[1, 2, 3]', False, 'array'),
     ('null', False, 'null'),
     ('true', False, 'true'),
-    ('12345', False, 'number_text'),
+    ('7', False, 'number_text'),   # 10 이하 정수는 수치 검증 안 함
     ('{"risks": ["a"], "actions": ["b"]}', False, 'no_summary'),
-    ('{"summary": 123}', False, 'summary_number'),
+    ('{"summary": 7}', False, 'summary_number'),
     ('{"summary": null}', False, 'summary_null'),
     ('', False, 'empty'),
     ('   ', False, 'whitespace'),
@@ -156,6 +156,30 @@ def test_H2_insight_odd_reply(client, ai, reply, parsed, key):
     r = client.get(INSIGHT)
     body = record.check(r, 200, sample=f'AI 답: {key}', parsed=parsed)
     record.same(True, isinstance(body['summary'], str) and all(isinstance(x, str) for x in body['risks'] + body['actions']), f'{key}: 응답 칸 타입', resp=r)
+
+
+NUMBER_MISMATCH = 'AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.'
+
+
+@pytest.mark.parametrize('reply,key', [('12345', 'number_text'), ('{"summary": 123}', 'summary_number')], ids=['number_text', 'summary_number'])
+def test_H2_insight_number_not_in_data_is_502(client, ai, reply, key):
+    """JSON 이 아닌 원문에 집계값에 없는 숫자가 있으면 자르지 않고 전체를 숨긴다(502, 공통 수치 검증 2026-12-22)."""
+    ai.reply = reply
+    record.check(client.get(INSIGHT), 502, kind='수치 불일치', sample=f'원문 숫자({key})', detail=NUMBER_MISMATCH)
+
+
+def test_H2_insight_wrong_numbers_are_removed(client, ai):
+    """숫자가 집계값과 다른 summary 문장과 risks·actions 항목만 빼고 나머지는 남긴다(공통 수치 검증)."""
+    ai.reply = ('{"summary": "숫자 없는 요약 문장이다. 총 9,876,543건이다.", '
+                '"risks": ["위험 문장이다.", "99.9% 감소했다."], "actions": ["제안 문장이다."]}')
+    record.check(client.get(INSIGHT), 200, sample='틀린 숫자 문장·항목 제외', summary='숫자 없는 요약 문장이다.',
+                 risks=['위험 문장이다.'], actions=['제안 문장이다.'], parsed=True)
+
+
+def test_H2_insight_all_summary_wrong_is_502(client, ai):
+    """summary 문장이 모두 집계값과 다르면 인사이트 전체를 숨긴다(502)."""
+    ai.reply = '{"summary": "총 9,876,543건이다.", "risks": ["위험 문장이다."], "actions": []}'
+    record.check(client.get(INSIGHT), 502, kind='수치 불일치', sample='summary 전부 불일치', detail=NUMBER_MISMATCH)
 
 
 def test_H2_insight_unparsed_keeps_original_text(client, ai):

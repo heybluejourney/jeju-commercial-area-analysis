@@ -4719,7 +4719,7 @@
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"경쟁이 심한 곳은 어디야?\"}]}",
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -4761,7 +4761,7 @@
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"경쟁이 심한 곳은 어디야?\"}]}",
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -4803,7 +4803,7 @@
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"경쟁이 심한 곳은 어디야?\"}]}",
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -5223,7 +5223,7 @@
     "params": null,
     "body": null,
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -5265,7 +5265,7 @@
     "params": null,
     "body": null,
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -5307,7 +5307,7 @@
     "params": null,
     "body": null,
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],
@@ -5687,7 +5687,7 @@
     },
     "body": null,
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    },
    {
@@ -5858,7 +5858,7 @@
   "changed": []
  },
  {
-  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[\\uc22b\\uc790 \\uae00\\uc790]",
+  "test": "tests/test_cdh.py::test_H2_insight_odd_reply[\\uc22b\\uc790 \\uae00\\uc790(10 \\uc774\\ud558\\ub77c \\uac80\\uc0ac \\uc548 \\ud568)]",
   "doc": "AI가 엉뚱한 답을 해도 인사이트는 200 이고, 해석했는지(parsed)가 맞다. 해석 못 하면 원문이 summary 다.",
   "items": [
    "H2"
@@ -5872,7 +5872,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"123\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"7\",\"risks\":[],\"actions\":[],\"parsed\":false}",
     "changed": false
    }
   ],
@@ -5881,10 +5881,10 @@
     "req": 0,
     "status": 200,
     "kind": "정상 동작",
-    "sample": "숫자 글자",
+    "sample": "숫자 글자(10 이하라 검사 안 함)",
     "ok": true,
-    "want": "{\"응답 코드\": 200, \"parsed\": false, \"summary\": \"123\"}",
-    "got": "{\"응답 코드\": 200, \"parsed\": false, \"summary\": \"123\"}"
+    "want": "{\"응답 코드\": 200, \"parsed\": false, \"summary\": \"7\"}",
+    "got": "{\"응답 코드\": 200, \"parsed\": false, \"summary\": \"7\"}"
    }
   ],
   "rejected": 0,
@@ -6350,6 +6350,105 @@
    }
   ],
   "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H2_insight_number_not_in_data_is_502",
+  "doc": "JSON 이 아닌 원문에 집계값에 없는 숫자가 있으면 자르지 않고 전체를 숨긴다(502, 수치 검증 2026-12-22).",
+  "items": [
+   "H2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 502,
+    "resp": "{\"detail\":\"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 502,
+    "kind": "수치 불일치",
+    "sample": "원문 숫자 123(집계값에 없음)",
+    "ok": true,
+    "want": "{\"응답 코드\": 502, \"detail\": \"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}",
+    "got": "{\"응답 코드\": 502, \"detail\": \"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H2_insight_wrong_numbers_are_removed",
+  "doc": "숫자가 집계값과 다른 summary 문장과 risks·actions 항목만 빼고, 맞는 부분은 남긴다(수치 검증).",
+  "items": [
+   "H2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 200,
+    "resp": "{\"summary\":\"음식 점포가 668개로 가장 많다.\",\"risks\":[\"노형동에 400개가 몰려 있다.\"],\"actions\":[\"현장 점검을 한다.\"],\"parsed\":true}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "맞는 숫자만 남김",
+    "ok": true,
+    "want": "{\"응답 코드\": 200, \"summary\": \"음식 점포가 668개로 가장 많다.\", \"risks\": [\"노형동에 400개가 몰려 있다.\"], \"actions\": [\"현장 점검을 한다.\"], \"parsed\": true}",
+    "got": "{\"응답 코드\": 200, \"summary\": \"음식 점포가 668개로 가장 많다.\", \"risks\": [\"노형동에 400개가 몰려 있다.\"], \"actions\": [\"현장 점검을 한다.\"], \"parsed\": true}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_cdh.py::test_H2_insight_all_summary_wrong_is_502",
+  "doc": "summary 문장이 모두 집계값과 다르면 인사이트 전체를 숨긴다(502).",
+  "items": [
+   "H2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/insight",
+    "params": null,
+    "body": null,
+    "status": 502,
+    "resp": "{\"detail\":\"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 502,
+    "kind": "수치 불일치",
+    "sample": "summary 전부 불일치",
+    "ok": true,
+    "want": "{\"응답 코드\": 502, \"detail\": \"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}",
+    "got": "{\"응답 코드\": 502, \"detail\": \"AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.\"}"
+   }
+  ],
+  "rejected": 1,
   "changed": []
  },
  {
@@ -7419,7 +7518,7 @@
     "req": 6,
     "status": null,
     "kind": null,
-    "sample": "프롬프트 길이 [2569, 1802, 2802, 1606, 1614, 1563, 2569]",
+    "sample": "프롬프트 길이 [2643, 1876, 2876, 1680, 1688, 1637, 2643]",
     "ok": true,
     "want": "[true, true, true, true, true, true, true]",
     "got": "[true, true, true, true, true, true, true]"
@@ -7514,7 +7613,7 @@
  },
  {
   "test": "tests/test_cdh.py::test_H4_ai_not_called_for_data_apis",
-  "doc": "선택지·차트 조회는 AI 를 부르지 않는다(인사이트는 버튼을 눌렀을 때만).",
+  "doc": "선택지·차트 조회는 AI 를 부르지 않는다(인사이트는 /insight 를 부를 때만. 화면이 조건마다 자동으로 부름).",
   "items": [
    "H4"
   ],
@@ -12536,7 +12635,7 @@
     "params": null,
     "body": null,
     "status": 502,
-    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버(http://ai.test)에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.\"}",
+    "resp": "{\"detail\":\"AI 서버 호출 실패: 서버에 연결할 수 없습니다.\"}",
     "changed": false
    }
   ],

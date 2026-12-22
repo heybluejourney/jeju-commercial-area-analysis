@@ -19,12 +19,14 @@ from collections import OrderedDict
 
 from app.common import ai_client
 from app.common.prompt import build_prompt, parse_ai_result
+from app.common.verify import verify_insight
 
 
 async def create_insight(role: str, topic: str, summary: dict, conditions: dict | None = None, focus: list[str] | None = None) -> dict:
     prompt = build_prompt(role, topic, summary, conditions, focus)
     raw = await ai_client.generate(prompt)
-    return parse_ai_result(raw)
+    # 숫자가 집계값과 다른 문장·항목은 빼고 돌려준다(common/verify.py). summary 가 모두 빠지면 502
+    return verify_insight(parse_ai_result(raw), summary, conditions)
 
 
 # ---------------------------------------------------------------- 인사이트 자동 표시용 보관(캐시)
@@ -35,6 +37,7 @@ async def create_insight(role: str, topic: str, summary: dict, conditions: dict 
 # - JSON 으로 해석된 결과(parsed=true)만 보관한다. 실패(502)나 해석 실패는 보관하지 않아 다음에 다시 시도한다.
 # - 같은 프롬프트 요청이 동시에 오면 한 번만 AI 를 부르고 나머지는 그 결과를 기다린다.
 # - 서버를 다시 켜면 비워진다(DB 에 저장하지 않는다).
+# - 수치 검증(verify_insight)을 마친 결과를 보관한다. 검증에서 전체를 숨긴 경우(502)는 보관하지 않는다.
 CACHE_TTL_SECONDS = 30 * 60
 CACHE_MAX_ITEMS = 200
 _cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
@@ -73,7 +76,7 @@ async def create_insight_cached(role: str, topic: str, summary: dict, conditions
         if not refresh and (hit := _cached(prompt)) is not None:   # 기다리는 동안 앞 요청이 만들어 두었으면 그것을 쓴다
             return hit
         try:
-            result = parse_ai_result(await ai_client.generate(prompt))
+            result = verify_insight(parse_ai_result(await ai_client.generate(prompt)), summary, conditions)
         finally:
             _locks.pop(prompt, None)
     if result.get('parsed'):
