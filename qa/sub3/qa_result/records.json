@@ -475,16 +475,16 @@
   "items": [
    "A3"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 405, 'detail': 'Method Not Allowed'} / 실제 {'응답 코드': 404, 'detail': 'Not Found'}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
     "url": "/api/sub3/chat",
     "params": null,
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"Not Found\"}",
+    "status": 405,
+    "resp": "{\"detail\":\"Method Not Allowed\"}",
     "changed": false
    },
    {
@@ -512,9 +512,9 @@
     "status": 405,
     "kind": "허용하지 않는 방식",
     "sample": "chat에 GET",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}",
-    "got": "{\"응답 코드\": 404, \"detail\": \"Not Found\"}"
+    "got": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}"
    }
   ],
   "rejected": 1,
@@ -3904,16 +3904,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 404} / 실제 {'응답 코드': 500}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"region\": \"\\ud800\"}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 404,
+    "resp": "{\"detail\":\"없는 시·군입니다: ?\"}",
     "changed": false
    }
   ],
@@ -3923,9 +3923,9 @@
     "status": 404,
     "kind": "없는 조건",
     "sample": "region 깨진 유니코드",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 500}"
+    "got": "{\"응답 코드\": 404}"
    }
   ],
   "rejected": 1,
@@ -3937,16 +3937,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 404} / 실제 {'응답 코드': 500}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"industry\": \"\\ud800\"}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 404,
+    "resp": "{\"detail\":\"선택한 분석 구분에 없는 업종입니다: ?\"}",
     "changed": false
    }
   ],
@@ -3956,9 +3956,9 @@
     "status": 404,
     "kind": "없는 조건",
     "sample": "industry 깨진 유니코드",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 500}"
+    "got": "{\"응답 코드\": 404}"
    }
   ],
   "rejected": 1,
@@ -3970,16 +3970,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 404} / 실제 {'응답 코드': 500}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub3/chat",
     "params": null,
     "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"dong\": \"\\ud800\"}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 404,
+    "resp": "{\"detail\":\"없는 읍면동입니다: ?\"}",
     "changed": false
    }
   ],
@@ -3989,9 +3989,9 @@
     "status": 404,
     "kind": "없는 조건",
     "sample": "dong 깨진 유니코드",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 500}"
+    "got": "{\"응답 코드\": 404}"
    }
   ],
   "rejected": 1,
