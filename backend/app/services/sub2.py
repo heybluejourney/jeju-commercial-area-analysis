@@ -18,6 +18,7 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight_cached
 from app.models.sub1 import INDUSTRIES as CARD_INDUSTRIES
@@ -876,6 +877,8 @@ def _resolve_period(cond: Sub2Condition, months: list[str]) -> tuple[str, str]:
 
 
 def _resolve_dongs(session, sigungu: str, dong: str) -> list[str]:
+    # 짝이 맞지 않는 유니코드는 '?' 로 바꾼다. 그대로 두면 DB 조회·안내 문구에서 500 이 난다('?' 는 없는 조건이라 404).
+    sigungu, dong = ai_client.clean_text(sigungu), ai_client.clean_text(dong)
     if sigungu not in SIGUNGUS:
         raise HTTPException(status_code=404, detail=f'없는 시입니다: {sigungu}')
     codes = repo.find_dong_codes(session, sigungu=sigungu, dong=dong)

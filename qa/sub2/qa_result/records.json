@@ -4354,16 +4354,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 404} / 실제 {'응답 코드': 500}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub2/chat",
     "params": null,
     "body": "{\"sigungu\": \"\\ud800\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 404,
+    "resp": "{\"detail\":\"없는 시입니다: ?\"}",
     "changed": false
    }
   ],
@@ -4373,9 +4373,9 @@
     "status": 404,
     "kind": "없는 조건",
     "sample": "깨진 유니코드 sigungu",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 500}"
+    "got": "{\"응답 코드\": 404}"
    }
   ],
   "rejected": 0,
@@ -4387,16 +4387,16 @@
   "items": [
    "B7"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 404} / 실제 {'응답 코드': 500}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "POST",
     "url": "/api/sub2/chat",
     "params": null,
     "body": "{\"dong\": \"\\ud800\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
-    "status": 500,
-    "resp": "Internal Server Error",
+    "status": 404,
+    "resp": "{\"detail\":\"없는 읍면동입니다: ?\"}",
     "changed": false
    }
   ],
@@ -4406,9 +4406,9 @@
     "status": 404,
     "kind": "없는 조건",
     "sample": "깨진 유니코드 dong",
-    "ok": false,
+    "ok": true,
     "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 500}"
+    "got": "{\"응답 코드\": 404}"
    }
   ],
   "rejected": 0,
