@@ -6,7 +6,7 @@
  * - 집계(비중, 쏠림 지수, 최소 점포 기준)는 백엔드가 계산하고, 화면은 응답을 그리기만 한다.
  */
 
-import { initLayout, aiReady, isAiReady } from '../common/layout.js';
+import { initLayout } from '../common/layout.js';
 import { api } from '../common/api.js';
 import { initChat } from '../common/chat.js';
 import { renderInsight, formatNumber } from '../common/utils.js';
@@ -244,17 +244,8 @@ const resetInsightIfChanged = () => {
 
 // 차트 조회가 성공한 뒤 부른다. 자동 생성을 기다리는 중이면 잠시 뒤 만든다(그사이 조건이 또 바뀌면 다시 예약).
 // 차트 조회가 실패하면 부르지 않으므로, 대기 상태로 남고 버튼이나 다음 조회로 만들 수 있다.
-// AI 서버 연결이 확인되기 전에는 부르지 않고(AI 영역도 숨겨져 있다), 연결되면 그때 한 번 예약한다.
-let waitingAi = false;
 const scheduleAutoInsight = () => {
   if (!insightPending) return;
-  if (!isAiReady()) {
-    if (!waitingAi) {
-      waitingAi = true;
-      aiReady.then(() => { waitingAi = false; scheduleAutoInsight(); });
-    }
-    return;
-  }
   clearTimeout(autoInsightTimer);
   autoInsightTimer = setTimeout(loadInsight, AUTO_INSIGHT_DELAY_MS);
 };
