@@ -29,18 +29,18 @@
 | 주제 | 5개. 1명이 주제 하나를 맡아 수집부터 화면까지 직접 구현 |
 | 분석 기간 | 카드 소비 2020.01~2026.09, 시간대 소비 2017.01~2026.09, 점포 2026년 9월 기준, 물가지수 2014~2024년(연 단위) |
 | 데이터 | 공공데이터 8종(제주관광빅데이터플랫폼, 공공데이터포털, KOSIS, 제주데이터허브, 행정안전부) |
-| DB | PostgreSQL 공용 서버 1대. 마이그레이션 SQL 10개, 공통 읍면동 코드표 `common_region`(43곳) |
+| DB | PostgreSQL 공용 서버 1대. Alembic 리비전 10개(2026-12-22 전환), 공통 읍면동 코드표 `common_region`(43곳) |
 | API | 주제별 조회·인사이트·질문하기 엔드포인트 21개 + 상태 확인 `/api/health` |
 | AI | 팀 공용 LLM 서버. 브라우저는 AI 서버를 직접 부르지 않고 반드시 백엔드를 거침 |
-| 테스트 | 백엔드 368개 통과(가공 파일이 필요한 12개는 PC에 따라 건너뜀) + 주제별 QA 점검(가짜 DB·가짜 AI) |
+| 테스트 | 백엔드 373개 통과(가공 파일이 필요한 12개는 PC에 따라 건너뜀) + 주제별 QA 점검(가짜 DB·가짜 AI) |
 
-| 주제 | 메인 화면 타일 | 묻는 질문 | 핵심 결과(화면 기준) |
-| --- | --- | --- | --- |
-| [sub1 지역별 방문객 소비](#sub1-지역별-방문객-소비) | <img src="docs/images/readme/m_tile_sub1.png" width="170" alt="sub1 메인 타일"> | 도민·내국인 관광객·외국인 관광객이 어느 읍면동에서 무엇에 얼마를 쓰나? | 2020.01~2026.09 제주 카드 소비 35조 7,968억 원. 2026년 1~9월은 전년보다 +2.0%, 외국인 관광객 +38.7% |
-| [sub2 도민 외식·유입 소비](#sub2-도민-외식유입-소비) | <img src="docs/images/readme/m_tile_sub2.png" width="170" alt="sub2 메인 타일"> | 들어온 만큼 그 동네에서 쓰나? 도민은 외식에 무엇을 쓰고 외식 물가는 어떤가? | 2026년 10월 도민 외식 소비 780억 원. 관광객 도착 1건당 소비는 이도2동이 가장 큼(차로 오는 곳 기준) |
-| [sub3 점포·경쟁 강도](#sub3-점포경쟁-강도) | <img src="docs/images/readme/m_tile_sub3.png" width="170" alt="sub3 메인 타일"> | 어떤 업종이 어느 동네에 몰려 있나? | 제주 점포 58,688개, 음식 19,232개(32.8%). 쏠림 1위는 용담2동 여행·렌터카(제주 평균의 5.41배) |
-| [sub4 시간대·연령대 소비](#sub4-시간대연령대-소비) | <img src="docs/images/readme/m_tile_sub4.png" width="170" alt="sub4 메인 타일"> | 하루 중 언제, 몇 살이 가장 많이 쓰나? | 저녁 28.2%, 오후 27.9% 순. 50대가 25.7%로 가장 많이 씀 |
-| [sub5 물가지수 동향](#sub5-물가지수-동향) | <img src="docs/images/readme/m_tile_sub5.png" width="170" alt="sub5 메인 타일"> | 소비가 늘어난 건 실제로 더 써서인가, 물가가 올라서인가? | 2024년 명목 +0.7%지만 물가(+2.2%)를 빼면 실질 -1.5% |
+| 주제 | 담당 | 메인 화면 타일 | 묻는 질문 | 핵심 결과(화면 기준) |
+| --- | --- | --- | --- | --- |
+| [sub1 지역별 방문객 소비](#sub1-지역별-방문객-소비) | 윤보라 | <img src="docs/images/readme/m_tile_sub1.png" width="170" alt="sub1 메인 타일"> | 도민·내국인 관광객·외국인 관광객이 어느 읍면동에서 무엇에 얼마를 쓰나? | 2020.01~2026.09 제주 카드 소비 35조 7,968억 원. 2026년 1~9월은 전년보다 +2.0%, 외국인 관광객 +38.7% |
+| [sub2 도민 외식·유입 소비](#sub2-도민-외식유입-소비) | 송지영 | <img src="docs/images/readme/m_tile_sub2.png" width="170" alt="sub2 메인 타일"> | 들어온 만큼 그 동네에서 쓰나? 도민은 외식에 무엇을 쓰고 외식 물가는 어떤가? | 2026년 10월 도민 외식 소비 780억 원. 관광객 도착 1건당 소비는 이도2동이 가장 큼(차로 오는 곳 기준) |
+| [sub3 점포·경쟁 강도](#sub3-점포경쟁-강도) | 김경훈 | <img src="docs/images/readme/m_tile_sub3.png" width="170" alt="sub3 메인 타일"> | 어떤 업종이 어느 동네에 몰려 있나? | 제주 점포 58,688개, 음식 19,232개(32.8%). 쏠림 1위는 용담2동 여행·렌터카(제주 평균의 5.41배) |
+| [sub4 시간대·연령대 소비](#sub4-시간대연령대-소비) | 김현빈 | <img src="docs/images/readme/m_tile_sub4.png" width="170" alt="sub4 메인 타일"> | 하루 중 언제, 몇 살이 가장 많이 쓰나? | 저녁 28.2%, 오후 27.9% 순. 50대가 25.7%로 가장 많이 씀 |
+| [sub5 물가지수 동향](#sub5-물가지수-동향) | 양수연 | <img src="docs/images/readme/m_tile_sub5.png" width="170" alt="sub5 메인 타일"> | 소비가 늘어난 건 실제로 더 써서인가, 물가가 올라서인가? | 2024년 명목 +0.7%지만 물가(+2.2%)를 빼면 실질 -1.5% |
 
 ## 서비스 흐름
 
@@ -439,7 +439,7 @@ http://localhost:8000/pages/sub5.html · 담당 양수연
 
 ## 데이터베이스
 
-- 스키마는 `database/migrations/`의 SQL 파일로만 만들고 바꿉니다(`python database/migrate.py up`).
+- 스키마는 Alembic 리비전(`database/alembic/versions/`)으로만 만들고 바꿉니다(`alembic upgrade head`). Alembic 도입 전의 SQL 10개(`database/migrations/`)는 같은 번호의 리비전이 실행합니다.
 - 테이블 이름은 주제 접두어(`sub1_` ~ `sub5_`)로 나눕니다.
 - 여러 주제가 함께 쓰는 읍면동 코드는 `common_region` 하나로 맞춥니다. 행정동 10자리 코드를 기준으로, 출처마다 다른 7·8자리 코드를 연결합니다.
 
@@ -473,7 +473,7 @@ http://localhost:8000/pages/sub5.html · 담당 양수연
 | --- | --- |
 | 프론트엔드 | HTML, 순수 CSS(BEM, CSS 변수), JavaScript ES 모듈, Chart.js(CDN), sub4 히트맵만 ECharts(CDN). PC 화면 기준 |
 | 백엔드 | FastAPI, Python 3.13, SQLAlchemy 2.1, psycopg 3 |
-| 데이터베이스 | PostgreSQL(팀 공용 서버), SQL 마이그레이션(`database/migrate.py`) |
+| 데이터베이스 | PostgreSQL(팀 공용 서버), 스키마 마이그레이션 Alembic(`alembic.ini`, `database/alembic/`) |
 | AI | 팀 제공 LLM 서버(내부망 `172.18.31.0/24`), 팀 토큰 인증 |
 
 ```
@@ -483,7 +483,7 @@ AICommericalAreaAnalysis/
 │   │                   #          routers → services → repositories, models, schemas (주제별 subN.py)
 │   ├── collectors/     # 주제별 수집(collect) → 가공(preprocess) → 적재(load) 스크립트
 │   └── tests/          # 주제별 pytest
-├── database/           # migrate.py와 migrations/*.sql
+├── database/           # alembic/(리비전), new_migration.py(새 리비전), migrations/*.sql(도입 전 SQL)
 ├── data/               # 원본·가공 데이터 (git 제외)
 ├── frontend/           # index.html, pages/sub1~5.html, css/, js/common · js/subN
 ├── qa/                 # 주제별 QA 점검(명세 규칙별 테스트, 변이 테스트)
@@ -511,7 +511,7 @@ AICommericalAreaAnalysis/
    - `DATA_GO_KR_API_KEY`: 공공데이터포털 Encoding 키(데이터를 다시 수집할 때만 필요)
 4. 스키마를 적용합니다(처음 한 번, 그리고 `git pull` 뒤마다).
    ```bash
-   python database/migrate.py up
+   alembic upgrade head
    ```
 5. 서버를 실행합니다. 백엔드가 `frontend/`도 함께 서빙하므로 프론트 서버를 따로 띄울 필요가 없습니다.
    ```bash
@@ -533,7 +533,7 @@ python -m pytest backend/tests/sub1 # 한 주제만
 python qa/run.py sub1 test          # QA 점검 (가짜 DB·가짜 AI). board: 결과 보드, mutate: 변이 테스트
 ```
 
-- **백엔드 테스트**: 368개 통과, 12개 건너뜀(sub4 가공 파일이 없는 PC). AI는 가짜 응답을 써서 실제 호출 한도를 쓰지 않습니다.
+- **백엔드 테스트**: 373개 통과, 12개 건너뜀(sub4 가공 파일이 없는 PC). AI는 가짜 응답을 써서 실제 호출 한도를 쓰지 않습니다.
 - **QA 점검**: 주제별 명세(`docs/SPEC_subN.md`)의 규칙마다 테스트를 두고, 코드를 일부러 틀리게 바꾼 변이를 테스트가 잡아내는지 확인합니다.
 
 | 주제 | 명세 규칙 | QA 테스트 | 변이 테스트 |

@@ -332,13 +332,17 @@ def calc_summary(
                                                           _order_key(AGE_ORDER, row['age_range'])))
     ]
 
+    # 공휴일 자료가 없는 달: 매출은 그대로 넣고 공휴일 수는 0 으로 보여 준다 (화면 표시 규칙은 팀 결정 대기).
+    # 가짜 repository 행에는 holiday_missing 키가 없을 수 있어 .get 으로 읽는다
     trend = [
         TrendItem(year_month=row['year_month'], amount_million=int(row['amount_million']),
-                  holiday_count=int(row['holiday_count']), weekday_holiday_count=int(row['weekday_holiday_count']))
+                  holiday_count=int(row['holiday_count'] or 0),
+                  weekday_holiday_count=int(row['weekday_holiday_count'] or 0))
         for row in sorted(trend_rows, key=lambda row: row['year_month'])
     ]
+    holiday_missing_months = {row['year_month'] for row in trend_rows if row.get('holiday_missing', False)}
 
-    kpi = _calc_kpi(hourly, user_age_rows, trend, total, visitor_type, visitor_share)
+    kpi = _calc_kpi(hourly, user_age_rows, trend, total, visitor_type, visitor_share, holiday_missing_months)
     return Sub4Summary(hourly=hourly, user_age=user_age, user_time=_calc_user_time(user_time_rows),
                        age_time=_calc_age_time(age_time_rows), trend=trend, kpi=kpi)
 
@@ -346,6 +350,7 @@ def calc_summary(
 def _calc_kpi(
     hourly: list[HourlyItem], user_age_rows: list[dict], trend: list[TrendItem], total: int,
     visitor_type: str | None = None, visitor_share: float | None = None,
+    holiday_missing_months: set[str] | None = None,
 ) -> Sub4Kpi:
     # 금액 큰 순서. 같으면 시간대 순서(오전 → 밤)를 따른다 (sorted 는 안정 정렬)
     ranked = sorted(hourly, key=lambda item: -item.amount_million)
@@ -370,14 +375,18 @@ def _calc_kpi(
         resident_ratio=None if visitor_type else _ratio(by_user.get(RESIDENT, 0), total),
         visitor_type=visitor_type,
         visitor_share=visitor_share,
-        holiday_gap=_calc_holiday_gap(trend),
+        holiday_gap=_calc_holiday_gap(trend, holiday_missing_months),
     )
 
 
-def _calc_holiday_gap(trend: list[TrendItem]) -> HolidayGap:
+def _calc_holiday_gap(trend: list[TrendItem], holiday_missing_months: set[str] | None = None) -> HolidayGap:
     """각 달 금액을 그 해 월평균 = 100 인 지수로 바꾼 뒤, 공휴일 많은 달과 적은 달의 평균을 비교한다.
     연도마다 소비 규모(성장, 코로나)가 달라 금액을 그대로 비교하면 연도 차이가 섞이기 때문이다.
-    명절·휴가철 같은 계절 영향은 남아 있으므로 공휴일 효과로 단정하지 않는다."""
+    명절·휴가철 같은 계절 영향은 남아 있으므로 공휴일 효과로 단정하지 않는다.
+
+    holiday_missing_months: 공휴일 자료가 없는 달. 공휴일 수를 0 으로 채웠을 뿐이라 "적은 달"로 세지 않는다.
+    그해 월평균(지수의 기준)에는 그대로 넣는다 (매출 자체는 실제 값이므로)."""
+    missing = holiday_missing_months or set()
     by_year: dict[str, list[int]] = defaultdict(list)
     for item in trend:
         by_year[item.year_month[:4]].append(item.amount_million)
@@ -387,7 +396,7 @@ def _calc_holiday_gap(trend: list[TrendItem]) -> HolidayGap:
     few: list[float] = []
     for item in trend:
         avg = year_avg[item.year_month[:4]]
-        if not avg:
+        if not avg or item.year_month in missing:
             continue
         index = item.amount_million / avg * 100
         if item.weekday_holiday_count >= MANY_HOLIDAYS:
