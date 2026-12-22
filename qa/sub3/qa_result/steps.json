@@ -1,0 +1,1424 @@
+[
+ {
+  "id": "a1",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "a2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segments": [
+    {
+     "code": "general",
+     "name": "일반 상권형",
+     "industries": [
+      "음식",
+      "소매",
+      "숙박"
+     ]
+    },
+    {
+     "code": "specialized",
+     "name": "전문·사무서비스형",
+     "industries": [
+      "부동산",
+      "보건의료"
+     ]
+    }
+   ],
+   "regions": [
+    "전체",
+    "제주시",
+    "서귀포시"
+   ],
+   "dongs": [
+    {
+     "name": "구좌읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "노형동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "삼도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "애월읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "연동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "용담1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "이도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "일도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "조천읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "한림읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "남원읍",
+     "sigungu": "서귀포시"
+    },
+    {
+     "name": "성산읍",
+     "sigungu": "서귀포시"
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segment": "general",
+   "segmentName": "일반 상권형",
+   "region": "전체",
+   "industry": "전체",
+   "dong": "전체",
+   "minStores": {
+    "applied": 100,
+    "allIndustries": 100,
+    "selectedIndustry": 30
+   },
+   "kpi": {
+    "totalCount": 1458,
+    "topItem": {
+     "name": "음식",
+     "value": 668
+    },
+    "topDong": {
+     "name": "노형동",
+     "value": 400
+    },
+    "dongRank": null,
+    "dongRankTotal": null
+   },
+   "industryChart": [
+    {
+     "name": "음식",
+     "value": 668
+    },
+    {
+     "name": "소매",
+     "value": 398
+    },
+    {
+     "name": "숙박",
+     "value": 392
+    }
+   ],
+   "dongChart": [
+    {
+     "name": "노형동",
+     "value": 400
+    },
+    {
+     "name": "애월읍",
+     "value": 400
+    },
+    {
+     "name": "연동",
+     "value": 330
+    },
+    {
+     "name": "성산읍",
+     "value": 200
+    },
+    {
+     "name": "남원읍",
+     "value": 100
+    },
+    {
+     "name": "한림읍",
+     "value": 7
+    },
+    {
+     "name": "구좌읍",
+     "value": 5
+    },
+    {
+     "name": "조천읍",
+     "value": 5
+    },
+    {
+     "name": "일도1동",
+     "value": 4
+    },
+    {
+     "name": "삼도1동",
+     "value": 3
+    }
+   ],
+   "heatmap": {
+    "dongs": [
+     "노형동",
+     "애월읍",
+     "연동",
+     "성산읍",
+     "남원읍",
+     "한림읍",
+     "구좌읍",
+     "조천읍",
+     "일도1동",
+     "삼도1동"
+    ],
+    "industries": [
+     "음식",
+     "소매",
+     "숙박"
+    ],
+    "cells": [
+     {
+      "dong": "노형동",
+      "industry": "소매",
+      "count": 99,
+      "share": 0.2475,
+      "index": 0.9066708542713567,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "숙박",
+      "count": 51,
+      "share": 0.1275,
+      "index": 0.47422193877551017,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "음식",
+      "count": 250,
+      "share": 0.625,
+      "index": 1.3641467065868265,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "소매",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3737437185929648,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "숙박",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3947704081632653,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "음식",
+      "count": 100,
+      "share": 0.25,
+      "index": 0.5456586826347306,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "소매",
+      "count": 100,
+      "share": 0.30303030303030304,
+      "index": 1.1100959342165373,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "숙박",
+      "count": 30,
+      "share": 0.09090909090909091,
+      "index": 0.33812615955473097,
+      "reliable": false
+     },
+     {
+      "dong": "연동",
+      "industry": "음식",
+      "count": 200,
+      "share": 0.6060606060606061,
+      "index": 1.3228089275993469,
+      "reliable": true
+     },
+     {
+      "dong": "성산읍",
+      "industry": "소매",
+      "count": 20,
+      "share": 0.1,
+      "index": 0.3663316582914573,
+      "reliable": false
+     },
+     {
+      "dong": "성산읍",
+      "industry": "숙박",
+      "count": 120,
+      "share": 0.6,
+      "index": 2.2316326530612245,
+      "reliable": true
+     },
+     {
+      "dong": "성산읍",
+      "industry": "음식",
+      "count": 60,
+      "share": 0.3,
+      "index": 0.6547904191616767,
+      "reliable": false
+     },
+     {
+      "dong": "남원읍",
+      "industry": "소매",
+      "count": 29,
+      "share": 0.29,
+      "index": 1.062361809045226,
+      "reliable": false
+     },
+     {
+      "dong": "남원읍",
+      "industry": "숙박",
+      "count": 41,
+      "share": 0.41,
+      "index": 1.5249489795918365,
+      "reliable": false
+     },
+     {
+      "dong": "남원읍",
+      "industry": "음식",
+      "count": 30,
+      "share": 0.3,
+      "index": 0.6547904191616767,
+      "reliable": false
+     },
+     {
+      "dong": "한림읍",
+      "industry": "음식",
+      "count": 7,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "구좌읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "조천읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "일도1동",
+      "industry": "음식",
+      "count": 4,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "삼도1동",
+      "industry": "음식",
+      "count": 3,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     }
+    ]
+   },
+   "concentration": [
+    {
+     "dong": "성산읍",
+     "industry": "숙박",
+     "index": 2.2316326530612245,
+     "share": 0.6,
+     "baseShare": 0.26886145404663925,
+     "count": 120
+    },
+    {
+     "dong": "애월읍",
+     "industry": "숙박",
+     "index": 1.3947704081632653,
+     "share": 0.375,
+     "baseShare": 0.26886145404663925,
+     "count": 150
+    },
+    {
+     "dong": "애월읍",
+     "industry": "소매",
+     "index": 1.3737437185929648,
+     "share": 0.375,
+     "baseShare": 0.2729766803840878,
+     "count": 150
+    },
+    {
+     "dong": "노형동",
+     "industry": "음식",
+     "index": 1.3641467065868265,
+     "share": 0.625,
+     "baseShare": 0.45816186556927296,
+     "count": 250
+    },
+    {
+     "dong": "연동",
+     "industry": "음식",
+     "index": 1.3228089275993469,
+     "share": 0.6060606060606061,
+     "baseShare": 0.45816186556927296,
+     "count": 200
+    },
+    {
+     "dong": "연동",
+     "industry": "소매",
+     "index": 1.1100959342165373,
+     "share": 0.30303030303030304,
+     "baseShare": 0.2729766803840878,
+     "count": 100
+    },
+    {
+     "dong": "애월읍",
+     "industry": "음식",
+     "index": 0.5456586826347306,
+     "share": 0.25,
+     "baseShare": 0.45816186556927296,
+     "count": 100
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a4",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segment": "specialized",
+   "segmentName": "전문·사무서비스형",
+   "region": "전체",
+   "industry": "전체",
+   "dong": "전체",
+   "minStores": {
+    "applied": 30,
+    "allIndustries": 30,
+    "selectedIndustry": 10
+   },
+   "kpi": {
+    "totalCount": 139,
+    "topItem": {
+     "name": "부동산",
+     "value": 109
+    },
+    "topDong": {
+     "name": "연동",
+     "value": 50
+    },
+    "dongRank": null,
+    "dongRankTotal": null
+   },
+   "industryChart": [
+    {
+     "name": "부동산",
+     "value": 109
+    },
+    {
+     "name": "보건의료",
+     "value": 30
+    }
+   ],
+   "dongChart": [
+    {
+     "name": "연동",
+     "value": 50
+    },
+    {
+     "name": "애월읍",
+     "value": 40
+    },
+    {
+     "name": "노형동",
+     "value": 39
+    },
+    {
+     "name": "성산읍",
+     "value": 10
+    }
+   ],
+   "heatmap": {
+    "dongs": [
+     "연동",
+     "애월읍",
+     "노형동",
+     "성산읍"
+    ],
+    "industries": [
+     "부동산",
+     "보건의료"
+    ],
+    "cells": [
+     {
+      "dong": "연동",
+      "industry": "보건의료",
+      "count": 10,
+      "share": 0.2,
+      "index": 0.9266666666666667,
+      "reliable": false
+     },
+     {
+      "dong": "연동",
+      "industry": "부동산",
+      "count": 40,
+      "share": 0.8,
+      "index": 1.0201834862385322,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "보건의료",
+      "count": 11,
+      "share": 0.275,
+      "index": 1.274166666666667,
+      "reliable": false
+     },
+     {
+      "dong": "애월읍",
+      "industry": "부동산",
+      "count": 29,
+      "share": 0.725,
+      "index": 0.9245412844036697,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "보건의료",
+      "count": 9,
+      "share": 0.23076923076923078,
+      "index": 1.0692307692307694,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "부동산",
+      "count": 30,
+      "share": 0.7692307692307693,
+      "index": 0.9809456598447425,
+      "reliable": true
+     },
+     {
+      "dong": "성산읍",
+      "industry": "부동산",
+      "count": 10,
+      "share": 1.0,
+      "index": 1.275229357798165,
+      "reliable": false
+     }
+    ]
+   },
+   "concentration": [
+    {
+     "dong": "연동",
+     "industry": "부동산",
+     "index": 1.0201834862385322,
+     "share": 0.8,
+     "baseShare": 0.7841726618705036,
+     "count": 40
+    },
+    {
+     "dong": "노형동",
+     "industry": "부동산",
+     "index": 0.9809456598447425,
+     "share": 0.7692307692307693,
+     "baseShare": 0.7841726618705036,
+     "count": 30
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a5",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segment": "general",
+   "segmentName": "일반 상권형",
+   "region": "전체",
+   "industry": "음식",
+   "dong": "전체",
+   "minStores": {
+    "applied": 30,
+    "allIndustries": 100,
+    "selectedIndustry": 30
+   },
+   "kpi": {
+    "totalCount": 668,
+    "topItem": {
+     "name": "한식",
+     "value": 338
+    },
+    "topDong": {
+     "name": "노형동",
+     "value": 250
+    },
+    "dongRank": null,
+    "dongRankTotal": null
+   },
+   "industryChart": [
+    {
+     "name": "한식",
+     "value": 338
+    },
+    {
+     "name": "카페",
+     "value": 150
+    },
+    {
+     "name": "중식",
+     "value": 70
+    },
+    {
+     "name": "서양식",
+     "value": 30
+    },
+    {
+     "name": "일식",
+     "value": 30
+    },
+    {
+     "name": "분식",
+     "value": 22
+    },
+    {
+     "name": "주점",
+     "value": 14
+    },
+    {
+     "name": "제과",
+     "value": 9
+    }
+   ],
+   "dongChart": [
+    {
+     "name": "노형동",
+     "value": 250
+    },
+    {
+     "name": "연동",
+     "value": 200
+    },
+    {
+     "name": "애월읍",
+     "value": 100
+    },
+    {
+     "name": "성산읍",
+     "value": 60
+    },
+    {
+     "name": "남원읍",
+     "value": 30
+    },
+    {
+     "name": "한림읍",
+     "value": 7
+    },
+    {
+     "name": "구좌읍",
+     "value": 5
+    },
+    {
+     "name": "조천읍",
+     "value": 5
+    },
+    {
+     "name": "일도1동",
+     "value": 4
+    },
+    {
+     "name": "삼도1동",
+     "value": 3
+    }
+   ],
+   "heatmap": {
+    "dongs": [
+     "노형동",
+     "애월읍",
+     "연동",
+     "성산읍",
+     "남원읍",
+     "한림읍",
+     "구좌읍",
+     "조천읍",
+     "일도1동",
+     "삼도1동"
+    ],
+    "industries": [
+     "음식",
+     "소매",
+     "숙박"
+    ],
+    "cells": [
+     {
+      "dong": "노형동",
+      "industry": "소매",
+      "count": 99,
+      "share": 0.2475,
+      "index": 0.9066708542713567,
+      "reliable": true
+     },
+     {
+      "dong": "노형동",
+      "industry": "숙박",
+      "count": 51,
+      "share": 0.1275,
+      "index": 0.47422193877551017,
+      "reliable": true
+     },
+     {
+      "dong": "노형동",
+      "industry": "음식",
+      "count": 250,
+      "share": 0.625,
+      "index": 1.3641467065868265,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "소매",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3737437185929648,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "숙박",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3947704081632653,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "음식",
+      "count": 100,
+      "share": 0.25,
+      "index": 0.5456586826347306,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "소매",
+      "count": 100,
+      "share": 0.30303030303030304,
+      "index": 1.1100959342165373,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "숙박",
+      "count": 30,
+      "share": 0.09090909090909091,
+      "index": 0.33812615955473097,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "음식",
+      "count": 200,
+      "share": 0.6060606060606061,
+      "index": 1.3228089275993469,
+      "reliable": true
+     },
+     {
+      "dong": "성산읍",
+      "industry": "소매",
+      "count": 20,
+      "share": 0.1,
+      "index": 0.3663316582914573,
+      "reliable": false
+     },
+     {
+      "dong": "성산읍",
+      "industry": "숙박",
+      "count": 120,
+      "share": 0.6,
+      "index": 2.2316326530612245,
+      "reliable": true
+     },
+     {
+      "dong": "성산읍",
+      "industry": "음식",
+      "count": 60,
+      "share": 0.3,
+      "index": 0.6547904191616767,
+      "reliable": true
+     },
+     {
+      "dong": "남원읍",
+      "industry": "소매",
+      "count": 29,
+      "share": 0.29,
+      "index": 1.062361809045226,
+      "reliable": false
+     },
+     {
+      "dong": "남원읍",
+      "industry": "숙박",
+      "count": 41,
+      "share": 0.41,
+      "index": 1.5249489795918365,
+      "reliable": true
+     },
+     {
+      "dong": "남원읍",
+      "industry": "음식",
+      "count": 30,
+      "share": 0.3,
+      "index": 0.6547904191616767,
+      "reliable": true
+     },
+     {
+      "dong": "한림읍",
+      "industry": "음식",
+      "count": 7,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "구좌읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "조천읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "일도1동",
+      "industry": "음식",
+      "count": 4,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "삼도1동",
+      "industry": "음식",
+      "count": 3,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     }
+    ]
+   },
+   "concentration": [
+    {
+     "dong": "노형동",
+     "industry": "음식",
+     "index": 1.3641467065868265,
+     "share": 0.625,
+     "baseShare": 0.45816186556927296,
+     "count": 250
+    },
+    {
+     "dong": "연동",
+     "industry": "음식",
+     "index": 1.3228089275993469,
+     "share": 0.6060606060606061,
+     "baseShare": 0.45816186556927296,
+     "count": 200
+    },
+    {
+     "dong": "남원읍",
+     "industry": "음식",
+     "index": 0.6547904191616767,
+     "share": 0.3,
+     "baseShare": 0.45816186556927296,
+     "count": 30
+    },
+    {
+     "dong": "성산읍",
+     "industry": "음식",
+     "index": 0.6547904191616767,
+     "share": 0.3,
+     "baseShare": 0.45816186556927296,
+     "count": 60
+    },
+    {
+     "dong": "애월읍",
+     "industry": "음식",
+     "index": 0.5456586826347306,
+     "share": 0.25,
+     "baseShare": 0.45816186556927296,
+     "count": 100
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a6",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segment": "general",
+   "segmentName": "일반 상권형",
+   "region": "제주시",
+   "industry": "전체",
+   "dong": "노형동",
+   "minStores": {
+    "applied": 100,
+    "allIndustries": 100,
+    "selectedIndustry": 30
+   },
+   "kpi": {
+    "totalCount": 400,
+    "topItem": {
+     "name": "음식",
+     "value": 250
+    },
+    "topDong": {
+     "name": "노형동",
+     "value": 400
+    },
+    "dongRank": 1,
+    "dongRankTotal": 12
+   },
+   "industryChart": [
+    {
+     "name": "음식",
+     "value": 250
+    },
+    {
+     "name": "소매",
+     "value": 99
+    },
+    {
+     "name": "숙박",
+     "value": 51
+    }
+   ],
+   "dongChart": [
+    {
+     "name": "노형동",
+     "value": 400
+    },
+    {
+     "name": "애월읍",
+     "value": 400
+    },
+    {
+     "name": "연동",
+     "value": 330
+    },
+    {
+     "name": "한림읍",
+     "value": 7
+    },
+    {
+     "name": "구좌읍",
+     "value": 5
+    },
+    {
+     "name": "조천읍",
+     "value": 5
+    },
+    {
+     "name": "일도1동",
+     "value": 4
+    },
+    {
+     "name": "삼도1동",
+     "value": 3
+    },
+    {
+     "name": "이도1동",
+     "value": 3
+    },
+    {
+     "name": "용담1동",
+     "value": 1
+    }
+   ],
+   "heatmap": {
+    "dongs": [
+     "노형동",
+     "애월읍",
+     "연동",
+     "한림읍",
+     "구좌읍",
+     "조천읍",
+     "일도1동",
+     "삼도1동",
+     "이도1동",
+     "용담1동"
+    ],
+    "industries": [
+     "음식",
+     "소매",
+     "숙박"
+    ],
+    "cells": [
+     {
+      "dong": "노형동",
+      "industry": "소매",
+      "count": 99,
+      "share": 0.2475,
+      "index": 0.9066708542713567,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "숙박",
+      "count": 51,
+      "share": 0.1275,
+      "index": 0.47422193877551017,
+      "reliable": false
+     },
+     {
+      "dong": "노형동",
+      "industry": "음식",
+      "count": 250,
+      "share": 0.625,
+      "index": 1.3641467065868265,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "소매",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3737437185929648,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "숙박",
+      "count": 150,
+      "share": 0.375,
+      "index": 1.3947704081632653,
+      "reliable": true
+     },
+     {
+      "dong": "애월읍",
+      "industry": "음식",
+      "count": 100,
+      "share": 0.25,
+      "index": 0.5456586826347306,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "소매",
+      "count": 100,
+      "share": 0.30303030303030304,
+      "index": 1.1100959342165373,
+      "reliable": true
+     },
+     {
+      "dong": "연동",
+      "industry": "숙박",
+      "count": 30,
+      "share": 0.09090909090909091,
+      "index": 0.33812615955473097,
+      "reliable": false
+     },
+     {
+      "dong": "연동",
+      "industry": "음식",
+      "count": 200,
+      "share": 0.6060606060606061,
+      "index": 1.3228089275993469,
+      "reliable": true
+     },
+     {
+      "dong": "한림읍",
+      "industry": "음식",
+      "count": 7,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "구좌읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "조천읍",
+      "industry": "음식",
+      "count": 5,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "일도1동",
+      "industry": "음식",
+      "count": 4,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "삼도1동",
+      "industry": "음식",
+      "count": 3,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "이도1동",
+      "industry": "음식",
+      "count": 3,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     },
+     {
+      "dong": "용담1동",
+      "industry": "음식",
+      "count": 1,
+      "share": 1.0,
+      "index": 2.1826347305389224,
+      "reliable": false
+     }
+    ]
+   },
+   "concentration": [
+    {
+     "dong": "노형동",
+     "industry": "음식",
+     "index": 1.3641467065868265,
+     "share": 0.625,
+     "baseShare": 0.45816186556927296,
+     "count": 250
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a7",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "없는 시·군입니다: 부산시"
+  },
+  "after": []
+ },
+ {
+  "id": "a8",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "선택한 분석 구분에 없는 업종입니다: 부동산"
+  },
+  "after": []
+ },
+ {
+  "id": "a9",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "애월읍은(는) 서귀포시에 속하지 않습니다."
+  },
+  "after": []
+ },
+ {
+  "id": "a10",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "literal_error",
+     "loc": [
+      "query",
+      "segment"
+     ],
+     "msg": "Input should be 'general' or 'specialized'",
+     "input": "GENERAL",
+     "ctx": {
+      "expected": "'general' or 'specialized'"
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "a11",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "c1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "summary": "요약",
+   "risks": [
+    "위험"
+   ],
+   "actions": [
+    "제안"
+   ],
+   "parsed": true
+  },
+  "after": []
+ },
+ {
+  "id": "c3",
+  "before": [],
+  "status": 404,
+  "resp": {
+   "detail": "선택한 분석 구분에 없는 업종입니다: 없는업종"
+  },
+  "after": []
+ },
+ {
+  "id": "c4",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "d1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d2",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d3",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "answer": "{\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"]}"
+  },
+  "after": []
+ },
+ {
+  "id": "d4",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages",
+      0,
+      "content"
+     ],
+     "msg": "Value error, 메시지 내용이 비어 있습니다.",
+     "input": " ",
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d5",
+  "before": [],
+  "status": 422,
+  "resp": {
+   "detail": [
+    {
+     "type": "value_error",
+     "loc": [
+      "body",
+      "messages"
+     ],
+     "msg": "Value error, messages 의 마지막은 사용자 질문(user)이어야 합니다.",
+     "input": [
+      {
+       "role": "assistant",
+       "content": "안녕"
+      }
+     ],
+     "ctx": {
+      "error": {}
+     }
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "d6",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ },
+ {
+  "id": "e1",
+  "before": [],
+  "status": 200,
+  "resp": {
+   "yearMonth": "202609",
+   "segments": [
+    {
+     "code": "general",
+     "name": "일반 상권형",
+     "industries": [
+      "음식",
+      "소매",
+      "숙박"
+     ]
+    },
+    {
+     "code": "specialized",
+     "name": "전문·사무서비스형",
+     "industries": [
+      "부동산",
+      "보건의료"
+     ]
+    }
+   ],
+   "regions": [
+    "전체",
+    "제주시",
+    "서귀포시"
+   ],
+   "dongs": [
+    {
+     "name": "구좌읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "노형동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "삼도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "애월읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "연동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "용담1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "이도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "일도1동",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "조천읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "한림읍",
+     "sigungu": "제주시"
+    },
+    {
+     "name": "남원읍",
+     "sigungu": "서귀포시"
+    },
+    {
+     "name": "성산읍",
+     "sigungu": "서귀포시"
+    }
+   ]
+  },
+  "after": []
+ },
+ {
+  "id": "e2",
+  "before": [],
+  "status": null,
+  "resp": null,
+  "after": []
+ }
+]
