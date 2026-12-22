@@ -5,7 +5,7 @@
  *   source.options                     // GET /api/sub1/options 와 같은 모양
  *   await source.getOverview(cond)     // GET /api/sub1/overview (year 를 비우면 분석 기간 전체, 주면 그 해)
  *   await source.getSummary(cond)      // GET /api/sub1/summary (고른 연도 상세)
- *   await source.getInsight(cond)      // GET /api/sub1/insight (샘플은 집계값으로 문장 조립)
+ *   await source.getInsight(cond, { refresh })  // GET /api/sub1/insight (refresh=true 면 서버 보관 결과 대신 새로 생성. 샘플은 집계값으로 문장 조립)
  *   source.sampleAnswer                // 샘플일 때만 함수. initChat 의 sampleAnswer 로 넘긴다
  *
  * 어느 쪽을 쓸지
@@ -36,7 +36,7 @@ const apiSource = (options) => ({
   options,
   getOverview: (cond) => api.get(`${BASE}/overview`, toOverviewParams(cond)),
   getSummary: (cond) => api.get(`${BASE}/summary`, toParams(cond)),
-  getInsight: (cond) => api.getInsight(`${BASE}/insight`, toParams(cond)),
+  getInsight: (cond, { refresh = false } = {}) => api.getInsight(`${BASE}/insight`, { ...toParams(cond), ...(refresh ? { refresh: 'true' } : {}) }),
   sampleAnswer: null,
 });
 
