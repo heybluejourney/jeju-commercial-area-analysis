@@ -42,22 +42,69 @@ const renderHeader = (container, activeKey) => {
 };
 
 const STATUS_TEXT = { ok: '정상', not_configured: '미설정', error: '오류' };
+const AI_RECHECK_MS = 30000;   // AI 서버가 연결되지 않았으면 이 간격으로 다시 확인한다(/health 는 토큰이 없어 호출 한도와 무관)
+
+/*
+ * AI 관련 화면(인사이트 패널 + 질문하기 + 인사이트 오류 안내)은 AI 서버 연결을 확인한 뒤에만 보인다.
+ * - 확인되면 body[data-ai="ok"] 를 달고, css/style.css 가 그때만 AI 영역을 보여 준다(그 전에는 숨김이라 깜빡이지 않는다).
+ * - 연결되지 않으면 AI 영역 자리에 한 줄 안내를 두고 30초마다 다시 확인한다. 한 번 연결되면 더 확인하지 않는다
+ *   (그 뒤에 잠시 끊기면 인사이트·질문하기의 기존 502 안내로 처리한다).
+ * - 주제 화면은 aiReady(Promise) 나 isAiReady() 로 AI 호출 전에 연결 여부를 확인할 수 있다.
+ */
+let resolveAiReady;
+export const aiReady = new Promise((resolve) => { resolveAiReady = resolve; });
+export const isAiReady = () => document.body.dataset.ai === 'ok';
+
+/** 페이지에 AI 영역(#insight-area 를 담은 grid)이 있으면 그 앞에 한 줄 안내를 두고 돌려준다. 메인 화면처럼 없으면 null */
+const aiNotice = () => {
+  const existing = document.getElementById('ai-notice');
+  if (existing) return existing;
+  const section = document.getElementById('insight-area')?.closest('.grid');
+  if (!section) return null;
+  const notice = document.createElement('p');
+  notice.id = 'ai-notice';
+  notice.className = 'state state--info';
+  notice.setAttribute('role', 'status');
+  section.before(notice);
+  return notice;
+};
+
+const setAiState = (ok, message) => {
+  document.body.dataset.ai = ok ? 'ok' : 'off';
+  const notice = aiNotice();
+  if (ok) {
+    notice?.remove();
+    resolveAiReady();
+    return;
+  }
+  if (notice) notice.textContent = message;
+};
 
 const renderServerStatus = async () => {
   const badge = document.getElementById('server-status');
-  if (!badge) return;
-  const dot = badge.querySelector('.status-badge__dot');
-  const text = badge.querySelector('.status-badge__text');
+  const dot = badge?.querySelector('.status-badge__dot');
+  const text = badge?.querySelector('.status-badge__text');
+  const setBadge = (ok, label, title = '') => {
+    if (!badge) return;
+    dot.classList.toggle('status-badge__dot--ok', ok);
+    dot.classList.toggle('status-badge__dot--error', !ok);
+    text.textContent = label;
+    badge.title = title;
+  };
   try {
     const health = await api.health();
     const allOk = health.database === 'ok' && health.aiServer === 'ok';
-    dot.classList.add(allOk ? 'status-badge__dot--ok' : 'status-badge__dot--error');
-    text.textContent = `DB ${STATUS_TEXT[health.database] || health.database} · AI ${STATUS_TEXT[health.aiServer] || health.aiServer}`;
+    setBadge(allOk, `DB ${STATUS_TEXT[health.database] || health.database} · AI ${STATUS_TEXT[health.aiServer] || health.aiServer}`);
+    if (health.aiServer === 'ok') {
+      setAiState(true);
+      return;
+    }
+    setAiState(false, 'AI 서버에 연결되지 않아 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다. 차트는 그대로 볼 수 있습니다.');
   } catch (error) {
-    dot.classList.add('status-badge__dot--error');
-    text.textContent = '백엔드 연결 안 됨';
-    badge.title = error.message;
+    setBadge(false, '백엔드 연결 안 됨', error.message);
+    setAiState(false, '백엔드 서버에 연결되지 않아 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다.');
   }
+  setTimeout(renderServerStatus, AI_RECHECK_MS);
 };
 
 /** 주제별 배경(css/glass.css)은 body 의 data-topic 으로 고른다. HTML 에 적혀 있으면 그대로 두고, 없으면 채운다 */
@@ -68,6 +115,7 @@ const applyTopic = (activeKey) => {
 /** 페이지 시작 시 한 번 호출한다. activeKey: 현재 주제('sub1' 등), 메인이면 생략. */
 export const initLayout = (activeKey) => {
   applyTopic(activeKey);
+  aiNotice()?.replaceChildren('AI 서버 연결을 확인하고 있습니다.');
   const header = document.getElementById('site-header');
   if (header) renderHeader(header, activeKey);
   renderServerStatus();
