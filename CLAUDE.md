@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 5명이 2주 동안 개발합니다. 가장 큰 목적은 데이터 수집과 가공을 직접 경험하는 것입니다.
 - 기술 스택
   - 프론트엔드: HTML, CSS, JavaScript (PC 화면 기준, 반응형 미적용). TailwindCSS는 쓰지 않고 순수 CSS로 작성합니다. 차트는 Chart.js(CDN)를 쓰고, sub4의 연령대 × 시간대 히트맵만 ECharts(CDN)를 씁니다.
-  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 `database/migrate.py`)
+  - 백엔드: FastAPI (Python 3.13.x, ORM은 SQLAlchemy 2.1, 스키마 마이그레이션은 Alembic(`alembic.ini`, `database/alembic/`))
   - 데이터베이스: PostgreSQL
 - 벤치마크: https://bigdata.sbiz.or.kr/#/stat/dashboard/main3.do
 
@@ -131,8 +131,10 @@ AICommericalAreaAnalysis/
 │       └── sub1/ ... sub5/
 │
 ├── database/                      # PostgreSQL 스키마 (마이그레이션)
-│   ├── migrate.py                 # 마이그레이션 실행기 (up / status / new / mark)
-│   └── migrations/                # {YYYYMMDDHHMM}__{common|subN}__{설명}.sql. 적용된 파일은 수정 금지
+│   ├── alembic/                   # Alembic: env.py, sql_runner.py, versions/{YYYYMMDDHHMM}_{scope}_{설명}.py (적용된 리비전은 수정 금지)
+│   ├── new_migration.py           # 새 리비전 만들기 / 갈라진 head 합치기 (merge)
+│   ├── migrate.py                 # 사용 중지(2026-12-22). 실행하면 Alembic 명령 대응표만 출력
+│   └── migrations/                # Alembic 도입 전 SQL 10개. 같은 번호의 리비전이 실행. 수정·추가 금지
 │
 ├── data/                          # 수집 원본과 가공 결과 (git 제외)
 │   ├── raw/common/, sub1/ ... sub5/
@@ -166,7 +168,7 @@ AICommericalAreaAnalysis/
 
 **주제 하나를 구현할 때 손대는 위치** (예: `sub1`)
 1. `backend/collectors/sub1/`: 수집하고 가공한 뒤 DB에 적재합니다.
-2. `database/migrations/`: `python database/migrate.py new sub1 create_tables`로 파일을 만들어 테이블을 정의하고, `python database/migrate.py up`으로 적용합니다. 적용된 파일은 수정하지 않고 새 파일을 추가합니다.
+2. `database/alembic/versions/`: `python database/new_migration.py sub1 create_tables`로 리비전 파일을 만들어 `SQL`에 테이블을 정의하고, `alembic upgrade head`로 적용합니다. 적용된 리비전은 수정하지 않고 새 리비전을 추가합니다(`docs/02_구축운영가이드/02_DB_마이그레이션.md`).
 3. `backend/app/{models,schemas,repositories,services,routers}/sub1.py`: API 조회와 AI 인사이트를 만듭니다.
 4. `backend/app/main.py`: 라우터를 등록합니다. 담당자들이 함께 고치는 파일이라 충돌이 나기 쉬우니 한 줄씩만 추가합니다.
 5. `frontend/pages/sub1.html`, `frontend/js/sub1/`: 대시보드를 표시합니다.
@@ -176,7 +178,7 @@ AICommericalAreaAnalysis/
 
 ## 환경변수 (프로젝트 루트 `.env`)
 
-환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, `database/migrate.py`가 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
+환경변수 파일은 **프로젝트 루트의 `.env` 한 개**만 씁니다(`backend/` 등 하위 폴더에 따로 두지 않음). 백엔드(`core/config.py`), 수집·적재 스크립트, Alembic(`database/alembic/env.py`)이 모두 이 파일을 읽고, 이미 설정된 OS 환경변수는 덮어쓰지 않습니다. `.env`는 커밋하지 않고, 같은 키에 빈 값을 넣은 루트의 `.env.example`만 커밋합니다. 처음에는 `.env.example`을 `.env`로 복사해 값을 채웁니다.
 
 ```
 # LLM AI 서버
@@ -202,7 +204,7 @@ CORS_ORIGINS=                # 비워 둠. 프론트를 FastAPI가 같은 출처
 
 - KOSIS와 제주데이터허브 자료는 파일로 내려받으므로 인증키가 필요 없습니다. `core/config.py`에 `KOSIS_API_KEY`, `JEJU_DATAHUB_API_KEY`를 읽는 설정이 남아 있지만 쓰는 곳은 없습니다.
 - 공공데이터포털 인증키는 **Encoding 키만 사용**합니다. `DATA_GO_KR_API_KEY`에는 포털에서 복사한 Encoding 키를 그대로 넣습니다. HTTP 라이브러리가 파라미터를 다시 인코딩하면 이중 인코딩되어 인증 오류가 나므로, 요청 직전에 `urllib.parse.unquote(key)`로 한 번 디코딩한 뒤 `urlencode` 등으로 인코딩합니다 (`collectors/sub3/collect.py` 참고). 새 수집 스크립트도 같은 방식으로 작성하세요.
-- **DB 운영 방식**: 개발 중에도 팀이 **공용 PostgreSQL 서버 1대**를 함께 사용합니다. 접속 정보(`DATABASE_URL`)는 팀 공통 값을 담당자에게 받아 각자 루트 `.env`에만 넣고, 코드와 커밋에는 넣지 않습니다. 서버를 옮길 때도 `DATABASE_URL`만 바꾸면 되게 합니다. 스키마는 `database/migrations/`의 SQL 파일과 `database/migrate.py`로만 만들고 바꿉니다(적용된 파일은 수정하지 않고 새 파일을 추가). `load.py`는 테이블을 만들지 않고 **자기 주제 테이블만** 비운 뒤 다시 채웁니다. 공용 DB이므로 다른 주제와 `common_` 테이블은 건드리지 않고, 마이그레이션은 `git pull` 뒤 `migrate.py up`으로 먼저 적용하며, 같은 파일이 이미 적용돼 있으면 다시 만들지 않습니다. 공용 DB가 망가져도 마이그레이션과 적재 스크립트로 처음부터 다시 만들 수 있어야 합니다.
+- **DB 운영 방식**: 개발 중에도 팀이 **공용 PostgreSQL 서버 1대**를 함께 사용합니다. 접속 정보(`DATABASE_URL`)는 팀 공통 값을 담당자에게 받아 각자 루트 `.env`에만 넣고, 코드와 커밋에는 넣지 않습니다. 서버를 옮길 때도 `DATABASE_URL`만 바꾸면 되게 합니다. 스키마는 Alembic 리비전(`database/alembic/versions/`, 내용은 SQL)으로만 만들고 바꿉니다(적용된 리비전은 수정하지 않고 새 리비전을 추가, autogenerate 미사용). `load.py`는 테이블을 만들지 않고 **자기 주제 테이블만** 비운 뒤 다시 채웁니다. 공용 DB이므로 다른 주제와 `common_` 테이블은 건드리지 않고, 마이그레이션은 `git pull` 뒤 `alembic upgrade head`로 먼저 적용하며, 이미 적용된 리비전은 다시 실행하지 않습니다. 공용 DB가 망가져도 마이그레이션과 적재 스크립트로 처음부터 다시 만들 수 있어야 합니다.
 
 ## LLM AI 서버 연동 규칙 (팀 공통)
 
@@ -277,9 +279,10 @@ python -m pytest backend/tests                 # 전체 테스트 (AI 는 가짜
 python -m pytest backend/tests/sub3 -v         # 한 주제만
 python qa/run.py sub1 test                     # QA 점검 (가짜 DB·가짜 AI). board: 보드 생성, mutate: 변이 테스트. pytest로 qa/를 직접 돌리면 실행 위치가 달라 실패가 섞임
 
-python database/migrate.py up                  # 스키마 적용 (git pull 후에도 항상 먼저 실행)
-python database/migrate.py status              # 적용 현황
-python database/migrate.py new sub3 설명       # 새 마이그레이션 파일 (설명은 영문 소문자·밑줄)
+alembic upgrade head                           # 스키마 적용 (git pull 후에도 항상 먼저 실행)
+alembic current                                # 이 DB에 적용된 리비전 (alembic history: 전체 목록)
+python database/new_migration.py sub3 설명     # 새 리비전 파일 (설명은 영문 소문자·밑줄, alembic revision 직접 사용 금지)
+python database/new_migration.py merge         # 브랜치를 합쳐 head가 2개가 되면 하나로 합침
 python backend/collectors/sub2/preprocess.py   # 가공: data/raw → data/processed
 python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 다시 채움 + 행 수·합계 검증
 ```
@@ -295,7 +298,7 @@ python backend/collectors/sub2/load.py         # 적재: 테이블을 비우고 
 | 6 | ✅ 제주데이터허브: sub4가 CSV 파일을 내려받아 사용(API 키 사용 안 함). sub2는 제주데이터허브 자료를 쓰지 않음 | sub2, sub4 | 0단계 |
 | 7 | 데이터별 제공 기간, 집계 단위 | 전체 | 0단계 |
 | 10 | ✅ TailwindCSS 사용 안 함(순수 CSS), 차트는 Chart.js(CDN)로 확정, sub4 히트맵만 ECharts 사용. 프론트 실행 방식은 FastAPI 정적 서빙으로 확정(`main.py`에서 `frontend/` 마운트, CORS 불필요). 반응형 웹은 적용하지 않음 | 프론트 | 1단계 전 |
-| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 `database/migrate.py`(SQL 파일 방식)를 유지하고 Alembic은 도입하지 않음. 스키마는 SQL 파일이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 백엔드 조회는 ORM이 기본: 라우터에서 `session = Depends(get_session)`(`core/database.py`)으로 ORM 세션을 받아 repository에 넘기고, 모델은 `app/models/`(공통 읍면동 `models/common.py`의 `CommonRegion` 포함). 기존 psycopg 직접 SQL(`get_conn`)도 그대로 쓸 수 있음. 둘 다 같은 `DATABASE_URL`을 읽으며 `.env`에는 `postgresql+psycopg://` 형식을 씀 | 백엔드 | 1단계 전 |
+| 11 | ✅ Python 3.13.x, SQLAlchemy 2.1(`sqlalchemy>=2.1.10,<2.2`)로 확정. 마이그레이션은 **2026-12-22 Alembic으로 전환**(기존 SQL 10개를 같은 번호의 리비전으로 감싸고 공용 DB는 `alembic stamp 202612171637`, 예전 `schema_migrations`는 이력으로만 남김. autogenerate는 쓰지 않음). 스키마는 리비전 안의 SQL이 기준이며 ORM 모델은 테이블 매핑용(모델로 테이블을 생성하지 않음). 백엔드 조회는 ORM이 기본: 라우터에서 `session = Depends(get_session)`(`core/database.py`)으로 ORM 세션을 받아 repository에 넘기고, 모델은 `app/models/`(공통 읍면동 `models/common.py`의 `CommonRegion` 포함). 기존 psycopg 직접 SQL(`get_conn`)도 그대로 쓸 수 있음. 둘 다 같은 `DATABASE_URL`을 읽으며 `.env`에는 `postgresql+psycopg://` 형식을 씀 | 백엔드 | 1단계 전 |
 | 12 | 루트 폴더명 `AICommericalAreaAnalysis`의 오타(Commercial) 여부 | 저장소 | Git 저장소 생성 전 |
 | 13 | 내비 2026-10 도민 도착 급증(약 97만 건, 다른 달 63만~85만 건) 원인: 연휴 영향인지 수집 방식 변경인지 | sub2 | 3단계 전 |
 | 14 | ✅ 「시간대별 카드 이용금액 현황」 중복 처리: sub4가 적재(11,306행 완료)하고 sub5 카드 테이블은 삭제. sub5는 방문객 유형·업종·읍면동 비교가 가능한 sub1 BC카드를 쓰기로 해(2026-12-10) sub4 테이블은 이번 범위에서 쓰지 않음(2026-12-14, 향후 확장 후보) | sub4, sub5 | 3단계 전 |

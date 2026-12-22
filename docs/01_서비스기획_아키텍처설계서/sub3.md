@@ -183,7 +183,7 @@
 
 ## 6. DB 설계
 
-상세 ERD, 컬럼 정의, DDL 초안, 검증 쿼리는 `sub3_DB_ERD.md`에 있습니다. 스키마 기준은 `database/migrations/`의 SQL이며, 파일은 `python database/migrate.py new sub3 create_tables`로 만듭니다(적용 완료: `202612110926__sub3__create_tables.sql`).
+상세 ERD, 컬럼 정의, DDL 초안, 검증 쿼리는 `sub3_DB_ERD.md`에 있습니다. 스키마 기준은 `database/migrations/`의 SQL이며, 파일은 `migrate.py new sub3 create_tables`로 만들었습니다(적용 완료: `202612110926__sub3__create_tables.sql`). 2026-12-22부터는 Alembic 리비전 `202612110926`이 이 파일을 실행하며, 새 변경은 `python database/new_migration.py sub3 설명`으로 만듭니다.
 
 | 테이블 | 내용 | 규모 |
 | --- | --- | --- |

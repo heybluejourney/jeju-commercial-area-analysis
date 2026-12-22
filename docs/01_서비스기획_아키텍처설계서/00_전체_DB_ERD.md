@@ -1,7 +1,7 @@
 # 팀 전체 DB 설계서 (ERD)
 
 - 작성일: 2026-12-17 (같은 날 수정: DB 주석 3곳을 새 마이그레이션 `202612171637__common__update_stale_comments.sql`로 고침)
-- 대상: 팀 공용 PostgreSQL의 `public` 스키마 전체(sub1~sub5 주제 테이블 12개, 공통 코드표 1개, 관리용 1개, 모두 14개)
+- 대상: 팀 공용 PostgreSQL의 `public` 스키마 전체(sub1~sub5 주제 테이블 12개, 공통 코드표 1개, 관리용 2개, 모두 15개. 관리용 `alembic_version`은 2026-12-22 Alembic 전환으로 추가)
 - 기준: 2026-12-17 공용 DB를 직접 조회해 테이블·컬럼·기본 키·외래 키·행 수·기간을 읽었습니다. 마이그레이션은 10개 모두 적용된 상태입니다.
 - 주제별 자세한 설계(가공 규칙, 품질 결정, API별 쿼리)는 각 주제의 ERD 문서를 봅니다: `sub1_DB_ERD.md` ~ `sub5_DB_ERD.md`
 - 그림 원본: `docs/images/전체_DB_ERD.svg`(확대해도 선명), `docs/images/전체_DB_ERD.png`
@@ -47,7 +47,8 @@
 | sub4 | `sub4_holiday_monthly` | 월별 공휴일 수, 평일 공휴일 수 | 월 | 120 | 2017-01~2026-12 |
 | sub5 | `sub5_price_index_yearly` | 제주 물가지수 3종(소비자·생활·신선식품, 2020=100) | 연도 | 5 | 2020~2024 (연 단위) |
 | sub5 | `sub5_consumer_survey_monthly` | 소비자동향조사 지표(세로형: 지표 × 통계종류마다 한 행) | 월 × 지표 × 지역 × 통계종류 | 2,160 | 2020-01~2026-09 (값 있는 달 45개월) |
-| 관리용 | `schema_migrations` | `database/migrate.py`가 적용한 마이그레이션 기록(버전·체크섬) | 버전 | 10 | - |
+| 관리용 | `alembic_version` | Alembic이 적용한 마지막 리비전 (2026-12-22부터) | 리비전 | 1 | - |
+| 관리용 | `schema_migrations` | 예전 `database/migrate.py`의 적용 기록(버전·체크섬). 이력 보존용, 더 이상 쓰지 않음 | 버전 | 10 | - |
 
 ---
 
@@ -250,11 +251,11 @@ erDiagram
 | 업종 체계 | sub1 업종 5개(제공처 대분류), sub2 음식점 세부업종 19개(한국표준산업분류), sub3 소상공인 업종 분류(소분류 247개)로 서로 다릅니다. 연결표가 없는 곳은 대분류 수준에서만 맞춥니다 |
 | 이상치 | sub1 `quality_flag = 'outlier'` 행은 sub1 합계에는 포함하고, sub5 실질 소비 계산에서는 뺍니다. 같은 조건이어도 금액이 조금 다를 수 있습니다 |
 | DB 주석 정리 (2026-12-17) | 지금 결정과 달랐던 주석 3곳을 새 마이그레이션 `202612171637__common__update_stale_comments.sql`(주석만 바꿈, 구조·데이터 그대로)로 고쳤습니다. `common_region.ijto_code8`: 「sub2 확인 필요」 → 43개 일치 확인(2026-12-10). `sub2_dining_price_monthly.menu_code`: 없어진 `MENU_INDUSTRY` 언급 → 메뉴와 세부업종은 연결하지 않음. `sub4_card_time_monthly`: 「sub5 도 조회」 → sub4 전용(sub5는 2026-12-14 범위에서 제외) |
-| 관리용 테이블 | `schema_migrations`는 `migrate.py`만 씁니다. 손으로 고치지 않습니다 |
+| 관리용 테이블 | `alembic_version`은 Alembic만 씁니다. `schema_migrations`는 이력으로만 남깁니다. 둘 다 손으로 고치지 않습니다 |
 
 ---
 
 ## 6. 다시 만들기
 
-- 테이블은 `database/migrations/`의 SQL 10개를 `python database/migrate.py up`으로 적용하면 같은 구조로 다시 만들어집니다. 데이터는 각 주제의 `backend/collectors/subN/load.py`로 채웁니다.
+- 테이블은 `database/migrations/`의 SQL 10개를 감싼 Alembic 리비전을 `alembic upgrade head`로 적용하면 같은 구조로 다시 만들어집니다. 데이터는 각 주제의 `backend/collectors/subN/load.py`로 채웁니다.
 - 스키마가 바뀌면(새 마이그레이션 추가) 이 문서의 2~4장과 그림을 함께 고칩니다. 행 수·기간은 적재를 다시 하면 달라질 수 있습니다.

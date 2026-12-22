@@ -1,7 +1,7 @@
 """sub2 가공 데이터를 PostgreSQL 에 적재한다.
 
 입력: data/processed/sub2/*.csv (preprocess.py 결과)
-선행: python database/migrate.py up (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
+선행: alembic upgrade head (테이블은 마이그레이션이 만든다. 이 스크립트는 만들지 않는다)
       읍면동은 팀 공통 코드표 common_region 을 참조한다. common_region 은 마이그레이션이 채우며 여기서 비우지 않는다.
 설계: docs/01_서비스기획_아키텍처설계서/sub2_DB_ERD.md
 순서: sub2 테이블 비우기(TRUNCATE) → CSV COPY → 행 수·합계 검증
@@ -83,7 +83,7 @@ def main():
             for table in ['common_region', *table_names]:
                 cur.execute('SELECT to_regclass(%s)', (table,))
                 if cur.fetchone()[0] is None:
-                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 python database/migrate.py up 을 실행하세요.')
+                    raise SystemExit(f'{table} 테이블이 없습니다. 먼저 alembic upgrade head 를 실행하세요.')
             # 외래 키로 엮인 테이블을 한 문장으로 비운다. 다시 실행해도 중복 적재되지 않는다.
             cur.execute(f'TRUNCATE {", ".join(table_names)}')
             print(f'초기화: {len(table_names)}개 테이블 비움')

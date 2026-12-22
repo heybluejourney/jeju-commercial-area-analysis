@@ -170,8 +170,8 @@ repositories/sub3.py (select(...))
 사용자 요청과 무관한 오프라인 파이프라인이다.
 
 ```
-1) database/migrate.py up
-     └ migrations/202612110926__sub3__create_tables.sql   → sub3_snapshot, sub3_industry, sub3_store_count 생성
+1) alembic upgrade head
+     └ 리비전 202612110926 → migrations/202612110926__sub3__create_tables.sql   → sub3_snapshot, sub3_industry, sub3_store_count 생성
         (공통 지역: 202612101123__common__create_region.sql → common_region)
 2) backend/collectors/sub3/collect.py     공공데이터 수집 → data/raw/sub3/ (원본, meta.json)
 3) backend/collectors/sub3/preprocess.py  가공 → data/processed/sub3/ (industry.csv, store_count.csv, stores_quality.csv)

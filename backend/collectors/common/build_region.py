@@ -2,7 +2,7 @@
 
 출력: backend/collectors/common/region.csv  (43행, git 에 커밋한다. data/ 는 git 제외라 팀원에게 전달되지 않으므로)
 DB:   database/migrations/{버전}__common__create_region.sql 이 이 CSV 의 43행을 INSERT 한다.
-      팀원은 원본 데이터 없이 python database/migrate.py up 만 하면 코드표가 생긴다.
+      팀원은 원본 데이터 없이 alembic upgrade head 만 하면 코드표가 생긴다.
       코드표를 바꿀 일이 생기면 이 스크립트로 CSV 를 다시 만들고, 바뀐 행을 반영하는 새 마이그레이션을 추가한다.
 
 입력 (sub1 원본, data/raw/sub1/):
