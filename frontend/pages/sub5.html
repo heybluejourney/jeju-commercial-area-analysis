@@ -160,23 +160,26 @@
       <ul class="panel__notes" id="survey-notes"></ul>
     </section>
 
-    <!-- 조건별 요약(AI 안 씀, 조건이 바뀌면 바로 갱신) + AI에게 질문하기 (질문하기는 js/common/chat.js 가 그린다) -->
-    <div class="grid grid--2">
-      <section class="panel" aria-labelledby="insight-title">
-        <div class="insight-head">
-          <h2 class="insight-head__title" id="insight-title">조건별 요약</h2>
-        </div>
-        <p class="insight-basis" id="insight-basis" hidden></p>
-        <div id="insight-area" aria-live="polite"></div>
-      </section>
-
-      <section class="panel chat" id="chat-area"></section>
-    </div>
+    <!-- 조건별 요약: AI 를 쓰지 않으므로 AI 서버 연결과 상관없이 늘 보인다(공통 규칙이 숨기는 #insight-area 를 쓰지 않는다) -->
+    <section class="panel" style="margin-top: 1.5rem" aria-labelledby="brief-title">
+      <div class="insight-head">
+        <h2 class="insight-head__title" id="brief-title">조건별 요약</h2>
+      </div>
+      <p class="insight-basis" id="brief-basis" hidden></p>
+      <div id="brief-area" aria-live="polite"></div>
+    </section>
 
     <!-- 조건별 요약 실패 시: 차트는 그대로 두고 이 안내만 보인다 -->
-    <div class="state state--error" id="insight-error" role="alert" hidden>
-      <span><strong id="insight-error-code">오류 · 502</strong> 조건별 요약을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
-      <button type="button" class="button button--outline" id="insight-retry">다시 시도</button>
+    <div class="state state--error" id="brief-error" role="alert" hidden>
+      <span><strong id="brief-error-code">오류 · 502</strong> 조건별 요약을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 차트는 그대로 표시됩니다.</span>
+      <button type="button" class="button button--outline" id="brief-retry">다시 시도</button>
+    </div>
+
+    <!-- AI에게 질문하기(js/common/chat.js 가 그린다): AI 서버가 연결돼 있을 때만 보인다.
+         공통 규칙(layout.js·style.css)이 #insight-area 를 담은 grid 를 AI 서버 미연결 때 숨기고 안내 문구를 붙이므로, 표시용 빈 칸을 둔다. -->
+    <div class="grid">
+      <div id="insight-area" hidden></div>
+      <section class="panel chat" id="chat-area"></section>
     </div>
 
     <footer class="page__footer">
