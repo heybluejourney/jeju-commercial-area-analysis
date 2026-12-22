@@ -76,9 +76,13 @@ async def generate(prompt: str) -> str:
 
 
 async def health() -> str:
-    """AI 서버 /health 확인: 'ok' 또는 'error'."""
+    """AI 서버 /health 확인: 'ok' 또는 'error'.
+
+    화면은 /api/health 를 3초까지만 기다리므로(화면 조회 3초 규칙) AI 서버 확인은 2초에서 끊어
+    AI 서버만 꺼졌을 때도 3초 안에 'DB 정상 · AI 오류'를 돌려준다.
+    """
     try:
-        async with httpx.AsyncClient(timeout=3) as client:
+        async with httpx.AsyncClient(timeout=2) as client:
             res = await client.get(f'{settings.ai_server_url}/health')
         return 'ok' if res.status_code == 200 and res.json().get('status') == 'ok' else 'error'
     except Exception:

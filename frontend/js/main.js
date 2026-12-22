@@ -433,7 +433,7 @@ const renderInsights = () => {
     <div id="insight-body" class="insight-board__body"${insightsOpen ? '' : ' hidden'}>
       ${insightsOpen ? `
         <div class="insight-grid">${TOPICS.map(({ key }) => panelHtml(key)).join('')}</div>
-        <p class="insight-board__note">요약은 각 주제의 집계값으로 만든 문장입니다. AI 인사이트는 각 주제 화면에서 볼 수 있습니다.</p>` : ''}
+        <p class="insight-board__note">요약은 각 주제의 집계값으로 만든 문장입니다.<span class="ai-only"> AI 인사이트는 각 주제 화면에서 볼 수 있습니다.</span></p>` : ''}
     </div>`;
   if (!insightsOpen) return;
   section.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
