@@ -44,6 +44,52 @@ def test_rank_items_uses_summed_count():
     assert ranked == [('d', 80), ('b', 50)]
 
 
+def test_rank_items_ties_are_name_ascending():
+    """팀 결정 Q1(2026-12-22): 금액이 같으면 이름 오름차순(가나다순). 코드로 받으면 name_of 로 바꾼 이름 기준."""
+    assert service.rank_items([('한림읍', 100, 30), ('성산읍', 100, 30), ('애월읍', 200, 30)]) == [
+        ('애월읍', 200), ('성산읍', 100), ('한림읍', 100)]
+    names = {'1': '한림읍', '2': '성산읍'}
+    assert service.rank_items([('1', 100, 30), ('2', 100, 30)], names.get) == [('2', 100), ('1', 100)]
+    assert service.rank_items([('202402', 5, 30), ('202401', 5, 30)]) == [('202401', 5), ('202402', 5)]   # 달은 이른 달 먼저
+
+
+def test_index_ties_are_name_ascending():
+    """지수가 같아도 이름 오름차순(코드 순서와 반대인 이름으로 확인)."""
+    amounts = {'A': {'01': 100}, 'B': {'01': 100}}
+    visitors = {'A': {'01': 10}, 'B': {'01': 10}}
+    counts = {'A': 100, 'B': 100}
+    names = {'A': '한림읍', 'B': '안덕면'}
+    assert [code for code, _ in service.calc_index(amounts, visitors, counts, ['A', 'B'], names.get)] == ['B', 'A']
+
+
+def test_fit_insight_data_keeps_short_and_drops_in_order():
+    """팀 결정 Q2(2026-12-22): 인사이트 프롬프트가 3800자를 넘으면 덜 중요한 항목부터 빼서 맞춘다. 넘지 않으면 그대로."""
+    conditions = {'지역': '제주 전체'}
+    short = {'분석_기간_전체': {'분석_기간': '2020.01~2026.09'}, '상세_연도': {'소비금액_억원': 1.0}}
+    assert service.fit_insight_data(short, conditions) == short
+
+    first_key = service.INSIGHT_DROP_ORDER[0][1]
+    long_data = {
+        '분석_기간_전체': {'분석_기간': '2020.01~2026.09', '연도별_소비_억원': {'2020년': '도민 1'}},
+        '상세_연도': {'소비금액_억원': 1.0, first_key: '가' * 3000, '소비_상위_읍면동_억원': '연동 1'},
+    }
+    fitted = service.fit_insight_data(long_data, conditions)
+    assert first_key not in fitted['상세_연도']                       # 가장 먼저 빼는 항목만 빠지고
+    assert fitted['상세_연도']['소비_상위_읍면동_억원'] == '연동 1'     # 나머지는 남는다
+    assert '가' * 3000 in long_data['상세_연도'][first_key]            # 원본은 건드리지 않는다
+    prompt = service.build_prompt(service.ROLE, service.TOPIC, fitted, conditions, service.FOCUS)
+    assert len(prompt) <= service.PROMPT_MAX_CHARS
+
+
+def test_fit_insight_data_refuses_when_core_values_too_long():
+    """덜어낼 항목을 다 빼도 넘으면 AI 를 부르지 않고 502."""
+    from fastapi import HTTPException
+    data = {'분석_기간_전체': {'분석_기간': '가' * 4000}, '상세_연도': {}}
+    with pytest.raises(HTTPException) as error:
+        service.fit_insight_data(data, {'지역': '제주 전체'})
+    assert error.value.status_code == 502
+
+
 def test_index_denominator_uses_same_months():
     """분모(방문객)는 분자(소비)가 있는 달만 더한다. 소비가 없는 달의 방문객까지 넣으면 지수가 낮게 나온다."""
     amounts = {'A': {'01': 100, '02': 100}, 'B': {'01': 100}}            # B 는 02월 소비 자료 없음
