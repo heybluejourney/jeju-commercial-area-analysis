@@ -101,8 +101,14 @@ const renderServerStatus = async () => {
     }
     setAiState(false, 'AI 서버에 연결되지 않아 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다. 차트는 그대로 볼 수 있습니다.');
   } catch (error) {
-    setBadge(false, '백엔드 연결 안 됨', error.message);
-    setAiState(false, '백엔드 서버에 연결되지 않아 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다.');
+    if (error.timeout) {
+      // 화면 조회 3초 규칙: 상태 확인이 3초 안에 오지 않으면 AI 미연결로 보고 AI 영역만 숨긴다(화면 전체는 가리지 않음)
+      setBadge(false, '서버 응답 지연', error.message);
+      setAiState(false, 'AI 서버 연결을 확인하지 못해 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다.');
+    } else {
+      setBadge(false, '백엔드 연결 안 됨', error.message);
+      setAiState(false, '백엔드 서버에 연결되지 않아 AI 인사이트와 질문하기를 잠시 숨겼습니다. 연결되면 자동으로 다시 보입니다.');
+    }
   }
   setTimeout(renderServerStatus, AI_RECHECK_MS);
 };
