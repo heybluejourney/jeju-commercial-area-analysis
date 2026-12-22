@@ -20,3 +20,8 @@
 - 화면 `frontend/pages/sub5.html`, API `GET /api/sub5/options`·`summary`·`survey`·`insight`, `POST /api/sub5/chat`
 - `insight`(조건별 요약)는 AI를 쓰지 않는 고정 문장입니다(2026-12-22). 질문하기만 AI를 부릅니다.
 - 한계: 물가지수는 제주 전체 연 단위라 실질 증감은 2021~2024년만 계산합니다. 상세는 `docs/01_서비스기획_아키텍처설계서/sub5.md`.
+
+## 테스트 (저장소 루트에서)
+
+- `python -m pytest backend/tests/sub5`: 91개(서비스·API·ORM·길이 한도·정합성). AI는 가짜 응답, 실제 DB는 읽기만 하며 DB가 꺼져 있으면 건너뜁니다.
+- `python qa/run.py sub5 test`: QA 점검 245개(가짜 DB·가짜 AI), `python qa/run.py sub5 mutate`: 변이 22개. 명세는 `docs/SPEC_sub5.md`.
