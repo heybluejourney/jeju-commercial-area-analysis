@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
 from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
@@ -165,7 +166,8 @@ class Resolved:
 
 
 def _not_found(message: str):
-    return HTTPException(status_code=404, detail=message)
+    # 안내에 사용자가 보낸 값을 넣으므로, 짝이 맞지 않는 유니코드는 '?' 로 바꾼다(그대로 두면 응답을 만들 때 500)
+    return HTTPException(status_code=404, detail=ai_client.clean_text(message))
 
 
 def _context(session: Session) -> Context:

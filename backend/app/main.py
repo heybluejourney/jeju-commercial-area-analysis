@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Match, Mount
 
 from app.common import ai_client
 from app.core.config import ROOT_DIR, settings
@@ -86,6 +87,18 @@ class FrontendFiles(StaticFiles):
     Cache-Control 이 없으면 브라우저가 수정 시각으로 보관 기간을 짐작해 옛 JS 를 그대로 쓸 수 있다.
     no-cache 는 "쓰기 전에 서버에 바뀌었는지 물어보라"는 뜻이라 바뀌지 않았으면 304 로 가볍게 끝난다.
     """
+
+    async def __call__(self, scope, receive, send):
+        # 화면 마운트('/')가 모든 주소를 받으므로, 있는 API 주소에 다른 방식(예: chat 에 GET)으로 오면 404 대신 405 를 돌려준다
+        if scope['type'] == 'http' and scope['path'].startswith('/api/'):
+            routes = [route for route in app.router.routes if not isinstance(route, Mount)]
+            allowed = [method for method in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+                       if any(route.matches({**scope, 'root_path': '', 'method': method})[0] == Match.FULL for route in routes)]
+            if allowed:
+                response = JSONResponse(status_code=405, content={'detail': 'Method Not Allowed'}, headers={'Allow': ', '.join(allowed)})
+                await response(scope, receive, send)
+                return
+        await super().__call__(scope, receive, send)
 
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
