@@ -597,14 +597,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 432000000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 432000000,
        "share": null,
        "rank": 4,
@@ -634,14 +634,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 763200000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 763200000,
        "share": null,
        "rank": 4,
@@ -671,14 +671,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 50400000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 50400000,
        "share": null,
        "rank": 4,
@@ -778,14 +778,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 43560000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 43560000,
        "share": null,
        "rank": 4,
@@ -815,14 +815,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 64800000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 64800000,
        "share": null,
        "rank": 4,
@@ -852,14 +852,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 10800000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 10800000,
        "share": null,
        "rank": 4,
@@ -1602,14 +1602,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 158400000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 158400000,
        "share": null,
        "rank": 4,
@@ -1639,14 +1639,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 259200000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 259200000,
        "share": null,
        "rank": 4,
@@ -1676,14 +1676,14 @@
        "rankOf": 5
       },
       {
-       "name": "한림읍",
+       "name": "성산읍",
        "amount": 28800000,
        "share": null,
        "rank": 3,
        "rankOf": 5
       },
       {
-       "name": "성산읍",
+       "name": "한림읍",
        "amount": 28800000,
        "share": null,
        "rank": 4,
@@ -2885,12 +2885,12 @@
        "rank": 1
       },
       {
-       "name": "한림읍",
+       "name": "안덕면",
        "value": 112.5,
        "rank": 2
       },
       {
-       "name": "안덕면",
+       "name": "한림읍",
        "value": 112.5,
        "rank": 3
       },
@@ -3001,7 +3001,7 @@
      ]
     },
     {
-     "dong": "한림읍",
+     "dong": "성산읍",
      "active": false,
      "cells": [
       {
@@ -3031,7 +3031,7 @@
      ]
     },
     {
-     "dong": "성산읍",
+     "dong": "한림읍",
      "active": false,
      "cells": [
       {
@@ -3091,7 +3091,7 @@
      ]
     },
     {
-     "dong": "일도1동",
+     "dong": "건입동",
      "active": false,
      "cells": [
       {
@@ -3121,7 +3121,7 @@
      ]
     },
     {
-     "dong": "일도2동",
+     "dong": "구좌읍",
      "active": false,
      "cells": [
       {
@@ -3151,7 +3151,7 @@
      ]
     },
     {
-     "dong": "이도1동",
+     "dong": "남원읍",
      "active": false,
      "cells": [
       {
@@ -3181,7 +3181,187 @@
      ]
     },
     {
-     "dong": "이도2동",
+     "dong": "노형동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대륜동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대정읍",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "도두동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "동홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "봉개동",
      "active": false,
      "cells": [
       {
@@ -3271,6 +3451,246 @@
      ]
     },
     {
+     "dong": "삼양동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "서홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "송산동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "아라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "영천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "예래동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "오라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "외도동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
      "dong": "용담1동",
      "active": false,
      "cells": [
@@ -3331,7 +3751,7 @@
      ]
     },
     {
-     "dong": "건입동",
+     "dong": "우도면",
      "active": false,
      "cells": [
       {
@@ -3361,7 +3781,7 @@
      ]
     },
     {
-     "dong": "화북동",
+     "dong": "이도1동",
      "active": false,
      "cells": [
       {
@@ -3391,157 +3811,7 @@
      ]
     },
     {
-     "dong": "삼양동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "봉개동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "아라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "오라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "노형동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "외도동",
+     "dong": "이도2동",
      "active": false,
      "cells": [
       {
@@ -3601,7 +3871,7 @@
      ]
     },
     {
-     "dong": "도두동",
+     "dong": "일도1동",
      "active": false,
      "cells": [
       {
@@ -3631,7 +3901,37 @@
      ]
     },
     {
-     "dong": "구좌읍",
+     "dong": "일도2동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "정방동",
      "active": false,
      "cells": [
       {
@@ -3691,127 +3991,7 @@
      ]
     },
     {
-     "dong": "우도면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "한경면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "추자면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "송산동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "정방동",
+     "dong": "중문동",
      "active": false,
      "cells": [
       {
@@ -3901,247 +4081,7 @@
      ]
     },
     {
-     "dong": "효돈동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "영천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "동홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "서홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대륜동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "중문동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "예래동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "남원읍",
+     "dong": "추자면",
      "active": false,
      "cells": [
       {
@@ -4201,7 +4141,67 @@
      ]
     },
     {
-     "dong": "대정읍",
+     "dong": "한경면",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "화북동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "효돈동",
      "active": false,
      "cells": [
       {
@@ -5415,12 +5415,12 @@
        "rank": 1
       },
       {
-       "name": "한림읍",
+       "name": "안덕면",
        "value": 112.5,
        "rank": 2
       },
       {
-       "name": "안덕면",
+       "name": "한림읍",
        "value": 112.5,
        "rank": 3
       },
@@ -5561,36 +5561,6 @@
      ]
     },
     {
-     "dong": "한림읍",
-     "active": false,
-     "cells": [
-      {
-       "amount": 158400000,
-       "useCount": 1584,
-       "sample": "ok",
-       "outlier": false
-      },
-      {
-       "amount": 259200000,
-       "useCount": 2592,
-       "sample": "ok",
-       "outlier": false
-      },
-      {
-       "amount": 28800000,
-       "useCount": 288,
-       "sample": "ok",
-       "outlier": false
-      },
-      {
-       "amount": 446400000,
-       "useCount": 4464,
-       "sample": "ok",
-       "outlier": false
-      }
-     ]
-    },
-    {
      "dong": "성산읍",
      "active": false,
      "cells": [
@@ -5621,7 +5591,37 @@
      ]
     },
     {
-     "dong": "일도1동",
+     "dong": "한림읍",
+     "active": false,
+     "cells": [
+      {
+       "amount": 158400000,
+       "useCount": 1584,
+       "sample": "ok",
+       "outlier": false
+      },
+      {
+       "amount": 259200000,
+       "useCount": 2592,
+       "sample": "ok",
+       "outlier": false
+      },
+      {
+       "amount": 28800000,
+       "useCount": 288,
+       "sample": "ok",
+       "outlier": false
+      },
+      {
+       "amount": 446400000,
+       "useCount": 4464,
+       "sample": "ok",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "건입동",
      "active": false,
      "cells": [
       {
@@ -5651,7 +5651,7 @@
      ]
     },
     {
-     "dong": "일도2동",
+     "dong": "구좌읍",
      "active": false,
      "cells": [
       {
@@ -5681,7 +5681,7 @@
      ]
     },
     {
-     "dong": "이도1동",
+     "dong": "남원읍",
      "active": false,
      "cells": [
       {
@@ -5711,7 +5711,187 @@
      ]
     },
     {
-     "dong": "이도2동",
+     "dong": "노형동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대륜동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대정읍",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "도두동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "동홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "봉개동",
      "active": false,
      "cells": [
       {
@@ -5801,6 +5981,246 @@
      ]
     },
     {
+     "dong": "삼양동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "서홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "송산동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "아라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "영천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "예래동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "오라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "외도동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
      "dong": "용담1동",
      "active": false,
      "cells": [
@@ -5861,7 +6281,7 @@
      ]
     },
     {
-     "dong": "건입동",
+     "dong": "우도면",
      "active": false,
      "cells": [
       {
@@ -5891,7 +6311,7 @@
      ]
     },
     {
-     "dong": "화북동",
+     "dong": "이도1동",
      "active": false,
      "cells": [
       {
@@ -5921,157 +6341,7 @@
      ]
     },
     {
-     "dong": "삼양동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "봉개동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "아라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "오라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "노형동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "외도동",
+     "dong": "이도2동",
      "active": false,
      "cells": [
       {
@@ -6131,7 +6401,7 @@
      ]
     },
     {
-     "dong": "도두동",
+     "dong": "일도1동",
      "active": false,
      "cells": [
       {
@@ -6161,7 +6431,37 @@
      ]
     },
     {
-     "dong": "구좌읍",
+     "dong": "일도2동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "정방동",
      "active": false,
      "cells": [
       {
@@ -6221,127 +6521,7 @@
      ]
     },
     {
-     "dong": "우도면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "한경면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "추자면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "송산동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "정방동",
+     "dong": "중문동",
      "active": false,
      "cells": [
       {
@@ -6431,247 +6611,7 @@
      ]
     },
     {
-     "dong": "효돈동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "영천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "동홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "서홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대륜동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "중문동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "예래동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "남원읍",
+     "dong": "추자면",
      "active": false,
      "cells": [
       {
@@ -6731,7 +6671,67 @@
      ]
     },
     {
-     "dong": "대정읍",
+     "dong": "한경면",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "화북동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "효돈동",
      "active": false,
      "cells": [
       {
@@ -7806,7 +7806,7 @@
      "growth": null
     },
     "low": {
-     "yearMonth": "202412",
+     "yearMonth": "202401",
      "amount": 18600000,
      "growth": null
     }
@@ -9014,7 +9014,7 @@
      "growth": null
     },
     "low": {
-     "yearMonth": "202503",
+     "yearMonth": "202501",
      "amount": 39720000,
      "growth": null
     }
@@ -9153,12 +9153,12 @@
        "rank": 1
       },
       {
-       "name": "한림읍",
+       "name": "안덕면",
        "value": 112.5,
        "rank": 2
       },
       {
-       "name": "안덕면",
+       "name": "한림읍",
        "value": 112.5,
        "rank": 3
       },
@@ -9269,7 +9269,7 @@
      ]
     },
     {
-     "dong": "한림읍",
+     "dong": "성산읍",
      "active": false,
      "cells": [
       {
@@ -9299,7 +9299,7 @@
      ]
     },
     {
-     "dong": "성산읍",
+     "dong": "한림읍",
      "active": false,
      "cells": [
       {
@@ -9359,7 +9359,7 @@
      ]
     },
     {
-     "dong": "일도1동",
+     "dong": "건입동",
      "active": false,
      "cells": [
       {
@@ -9389,7 +9389,7 @@
      ]
     },
     {
-     "dong": "일도2동",
+     "dong": "구좌읍",
      "active": false,
      "cells": [
       {
@@ -9419,7 +9419,7 @@
      ]
     },
     {
-     "dong": "이도1동",
+     "dong": "남원읍",
      "active": false,
      "cells": [
       {
@@ -9449,7 +9449,187 @@
      ]
     },
     {
-     "dong": "이도2동",
+     "dong": "노형동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대륜동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대정읍",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "도두동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "동홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "봉개동",
      "active": false,
      "cells": [
       {
@@ -9539,6 +9719,246 @@
      ]
     },
     {
+     "dong": "삼양동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "서홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "송산동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "아라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "영천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "예래동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "오라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "외도동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
      "dong": "용담1동",
      "active": false,
      "cells": [
@@ -9599,7 +10019,7 @@
      ]
     },
     {
-     "dong": "건입동",
+     "dong": "우도면",
      "active": false,
      "cells": [
       {
@@ -9629,7 +10049,7 @@
      ]
     },
     {
-     "dong": "화북동",
+     "dong": "이도1동",
      "active": false,
      "cells": [
       {
@@ -9659,157 +10079,7 @@
      ]
     },
     {
-     "dong": "삼양동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "봉개동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "아라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "오라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "노형동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "외도동",
+     "dong": "이도2동",
      "active": false,
      "cells": [
       {
@@ -9869,7 +10139,7 @@
      ]
     },
     {
-     "dong": "도두동",
+     "dong": "일도1동",
      "active": false,
      "cells": [
       {
@@ -9899,7 +10169,37 @@
      ]
     },
     {
-     "dong": "구좌읍",
+     "dong": "일도2동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "정방동",
      "active": false,
      "cells": [
       {
@@ -9959,127 +10259,7 @@
      ]
     },
     {
-     "dong": "우도면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "한경면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "추자면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "송산동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "정방동",
+     "dong": "중문동",
      "active": false,
      "cells": [
       {
@@ -10169,247 +10349,7 @@
      ]
     },
     {
-     "dong": "효돈동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "영천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "동홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "서홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대륜동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "중문동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "예래동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "남원읍",
+     "dong": "추자면",
      "active": false,
      "cells": [
       {
@@ -10469,7 +10409,67 @@
      ]
     },
     {
-     "dong": "대정읍",
+     "dong": "한경면",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "화북동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "효돈동",
      "active": false,
      "cells": [
       {
@@ -11683,12 +11683,12 @@
        "rank": 1
       },
       {
-       "name": "한림읍",
+       "name": "안덕면",
        "value": 112.5,
        "rank": 2
       },
       {
-       "name": "안덕면",
+       "name": "한림읍",
        "value": 112.5,
        "rank": 3
       },
@@ -11773,7 +11773,7 @@
      ]
     },
     {
-     "dong": "한림읍",
+     "dong": "성산읍",
      "active": false,
      "cells": [
       {
@@ -11803,7 +11803,7 @@
      ]
     },
     {
-     "dong": "성산읍",
+     "dong": "한림읍",
      "active": false,
      "cells": [
       {
@@ -11863,7 +11863,7 @@
      ]
     },
     {
-     "dong": "일도1동",
+     "dong": "건입동",
      "active": false,
      "cells": [
       {
@@ -11893,7 +11893,7 @@
      ]
     },
     {
-     "dong": "일도2동",
+     "dong": "구좌읍",
      "active": false,
      "cells": [
       {
@@ -11923,7 +11923,7 @@
      ]
     },
     {
-     "dong": "이도1동",
+     "dong": "남원읍",
      "active": false,
      "cells": [
       {
@@ -11953,7 +11953,187 @@
      ]
     },
     {
-     "dong": "이도2동",
+     "dong": "노형동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대륜동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대정읍",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "대천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "도두동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "동홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "봉개동",
      "active": false,
      "cells": [
       {
@@ -12043,6 +12223,246 @@
      ]
     },
     {
+     "dong": "삼양동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "서홍동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "송산동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "아라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "영천동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "예래동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "오라동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "외도동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
      "dong": "용담1동",
      "active": false,
      "cells": [
@@ -12103,7 +12523,7 @@
      ]
     },
     {
-     "dong": "건입동",
+     "dong": "우도면",
      "active": false,
      "cells": [
       {
@@ -12133,7 +12553,7 @@
      ]
     },
     {
-     "dong": "화북동",
+     "dong": "이도1동",
      "active": false,
      "cells": [
       {
@@ -12163,157 +12583,7 @@
      ]
     },
     {
-     "dong": "삼양동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "봉개동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "아라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "오라동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "노형동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "외도동",
+     "dong": "이도2동",
      "active": false,
      "cells": [
       {
@@ -12373,7 +12643,7 @@
      ]
     },
     {
-     "dong": "도두동",
+     "dong": "일도1동",
      "active": false,
      "cells": [
       {
@@ -12403,7 +12673,37 @@
      ]
     },
     {
-     "dong": "구좌읍",
+     "dong": "일도2동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "정방동",
      "active": false,
      "cells": [
       {
@@ -12463,127 +12763,7 @@
      ]
     },
     {
-     "dong": "우도면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "한경면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "추자면",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "송산동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "정방동",
+     "dong": "중문동",
      "active": false,
      "cells": [
       {
@@ -12673,247 +12853,7 @@
      ]
     },
     {
-     "dong": "효돈동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "영천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "동홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "서홍동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대륜동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "대천동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "중문동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "예래동",
-     "active": false,
-     "cells": [
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      },
-      {
-       "amount": null,
-       "useCount": 0,
-       "sample": "very_small",
-       "outlier": false
-      }
-     ]
-    },
-    {
-     "dong": "남원읍",
+     "dong": "추자면",
      "active": false,
      "cells": [
       {
@@ -12973,7 +12913,67 @@
      ]
     },
     {
-     "dong": "대정읍",
+     "dong": "한경면",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "화북동",
+     "active": false,
+     "cells": [
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      },
+      {
+       "amount": null,
+       "useCount": 0,
+       "sample": "very_small",
+       "outlier": false
+      }
+     ]
+    },
+    {
+     "dong": "효돈동",
      "active": false,
      "cells": [
       {

@@ -25,10 +25,10 @@ def index_items(body, kind):
 # ───────── D. 정렬과 통계 ─────────
 
 def test_D4_table_sorted_by_total(client):
-    """읍면동 표는 합계가 큰 순서다. 합계가 같은 한림읍·성산읍(각 119,160,000원)은 지금 권역 순서(제주시 서부 → 서귀포시 동부)로 나온다."""
+    """읍면동 표는 합계가 큰 순서다. 합계가 같은 한림읍·성산읍(각 119,160,000원)은 이름 오름차순(성산읍 → 한림읍)이다(팀 결정 Q1, 2026-12-22)."""
     r = client.get(f'{B}/summary')
     body = r.json()
-    record.same(['연동', '애월읍', '한림읍', '성산읍', '안덕면'], table_names(body), '합계 큰 순(동점 포함)', resp=r)
+    record.same(['연동', '애월읍', '성산읍', '한림읍', '안덕면'], table_names(body), '합계 큰 순(동점 포함)', resp=r)
     record.same([244320000, 178740000, 119160000, 119160000, 59580000], [row['cells'][-1]['amount'] for row in body['table'][:5]], '읍면동 합계', resp=r)
 
 
@@ -40,7 +40,7 @@ def test_D4_rows_without_data_go_last(client):
 
 
 def test_D4_index_order_and_ties(client):
-    """방문 대비 소비 지수는 큰 순서다. 동점(내국인 한림읍=안덕면 112.5, 외국인 연동=한림읍 250)은 권역 순서로 나온다."""
+    """방문 대비 소비 지수는 큰 순서다. 동점(내국인 한림읍=안덕면 112.5, 외국인 연동=한림읍 250)은 이름 오름차순이다(팀 결정 Q1)."""
     r = client.get(f'{B}/summary', params={'year': '2024'})
     body = r.json()
     record.same(INDEX_DOMESTIC_2024, index_items(body, 'domestic'), '내국인 지수 순서', resp=r)
@@ -64,10 +64,10 @@ def test_D4_region_share_rows(client):
 
 
 def test_D4_overview_top_dongs(client):
-    """완결된 해 묶음의 유형별 상위 읍면동 5곳은 금액이 큰 순이다(이상치는 빼고 센다)."""
+    """완결된 해 묶음의 유형별 상위 읍면동 5곳은 금액이 큰 순이다(이상치는 빼고 센다). 동점인 성산읍·한림읍은 이름 오름차순."""
     r = client.get(f'{B}/overview')
     tops = r.json()['full']['topDongs']
-    record.same([['연동', '애월읍', '한림읍', '성산읍', '안덕면']] * 3, [[i['name'] for i in t] for t in tops], '유형 3개의 상위 5곳', resp=r)
+    record.same([['연동', '애월읍', '성산읍', '한림읍', '안덕면']] * 3, [[i['name'] for i in t] for t in tops], '유형 3개의 상위 5곳', resp=r)
     record.same([1, 5], [tops[2][0]['rank'], tops[2][0]['rankOf']], '순위와 대상 수', resp=r)
 
 

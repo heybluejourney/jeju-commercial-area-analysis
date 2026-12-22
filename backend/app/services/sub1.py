@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight
+from app.common.prompt import build_prompt
 from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
 from app.repositories import sub1 as repo
 from app.schemas.common import ChatMessage
@@ -110,15 +111,22 @@ def sample_level(count: int) -> str:
     return 'ok'
 
 
-def rank_items(items: list[tuple[str, int | None, int]]) -> list[tuple[str, int]]:
-    """(이름, 이상치를 뺀 금액, 합산 이용건수) → 순위 대상만 금액이 큰 순서로 (Q6, Q15)."""
-    ranked = [(name, amount) for name, amount, count in items if amount is not None and count >= MIN_COUNT]
-    return sorted(ranked, key=lambda item: item[1], reverse=True)
+def _same_name(key: str) -> str:
+    return key
+
+
+def rank_items(items: list[tuple[str, int | None, int]], name_of=_same_name) -> list[tuple[str, int]]:
+    """(키, 이상치를 뺀 금액, 합산 이용건수) → 순위 대상만 금액이 큰 순서로 (Q6, Q15).
+
+    금액이 같으면 이름 오름차순(가나다순, 달은 이른 달)이다(2026-12-22 팀 결정). name_of 는 키(읍면동 코드 등)를 이름으로 바꾼다.
+    """
+    ranked = [(key, amount) for key, amount, count in items if amount is not None and count >= MIN_COUNT]
+    return sorted(ranked, key=lambda item: (-item[1], name_of(item[0])))
 
 
 def calc_index(amounts: dict[str, dict[str, int]], visitors: dict[str, dict[str, int]], counts: dict[str, int],
-               candidates: list[str]) -> list[tuple[str, float]]:
-    """방문 대비 소비 지수(제주 평균 = 100)를 큰 순서로 돌려준다.
+               candidates: list[str], name_of=_same_name) -> list[tuple[str, float]]:
+    """방문 대비 소비 지수(제주 평균 = 100)를 큰 순서로 돌려준다. 지수가 같으면 이름 오름차순(name_of 로 코드 → 이름).
 
     amounts: 읍면동 → 월 → 소비금액(이상치 제외). 자료가 없는 달은 키가 없다.
     visitors: 읍면동 → 월 → 방문객. 분모에는 소비금액이 있는 달의 방문객만 넣어 분자와 기간을 맞춘다.
@@ -141,7 +149,7 @@ def calc_index(amounts: dict[str, dict[str, int]], visitors: dict[str, dict[str,
         amount, people = totals[code]
         if people:
             result.append((code, amount / people / base * 100))
-    return sorted(result, key=lambda item: item[1], reverse=True)
+    return sorted(result, key=lambda item: (-item[1], name_of(item[0])))
 
 
 # ---------------------------------------------------------------- 조건 정리
@@ -153,6 +161,10 @@ class Context:
     regions: list            # CommonRegion, 권역 → 코드 순서
     by_code: dict
     by_name: dict
+
+    def name_of(self, code: str) -> str:
+        """읍면동 코드 → 이름. 순위에서 값이 같을 때 이름 오름차순으로 정렬하는 데 쓴다."""
+        return self.by_code[code].emd_name
 
 
 @dataclass
@@ -325,7 +337,7 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
         rank_pool = r.scope_codes if cond.dong == ALL else r.compare_codes
         ex = {row['adm_dong_code']: row['amount'] for row in repo.sum_card(
             session, by=('adm_dong_code',), year_months=ym, dong_codes=rank_pool, industries=r.industries, exclude_outlier=True)}
-        ranked = rank_items([(code, ex.get(code), dong_count[code]) for code in rank_pool])
+        ranked = rank_items([(code, ex.get(code), dong_count[code]) for code in rank_pool], ctx.name_of)
         if cond.dong == ALL and ranked:
             code, amount = ranked[0]
             top_dong = RankedName(name=ctx.by_code[code].emd_name, amount=amount, rank=1, rank_of=len(ranked))
@@ -351,10 +363,12 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
     month_ex = {row['year_month']: row['amount'] for row in repo.sum_card(
         session, by=('year_month',), year_months=ym, dong_codes=r.scope_codes, industries=r.industries, exclude_outlier=True)}
     month_ranked = rank_items([(m, month_ex.get(m), count_at(m)) for m in ym])
+    # 최고·최저 달 모두 금액이 같으면 이른 달이다(동률 규칙: 이름·달 오름차순)
+    low_month = min(month_ranked, key=lambda item: (item[1], item[0]), default=None)
     takeaways = Takeaways(
         latest=latest,
         peak=MonthValue(year_month=month_ranked[0][0], amount=month_ranked[0][1]) if month_ranked else None,
-        low=MonthValue(year_month=month_ranked[-1][0], amount=month_ranked[-1][1]) if month_ranked else None,
+        low=MonthValue(year_month=low_month[0], amount=low_month[1]) if low_month else None,
     )
 
     # 6) 방문객 유형별 업종 구성 (업종 조건과 상관없이 5개 업종)
@@ -384,7 +398,7 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
             name = ctx.by_code[code].emd_name
             parts, sub_total = type_parts([code])
             rows.append(ShareRow(label=name, path={'dong': name}, parts=parts, total=sub_total, active=name == cond.dong))
-        rows.sort(key=lambda row: row.total, reverse=True)
+        rows.sort(key=lambda row: (-row.total, row.label))   # 합계가 같으면 이름 오름차순
         title = f'{r.scope.area} 읍면동'
     region_share = RegionShare(title=title, rows=rows)
 
@@ -400,7 +414,7 @@ def calc_summary(session: Session, cond: Sub1Condition) -> SummaryResult:
         name = ctx.by_code[code].emd_name
         cells = [table_cell([code], (t,)) for t in VISITOR_TYPES] + [table_cell([code], VISITOR_TYPES)]
         table.append(TableRow(dong=name, active=name == cond.dong, cells=cells))
-    table.sort(key=lambda row: row.cells[-1].amount or 0, reverse=True)
+    table.sort(key=lambda row: (-(row.cells[-1].amount or 0), row.dong))   # 합계가 같으면 이름 오름차순
 
     # 8-1) 지도: 해안·중산간·부속 섬 구역(지역 조건 무시, 고른 지역은 in_scope)
     map_result = _build_map(ctx, dt, r.scope_codes)
@@ -502,7 +516,7 @@ def calc_overview(session: Session, cond: Sub1RegionCondition) -> OverviewResult
             session, by=('adm_dong_code', 'visitor_type'), year_months=ym, dong_codes=rank_pool, industries=r.industries)}
         top_dongs = []
         for t in VISITOR_TYPES:
-            ranked = rank_items([(code, ex.get((code, t)), counts.get((code, t), 0)) for code in rank_pool])
+            ranked = rank_items([(code, ex.get((code, t)), counts.get((code, t), 0)) for code in rank_pool], ctx.name_of)
             items = [RankedName(name=ctx.by_code[code].emd_name, amount=amount, rank=rank, rank_of=len(ranked))
                      for rank, (code, amount) in enumerate(ranked, start=1)]
             shown = items[:TOP_DONGS]
@@ -582,7 +596,7 @@ def _calc_index_pair(session: Session, ctx: Context, r: Resolved) -> IndexPair:
             amounts[row['adm_dong_code']][row['year_month']] = row['amount']
         counts = {row['adm_dong_code']: row['use_count'] for row in repo.sum_card(
             session, by=('adm_dong_code',), year_months=ym, visitor_types=[visitor_type], industries=industries)}
-        ranked = calc_index(amounts, people[kind], counts, r.compare_codes)
+        ranked = calc_index(amounts, people[kind], counts, r.compare_codes, ctx.name_of)
         items = [IndexItem(name=ctx.by_code[code].emd_name, value=value, rank=rank)
                  for rank, (code, value) in enumerate(ranked, start=1)]
         shown = items[:TOP_N]
@@ -729,6 +743,35 @@ def fit_chat_messages(data: dict, conditions: dict, messages: list[dict]) -> lis
     return messages
 
 
+# 인사이트 프롬프트가 PROMPT_MAX_CHARS 를 넘을 때 덜어낼 집계 항목. 덜 중요한 것부터 하나씩 뺀다.
+# 실제 데이터로는 2,400~2,700자라 보통은 아무것도 빼지 않는다(2026-12-22 팀 결정: 넘을 때 강제로 맞추는 장치를 둔다).
+INSIGHT_DROP_ORDER = (
+    ('상세_연도', '제주_전체_구역별_소비_억원(지역_조건과_무관)'),
+    ('상세_연도', '방문_대비_소비_지수_상위_외국인'),
+    ('상세_연도', '방문_대비_소비_지수_상위_내국인'),
+    ('분석_기간_전체', '완결된_해_상위_읍면동'),
+    ('분석_기간_전체', '상위_읍면동_순위_범위'),
+    ('상세_연도', '단발성_고액_결제_의심_셀_수'),
+    ('상세_연도', '소비_상위_읍면동_억원'),
+    ('분석_기간_전체', '연도별_소비_억원'),
+)
+
+
+def fit_insight_data(data: dict, conditions: dict) -> dict:
+    """인사이트 프롬프트가 PROMPT_MAX_CHARS 를 넘으면 INSIGHT_DROP_ORDER 순서로 집계 항목을 덜어낸다.
+
+    다 덜어내도 넘으면 AI 를 부르지 않고 502 로 알린다(AI 서버가 4000자를 넘으면 400 으로 거절하므로 미리 막는다).
+    """
+    fitted = {section: dict(values) for section, values in data.items()}
+    for section, key in INSIGHT_DROP_ORDER:
+        if len(build_prompt(ROLE, TOPIC, fitted, conditions, FOCUS)) <= PROMPT_MAX_CHARS:
+            return fitted
+        fitted.get(section, {}).pop(key, None)
+    if len(build_prompt(ROLE, TOPIC, fitted, conditions, FOCUS)) <= PROMPT_MAX_CHARS:
+        return fitted
+    raise HTTPException(status_code=502, detail=f'AI 서버 호출 실패: 인사이트 프롬프트가 {PROMPT_MAX_CHARS}자를 넘어 보내지 않았습니다.')
+
+
 def _cut(text: str, limit: int) -> str:
     """limit 자를 넘으면 잘라 끝에 '…' 를 붙인다(결과도 limit 자 이내)."""
     text = text or ''
@@ -761,6 +804,7 @@ def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
 
 async def get_insight(session: Session, cond: Sub1Condition) -> dict:
     data, conditions = _prompt_data(session, cond)
+    data = fit_insight_data(data, conditions)
     return fit_insight_output(await create_insight(ROLE, TOPIC, data, conditions, FOCUS))
 
 

@@ -26,8 +26,8 @@ M = [
     ('증감률을 현재 값 기준으로 계산한다', SVC, 'return (now / before - 1) * 100', 'return (now - before) / now * 100'),
     ('외국인 지수를 2022년부터 계산한다', SVC, "INDEX_FOREIGN_FROM = '2023'", "INDEX_FOREIGN_FROM = '2022'"),
     ('외국인 지수에서 숙박업을 빼지 않는다', SVC, "if not (kind == 'foreign' and name == LODGING)", 'if True'),
-    ('순위를 작은 순서로 매긴다', SVC, 'return sorted(ranked, key=lambda item: item[1], reverse=True)', 'return sorted(ranked, key=lambda item: item[1])'),
-    ('읍면동 표를 작은 순서로 정렬한다', SVC, 'table.sort(key=lambda row: row.cells[-1].amount or 0, reverse=True)', 'table.sort(key=lambda row: row.cells[-1].amount or 0)'),
+    ('순위를 작은 순서로 매긴다', SVC, 'return sorted(ranked, key=lambda item: (-item[1], name_of(item[0])))', 'return sorted(ranked, key=lambda item: (item[1], name_of(item[0])))'),
+    ('읍면동 표를 작은 순서로 정렬한다', SVC, 'table.sort(key=lambda row: (-(row.cells[-1].amount or 0), row.dong))', 'table.sort(key=lambda row: ((row.cells[-1].amount or 0), row.dong))'),
     ('진행 중인 해를 전년 12개월 전체와 비교한다', SVC, "prev_months = [f'{prev_year}{m[4:]}' for m in year_months if f'{prev_year}{m[4:]}' in ctx.months]",
      'prev_months = [m for m in ctx.months if m.startswith(prev_year)]'),
     ('읍면동을 골라도 권역·시를 맞추지 않는다', SVC, 'area, sigungu = region.area_name, region.sigungu_name', 'area, sigungu = area, sigungu'),
@@ -46,6 +46,10 @@ M = [
     ('질문 최대 500→5000자', COMMON_SCH, 'max_length=500', 'max_length=5000'),
     ('질문 최대 21개→50개', COMMON_SCH, 'max_length=21', 'max_length=50'),
     ('공백만 있는 질문을 거절하지 않는다', COMMON_SCH, 'if not content.strip():', 'if False:'),
+    # 2026-12-22 팀 결정 Q1·Q2
+    ('값이 같으면 이름 내림차순으로 놓는다', SVC, 'return sorted(result, key=lambda item: (-item[1], name_of(item[0])))',
+     'return sorted(sorted(result, key=lambda item: name_of(item[0]), reverse=True), key=lambda item: -item[1])'),
+    ('인사이트 프롬프트를 3800자에 맞추지 않는다', SVC, '    data = fit_insight_data(data, conditions)\n', ''),
 ]
 
 
