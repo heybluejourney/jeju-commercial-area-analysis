@@ -16,6 +16,7 @@ SUB = 'sub3'
 W = Path(os.environ.get('TEMP', '/tmp')) / 'qa_mut_sub3'   # 프로젝트 폴더 밖
 SVC, REPO, SCH, COM, CHATPY, AIC, PRM = ('backend/app/services/sub3.py', 'backend/app/repositories/sub3.py', 'backend/app/schemas/sub3.py',
                                          'backend/app/schemas/common.py', 'backend/app/common/chat.py', 'backend/app/common/ai_client.py', 'backend/app/common/prompt.py')
+ERR = 'backend/app/common/errors.py'   # 입력 검증 공통 처리(00_공통설계서.md 4.6)
 M = [   # (규칙 번호와 버그 설명, 파일, 원래 글, 바꾼 글)
     ('규칙1 구분 코드에 대문자 GENERAL 도 허용', SCH, "Segment = Literal['general', 'specialized']", "Segment = Literal['general', 'specialized', 'GENERAL']"),
     ('규칙2 없는 시·군을 거절하지 않음', SVC, 'if region not in REGIONS:', 'if False:'),
@@ -25,11 +26,11 @@ M = [   # (규칙 번호와 버그 설명, 파일, 원래 글, 바꾼 글)
     ('규칙6 조건 이름의 앞뒤 공백을 지움', SVC, 'segment, region, industry, dong = cond.segment, cond.region, cond.industry, cond.dong',
      'segment, region, industry, dong = cond.segment, cond.region.strip(), cond.industry.strip(), cond.dong.strip()'),
     ('규칙7 업종을 시·군보다 먼저 확인', SVC,
-     "    if region not in REGIONS:\n        raise _not_found(f'없는 시·군입니다: {region}')\n    if industry != ALL and industry not in view_total:\n        raise _not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')",
-     "    if industry != ALL and industry not in view_total:\n        raise _not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')\n    if region not in REGIONS:\n        raise _not_found(f'없는 시·군입니다: {region}')"),
+     "    if region not in REGIONS:\n        raise not_found(f'없는 시·군입니다: {region}')\n    if industry != ALL and industry not in view_total:\n        raise not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')",
+     "    if industry != ALL and industry not in view_total:\n        raise not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')\n    if region not in REGIONS:\n        raise not_found(f'없는 시·군입니다: {region}')"),
     ('규칙8 질문하기가 조건 확인 전에 AI 를 부름', SVC, "    cond = Sub3Condition(segment=request.segment, region=request.region, industry=request.industry, dong=request.dong)\n    summary = calc_summary(session, cond)",
      "    cond = Sub3Condition(segment=request.segment, region=request.region, industry=request.industry, dong=request.dong)\n    await create_chat_answer(role=ROLE, topic=TOPIC, summary={}, messages=[{'role': 'user', 'content': 'x'}])\n    summary = calc_summary(session, cond)"),
-    ('규칙9 데이터가 없으면 503', SVC, "raise HTTPException(status_code=404, detail='sub3 데이터가 없습니다.", "raise HTTPException(status_code=503, detail='sub3 데이터가 없습니다."),
+    ('규칙9 데이터가 없으면 503', ERR, "return HTTPException(status_code=404, detail=f'{topic} 데이터가 없습니다.", "return HTTPException(status_code=503, detail=f'{topic} 데이터가 없습니다."),
     ('규칙10 가장 오래된 기준월을 씀', REPO, 'order_by(Sub3Snapshot.year_month.desc())', 'order_by(Sub3Snapshot.year_month.asc())'),
     ('규칙11 구분을 섞어 계산(구분 필터 빠짐)', REPO,
      "        .where(Sub3StoreCount.year_month == year_month, Sub3Industry.segment == segment)\n        .group_by(CommonRegion.emd_name, CommonRegion.sigungu_name, Sub3Industry.view_name)",
@@ -64,6 +65,8 @@ M = [   # (규칙 번호와 버그 설명, 파일, 원래 글, 바꾼 글)
     ('규칙29 질문 앞뒤 공백을 지우지 않음', CHATPY, "    text = (text or '').strip()", "    text = text or ''"),
     ('규칙30 깨진 유니코드를 바꾸지 않음', AIC, "return text.encode('utf-8', 'replace').decode('utf-8') if isinstance(text, str) else text", 'return text'),
     ('규칙31 토큰을 프롬프트 끝에 붙임', AIC, "    prompt = clean_text(prompt)\n", "    prompt = clean_text(prompt) + settings.ai_team_token\n"),
+    # 공통 입력 검증(SPEC_common.md C8)의 세 겹(ConditionModel·not_found·main.py 처리기)은 하나만 꺼도 나머지가 막아 QA 로는 드러나지 않는다.
+    # 세 겹을 한꺼번에 끄는 변이는 위 「규칙30」(clean_text)이고, 한 겹씩은 backend/tests/common/test_errors.py 가 따로 본다.
 ]
 
 
@@ -87,6 +90,7 @@ IGN = shutil.ignore_patterns('__pycache__', '.pytest_cache')
 for d in ('backend', 'qa_kit', 'frontend'):
     shutil.copytree(SRC / d, W / d, ignore=IGN)
 shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=IGN)
+shutil.copytree(SRC / 'qa' / 'common', W / 'qa' / 'common', ignore=IGN)   # 공통 입력 검증 테스트(test_common.py 가 불러옴)
 CWD = W / 'qa' / SUB
 cmd = [sys.executable, '-m', 'pytest', 'tests', '-p', 'qa_kit.record', '-q', '-rf', '--deselect', 'tests/test_def.py::test_I1_board_steps']
 base = fails(sh(cmd, 180))

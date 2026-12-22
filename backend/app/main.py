@@ -8,10 +8,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match, Mount
 
 from app.common import ai_client
@@ -70,6 +72,16 @@ def _clean(value):
 async def validation_error(request: Request, exc: RequestValidationError):
     """422 응답. 오류에 되돌려 주는 입력값에 짝이 맞지 않는 유니코드가 있으면 응답을 만들 때 500 이 나므로 먼저 바꾼다."""
     return JSONResponse(status_code=422, content={'detail': _clean(jsonable_encoder(exc.errors()))})
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    """404·422·502 등 HTTPException 응답. 안내(detail)에 깨진 유니코드가 남아 있으면 '?' 로 바꾼다(안전망, 00_공통설계서.md 4.6).
+
+    응답 형태({"detail": ...})와 헤더(405 의 Allow 등)는 FastAPI 기본 처리와 같다.
+    """
+    exc.detail = _clean(exc.detail)
+    return await http_exception_handler(request, exc)
 
 
 @app.get('/api/health', response_model=HealthResult, tags=['공통'], summary='서버 상태 확인',

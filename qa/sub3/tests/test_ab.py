@@ -4,7 +4,7 @@ import pytest
 from qa_kit import record
 
 from exp import (B, FOOD_DETAIL_TOP8, GENERAL_DONG_TOP10, GENERAL_TOTAL, GENERAL_VIEWS, SPECIALIZED_TOTAL, SPECIALIZED_VIEWS,
-                 expected, got, messages)
+                 expected, got)
 
 SUM, INS, CHAT = f'{B}/summary', f'{B}/insight', f'{B}/chat'
 Q = [{'role': 'user', 'content': '점포가 가장 많은 동네는 어디야?'}]
@@ -94,14 +94,6 @@ def test_A3_error_shapes(client):
     record.check(r, 404, kind='없는 주소', sample='없는 API 주소', detail='Not Found')
 
 
-def test_A3_get_on_post_only_api(client, ai):
-    """POST만 받는 질문하기 주소에 GET을 보내면 405다(없는 주소 404와 구별된다)."""
-    r = client.get(CHAT)
-    # 같은 주소가 POST로는 있다는 것을 보인다. 마지막 요청이 POST라 보드에서 질문하기 API에 묶인다.
-    record.check(client.post(CHAT, json={'messages': Q}), 200, sample='정상 질문은 된다')
-    record.check(r, 405, kind='허용하지 않는 방식', sample='chat에 GET', detail='Method Not Allowed')
-
-
 def test_A3_options_post_not_allowed(client):
     """GET만 받는 선택지 주소에 POST를 보내면 405다."""
     r = client.post(f'{B}/options')
@@ -126,25 +118,11 @@ def test_A4_api_docs_korean_summary(client):
 
 # ───────── B. 입력값 ─────────
 
-@pytest.mark.parametrize('n,status', [(0, 422), (1, 200), (500, 200), (501, 422)])
-def test_B1_question_length(client, ai, n, status):
-    """질문 한 개는 1~500자다(최소-1, 최소, 최대, 최대+1)."""
-    r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': '가' * n}]})
-    record.check(r, status, kind='잘못된 입력', sample=f'질문 {n}자')
-
-
 @pytest.mark.parametrize('text,status', [(' ' + '가' * 499, 200), (' ' + '가' * 499 + ' ', 422)])
 def test_B1_question_length_counts_spaces(client, ai, text, status):
     """질문 길이는 앞뒤 공백을 포함한 원래 글자 수로 센다(해석)."""
     r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': text}]})
     record.check(r, status, kind='잘못된 입력', sample=f'공백 포함 {len(text)}자')
-
-
-@pytest.mark.parametrize('assistant_len,status', [(500, 200), (501, 422)])
-def test_B1_assistant_message_length(client, ai, assistant_len, status):
-    """이전 AI 답변도 한 메시지라 500자까지만 받는다."""
-    r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': '질문'}, {'role': 'assistant', 'content': '나' * assistant_len}, {'role': 'user', 'content': '다음'}]})
-    record.check(r, status, kind='잘못된 입력', sample=f'AI 답변 {assistant_len}자')
 
 
 SPACED = [('region', ' 제주시'), ('region', '제주시 '), ('industry', '음식 '), ('industry', '음 식'), ('dong', ' 연동'), ('dong', '애월  읍')]
@@ -212,17 +190,7 @@ def test_B4_segment_code_accepted(client, value):
     record.check(r, 200, sample=f'segment {value}', segment=value)
 
 
-BODY_BAD = [
-    ({}, 'messages 빠짐'),
-    ({'messages': None}, 'messages null'),
-    ({'messages': '질문'}, 'messages 글자'),
-    ({'messages': {'role': 'user', 'content': '질문'}}, 'messages 객체'),
-    ({'messages': [{'content': '질문'}]}, 'role 빠짐'),
-    ({'messages': [{'role': 'user'}]}, 'content 빠짐'),
-    ({'messages': [{'role': None, 'content': '질문'}]}, 'role null'),
-    ({'messages': [{'role': 'user', 'content': None}]}, 'content null'),
-    ({'messages': [{'role': 'user', 'content': 123}]}, 'content 숫자'),
-    ({'messages': [{'role': 'system', 'content': '질문'}]}, 'role system'),
+BODY_BAD = [   # messages 형식 오류는 공통 테스트(test_common.py, C5)가 본다. 여기는 sub3 조건 칸의 타입만
     ({'messages': Q, 'region': None}, 'region null'),
     ({'messages': Q, 'region': 1}, 'region 숫자'),
     ({'messages': Q, 'industry': ['음식']}, 'industry 배열'),
@@ -232,17 +200,10 @@ BODY_BAD = [
 
 @pytest.mark.parametrize('body,label', BODY_BAD, ids=[x[1] for x in BODY_BAD])
 def test_B5_chat_body_missing_or_wrong_type(client, ai, body, label):
-    """질문하기 본문: 필수 칸 빠짐, null, 다른 타입은 422 이고 AI 를 부르지 않는다."""
+    """질문하기 본문의 조건 칸이 null 이거나 다른 타입이면 422 이고 AI 를 부르지 않는다."""
     r = client.post(CHAT, json=body)
     record.check(r, 422, kind='잘못된 입력', sample=label)
     record.same(0, len(ai.prompts), 'AI 호출 0번', resp=r)
-
-
-@pytest.mark.parametrize('content,label', [('[]', '배열 본문'), ('', '빈 본문'), ('null', 'null 본문'), ('"질문"', '글자 본문')])
-def test_B5_chat_body_not_object(client, ai, content, label):
-    """본문이 객체가 아니면 422."""
-    r = client.post(CHAT, content=content, headers={'Content-Type': 'application/json'})
-    record.check(r, 422, kind='잘못된 입력', sample=label)
 
 
 def test_B5_chat_conditions_default(client, ai):
@@ -250,14 +211,6 @@ def test_B5_chat_conditions_default(client, ai):
     r = client.post(CHAT, json={'messages': Q})
     record.check(r, 200, sample='조건 칸 없음')
     record.same(True, '"분석 구분": "일반 상권형"' in ai.prompts[-1] and '"읍면동": "전체"' in ai.prompts[-1], '기본 조건으로 AI에 보냄', resp=r)
-
-
-@pytest.mark.parametrize('n,status', [(0, 422), (1, 200), (21, 200), (22, 422)])
-def test_B6_message_count(client, ai, n, status):
-    """messages 는 1~21개다(0, 1, 최대, 최대+1)."""
-    texts = [f'말{i}' for i in range(n)]
-    r = client.post(CHAT, json={'messages': messages(*texts)})
-    record.check(r, status, kind='잘못된 입력', sample=f'메시지 {n}개')
 
 
 WEIRD = ['😀🏪', "O'Neil\"", '<script>alert(1)</script>', '1' * 30, '%', '\\', '\u0000']
@@ -281,12 +234,6 @@ def test_B7_question_weird_text(client, ai, value):
     """질문에 특이한 글자를 넣어도 200 이다."""
     r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': value}]})
     record.check(r, 200, sample=f'질문 {value[:12]!r}')
-
-
-def test_B7_question_broken_unicode(client, ai_http):
-    """질문에 짝이 맞지 않는 유니코드가 있어도 500 이 아니다(명세 규칙 30은 500이 아닌 것만 약속한다)."""
-    r = client.post(CHAT, content='{"messages": [{"role": "user", "content": "노형동 \\ud800 점포"}]}', headers={'Content-Type': 'application/json'})
-    record.same(True, r.status_code < 500, f'질문 깨진 유니코드: 응답 코드 {r.status_code}')
 
 
 @pytest.mark.parametrize('field', ['region', 'industry', 'dong'])

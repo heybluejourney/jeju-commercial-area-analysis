@@ -9,9 +9,29 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
+from app.common.ai_client import clean_text
+
 
 class CamelModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+# 기간 형식 (입력 검증 공통 처리, 00_공통설계서.md 4.6). 주제마다 다른 규칙(빈 값 허용 등)은 주제 스키마에 그대로 둔다.
+YEAR_PATTERN = r'^\d{4}$'                                  # 연도 YYYY (\d 라 전각 숫자도 형식은 통과)
+YEAR_MONTH_PATTERN = r'^20[0-9]{2}(0[1-9]|1[0-2])$'        # 연월 YYYYMM (2000~2099년, 01~12월)
+
+
+class ConditionModel(CamelModel):
+    """조회 조건 모델의 공통 부모. 주제별 조건 모델(쿼리·질문하기 본문)이 상속한다.
+
+    글자 칸에 짝이 맞지 않는 유니코드(예: \\ud800)가 오면 받을 때 '?' 로 바꾼다. 그대로 두면 DB 조회나
+    안내 문구를 만들 때 500 이 난다. '?' 는 어느 목록에도 없는 이름이라 주제 서비스가 없는 조건(404)으로 처리한다.
+    """
+
+    @field_validator('*', mode='before')
+    @classmethod
+    def clean_broken_unicode(cls, value):
+        return clean_text(value)
 
 
 class InsightResult(CamelModel):
