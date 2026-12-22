@@ -50,7 +50,7 @@ async def generate(prompt: str) -> str:
         raise _bad_gateway(f'{settings.ai_timeout_seconds:g}초 안에 응답이 없습니다.') from exc
     except httpx.RequestError as exc:
         raise _bad_gateway(
-            f'서버({settings.ai_server_url})에 연결할 수 없습니다. PC IP가 172.18.31.x 대역인지, AI 서버가 켜져 있는지 확인하세요.'
+            '서버에 연결할 수 없습니다. AI 서버가 켜져 있는지 확인하세요.'
         ) from exc
 
     if res.status_code == 401:
