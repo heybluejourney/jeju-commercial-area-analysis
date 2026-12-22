@@ -138,3 +138,25 @@ def ai_http(monkeypatch):
     monkeypatch.setattr(ai_client.httpx, 'AsyncClient', FakeClient)
     monkeypatch.setattr(ai_client, 'settings', SimpleNamespace(ai_team_token='test-token', ai_server_url='http://ai.test', ai_timeout_seconds=30))
     return fake
+
+
+# ───────── 공통 입력 검증 테스트(qa/common/input_cases.py, docs/SPEC_common.md)가 쓰는 주제 정보 ─────────
+
+@pytest.fixture
+def chat_url():
+    return '/api/sub5/chat'
+
+
+@pytest.fixture
+def chat_body():
+    return {}   # 조건 칸을 빼면 기본값(2021~2024년·전체)
+
+
+@pytest.fixture
+def summary_url():
+    return '/api/sub5/summary'
+
+
+@pytest.fixture
+def condition_names():
+    return ['visitorType', 'industry', 'region', 'dong']

@@ -45,19 +45,14 @@ sequenceDiagram
     R-->>FE: JSON (camelCase)
     Note over FE: renderHeadline / Kpis / YearChart / Groups, chat.reset()
 
-    Note over FE: render() 시작 때 resetInsight() → 이전 인사이트를 지우고 「AI 인사이트 만들기」 안내 (AI 호출 없음)
-    Note over U,AI: ③ AI 인사이트 (사용자가 「AI 인사이트 만들기」 버튼을 눌렀을 때만)
-    U->>FE: 「AI 인사이트 만들기」 클릭
-    Note over FE: loadInsight()
+    Note over FE: render() 끝에서 loadInsight() → 조건별 요약도 바로 다시 불러온다(AI 를 쓰지 않음)
+    Note over U,S: ③ 조건별 요약 (버튼 없음, 자동)
     FE->>R: GET /api/sub5/insight?(같은 조건)
-    R->>S: get_insight() → calc_summary() + get_survey() + survey_values()
+    R->>S: get_insight() → calc_summary()
     S->>Repo: (같은 집계 조회 반복)
     Repo->>DB: 같은 쿼리 다시 실행
-    Note over S: build_insight_summary() 집계값만 프롬프트용으로 축약
-    S->>AI: create_insight() → build_prompt() → ai_client.generate()
-    AI-->>S: {"result": "…"}
-    Note over S: parse_ai_result() summary / risks / actions
-    S-->>FE: InsightResult → renderInsight()
+    Note over S: build_rule_insight() 집계값을 정해진 문장 틀에 넣어 summary / risks / actions 생성
+    S-->>FE: InsightResult(parsed: true) → renderInsight()
 ```
 
 단계별 요약
@@ -66,7 +61,7 @@ sequenceDiagram
 |---|---|
 | ① 클릭 | `region-group` 클릭 핸들러가 `state.region`을 바꾸고 버튼 active 표시를 갱신한다. `fillDongSelect()`가 읍면동 드롭다운을 그 시·군 동네로 교체하고, 맞지 않는 선택은 '전체'로 돌린다. 이어서 `render()`를 호출한다. |
 | ② summary | `GET /api/sub5/summary`로 연도별 명목·물가·실질 증감, 방문객 유형·업종·읍면동별 비교를 한 번에 받아 렌더링한다. `summarySeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. 실패(404/422/503)하면 오류 박스와 「다시 시도」를 보이고 인사이트는 부르지 않는다. |
-| ③ insight | 조건이 바뀌면 `render()` 시작에서 `resetInsight()`가 이전 인사이트를 지우고 안내만 보인다(**AI는 부르지 않는다**). 사용자가 「AI 인사이트 만들기」를 누르면 `GET /api/sub5/insight`를 부르고, 만드는 중에는 버튼을 막으며, 끝나면 "기준: 기간 · 지역 · 방문객 유형 · 업종"을 같이 보인다. 그사이 조건이 바뀌면 `insightSeq`로 이전 응답을 버린다. 실패해도 차트는 유지된다. summary가 성공하면 `chat.reset()`으로 대화도 새로 시작한다. |
+| ③ insight(조건별 요약) | `render()` 끝에서 `loadInsight()`가 `GET /api/sub5/insight`를 자동으로 부른다(**AI는 쓰지 않는다**, 버튼 없음). 서버는 `calc_summary()`로 같은 조건을 집계해 `build_rule_insight()`로 고정 문장을 만든다. 같은 조건이면 늘 같은 문장이다. 끝나면 요약 위에 "기준: 기간 · 지역 · 방문객 유형 · 업종"을 보이고, 그사이 조건이 바뀌면 `insightSeq`로 이전 응답을 버린다. 실패해도 차트는 유지된다. summary가 성공하면 `chat.reset()`으로 대화도 새로 시작한다. |
 | (안 하는 일) | `/options`와 `/survey`는 다시 부르지 않는다. 읍면동 목록은 진입 때 받아 둔 `options.dongs`를 재사용하고, 소비자동향 차트는 지역과 무관하다. |
 
 ## 2. calc_summary 안에서 region이 쓰이는 방식
@@ -103,39 +98,33 @@ flowchart TD
 - **물가지수는 지역과 무관하다.** 제주 전체 하나뿐이라 어떤 지역을 골라도 같은 물가가 적용된다. 그래서 같은 조건 안에서 그룹 사이의 실질 증감 순위는 명목 순위와 같다.
 - 없는 시·군이거나 선택한 읍면동이 그 시·군에 속하지 않으면 404를 돌려주고, 화면은 오류 박스와 「다시 시도」 버튼을 보여 준다.
 
-## 3. AI 인사이트 · 질문하기 프롬프트 흐름
+## 3. 조건별 요약과 질문하기 프롬프트 흐름
 
-![sub5 AI 프롬프트 흐름](../images/sub5_AI_프롬프트_흐름.png)
-
-(벡터 원본: `docs/images/sub5_AI_프롬프트_흐름.svg`)
+- **조건별 요약(`/insight`)은 AI 를 부르지 않는다**(2026-12-22). `calc_summary()`로 집계한 값을 `build_rule_insight()`가 정해진 문장 틀에 넣을 뿐이다. 같은 조건이면 늘 같은 문장이고, AI 서버가 꺼져 있어도 200 이다.
+- **AI 는 질문하기(`/chat`)에서만 쓴다.** 흐름은 아래와 같다.
 
 ```mermaid
 flowchart TD
-    A["GET /api/sub5/insight<br/>get_insight()"] --> P["근거 집계 (같은 조건)<br/>calc_summary + get_survey<br/>+ survey_values('소비자심리지수')"]
-    B["POST /api/sub5/chat<br/>get_chat()"] --> P
+    B["POST /api/sub5/chat<br/>get_chat()"] --> P["근거 집계 (같은 조건)<br/>calc_summary + get_survey<br/>+ survey_values('소비자심리지수')"]
     P --> DB[("PostgreSQL")]
     P --> S["build_insight_summary()<br/>연도별·그룹별 증감, 소비자심리 연도별 평균,<br/>상관, 한계 (집계값만, 한 줄 문장으로 압축)"]
     S --> D["근거 + _conditions()"]
-    D -- 인사이트 --> BP["create_insight() → build_prompt()<br/>ROLE · TOPIC · FOCUS 8줄"]
-    D -- 질문하기 --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 대화 전체"]
-    BP --> L{"프롬프트 3800자 이하?"}
-    CP --> L
-    L -- "아니오: 질문하기는 오래된 대화부터 덜어냄<br/>(fit_chat_messages)" --> CP
+    D --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 대화 전체"]
+    CP --> L{"프롬프트 3800자 이하?"}
+    L -- "아니오: 오래된 대화부터 덜어냄<br/>(fit_chat_messages)" --> CP
     L -- 예 --> G["ai_client.generate()<br/>X-Team-Token"]
     G -. 실패 .-> E["502 (detail 한국어)"]
-    G -- 인사이트 --> PR["parse_ai_result()<br/>parsed true/false"] --> FE1["renderInsight()"]
-    G -- 질문하기 --> ANS["ChatResult { answer }"] --> FE2["말풍선"]
+    G --> ANS["ChatResult { answer }<br/>(3,800자 넘으면 자름)"] --> FE2["말풍선"]
 ```
 
 핵심
 
-- **근거는 조건 하나로 만든다**: 인사이트와 질문하기 모두 `calc_summary`(조건에 따른 연도별·그룹별 증감) + `get_survey`(도민 소비와 소비자동향 상관) + 소비자심리지수 월별 값으로 같은 근거(`build_insight_summary`)를 만든다. 화면이 이미 부른 집계가 한 번 더 계산된다.
 - **집계값만 보낸다**: 원본 행은 보내지 않는다. 금액은 억 원, 증감률은 %로 줄이고, 읍면동은 실질 증감률 상위·하위 각 3곳만 넣는다.
 - **소비자심리는 연도별 평균으로만 보낸다**: 값이 있는 달이 6개월 미만인 해는 평균을 내지 않고 "평균을 내지 않음"이라고 적어 보낸다(`MIN_SENTIMENT_MONTHS`). 최근 값 한 달만 보내면 시점이 달라 오해를 부르기 때문이다(S5-09).
-- **기준 문구는 고정이다**: `FOCUS`(물가를 빼면 결론이 달라지는 해를 먼저 짚기, 상관은 원인으로 단정하지 않기 등)와 `LIMITS`(이상치 제외, 물가는 제주 전체 하나, BC카드 금액 등)가 늘 프롬프트에 들어간다.
-- **실패 처리**: 토큰 없음·401·429·400·연결 실패·시간 초과는 모두 502로 바꾸고 `detail`에 한국어로 담는다. 프론트는 인사이트가 실패해도 차트를 그대로 둔다. 지금은 팀 토큰이 `.env`에 비어 있어 질문하기는 502이고, 인사이트는 502 대신 `get_insight()`가 `build_rule_insight()`로 만든 규칙 요약(`fallback: true`)을 돌려준다(S5-10, `sub5.md` 5.5절).
-- **응답이 끊기면 살린다(2026-12-17)**: AI 서버가 JSON 을 중간에 끊어 보내면 `salvage_truncated_insight()` 가 온전한 summary 와 닫힌 항목만 살려 `parsed=true` 로 돌려준다. 분량 지시도 전체 1,000자 안팎으로 줄였다(S5-13). 화면은 `**굵게**` 를 `boldInsight()` 로 `<strong>` 처리한다(S5-14).
-- **프롬프트 길이는 3,800자 이하로 맞춘다**(AI 서버 한도 4,000자): 5절 참고. 압축 뒤 인사이트 약 2,260자, 질문하기 첫 질문 약 1,670자다(S5-11).
+- **기준 문구는 고정이다**: `LIMITS`(이상치 제외, 물가는 제주 전체 하나, BC카드 금액 등)가 늘 프롬프트에 들어간다.
+- **실패 처리**: 토큰 없음·401·429·400·연결 실패·시간 초과는 모두 502로 바꾸고 `detail`에 한국어로 담는다. 조건별 요약은 AI 를 쓰지 않아 이 오류와 무관하다.
+- **프롬프트 길이는 3,800자 이하로 맞춘다**(AI 서버 한도 4,000자): 5절 참고. 질문하기 첫 질문 약 1,670자다(S5-11).
+- 2026-12-17 까지 있던 인사이트 프롬프트(`create_insight`·`build_prompt`·`parse_ai_result`), 끊긴 응답 복구(`salvage_truncated_insight`), 굵은 글씨 변환(`boldInsight`)은 인사이트에서 AI 를 뺀 2026-12-22 에 지웠다. 질문하기의 `**굵게**`는 공통 `chat.js`가 처리한다.
 
 ## 4. 함수·동작 일람
 
@@ -143,10 +132,10 @@ flowchart TD
 |---|---|---|---|
 | 화면 | `frontend/js/sub5/main.js` | `region-group` click 핸들러 | `state.region` 변경, 버튼 active·`aria-pressed` 갱신 |
 | 화면 | `main.js` | `fillDongSelect()` | 시·군에 맞게 읍면동 드롭다운 교체, 맞지 않는 선택은 '전체' |
-| 화면 | `main.js` `render()` | `render()` | 시작에서 `resetInsight()`(AI 호출 없음), summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `chat.reset()` |
+| 화면 | `main.js` `render()` | `render()` | summary 호출, `summarySeq`로 오래된 응답 폐기, 성공하면 `chat.reset()`, 끝에서 `loadInsight()`로 조건별 요약도 다시 부름 |
 | 화면 | `main.js` | `renderHeadline` / `renderKpis` / `renderYearChart` | 한 줄 결론, KPI 3개, 연도별 차트 |
 | 화면 | `main.js` | `renderGroups()` | 방문객·업종·읍면동 그룹 차트(물가 없으면 명목 증감으로 대체) |
-| 화면 | `main.js` | `loadInsight()` / `resetInsight()` | 버튼을 눌렀을 때만 `/insight` 호출, `insightSeq`로 옛 응답 폐기, 만든 조건(기준) 표시, 실패해도 차트 유지. 조건이 바뀌면 `resetInsight()`가 안내로 되돌림 |
+| 화면 | `main.js` | `loadInsight()` | 조건별 요약(`/insight`, AI 없음)을 자동으로 호출, `insightSeq`로 옛 응답 폐기, 만든 조건(기준) 표시, 실패해도 차트 유지 |
 | 화면 | `main.js` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
 | 공통(프론트) | `frontend/js/common/api.js` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
 | 공통(프론트) | `frontend/js/common/chat.js` | `send()` | 대화 전체를 보내고 말풍선 추가 |
@@ -157,11 +146,10 @@ flowchart TD
 | 서비스 | `services/sub5.py` | `_resolve_filters` / `_check_years` | 없는 이름·연도는 404, 시·군/읍면동 → 행정동 코드 목록 |
 | 서비스 | `services/sub5.py` | `build_year_rows` / `build_group_items` | 명목·물가·실질 증감률 계산 |
 | 서비스 | `services/sub5.py` | `get_survey` | 도민 카드 전년 동월 대비와 소비자동향 상관 |
-| 서비스 | `services/sub5.py` | `sentiment_yearly()` / `build_insight_summary()` | 소비자심리 연도별 평균, 프롬프트용 집계값 |
+| 서비스 | `services/sub5.py` | `sentiment_yearly()` / `build_insight_summary()` | 소비자심리 연도별 평균, 질문하기 프롬프트용 집계값 |
 | 서비스 | `services/sub5.py` | `_conditions` | 프롬프트에 적을 조회 조건 |
-| 서비스 | `services/sub5.py` | `get_insight()` / `get_chat()` | 근거를 만든 뒤 공통 AI 함수 호출 |
-| 공통(백엔드) | `app/common/insight.py` | `create_insight()` | `build_prompt()` → `generate()` → `parse_ai_result()` |
-| 공통(백엔드) | `app/common/prompt.py` | `build_prompt()` / `parse_ai_result()` | 프롬프트 생성, JSON 파싱(실패면 `parsed=false`) |
+| 서비스 | `services/sub5.py` | `get_insight()` / `build_rule_insight()` | AI 없이 집계값으로 조건별 요약 문장 생성 |
+| 서비스 | `services/sub5.py` | `get_chat()` | 근거를 만든 뒤 공통 AI 함수 호출 |
 | 공통(백엔드) | `app/common/chat.py` | `build_chat_prompt()` / `create_chat_answer()` | 질문하기 프롬프트, 답변 |
 | 공통(백엔드) | `app/common/ai_client.py` | `generate()` | AI 서버 호출, 실패는 502 |
 | 리포지토리 | `repositories/sub5.py` | `card_yearly` | 카드 연 합계(핵심 쿼리, `dong_codes`로 지역 제한) |
@@ -173,7 +161,7 @@ flowchart TD
 
 ## 5. 참고 사항
 
-- **집계 조회 중복 (캐시하지 않음)**: 지역을 한 번 바꾸면 `/summary`와 `/insight`가 각각 `calc_summary`를 실행해 같은 카드 집계 쿼리가 나가고, 인사이트는 `get_survey`와 소비자심리 조회까지 더한다. 실제 DB를 읽기 전용으로 재 본 값(2026-12-15, 5회 중앙값, AI 호출은 가짜 함수로 대체)은 아래와 같다. 연 단위로 줄인 집계라 부담은 작고, 실제 병목은 AI 응답이다.
+- **집계 조회 중복 (캐시하지 않음)**: 지역을 한 번 바꾸면 `/summary`와 `/insight`(조건별 요약)가 각각 `calc_summary`를 실행해 같은 카드 집계 쿼리가 나간다(2026-12-22 부터 `/insight`는 `get_survey`·소비자심리 조회를 하지 않는다). 실제 DB를 읽기 전용으로 재 본 값(2026-12-15, 5회 중앙값, AI 호출은 가짜 함수로 대체)은 아래와 같다. 연 단위로 줄인 집계라 부담은 작고, 실제 병목은 AI 응답이다.
 
   | 요청 | 시간 | DB 쿼리 |
   |---|---|---|
@@ -192,8 +180,8 @@ flowchart TD
   | 지역 3 × 방문객 유형 4, 2020~2025년 중 최대 | 4,447자 | 2,262자 |
   | 질문하기(질문 1개, 기본 조건) | 3,635자 | 1,667자 |
 
-  질문하기는 대화가 길어지면 `fit_chat_messages()`가 오래된 대화부터 덜어내고 마지막 질문은 남긴다. AI 응답이 상한을 넘으면 `fit_insight_output()`·`_cut()`이 자른다. 테스트 `test_sub5_ai.py`가 24개 조건 조합과 꽉 찬 대화를 확인한다. 실제 AI 서버로는 아직 호출하지 못해(토큰 없음) 응답 길이는 확인하지 못했다.
-- **인사이트는 버튼을 눌렀을 때만 만든다(2026-12-16)**: AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 전에는 summary가 성공하면 250ms 디바운스 뒤 자동으로 불렀지만, sub1·sub4처럼 「AI 인사이트 만들기」 버튼을 누를 때만 부르도록 바꿨다(S5-12).
+  질문하기는 대화가 길어지면 `fit_chat_messages()`가 오래된 대화부터 덜어내고 마지막 질문은 남긴다. AI 응답이 상한을 넘으면 `_cut()`이 자른다. 테스트 `test_sub5_ai.py`·`test_sub5_limits.py`가 꽉 찬 대화를 확인한다(인사이트 프롬프트 24개 조합 테스트는 AI 를 뺀 2026-12-22 에 삭제). 실제 AI 서버로는 아직 호출하지 못해(토큰 없음) 응답 길이는 확인하지 못했다.
+- **조건별 요약은 자동으로 띄운다(2026-12-22)**: 2026-12-16 에는 팀 토큰 1분 10회 한도 때문에 AI 인사이트를 버튼으로만 만들었다(S5-12). 인사이트가 AI 없는 고정 요약이 되면서 한도와 무관해져 다시 자동으로 불러온다. AI 를 부르는 것은 질문하기뿐이다.
 - **`/options` 호출 시점**: 페이지 진입 때 한 번만 부른다. 지역 변경에서는 이미 받아 둔 `options.dongs`를 재사용한다.
 - **`/survey`는 지역과 무관**: 소비자동향조사는 제주 전체 설문이고 도민 카드 소비도 지역을 구분하지 않고 합쳐 비교하므로, 지역을 바꿔도 이 차트는 변하지 않는다.
 - **연도 선택과 지역 선택의 독립성**: 연도 상자는 시작≤끝만 고를 수 있게 `fillYearSelects()`가 막는다(API를 직접 부를 때 거꾸로 주면 백엔드가 두 값을 바꿔 처리). 지역 변경은 연도를 건드리지 않는다.
