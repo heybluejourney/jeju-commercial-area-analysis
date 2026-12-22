@@ -83,3 +83,11 @@ def test_buttons_still_wired(source):
 def test_no_button_only_wording(source):
     """화면 안내에 '누를 때만 만든다'는 옛 문구가 남지 않았다."""
     assert '누를 때만' not in source
+
+
+def test_auto_insight_waits_for_ai_server(source):
+    """AI 서버 연결이 확인되기 전(layout.js 헬스체크)에는 자동 생성을 예약하지 않고, 연결되면 그때 예약한다."""
+    body = _body(source, 'scheduleAutoInsight')
+    gate = body.index('if (!isAiReady())')
+    assert body.index('if (!insightPending) return;') < gate < body.index('setTimeout(loadInsight, AUTO_INSIGHT_DELAY_MS)')
+    assert 'aiReady.then(' in body
