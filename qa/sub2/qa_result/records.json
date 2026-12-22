@@ -2464,13 +2464,13 @@
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B4_ym_empty_means_default[ymFrom]",
-  "doc": "월을 비우면(빈 글자) 데이터 첫 달·마지막 달을 쓴다.",
+  "test": "tests/test_ab.py::test_B4_ym_empty_is_422[ymFrom]",
+  "doc": "월을 빈 글자로 보내면 형식 오류(422)다. 칸을 보내지 않을 때만 데이터 첫 달·마지막 달을 쓴다(2026-12-22 팀 결정 Q1).",
   "items": [
    "B4"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 200, 'ymFrom': '202601', 'ymTo': '202604'} / 실제 {'응답 코드': 422, 'ymFrom': None, 'ymTo': None}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
@@ -2487,25 +2487,25 @@
   "checks": [
    {
     "req": 0,
-    "status": 200,
-    "kind": "정상 동작",
+    "status": 422,
+    "kind": "잘못된 입력",
     "sample": "ymFrom=빈 값",
-    "ok": false,
-    "want": "{\"응답 코드\": 200, \"ymFrom\": \"202601\", \"ymTo\": \"202604\"}",
-    "got": "{\"응답 코드\": 422, \"ymFrom\": null, \"ymTo\": null}"
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B4_ym_empty_means_default[ymTo]",
-  "doc": "월을 비우면(빈 글자) 데이터 첫 달·마지막 달을 쓴다.",
+  "test": "tests/test_ab.py::test_B4_ym_empty_is_422[ymTo]",
+  "doc": "월을 빈 글자로 보내면 형식 오류(422)다. 칸을 보내지 않을 때만 데이터 첫 달·마지막 달을 쓴다(2026-12-22 팀 결정 Q1).",
   "items": [
    "B4"
   ],
-  "passed": false,
-  "error": "기대 {'응답 코드': 200, 'ymFrom': '202601', 'ymTo': '202604'} / 실제 {'응답 코드': 422, 'ymFrom': None, 'ymTo': None}\nassert False",
+  "passed": true,
+  "error": "",
   "requests": [
    {
     "method": "GET",
@@ -2522,12 +2522,12 @@
   "checks": [
    {
     "req": 0,
-    "status": 200,
-    "kind": "정상 동작",
+    "status": 422,
+    "kind": "잘못된 입력",
     "sample": "ymTo=빈 값",
-    "ok": false,
-    "want": "{\"응답 코드\": 200, \"ymFrom\": \"202601\", \"ymTo\": \"202604\"}",
-    "got": "{\"응답 코드\": 422, \"ymFrom\": null, \"ymTo\": null}"
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
    }
   ],
   "rejected": 0,

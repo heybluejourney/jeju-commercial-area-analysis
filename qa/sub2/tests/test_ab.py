@@ -198,10 +198,10 @@ def test_B4_ym_format(client, name, value):
 
 
 @pytest.mark.parametrize('name', ['ymFrom', 'ymTo'])
-def test_B4_ym_empty_means_default(client, name):
-    """월을 비우면(빈 글자) 데이터 첫 달·마지막 달을 쓴다."""
+def test_B4_ym_empty_is_422(client, name):
+    """월을 빈 글자로 보내면 형식 오류(422)다. 칸을 보내지 않을 때만 데이터 첫 달·마지막 달을 쓴다(2026-12-22 팀 결정 Q1)."""
     r = client.get(f'{B}/summary', params={name: ''})
-    record.check(r, 200, sample=f'{name}=빈 값', ymFrom='202601', ymTo='202604')
+    record.check(r, 422, kind='잘못된 입력', sample=f'{name}=빈 값')
 
 
 @pytest.mark.parametrize('value', [202601, 2026.01, True, ['202601'], {'a': 1}])
