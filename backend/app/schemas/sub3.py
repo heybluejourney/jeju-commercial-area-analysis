@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from app.schemas.common import CamelModel, ChatRequest
+from app.schemas.common import CamelModel, ChatRequest, ConditionModel
 
 # 분석 구분: general(일반 상권형), specialized(전문·사무서비스형)
 Segment = Literal['general', 'specialized']
@@ -16,8 +16,11 @@ Segment = Literal['general', 'specialized']
 
 # ---------------------------------------------------------------- 요청
 
-class Sub3Condition(CamelModel):
-    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다."""
+class Sub3Condition(ConditionModel):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
+
+    ConditionModel(공통)이 깨진 유니코드를 '?' 로 바꿔 받는다. 이름은 목록과 정확히 같아야 한다(공백도 지우지 않음).
+    """
 
     segment: Segment = Field(default='general', description='분석 구분: general(일반 상권형) / specialized(전문·사무서비스형)')
     region: str = Field(default='전체', description='시·군: 전체 / 제주시 / 서귀포시')

@@ -9,11 +9,10 @@
 
 from collections import defaultdict
 
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
+from app.common.errors import no_data, not_found
 from app.common.insight import create_insight
 from app.core.config import settings
 from app.repositories import sub3 as repo
@@ -250,28 +249,23 @@ def _ai_summary(s: SummaryResult) -> dict:
 def _require_snapshot(session: Session):
     snapshot = repo.get_latest_snapshot(session)
     if snapshot is None:
-        raise HTTPException(status_code=404, detail='sub3 데이터가 없습니다. backend/collectors/sub3/load.py 로 먼저 적재하세요.')
+        raise no_data('sub3')
     return snapshot
-
-
-def _not_found(message):
-    # 안내에 사용자가 보낸 값을 넣으므로, 짝이 맞지 않는 유니코드는 '?' 로 바꾼다(그대로 두면 응답을 만들 때 500)
-    return HTTPException(status_code=404, detail=ai_client.clean_text(message))
 
 
 def _validate(session, ym, region, industry, dong, sigungu, view_total):
     if region not in REGIONS:
-        raise _not_found(f'없는 시·군입니다: {region}')
+        raise not_found(f'없는 시·군입니다: {region}')
     if industry != ALL and industry not in view_total:
-        raise _not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')
+        raise not_found(f'선택한 분석 구분에 없는 업종입니다: {industry}')
     if dong != ALL:
         if dong not in sigungu:
             # 점포가 하나도 없는 동네이거나 없는 읍면동
             if dong not in [row.emd_name for row in repo.list_dongs(session, ym)]:
-                raise _not_found(f'없는 읍면동입니다: {dong}')
-            raise _not_found(f'선택한 분석 구분에 점포가 없는 읍면동입니다: {dong}')
+                raise not_found(f'없는 읍면동입니다: {dong}')
+            raise not_found(f'선택한 분석 구분에 점포가 없는 읍면동입니다: {dong}')
         if region != ALL and sigungu[dong] != region:
-            raise _not_found(f'{dong}은(는) {region}에 속하지 않습니다.')
+            raise not_found(f'{dong}은(는) {region}에 속하지 않습니다.')
 
 
 def _sum_by(dongs, counts) -> dict[str, int]:
