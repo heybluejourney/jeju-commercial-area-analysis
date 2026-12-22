@@ -16,7 +16,7 @@
 2. 처음 화면에서 분석 기간 전체의 연도별 소비, 완결된 해(2020~2025년) 묶음과 진행 중인 해(2026년 1~9월, 전년 같은 달 대비)를 본다
 3. 지역(시 → 권역 → 읍면동)과 업종을 고르고, 기간을 「연간」으로 바꿔 한 해의 월별 소비를 본다
 4. 상세를 펼쳐 핵심 지표, 월별 추이, 지역 비교, 방문 대비 소비 지수, 읍면동 표, 월별 방문객을 본다
-5. 「AI 인사이트 만들기」 버튼을 눌러 AI 인사이트를 읽는다
+5. 화면을 열면 버튼을 누르지 않아도 나오는 AI 인사이트를 읽고, 필요하면 「다시 만들기」를 누른다
 6. AI에게 질문하고, 이어서 한 번 더 묻는다
 
 ## 3. API
@@ -26,7 +26,7 @@
 | GET | /api/sub1/options | 월·연도 목록, 방문객 유형 3개, 업종 5개, 권역 6개, 읍면동 43개, 지도 구역 8개, 기준월, 이상치 셀 수, 코로나 기간, 표본 기준(30건·10건) | 누구나 |
 | GET | /api/sub1/overview?year=…&sigungu=…&area=…&dong=…&industry=… | 기간별 화면: year가 없으면 분석 기간 전체(연도별 금액, full = 12개월이 모두 있는 해 묶음, partial = 마지막 해), year가 있으면 그 해(selected, monthly). 지도 포함 | 누구나 |
 | GET | /api/sub1/summary?year=…&sigungu=…&area=…&dong=…&industry=… | 고른 연도 상세: scope, kpi, trend, takeaways, typeShare, regionShare, index, table, map, visitors, outlierInScope | 누구나 |
-| GET | /api/sub1/insight?(summary와 같은 조건) | AI 인사이트: summary, risks, actions, parsed | 누구나 |
+| GET | /api/sub1/insight?(summary와 같은 조건)&refresh= | AI 인사이트: summary, risks, actions, parsed. refresh=true 면 보관 결과 대신 새로 생성 | 누구나 |
 | POST | /api/sub1/chat | AI 질문하기. 본문: messages와 summary와 같은 조건. 응답: answer | 누구나 |
 
 - 조건 값(기본값)
@@ -65,7 +65,7 @@
 19. 응답 칸 이름은 camelCase로 보낸다
 
 **AI 인사이트와 질문하기**
-20. 인사이트는 요청할 때만 만든다(화면은 버튼을 눌렀을 때). 요청마다 새로 만들고 저장하지 않는다
+20. 인사이트는 화면을 열거나 조건을 바꾸면 자동으로 만든다(조건 변경은 0.8초 뒤 마지막 조건 한 번, 데이터를 못 불러오면 부르지 않음). 같은 프롬프트(같은 조건·같은 집계값)의 결과는 서버 메모리에 30분 보관해 AI를 다시 부르지 않고, `refresh=true`(「다시 만들기」)면 새로 만든다. JSON으로 읽은 결과(parsed true)만 보관하고 DB에는 저장하지 않는다(2026-12-22 강사 피드백, 전에는 버튼을 눌렀을 때만)
 21. AI에게는 원본 행이 아니라 집계값(분석 기간 전체 + 고른 연도 상세, 금액은 억 원)만 보낸다
 22. AI에 보내는 프롬프트는 3,800자 이내다. 질문하기는 넘으면 오래된 대화부터 덜어내고 마지막 질문은 늘 남긴다. 인사이트는 넘으면 덜 중요한 집계 항목(구역별 소비 → 지수 상위 → 상위 읍면동 …)부터 빼서 맞추고, 다 빼도 넘으면 AI를 부르지 않고 502다(2026-12-22 팀 결정). 인사이트 출력(summary + risks + actions 글자 수 합계)과 질문 답변도 3,800자 이내로 자른다
 23. AI 응답이 JSON이 아니면 원문을 summary에 넣고 parsed를 false로 한다. 코드블록이나 앞뒤 설명이 붙은 JSON은 안쪽 JSON을 읽는다
