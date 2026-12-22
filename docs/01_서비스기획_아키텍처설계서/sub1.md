@@ -604,6 +604,8 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | 입력·출력 상한을 3,800자로(2026-12-16): AI 서버 한도 4,000자보다 여유를 둠. 입력은 `PROMPT_MAX_CHARS = 3800`(832개 조건에서 인사이트 최대 2,653자, 긴 대화 질문하기 최대 3,724자). 출력은 FOCUS에 "답변 전체 3800자 이내"를 넣고, 넘치면 백엔드가 자름(인사이트는 summary → risks → actions 순서로 남김, 질문 답변은 끝을 `…`로) | 사용자 요청(입력·출력 3,800자) | ✅ `OUTPUT_MAX_CHARS`, `fit_insight_output()`, 테스트 3개 |
 | 기준이 다른 값은 키 이름에 밝힘: `자료_기준월_소비(고른_연도와_무관)`, `제주_전체_구역별_소비_억원(지역_조건과_무관)` | AI가 기준월·구역 값을 고른 조건의 값으로 오해(2026-12-15 실제 응답) | ✅ |
 | FOCUS에 답변 분량 지정(summary 3문장, risks·actions 각 3개 이내, 항목당 80자 안팎) | 긴 답이 서버에서 잘려 JSON이 깨짐(`parsed: false`) | ✅ `FOCUS` (트러블슈팅 S1-11) |
+| 인사이트 프롬프트도 3,800자를 넘으면 강제로 맞춤(2026-12-22): 구역별 소비 → 외국인·내국인 지수 상위 → 완결된 해 상위 읍면동 → 순위 범위 → 이상치 셀 수 → 소비 상위 읍면동 → 연도별 소비 순서로 집계 항목을 하나씩 빼고, 다 빼도 넘으면 AI를 부르지 않고 502. 실제 데이터로는 2,400~2,650자라 보통은 빼지 않음 | QA 팀 결정 Q2(`docs/SPEC_sub1.md` 규칙 22) | ✅ `fit_insight_data()`, `INSIGHT_DROP_ORDER`, 테스트 `test_fit_insight_data_*`, `test_H3_insight_prompt_is_fitted_to_limit` |
+| 값이 같으면 이름 오름차순(가나다순, 달은 이른 달)(2026-12-22): 최다 업종·상위 읍면동 순위, 최고/최저 달, 지역 비교·읍면동 표, 방문 대비 소비 지수 모두 같은 규칙. 전에는 권역 → 행정동 코드 순서였음 | QA 팀 결정 Q1(`docs/SPEC_sub1.md` 규칙 16) | ✅ `rank_items(name_of)`, `calc_index(name_of)`, `Context.name_of()`, 테스트 `test_*_ties_are_name_ascending` |
 
 ### 5.4 화면 (`frontend/pages/sub1.html`, `frontend/js/sub1/`)
 
@@ -666,7 +668,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | `GET /api/sub1/options` | 없음 | `OptionsResult`: `baseYm`, `downloadedAt`, `months`, `years`, `visitorTypes`, `industries`, `areas`(6), `dongs`(43: `code`·`name`·`sigungu`·`area`), `zones`(8: `name`·`kind`·`dongs`), `outlierCells`, `covidFrom`·`covidTo`, `minCount`(30), `verySmallCount`(10), `indexForeignFrom`(2023) | 503 DB |
 | `GET /api/sub1/overview` | 쿼리 `sigungu`, `area`, `dong`, `industry`, `year`(비우면 분석 기간 전체, YYYY면 그 해) | `OverviewResult`(아래) | 404 없는 지역·업종·연도, 422 연도 형식 |
 | `GET /api/sub1/summary` | 쿼리 `sigungu`, `area`, `dong`(기본 `전체`), `year`(YYYY, 비우면 최근), `industry`(기본 `전체`) | `SummaryResult`(아래) | 404 없는 지역·업종·연도, 422 연도 형식 |
-| `GET /api/sub1/insight` | summary 와 같음 | 공통 `InsightResult`(`summary`, `risks`, `actions`, `parsed`). 프롬프트에는 overview 요약(늘 분석 기간 전체)과 고른 연도 summary 요약을 함께 넣는다(2026-12-14). 화면의 기간 칩이 전체면 연도는 가장 최근 해. 입력(프롬프트)·출력 모두 3,800자 이내(2026-12-16). 화면은 「AI 인사이트 만들기」 버튼을 누를 때만 부른다 | 404, 502 AI 서버 |
+| `GET /api/sub1/insight` | summary 와 같음 | 공통 `InsightResult`(`summary`, `risks`, `actions`, `parsed`). 프롬프트에는 overview 요약(늘 분석 기간 전체)과 고른 연도 summary 요약을 함께 넣는다(2026-12-14). 화면의 기간 칩이 전체면 연도는 가장 최근 해. 입력(프롬프트)·출력 모두 3,800자 이내(2026-12-16, 입력이 넘으면 덜 중요한 집계 항목부터 뺌 2026-12-22). 화면은 「AI 인사이트 만들기」 버튼을 누를 때만 부른다 | 404, 502 AI 서버 |
 | `POST /api/sub1/chat` | 본문 `messages`(공통 `ChatRequest`) + summary 조건 | 공통 `ChatResult`(`answer`). 근거는 insight와 같고, 입력이 3,800자를 넘으면 오래된 대화부터 빼며, 답변은 3,800자 이내로 자른다 | 404, 422, 502 |
 
 - 지역은 아래 단계가 우선한다: `dong`을 주면 `area`·`sigungu`를 그 읍면동에 맞춰 정리하고, `area`를 주면 `sigungu`를 맞춘다. 정리된 값은 `scope`로 돌려준다.
@@ -681,7 +683,7 @@ Q1 ~ Q13 결정(2026-12-10)을 코드·문서에 반영할 작업이다. 상태:
 | `trend` | 유형별 월별 금액 `amounts`, 이상치 포함 여부 `outliers`, 마지막 달 `latest`(전년 같은 달 대비) | Q6, Q7 |
 | `takeaways` | 기준월 전체 `latest`, 고른 연도 최고 `peak`·최저 `low` 달(이상치·30건 미만 제외) | Q6, Q15 |
 | `typeShare` | 유형별 업종 5개 구성(업종 조건 무시) | Q3 |
-| `regionShare` | 하위 지역 비교: 제주 전체·시는 권역, 권역·읍면동은 읍면동(합계 큰 순). `path`를 누르면 그 지역으로 이동 | Q12 |
+| `regionShare` | 하위 지역 비교: 제주 전체·시는 권역, 권역·읍면동은 읍면동(합계 큰 순, 같으면 이름 오름차순). `path`를 누르면 그 지역으로 이동 | Q12 |
 | `index` | `domestic`·`foreign` 각각 `blocked`, `items`(상위 10 + 고른 읍면동), `count` | Q4 |
 | `table` | 비교 읍면동 × (도민, 내국인, 외국인, 합계) 셀: `amount`, `useCount`, `sample`(ok/small/very_small), `outlier` | Q6, Q8 |
 | `map` | 제주 지도: `zones`(8구역 `parts`·`total`·`useCount`·`outlier`), `dongs`(43곳 `zone`·`parts`·`total`·`inScope`). 지역 조건과 상관없이 제주 전체(연도·업종은 적용) | Q16 |
