@@ -37,6 +37,7 @@ def build_prompt(role: str, topic: str, summary: dict, conditions: dict | None =
         '',
         '[작성 규칙]',
         '- 집계 데이터에 있는 숫자만 근거로 쓰고, 없는 수치를 만들지 마.',
+        '- 숫자는 집계 데이터 값을 그대로 쓰고(반올림·만·억 단위 바꾸기만 허용), 두 값의 차이·비율처럼 직접 계산한 숫자는 쓰지 마.',
         '- 한국어로 쓰고, risks 와 actions 는 각각 2~4개로 써.',
         '',
         OUTPUT_RULE,

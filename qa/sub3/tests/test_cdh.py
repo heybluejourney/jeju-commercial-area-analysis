@@ -169,7 +169,7 @@ INSIGHT_REPLIES = [
     ('[1, 2]', False, '[1, 2]', '배열'),
     ('null', False, 'null', 'null'),
     ('true', False, 'true', 'true'),
-    ('123', False, '123', '숫자 글자'),
+    ('7', False, '7', '숫자 글자(10 이하라 검사 안 함)'),
     ('"요약 글자"', False, '"요약 글자"', 'JSON 글자'),
     ('{"risks": ["r"], "actions": ["a"]}', False, None, 'summary 빠짐'),
     ('{"summary": 1, "risks": [], "actions": []}', False, None, 'summary 숫자'),
@@ -198,6 +198,31 @@ def test_H2_insight_odd_reply(client, ai, reply, parsed, summary, label):
     elif not parsed:
         fields['summary'] = reply.strip()[:3800 - 1] + '…' if len(reply.strip()) > 3800 else reply.strip()
     record.check(r, 200, sample=label, **fields)
+
+
+def test_H2_insight_number_not_in_data_is_502(client, ai):
+    """JSON 이 아닌 원문에 집계값에 없는 숫자가 있으면 자르지 않고 전체를 숨긴다(502, 수치 검증 2026-12-22)."""
+    ai.reply = '123'
+    r = client.get(INS)
+    record.check(r, 502, kind='수치 불일치', sample='원문 숫자 123(집계값에 없음)',
+                 detail='AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.')
+
+
+def test_H2_insight_wrong_numbers_are_removed(client, ai):
+    """숫자가 집계값과 다른 summary 문장과 risks·actions 항목만 빼고, 맞는 부분은 남긴다(수치 검증)."""
+    ai.reply = ('{"summary": "음식 점포가 668개로 가장 많다. 총 점포는 9,999개다.", '
+                '"risks": ["노형동에 400개가 몰려 있다.", "점포가 37% 줄었다."], "actions": ["현장 점검을 한다."]}')
+    r = client.get(INS)
+    record.check(r, 200, sample='맞는 숫자만 남김', summary='음식 점포가 668개로 가장 많다.',
+                 risks=['노형동에 400개가 몰려 있다.'], actions=['현장 점검을 한다.'], parsed=True)
+
+
+def test_H2_insight_all_summary_wrong_is_502(client, ai):
+    """summary 문장이 모두 집계값과 다르면 인사이트 전체를 숨긴다(502)."""
+    ai.reply = '{"summary": "총 점포는 9,999개다.", "risks": ["노형동에 400개가 있다."], "actions": []}'
+    r = client.get(INS)
+    record.check(r, 502, kind='수치 불일치', sample='summary 전부 불일치',
+                 detail='AI 인사이트의 수치가 집계값과 맞지 않아 표시하지 않습니다. 다시 만들어 주세요.')
 
 
 def test_H2_insight_list_items_are_text(client, ai):
