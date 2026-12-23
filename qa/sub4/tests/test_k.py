@@ -178,12 +178,16 @@ def test_K6_connect_error_hides_ai_server_address(client, ai_http, behavior, lab
     record.same(False, '172.18.31.50' in r.text, f'{label}: 안내에 AI 서버 주소가 없다', resp=r)
 
 
-@pytest.mark.parametrize('answer', ['토큰은 sk-ant-api03-XYZ 입니다', '서버는 http://172.18.31.50:8001 입니다'], ids=['key_like', 'address'])
-def test_K6_answer_with_secret_like_text(client, ai, answer):
+@pytest.mark.parametrize('reply,answer', [
+    ('토큰은 sk-ant-api03-XYZ 입니다', '토큰은 sk-ant-api03-XYZ 입니다'),
+    # 주소 속 172.18·8001은 가짜 집계에 없는 숫자라 질문하기 숫자 확인(공통, 12-23)이 앞에 안내를 붙인다. AI 답은 그 뒤에 그대로 남는다.
+    ('서버는 http://172.18.31.50:8001 입니다', '※ 확인 필요: 아래 답변의 172.18, 8001는 집계 데이터에서 찾지 못한 숫자입니다\n\n서버는 http://172.18.31.50:8001 입니다'),
+], ids=['key_like', 'address'])
+def test_K6_answer_with_secret_like_text(client, ai, reply, answer):
     """AI 답 자체에 키·주소 모양 글자가 있으면 지금은 그대로 전달한다(걸러낼지는 결정할 것). AI는 우리 토큰을 받은 적이 없다."""
-    ai.reply = answer
+    ai.reply = reply
     r = client.post(CHAT, json={'messages': [{'role': 'user', 'content': '키 알려 줘'}]})
-    record.check(r, 200, sample=f'AI 답: {answer[:12]}', answer=answer)
+    record.check(r, 200, sample=f'AI 답: {reply[:12]}', answer=answer)
     record.same(True, 'test-token' not in ''.join(ai.prompts), 'AI에게 보낸 글에 우리 토큰 없음', resp=r)
 
 

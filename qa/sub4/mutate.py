@@ -82,6 +82,7 @@ def main():
     for d in ('backend', 'qa_kit', 'frontend'):
         shutil.copytree(SRC / d, W / d, ignore=ign)
     shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=ign)
+    shutil.copytree(SRC / 'qa' / 'common', W / 'qa' / 'common', ignore=ign)   # 공통 입력 검증 테스트(test_common.py 가 불러옴)
     cwd = W / 'qa' / SUB
     cmd = [sys.executable, '-m', 'pytest', 'tests', '-p', 'qa_kit.record', '-q', '-p', 'no:cacheprovider', '--deselect', 'tests/test_def.py::test_I1_board_steps']
     base = fails(sh(cmd, cwd, LIMIT))

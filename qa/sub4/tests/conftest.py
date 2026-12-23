@@ -143,6 +143,28 @@ def ai_http(monkeypatch):
     return fake
 
 
+# ───────── 공통 입력 검증 테스트(qa/common/input_cases.py, docs/SPEC_common.md)가 쓰는 주제 정보 ─────────
+
+@pytest.fixture
+def chat_url():
+    return '/api/sub4/chat'
+
+
+@pytest.fixture
+def chat_body():
+    return {}   # 조건 칸을 빼면 기본값(전체 기간·전체 방문객)
+
+
+@pytest.fixture
+def summary_url():
+    return '/api/sub4/summary'
+
+
+@pytest.fixture
+def condition_names():
+    return ['year', 'visitorType']   # year 는 형식 오류(422), visitorType 은 없는 조건(404)
+
+
 @pytest.fixture(autouse=True)
 def _clear_insight_cache():
     """인사이트 저장을 테스트용 메모리 저장소로 바꾸고 테스트마다 비운다.
