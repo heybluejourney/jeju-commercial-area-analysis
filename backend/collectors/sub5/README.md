@@ -24,4 +24,4 @@
 ## 테스트 (저장소 루트에서)
 
 - `python -m pytest backend/tests/sub5`: 91개(서비스·API·ORM·길이 한도·정합성). AI는 가짜 응답, 실제 DB는 읽기만 하며 DB가 꺼져 있으면 건너뜁니다.
-- `python qa/run.py sub5 test`: QA 점검 245개(가짜 DB·가짜 AI), `python qa/run.py sub5 mutate`: 변이 22개. 명세는 `docs/SPEC_sub5.md`.
+- `python qa/run.py sub5 test`: QA 점검 312개(가짜 DB·가짜 AI), `python qa/run.py sub5 mutate`: 변이 23개. 명세는 `docs/SPEC_sub5.md`.
