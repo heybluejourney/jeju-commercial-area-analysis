@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight_cached
+from app.core.database import read_then_release
 from app.repositories import sub4 as repository
 from app.schemas.common import ChatMessage
 from app.schemas.sub4 import (
@@ -125,13 +126,13 @@ async def get_insight(session: Session, year: str | None = None, visitor_type: s
     데이터가 없으면 NoDataError(라우터가 404), AI 서버 실패는 공통 ai_client 가 502 로 바꾼다.
     응답이 JSON 이 아니면(목업 등) 공통 parse_ai_result 가 원문을 summary 에 넣고 parsed=False 로 준다.
     같은 프롬프트의 결과는 서버 메모리에 30분 보관해 다시 쓰고, refresh=True 면 새로 만든다(2026-12-22 팀 결정 C4)."""
-    data, conditions = _prompt_data(session, year, visitor_type)
+    data, conditions = await read_then_release(session, _prompt_data, year, visitor_type)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     return await create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh=refresh)
 
 
 async def get_chat(session: Session, year: str | None, visitor_type: str | None, messages: list[ChatMessage]) -> str:
     """인사이트와 같은 줄인 집계값 + 대화로 질문에 답한다. 프롬프트가 4000자를 넘으면 오래된 대화부터 덜어낸다."""
-    data, conditions = _prompt_data(session, year, visitor_type)
+    data, conditions = await read_then_release(session, _prompt_data, year, visitor_type)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
     return await create_chat_answer(ROLE, TOPIC, data, fitted, conditions)
 

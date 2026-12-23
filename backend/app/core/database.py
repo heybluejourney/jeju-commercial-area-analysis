@@ -8,6 +8,7 @@
 """
 
 from fastapi import HTTPException
+from fastapi.concurrency import run_in_threadpool
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 from sqlalchemy import create_engine, text
@@ -80,6 +81,21 @@ def get_session():
         raise
     finally:
         session.close()
+
+
+async def read_then_release(session: Session | None, fn, *args, **kwargs):
+    """DB 집계 fn(session, ...)을 스레드에서 돌리고, 세션의 DB 연결을 풀에 돌려준 뒤 결과를 준다.
+
+    인사이트·질문하기처럼 집계 뒤 AI 를 10초 안팎 기다리는 async 함수에서 쓴다(2026-12-23 코드 피드백 ③).
+    - async 함수 안에서 동기 DB 조회를 바로 부르면 그동안 서버 전체(다른 요청)가 멈추므로 스레드에서 돌린다.
+    - 세션을 닫지 않으면 AI 를 기다리는 동안 연결을 잡고 있어, 동시에 여럿이 부르면 풀(5+5개)이 바닥나 다른 조회가 503 이 된다.
+    닫은 세션은 다시 쓰면 새 연결을 받으므로 get_session 의 마무리(commit·close)는 그대로 동작한다.
+    """
+    try:
+        return await run_in_threadpool(fn, session, *args, **kwargs)
+    finally:
+        if session is not None:   # 테스트는 가짜 세션(None)을 넘기기도 한다
+            await run_in_threadpool(session.close)
 
 
 def get_conn():

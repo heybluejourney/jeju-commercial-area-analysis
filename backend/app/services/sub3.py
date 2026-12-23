@@ -15,6 +15,7 @@ from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.errors import no_data, not_found
 from app.common.insight import create_insight_cached
 from app.core.config import settings
+from app.core.database import read_then_release
 from app.repositories import sub3 as repo
 from app.schemas.sub3 import (
     ConcentrationItem, CountItem, DongOption, Heatmap, HeatmapCell, Kpi, MinStores,
@@ -160,7 +161,7 @@ def calc_summary(session: Session, cond: Sub3Condition) -> SummaryResult:
 
 async def get_insight(session: Session, cond: Sub3Condition, refresh: bool = False) -> dict:
     """같은 프롬프트의 결과는 서버 메모리에 30분 보관해 다시 쓴다(common/insight.py, 2026-12-22 팀 결정 C4). refresh=True 면 새로 만든다."""
-    summary = calc_summary(session, cond)
+    summary = await read_then_release(session, calc_summary, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     result = await create_insight_cached(
         role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary), refresh=refresh,
         focus=[
@@ -177,7 +178,7 @@ async def get_insight(session: Session, cond: Sub3Condition, refresh: bool = Fal
 
 async def get_chat(session: Session, request) -> str:
     cond = Sub3Condition(segment=request.segment, region=request.region, industry=request.industry, dong=request.dong)
-    summary = calc_summary(session, cond)
+    summary = await read_then_release(session, calc_summary, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     data, conditions = _ai_summary(summary), _conditions(summary)
     messages = fit_chat_messages(data, conditions, [{'role': m.role, 'content': m.content} for m in request.messages])
     answer = await create_chat_answer(role=ROLE, topic=TOPIC, summary=data, messages=messages, conditions=conditions)

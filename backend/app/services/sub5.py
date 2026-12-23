@@ -13,6 +13,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
+from app.core.database import read_then_release
 from app.models.common import CommonRegion
 from app.repositories import sub5 as repo
 from app.schemas.common import ChatMessage
@@ -469,6 +470,6 @@ def get_insight(session: Session, cond: Sub5Condition) -> dict:
 
 
 async def get_chat(session: Session, cond: Sub5Condition, messages: list[ChatMessage]) -> str:
-    data, conditions = _prompt_data(session, cond)
+    data, conditions = await read_then_release(session, _prompt_data, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
     return _cut(await create_chat_answer(ROLE, TOPIC, data, fitted, conditions), OUTPUT_MAX_CHARS)
