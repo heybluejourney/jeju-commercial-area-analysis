@@ -293,7 +293,7 @@ http://localhost:8000/pages/sub3.html · 담당 김경훈
 
 #### ④ AI 인사이트 · AI에게 질문하기
 
-조건을 바꾸면 1초 뒤 자동으로 만들어집니다(서버 보관 없이 매번 새로 생성).
+조건을 바꾸면 1초 뒤 자동으로 만들어집니다. 같은 조건은 DB(`common_insight`)에 저장한 결과를 바로 보여 주고, 아래에 만든 시각을 표시합니다.
 
 ![sub3: AI 인사이트와 AI에게 질문하기](docs/images/readme/s3_insight_chat.png)
 
