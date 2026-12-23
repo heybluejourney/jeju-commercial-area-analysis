@@ -11653,6 +11653,96 @@
   "changed": []
  },
  {
+  "test": "tests/test_def.py::test_D7_zero_count_item_not_listed[\\uc5c5\\uc885 \\uc804\\uccb4]",
+  "doc": "점포 0개 항목은 업종 막대(industryChart)에 넣지 않는다(규칙 13).",
+  "items": [
+   "D7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "segment": "specialized",
+     "region": "서귀포시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"specialized\",\"segmentName\":\"전문·사무서비스형\",\"region\":\"서귀포시\",\"industry\":\"전체\",\"dong\":\"전체\",\"minStores\":{\"applied\":30,\"allIndustries\":30,\"selectedIndustry\":10},\"kpi\":{\"totalCount\":10,\"topItem\":{\"name\":\"부동산\",\"value\":10},\"topDong\":{\"name\":\"성산읍\",\"value\":10},\"dongRank\":null,\"dongRankTotal\":null},\"industryChart\":[{\"name\":\"부동산\",\"value\":10}],\"dongChart\":[{\"name\":\"성산읍\",\"value\":10}],\"heatmap\":{\"dongs\":[\"성산읍\"],\"industries\":[\"부동산\",\"보건의료\"],\"cells\":[{\"dong\":\"성산읍\",\"industry\":\"부동산\",\"count\":10,\"share\":1.0,\"index\":1.275229357798165,\"reliable\":false},{\"dong\":\"성산읍\",\"industry\":\"보건의료\",\"coun …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "0개 행 섞기 {'segment': 'specialized', 'region': '서귀포시'}",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "0개 항목 제외 {'segment': 'specialized', 'region': '서귀포시'}",
+    "ok": true,
+    "want": "[[\"부동산\", 10]]",
+    "got": "[[\"부동산\", 10]]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_def.py::test_D7_zero_count_item_not_listed[\\uc5c5\\uc885 \\uc120\\ud0dd]",
+  "doc": "점포 0개 항목은 업종 막대(industryChart)에 넣지 않는다(규칙 13).",
+  "items": [
+   "D7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub3/summary",
+    "params": {
+     "industry": "음식",
+     "dong": "남원읍"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"yearMonth\":\"202609\",\"segment\":\"general\",\"segmentName\":\"일반 상권형\",\"region\":\"전체\",\"industry\":\"음식\",\"dong\":\"남원읍\",\"minStores\":{\"applied\":30,\"allIndustries\":100,\"selectedIndustry\":30},\"kpi\":{\"totalCount\":30,\"topItem\":{\"name\":\"한식\",\"value\":20},\"topDong\":{\"name\":\"노형동\",\"value\":250},\"dongRank\":5,\"dongRankTotal\":12},\"industryChart\":[{\"name\":\"한식\",\"value\":20},{\"name\":\"카페\",\"value\":10}],\"dongChart\":[{\"name\":\"노형동\",\"value\":250},{\"name\":\"연동\",\"value\":200},{\"name\":\"애월읍\",\"value\":100},{\"name\":\"성산읍\",\"value\":60},{\"name\":\"남원읍\",\"value\":30},{\"name\":\"한림읍\",\"value\":7},{\"name\":\"구좌읍\",\"value\":5},{\"name\":\"조천읍\",\"value\":5},{\"name\" …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "0개 행 섞기 {'industry': '음식', 'dong': '남원읍'}",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "0개 항목 제외 {'industry': '음식', 'dong': '남원읍'}",
+    "ok": true,
+    "want": "[[\"한식\", 20], [\"카페\", 10]]",
+    "got": "[[\"한식\", 20], [\"카페\", 10]]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
   "test": "tests/test_def.py::test_D7_empty_view_not_listed",
   "doc": "점포가 없는 업종 묶음(수리·개인)은 선택지·차트·히트맵 열에 나오지 않는다.",
   "items": [
