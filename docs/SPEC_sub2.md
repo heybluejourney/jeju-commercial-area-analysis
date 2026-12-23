@@ -26,7 +26,7 @@
 |---|---|---|---|
 | GET | /api/sub2/options | 고를 수 있는 월, 시, 읍면동(43개), 비교에서 뺀 메뉴와 사유, 순위에서 뺀 읍면동과 사유 | 누구나 |
 | GET | /api/sub2/summary?ymFrom=…&ymTo=…&sigungu=…&dong=… | 요약: kpi(KPI 4개), inflow(유입 패턴), combined(유입 대비 소비·차량 의존도), supply(상권 분석), dining(도민 외식 구성), price(외식물가), notes(데이터 한계) | 누구나 |
-| GET | /api/sub2/insight?(summary와 같은 조건)&refresh= | AI 인사이트: summary, risks, actions, parsed. refresh=true 면 보관 결과 대신 새로 생성 | 누구나 |
+| GET | /api/sub2/insight?(summary와 같은 조건) | AI 인사이트: summary, risks, actions, parsed, generatedAt. DB에 저장된 결과가 지금 프롬프트와 같으면 그것을, 아니면 새로 만들어 저장 | 누구나 |
 | POST | /api/sub2/chat | AI 질문하기. 본문: messages와 summary와 같은 조건. 응답: answer | 누구나 |
 
 - 조건 값(기본값)
@@ -66,7 +66,7 @@
 21. 응답 칸 이름은 camelCase로 보낸다
 
 **AI 인사이트와 질문하기**
-22. 인사이트는 화면을 열거나 조건을 바꾸면 자동으로 만든다(조건 변경은 1초 뒤 마지막 조건 한 번). 같은 프롬프트(같은 조건·같은 집계값)의 결과는 서버 메모리에 30분 보관해 AI를 다시 부르지 않고, `refresh=true`(「다시 만들기」)면 새로 만든다. JSON으로 읽은 결과만 보관하고 DB에는 저장하지 않는다. 조건이 바뀌면 화면은 보이던 인사이트를 지우고 새 조건으로 다시 만든다(2026-12-22 강사 피드백, 전에는 버튼을 눌렀을 때만)
+22. 인사이트는 화면을 열거나 조건을 바꾸면 자동으로 만든다(조건 변경은 1초 뒤 마지막 조건 한 번). 결과는 공통 테이블 `common_insight`에 저장하고, 저장된 결과의 프롬프트 해시가 지금 프롬프트(같은 조건·같은 집계값)와 같으면 AI를 다시 부르지 않고 그 결과를 준다. 대표 조건은 하루 1회 배치(`backend/jobs/generate_insights.py`)가 미리 만들고 나머지 조건은 첫 요청 때 만들어 저장한다. JSON으로 읽은 결과(parsed true)만 저장하고 실패는 저장하지 않는다. `refresh`는 없앴다(보내도 무시, 「다시 만들기」 버튼 없음). 응답에 만든 시각 `generatedAt`이 있다(2026-12-23 인사이트 DB 저장, `00_공통설계서.md` 3.6). 조건이 바뀌면 화면은 보이던 인사이트를 지우고 새 조건으로 다시 만든다(2026-12-22 강사 피드백, 전에는 버튼을 눌렀을 때만)
 23. AI에는 원본 행이 아니라 집계값(합계·상위·하위)과 데이터 한계만 보낸다. 공항이 있는 용담2동은 이름 옆에 「(공항)」을 붙여 보낸다(화면 응답은 그대로)
 24. AI에 보내는 프롬프트와 AI가 돌려주는 인사이트(summary + risks + actions 합계)·답변은 각각 3,800자 이내다. 질문하기 프롬프트가 넘으면 오래된 대화부터 덜어내고 마지막 질문은 늘 남긴다
 25. AI 응답이 JSON이 아니면 원문을 summary에 넣고 parsed를 false로 한다. 끊긴 JSON은 온전한 summary와 따옴표가 닫힌 risks·actions 항목만 살려 parsed를 true로 한다

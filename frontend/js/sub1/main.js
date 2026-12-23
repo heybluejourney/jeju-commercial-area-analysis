@@ -16,8 +16,8 @@
  * - 연도별 자세히 보기(<details>, summary): 펼칠 때만 불러온다. 기간 칩의 연도를 따르고, 「전체 기간」이면 가장 최근 해.
  * - AI 인사이트는 화면을 열거나 조건을 바꾸면 자동으로 만든다(2026-12-22 강사 피드백, 전에는 버튼을 누를 때만).
  *   render() 가 resetInsight() 로 옛 인사이트를 지우고, 차트 데이터를 받은 뒤 scheduleInsight() 가 잠깐 기다렸다가 한 번 부른다
- *   (칩을 연달아 바꿔도 마지막 조건 한 번). 같은 조건의 결과는 백엔드가 30분 보관해 AI 를 다시 부르지 않고(팀 한도 1분 10회),
- *   「다시 만들기」 버튼은 refresh=true 로 새로 만든다. 인사이트 위에 "기준: 지역 · 기간 · 업종".
+ *   (칩을 연달아 바꿔도 마지막 조건 한 번). 같은 조건의 결과는 백엔드가 DB 에 저장해 AI 를 다시 부르지 않는다(2026-12-23,
+ *   대표 조건은 하루 1회 배치). 「다시 만들기」 버튼은 없다(결정 D3). 인사이트 위에 "기준: 지역 · 기간 · 업종", 아래에 만든 시각.
  * - 소비 추이: 보기 3가지 (합계와 구성 = 쌓은 영역 / 유형별 따로 = 작은 그래프 3개 / 같은 달끼리 비교 = 1~12월 × 연도)
  * - 방문객 추이: 이중 축 대신 내국인·외국인을 위아래 두 그래프로 나눔, 외국인 비중 보기
  * - 두 차트의 가로축(월)을 맞추고 마우스를 올리면 같은 달에 점선을 함께 그린다(syncHover)
@@ -1385,58 +1385,48 @@ const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오
 
 // 인사이트는 버튼 없이 바로 보여 준다(2026-12-22 강사 피드백). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로
 // - 조건이 바뀌면 INSIGHT_WAIT_MS 동안 기다렸다가 마지막 조건으로 한 번만 부르고(칩을 연달아 눌러도 한 번),
-// - 같은 조건의 결과는 백엔드가 보관해 두었다가 다시 준다(common/insight.py create_insight_cached). 「다시 만들기」만 refresh=true.
+// - 같은 조건의 결과는 백엔드가 DB(common_insight)에 저장해 두었다가 다시 준다(대표 조건은 하루 1회 배치, 나머지는 첫 요청 때 저장, 2026-12-23).
+//   「다시 만들기」 버튼은 없앴다(결정 D3: 저장값을 모두가 같이 보므로). 오류일 때만 「다시 시도」.
 const INSIGHT_WAIT_MS = 1000;   // 다섯 주제 공통 1초 (2026-12-22 팀 결정 C4, 전에는 0.8초)
-const INSIGHT_BUTTON = { idle: '다시 만들기', done: '다시 만들기', loading: '만드는 중…' };
-const setInsightButton = (mode) => {
-  const button = $('insight-refresh');
-  button.textContent = INSIGHT_BUTTON[mode];
-  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
-};
 const insightBasisText = () => (OV ? `${OV.scope.label} · ${state.period === ALL ? `${periodAllText}(상세 ${yearLabelOf(state.year)})` : yearLabelOf(state.year)} · ${OV.scope.industryLabel}` : '');
 
-// 조건이 바뀐 직후(아직 부르기 전): 옛 인사이트 대신 곧 만든다는 안내를 보이고, 버튼은 잠근다.
+// 조건이 바뀐 직후(아직 부르기 전): 옛 인사이트 대신 곧 불러온다는 안내를 보인다.
 const showInsightWaiting = () => {
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
   insightArea.setAttribute('aria-busy', 'true');
-  insightArea.innerHTML = '<p class="insight-card__status">지금 조건(지역 · 기간 · 업종)으로 AI 인사이트를 만들고 있습니다…</p>'
-    + '<p class="insight-card__notice">처음 만드는 조건은 응답까지 10초 안팎 걸립니다. 한 번 만든 조건은 바로 보여 줍니다.</p>';
-  setInsightButton('loading');
+  insightArea.innerHTML = '<p class="insight-card__status">지금 조건(지역 · 기간 · 업종)으로 AI 인사이트를 불러오고 있습니다…</p>'
+    + '<p class="insight-card__notice">저장된 결과가 없는 조건은 새로 만들어 10초 안팎 걸립니다. 한 번 만든 조건은 바로 보여 줍니다.</p>';
 };
 
 // 차트 데이터를 불러오지 못하면 인사이트도 만들지 않는다(근거가 같은 집계값이라 어차피 실패한다).
 const showInsightSkipped = () => {
   insightArea.setAttribute('aria-busy', 'false');
-  insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 「다시 만들기」로 다시 시도할 수 있습니다.</p>';
-  setInsightButton('idle');
+  insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 조건을 다시 고르면 다시 시도합니다.</p>';
 };
 
 let insightSeq = 0;
-const loadInsight = async ({ refresh = false } = {}) => {
+const loadInsight = async () => {
   const seq = ++insightSeq;
   const basis = insightBasisText();
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
-  setInsightButton('loading');
   renderInsight(insightArea, { state: 'loading' });
   try {
     if (new URLSearchParams(location.search).get('insight') === 'error') {
       throw Object.assign(new Error('AI 인사이트를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'), { status: 502 });
     }
-    const data = await source.getInsight(requestParams(), { refresh });
+    const data = await source.getInsight(requestParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = !basis;
-    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     // 공통 renderInsight 의 오류 상태(role=alert, aria-busy=false)로 그리고, 아래 안내 줄에 상태 코드와 다시 시도 버튼을 둔다.
     renderInsight(insightArea, { state: 'error', message: error.message });
     $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
     $('insight-error').hidden = false;
-    setInsightButton('idle');
   }
 };
 
@@ -1637,8 +1627,7 @@ const bindEvents = () => {
     if (path) setRegion({ dong: path.dataset.dong });
   });
 
-  $('insight-refresh').addEventListener('click', () => loadInsight({ refresh: true }));   // 다시 만들기: 보관 결과 대신 새로
-  $('insight-retry').addEventListener('click', () => loadInsight());   // 실패는 보관하지 않으므로 그냥 다시 부르면 새로 만든다
+  $('insight-retry').addEventListener('click', () => loadInsight());   // 실패는 저장하지 않으므로 다시 부르면 AI 로 새로 만든다
 };
 
 // 미리보기용: ?trend=split|season&visitor=share 로 처음 보기를 고를 수 있다 (?insight=error 와 같은 방식)

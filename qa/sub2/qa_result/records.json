@@ -428,7 +428,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:46.394088Z\"}",
     "changed": false
    }
   ],
@@ -4911,7 +4911,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:47.557899Z\"}",
     "changed": false
    }
   ],
@@ -5193,7 +5193,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:47.657123Z\"}",
     "changed": false
    },
    {
@@ -5214,7 +5214,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:47.684878Z\"}",
     "changed": false
    }
   ],
@@ -5280,7 +5280,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:47.720050Z\"}",
     "changed": false
    },
    {
@@ -6027,7 +6027,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:47.986796Z\"}",
     "changed": false
    }
   ],
@@ -6078,7 +6078,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"[1, 2, 3]\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"[1, 2, 3]\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:47.998749Z\"}",
     "changed": false
    }
   ],
@@ -6129,7 +6129,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"null\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"null\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.011951Z\"}",
     "changed": false
    }
   ],
@@ -6180,7 +6180,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"true\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"true\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.026805Z\"}",
     "changed": false
    }
   ],
@@ -6231,7 +6231,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"7\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"7\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.045264Z\"}",
     "changed": false
    }
   ],
@@ -6282,7 +6282,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"risks\\\": [\\\"a\\\"], \\\"actions\\\": [\\\"b\\\"]}\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"{\\\"risks\\\": [\\\"a\\\"], \\\"actions\\\": [\\\"b\\\"]}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.061587Z\"}",
     "changed": false
    }
   ],
@@ -6333,7 +6333,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": 7}\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": 7}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.075258Z\"}",
     "changed": false
    }
   ],
@@ -6384,7 +6384,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": null}\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": null}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.089405Z\"}",
     "changed": false
    }
   ],
@@ -6435,7 +6435,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.103094Z\"}",
     "changed": false
    }
   ],
@@ -6486,7 +6486,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.115737Z\"}",
     "changed": false
    }
   ],
@@ -6537,7 +6537,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"깨진\",\"risks\":[],\"actions\":[],\"parsed\":false}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"깨진\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:04:48.128718Z\"}",
     "changed": false
    }
   ],
@@ -6588,7 +6588,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"코드블록\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "resp": "{\"summary\":\"코드블록\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.141058Z\"}",
     "changed": false
    }
   ],
@@ -6639,7 +6639,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"앞뒤 설명\",\"risks\":[\"r\"],\"actions\":[\"a\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"앞뒤 설명\",\"risks\":[\"r\"],\"actions\":[\"a\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.153509Z\"}",
     "changed": false
    }
   ],
@@ -6690,7 +6690,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"문자열 하나\"],\"actions\":[],\"parsed\":true}",
+    "resp": "{\"summary\":\"x\",\"risks\":[\"문자열 하나\"],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.166203Z\"}",
     "changed": false
    }
   ],
@@ -6741,7 +6741,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"1\",\"None\",\"{'a': 1}\"],\"actions\":[\"True\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"x\",\"risks\":[\"1\",\"None\",\"{'a': 1}\"],\"actions\":[\"True\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.178722Z\"}",
     "changed": false
    }
   ],
@@ -6894,7 +6894,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true}",
+    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.240671Z\"}",
     "changed": false
    }
   ],
@@ -7011,7 +7011,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"숫자 없는 요약 문장이다.\",\"risks\":[\"위험 문장이다.\"],\"actions\":[\"제안 문장이다.\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"숫자 없는 요약 문장이다.\",\"risks\":[\"위험 문장이다.\"],\"actions\":[\"제안 문장이다.\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.280324Z\"}",
     "changed": false
    }
   ],
@@ -7077,7 +7077,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"완결된 요약입니다.\",\"risks\":[\"위험 하나.\"],\"actions\":[],\"parsed\":true}",
+    "resp": "{\"summary\":\"완결된 요약입니다.\",\"risks\":[\"위험 하나.\"],\"actions\":[],\"parsed\":true,\"generatedAt\":null}",
     "changed": false
    }
   ],
@@ -7110,7 +7110,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약.\",\"risks\":[\"가\",\"나\"],\"actions\":[\"다\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약.\",\"risks\":[\"가\",\"나\"],\"actions\":[\"다\"],\"parsed\":true,\"generatedAt\":null}",
     "changed": false
    }
   ],
@@ -8112,7 +8112,7 @@
     "params": {},
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.749849Z\"}",
     "changed": false
    }
   ],
@@ -8156,7 +8156,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.761845Z\"}",
     "changed": false
    }
   ],
@@ -8201,7 +8201,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.774277Z\"}",
     "changed": false
    }
   ],
@@ -8246,7 +8246,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.784728Z\"}",
     "changed": false
    }
   ],
@@ -8330,7 +8330,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:48.811887Z\"}",
     "changed": false
    },
    {
@@ -14255,7 +14255,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.276786Z\"}",
     "changed": false
    },
    {
@@ -14375,7 +14375,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.330650Z\"}",
     "changed": false
    }
   ],
@@ -14525,7 +14525,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.416473Z\"}",
     "changed": false
    },
    {
@@ -14534,7 +14534,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.425796Z\"}",
     "changed": false
    },
    {
@@ -14733,7 +14733,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.491936Z\"}",
     "changed": false
    }
   ],
@@ -14787,7 +14787,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.503710Z\"}",
     "changed": false
    }
   ],
@@ -14841,7 +14841,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.516276Z\"}",
     "changed": false
    }
   ],
@@ -15045,7 +15045,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.572848Z\"}",
     "changed": false
    },
    {
@@ -15087,7 +15087,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.595829Z\"}",
     "changed": false
    }
   ],
@@ -15246,7 +15246,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:50.649806Z\"}",
     "changed": false
    }
   ],

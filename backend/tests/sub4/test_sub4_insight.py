@@ -66,14 +66,18 @@ def test_mock_text_goes_to_summary(client, fake_db, fake_ai):
     fake_ai['reply'] = '[MOCK] 너는 제주 카드 소비 데이터 분석가야. [분석 주제] 제주 카드'
     res = client.get(URL)
     assert res.status_code == 200
-    assert res.json() == {'summary': fake_ai['reply'], 'risks': [], 'actions': [], 'parsed': False}
+    body = res.json()
+    assert body.pop('generatedAt')                 # 만든 시각(2026-12-23 인사이트 DB 저장)
+    assert body == {'summary': fake_ai['reply'], 'risks': [], 'actions': [], 'parsed': False}
 
 
 # ③ 정상 JSON 응답: 공통 InsightResult 모양 그대로
 def test_json_reply_is_parsed(client, fake_db, fake_ai):
     res = client.get(URL, params={'year': '2025', 'visitorType': '도민'})
     assert res.status_code == 200
-    assert res.json() == {
+    body = res.json()
+    assert body.pop('generatedAt')
+    assert body == {
         'summary': '오후 소비가 40%로 가장 많습니다.',
         'risks': ['외국인 관광객 연령 정보 없음'],
         'actions': ['오후 시간대 집중 운영'],
@@ -150,11 +154,11 @@ def test_condition_spaces_are_trimmed(client, fake_db, fake_ai):
     assert '"방문객 유형": "도민"' in fake_ai['prompts'][0]
 
 
-def test_same_condition_reuses_insight_and_refresh_makes_new(client, fake_db, fake_ai):
+def test_same_condition_reuses_saved_insight_and_refresh_is_ignored(client, fake_db, fake_ai):
     first = client.get(URL, params={'year': '2025'})
     again = client.get(URL, params={'year': '2025'})
     assert first.status_code == again.status_code == 200
     assert again.json() == first.json()
-    assert len(fake_ai['prompts']) == 1          # 같은 조건은 보관 결과(AI 미호출)
+    assert len(fake_ai['prompts']) == 1          # 같은 조건은 저장된 결과(AI 미호출)
     assert client.get(URL, params={'year': '2025', 'refresh': 'true'}).status_code == 200
-    assert len(fake_ai['prompts']) == 2          # refresh=true 면 새로
+    assert len(fake_ai['prompts']) == 1          # 「다시 만들기」를 없애 refresh 는 받지 않음(2026-12-23 결정 D3)

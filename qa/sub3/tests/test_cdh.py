@@ -314,7 +314,9 @@ def test_H3_insight_prompt_limit(client, ai):
     """인사이트 프롬프트는 여러 조건에서 모두 3,800자 이내다."""
     for cond in CONDS:
         client.get(INS, params=cond)
-    r = client.get(INS, params={'refresh': 'true'})   # 기본 조건은 CONDS 와 겹칠 수 있어 보관 결과 대신 새로 만들게 한다(서버 보관, 2026-12-22)
+    from app.common.insight import clear_insight_cache
+    clear_insight_cache()   # 기본 조건은 CONDS 와 겹칠 수 있어 저장된 결과를 비우고 새로 만들게 한다(인사이트 DB 저장, 2026-12-23)
+    r = client.get(INS)
     record.same([True] * (len(CONDS) + 1), [len(p) <= 3800 for p in ai.prompts], f'프롬프트 길이 {[len(p) for p in ai.prompts]}', resp=r)
 
 
@@ -363,10 +365,10 @@ def test_H4_insight_same_condition_is_reused(client, ai):
     record.same((1, first.json()), (len(ai.prompts), again.json()), 'AI 1번, 같은 결과', resp=again)
 
 
-def test_H4_insight_refresh_makes_new(client, ai):
-    """refresh=true(화면의 「다시 만들기」)면 보관 결과 대신 새로 만든다. 다른 조건은 따로 만든다."""
+def test_H4_insight_refresh_is_ignored(client, ai):
+    """「다시 만들기」(refresh)는 없앴다(2026-12-23 결정 D3): refresh=true 를 보내도 저장된 결과를 쓴다. 다른 조건은 따로 만든다."""
     client.get(INS)
     r = client.get(INS, params={'refresh': 'true'})
-    record.check(r, 200, sample='refresh=true')
+    record.check(r, 200, sample='refresh=true 무시')
     client.get(INS, params={'region': '제주시'})
-    record.same(3, len(ai.prompts), '기본 + 다시 만들기 + 다른 조건 = AI 3번', resp=r)
+    record.same(2, len(ai.prompts), '기본 + 다른 조건 = AI 2번(refresh 는 AI 를 부르지 않음)', resp=r)

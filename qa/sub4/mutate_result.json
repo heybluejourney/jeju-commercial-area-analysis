@@ -99,8 +99,9 @@
   "rule": 3,
   "about": "응답 칸을 camelCase 로 바꾸지 않는다 (규칙 3)",
   "caught": true,
-  "note": "새 실패 60",
+  "note": "새 실패 61",
   "new": [
+   "tests/test_ab.py::test_A1_response_keys_are_camel_case[insight-params2]",
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[summary-params0]",
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[summary-params1]",
    "tests/test_ab.py::test_A1_summary_all_fields",
@@ -236,20 +237,12 @@
  },
  {
   "rule": 17,
-  "about": "같은 조건이어도 인사이트를 보관하지 않는다(팀 결정 C4) (규칙 17)",
+  "about": "같은 조건이어도 저장한 인사이트를 다시 쓰지 않는다(2026-12-23 DB 저장) (규칙 17)",
   "caught": true,
-  "note": "새 실패 1",
+  "note": "새 실패 2",
   "new": [
+   "tests/test_ch.py::test_H4_insight_refresh_is_ignored",
    "tests/test_ch.py::test_H4_insight_same_condition_is_reused"
-  ]
- },
- {
-  "rule": 17,
-  "about": "refresh=true 여도 보관 결과를 준다(팀 결정 C4) (규칙 17)",
-  "caught": true,
-  "note": "새 실패 1",
-  "new": [
-   "tests/test_ch.py::test_H4_insight_refresh_makes_new"
   ]
  },
  {

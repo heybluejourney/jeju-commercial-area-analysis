@@ -6,7 +6,8 @@
 대신 main.js 소스에서 자동 생성 흐름이 끊기지 않았는지(DB·AI 불필요) 확인한다.
   - 인사이트는 버튼을 누르지 않아도 만든다: 조건이 바뀌면 대기(pending) → 차트 조회 성공 뒤 예약 → 잠시 뒤 loadInsight
   - 조건을 연달아 바꾸면 이전 예약을 취소해 마지막 조건으로 한 번만 부른다(팀 AI 호출 한도 1분 10회 보호)
-  - 차트 조회가 실패하면 부르지 않고, 버튼(「다시 만들기」)과 다시 시도는 그대로 둔다
+  - 차트 조회가 실패하면 부르지 않고, 오류 시 「다시 시도」는 그대로 둔다
+  - 「다시 만들기」 버튼과 refresh 는 없다(2026-12-23 인사이트 DB 저장, 결정 D3)
 실제 화면 확인은 docs/02_구축운영가이드/03_sub3_서버실행_검증가이드.md 6절을 따른다.
 """
 
@@ -74,18 +75,19 @@ def test_load_insight_clears_pending_schedule(source):
     assert 'insightPending = false;' in head
 
 
-def test_buttons_still_wired(source):
-    """버튼(다시 만들기)과 오류 시 다시 시도는 남겨 둔다."""
-    assert "$('insight-refresh').addEventListener('click', () => loadInsight({ refresh: insightShown }));" in source
-    assert "$('insight-retry').addEventListener('click', () => loadInsight({ refresh: true }));" in source
+def test_retry_still_wired(source):
+    """오류 시 「다시 시도」는 남겨 두고, 불러오는 중에는 무시한다."""
+    assert "$('insight-retry').addEventListener('click', () => { if (!insightLoading) loadInsight(); });" in source
 
 
-def test_refresh_param_only_when_remaking(source):
-    """팀 결정 C4(2026-12-22): 자동 생성은 서버 보관 결과를 쓰고, 다시 만들 때만 refresh=true 를 보낸다."""
-    body = _body(source, 'loadInsight')
-    assert 'async ({ refresh = false } = {})' in source
-    assert "refresh ? { ...conditionParams(), refresh: true } : conditionParams()" in body
-    assert 'setTimeout(loadInsight, AUTO_INSIGHT_DELAY_MS)' in source   # 자동 생성은 인자 없이(refresh=false)
+def test_no_refresh_button_or_param(source):
+    """2026-12-23 결정 D3: 인사이트는 DB 에 저장해 모두가 같은 결과를 보므로 「다시 만들기」와 refresh 를 쓰지 않는다."""
+    html = (ROOT_DIR / 'frontend' / 'pages' / 'sub3.html').read_text(encoding='utf-8')
+    assert 'id="insight-refresh"' not in html
+    assert 'insight-refresh' not in source
+    assert 'refresh' not in _body(source, 'loadInsight')
+    assert "api.getInsight('/api/sub3/insight', conditionParams())" in source
+    assert 'setTimeout(loadInsight, AUTO_INSIGHT_DELAY_MS)' in source
 
 
 def test_no_button_only_wording(source):

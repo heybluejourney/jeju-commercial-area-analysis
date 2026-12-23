@@ -114,26 +114,27 @@ repositories/sub4.py (select(...))
 
 ## 5. 시나리오 ③ AI 인사이트 (`/api/sub4/insight`)
 
-차트와 **별도 요청**이고, 화면을 열거나 조건을 바꾸면 차트를 그린 뒤 **1초(`INSIGHT_WAIT_MS`) 뒤 자동으로** 부른다(2026-12-23 변경, sub1·sub2와 같은 방식). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로, 연달아 바꾸면 마지막 조건으로 한 번만 부르고 같은 조건은 서버가 30분 보관한 결과를 준다. 「다시 만들기」 버튼만 `refresh=true`로 새로 만든다.
+차트와 **별도 요청**이고, 화면을 열거나 조건을 바꾸면 차트를 그린 뒤 **1초(`INSIGHT_WAIT_MS`) 뒤 자동으로** 부른다(2026-12-23 변경, sub1·sub2와 같은 방식). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로, 연달아 바꾸면 마지막 조건으로 한 번만 부르고, 같은 조건은 DB(`common_insight`)에 저장한 결과를 준다(2026-12-23). sub4 조합 44개는 모두 하루 1회 배치가 미리 만든다. 「다시 만들기」 버튼과 `refresh`는 없다.
 
 ```
 [자동] main.js: paint() → scheduleInsight(insightSeq) → 1초 뒤 loadInsight()
-[「다시 만들기」] main.js: loadInsight({ refresh: true })
- → loadInsight(): insightSeq 증가, 버튼 비활성화
- → api.getInsight('/api/sub4/insight', 조건 [+ refresh=true])        (타임아웃 40초)
+[오류 시 「다시 시도」] main.js: loadInsight()
+ → loadInsight(): insightSeq 증가
+ → api.getInsight('/api/sub4/insight', 조건)        (타임아웃 40초)
  ═══════════════ HTTP GET ═══════════════
  → routers/sub4.py: get_insight()  (async)
  → services/sub4.py: get_insight()
       ├ _prompt_data()
       │    ├ get_summary()                 ← 시나리오 ②와 동일(DB 조회 포함)
       │    └ build_insight_summary()       집계값을 '이름 값 / 이름 값' 한 줄 문자열로 줄임
-      └ common/insight.py: create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh)
-           ├ 같은 프롬프트의 보관 결과(30분)가 있고 refresh 가 아니면 AI 를 부르지 않고 바로 반환
-           ├ common/prompt.py: build_prompt()        프롬프트 조립
+      └ common/insight.py: create_insight_stored('sub4', ROLE, TOPIC, data, conditions, FOCUS)
+           ├ common/prompt.py: build_prompt()        프롬프트 조립, prompt_hash 계산
+           ├ common_insight 에서 (sub4, 조건 키) 행 조회 → prompt_hash 가 같으면 AI 를 부르지 않고 바로 반환
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
-           └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions / parsed
+           ├ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions / parsed
+           └ verify_insight() 뒤 parsed=true 면 common_insight 에 저장(덮어씀)
  ═══════════════ HTTP 응답 ═══════════════
- → utils.js: renderInsight(insightArea, {state:'done', data}),  「다시 만들기」 버튼이 다시 눌림
+ → utils.js: renderInsight(insightArea, {state:'done', data})   인사이트 아래에 「… 생성」(generatedAt)
 ```
 
 - AI 서버 실패는 모두 `ai_client._bad_gateway()` 에서 **502** 로 변환된다. 화면은 `#insight-error`와 「다시 시도」를 보이고 차트는 그대로 둔다.

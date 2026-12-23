@@ -4,6 +4,7 @@ API 응답 JSON 은 카멜케이스로 내보낸다. 주제별 스키마도 Came
 파이썬에서는 snake_case 로 쓰고 응답에서는 camelCase 로 바뀐다.
 """
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -42,6 +43,7 @@ class InsightResult(CamelModel):
     risks: list[str] = Field(default_factory=list, description='위험 요인')
     actions: list[str] = Field(default_factory=list, description='실행 제안')
     parsed: bool = Field(description='AI 응답을 JSON 으로 해석했는지 여부. false 면 summary 에 원문이 들어 있음')
+    generated_at: datetime | None = Field(default=None, description='인사이트를 AI 로 만든 시각(ISO 8601, UTC). DB 에 저장된 결과면 저장한 때의 시각')
 
 
 class ChatMessage(CamelModel):

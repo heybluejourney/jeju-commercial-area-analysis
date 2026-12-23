@@ -47,12 +47,12 @@ def get_overview(cond: Annotated[Sub1OverviewCondition, Query()], session: Sessi
 
 @router.get('/insight', response_model=InsightResult, summary='AI 인사이트 생성',
             description='분석 기간 전체(overview)와 고른 연도 상세(summary)의 집계값(억 원 단위로 줄인 값)을 AI 에게 보내 요약·위험 요인·실행 제안을 받습니다. '
-                        '화면이 열리거나 조건이 바뀌면 자동으로 부릅니다. 같은 조건·같은 집계값(같은 프롬프트)의 결과는 서버 메모리에 30분 보관해 AI 를 다시 부르지 않고, '
-                        'refresh=true 면 새로 만듭니다. DB 에는 저장하지 않습니다. AI 가 JSON 형식으로 답하지 않으면 원문을 summary 에 넣고 parsed=false 입니다. '
+                        '화면이 열리거나 조건이 바뀌면 자동으로 부릅니다. 결과는 DB(common_insight)에 저장해 같은 조건·같은 집계값이면 AI 를 다시 부르지 않고 돌려주며, 대표 조건은 하루 1회 배치가 미리 만듭니다(generatedAt: 만든 시각). '
+                        'AI 가 JSON 형식으로 답하지 않으면 원문을 summary 에 넣고 parsed=false 입니다. '
                         '없는 조건은 AI 를 부르기 전에 404, AI 서버 호출 실패(토큰 없음·401·연결 실패·시간 초과)는 502 입니다.')
-async def get_insight(cond: Annotated[Sub1Condition, Query()], refresh: Annotated[bool, Query(description='true 면 서버에 보관한 결과를 쓰지 않고 새로 만듭니다(화면의 「다시 만들기」). 기본은 false')] = False,
+async def get_insight(cond: Annotated[Sub1Condition, Query()],
                       session: Session = Depends(get_session)):
-    return await service.get_insight(session, cond, refresh)
+    return await service.get_insight(session, cond)
 
 
 @router.post('/chat', response_model=ChatResult, summary='AI에게 질문하기',

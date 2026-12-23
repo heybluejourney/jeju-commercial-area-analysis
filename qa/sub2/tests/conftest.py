@@ -137,11 +137,16 @@ def ai_http(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _clear_insight_cache():
-    """인사이트 보관(캐시)이 테스트끼리 섞이지 않게 테스트마다 비운다(인사이트 자동 표시, 2026-12-22)."""
-    from app.common.insight import clear_insight_cache
-    clear_insight_cache()
+    """인사이트 저장을 테스트용 메모리 저장소로 바꾸고 테스트마다 비운다.
+
+    2026-12-23 인사이트 DB 저장(common_insight): 테스트의 가짜 AI 결과가 공용 DB 에 저장되지 않게 한다.
+    """
+    from app.common import insight
+    previous = insight.use_store(insight.MemoryInsightStore())
+    insight.clear_insight_cache()
     yield
-    clear_insight_cache()
+    insight.clear_insight_cache()
+    insight.use_store(previous)
 
 
 # ───────── 공통 입력 검증 테스트(qa/common/input_cases.py, docs/SPEC_common.md)가 쓰는 주제 정보 ─────────

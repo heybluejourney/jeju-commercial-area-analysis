@@ -21,8 +21,9 @@ from sqlalchemy.orm import Session
 
 from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
-from app.common.insight import create_insight_cached
+from app.common.insight import create_insight_stored
 from app.common.prompt import build_prompt
+from app.core.database import read_then_release
 from app.models.sub1 import AREA_ORDER, INDUSTRIES, VISITOR_TYPES, ZONES
 from app.repositories import sub1 as repo
 from app.schemas.common import ChatMessage
@@ -802,15 +803,15 @@ def fit_insight_output(result: dict, limit: int = OUTPUT_MAX_CHARS) -> dict:
     return {**result, 'summary': summary, **fitted}
 
 
-async def get_insight(session: Session, cond: Sub1Condition, refresh: bool = False) -> dict:
-    """화면이 열리거나 조건이 바뀌면 자동으로 부른다(2026-12-22 강사 피드백). 같은 프롬프트의 결과는 서버에 잠시 보관해 다시 쓰고,
-    refresh=True(「다시 만들기」)면 새로 만든다. 보관 규칙은 common/insight.py 의 create_insight_cached."""
-    data, conditions = _prompt_data(session, cond)
+async def get_insight(session: Session, cond: Sub1Condition) -> dict:
+    """화면이 열리거나 조건이 바뀌면 자동으로 부른다. 결과는 DB 에 저장해 같은 프롬프트면 다시 쓴다
+    (2026-12-23 하루 1회 생성·DB 저장, common/insight.py 의 create_insight_stored)."""
+    data, conditions = await read_then_release(session, _prompt_data, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     data = fit_insight_data(data, conditions)
-    return fit_insight_output(await create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh=refresh))
+    return fit_insight_output(await create_insight_stored('sub1', ROLE, TOPIC, data, conditions, FOCUS))
 
 
 async def get_chat(session: Session, cond: Sub1Condition, messages: list[ChatMessage]) -> str:
-    data, conditions = _prompt_data(session, cond)
+    data, conditions = await read_then_release(session, _prompt_data, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
     fitted = fit_chat_messages(data, conditions, [message.model_dump() for message in messages])
     return _cut(await create_chat_answer(ROLE, TOPIC, data, fitted, conditions), OUTPUT_MAX_CHARS)

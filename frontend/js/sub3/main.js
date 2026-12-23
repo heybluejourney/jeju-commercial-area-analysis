@@ -3,6 +3,8 @@
  * - 차트(/api/sub3/summary)와 인사이트(/api/sub3/insight)는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
  * - 인사이트는 버튼을 누르지 않아도 자동으로 만든다: 처음 열 때와 조건이 바뀔 때, 차트 조회가 성공한 뒤 잠시(AUTO_INSIGHT_DELAY_MS) 기다렸다 부른다.
  *   조건을 연달아 바꾸면 마지막 조건으로 한 번만 부르고, 같은 조건으로 「조회」만 다시 누르면 부르지 않는다(팀 AI 호출 한도 보호).
+ * - 인사이트는 백엔드가 DB(common_insight)에 저장한 결과를 다시 준다(대표 조건은 하루 1회 배치, 나머지는 첫 요청 때 저장, 2026-12-23).
+ *   그래서 「다시 만들기」 버튼은 없고(결정 D3), 오류일 때만 「다시 시도」가 있다.
  * - 집계(비중, 쏠림 지수, 최소 점포 기준)는 백엔드가 계산하고, 화면은 응답을 그리기만 한다.
  */
 
@@ -169,18 +171,11 @@ const renderRank = (data) => {
 
 /* ───────── 인사이트 ───────── */
 
-// 인사이트는 버튼을 누르지 않아도 자동으로 만든다(처음 열 때, 조건이 바뀔 때). 버튼은 같은 조건으로 다시 만들 때 쓴다.
+// 인사이트는 버튼을 누르지 않아도 자동으로 불러온다(처음 열 때, 조건이 바뀔 때). 저장된 결과가 있으면 바로, 없으면 AI 로 새로 만든다.
 // AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로, 조건이 바뀐 뒤 차트 조회가 성공하고
 // AUTO_INSIGHT_DELAY_MS 동안 조건이 더 바뀌지 않을 때만 부른다(조건을 연달아 바꾸면 마지막 조건으로 한 번만 호출).
 const AUTO_INSIGHT_DELAY_MS = 1000;
-const INSIGHT_BUTTON = { idle: 'AI 인사이트 만들기', done: '다시 만들기', loading: '만드는 중…' };
 const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 502: '오류 · 502', 503: '오류 · 503' };
-
-const setInsightButton = (mode) => {
-  const button = $('insight-refresh');
-  button.textContent = INSIGHT_BUTTON[mode];
-  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
-};
 
 // 차트 조회를 기다리는 동안 보이는 안내. 조회가 끝나면 자동으로 인사이트를 만든다
 const showInsightWaiting = (changed) => {
@@ -188,9 +183,8 @@ const showInsightWaiting = (changed) => {
   $('insight-basis').hidden = true;
   insightArea.setAttribute('aria-busy', 'false');
   insightArea.innerHTML = `<p class="insight-card__status">${changed ? '조회 조건이 바뀌었습니다. ' : ''}`
-    + '차트를 불러온 뒤 지금 조건(분석 구분 · 지역 · 업종)으로 AI 인사이트를 자동으로 만듭니다.</p>'
-    + '<p class="insight-card__notice">응답까지 10초 안팎 걸립니다. 조건을 연달아 바꾸면 마지막 조건으로 한 번만 만듭니다.</p>';
-  setInsightButton('idle');
+    + '차트를 불러온 뒤 지금 조건(분석 구분 · 지역 · 업종)의 AI 인사이트를 자동으로 불러옵니다.</p>'
+    + '<p class="insight-card__notice">저장된 결과가 없는 조건은 새로 만들어 10초 안팎 걸립니다. 조건을 연달아 바꾸면 마지막 조건으로 한 번만 부릅니다.</p>';
 };
 
 let insightSeq = 0;
@@ -198,28 +192,26 @@ let insightShown = false;     // 지금 화면에 인사이트(또는 오류)가
 let insightKey = null;        // 인사이트 영역이 기준으로 삼는 조회 조건
 let insightPending = false;   // 조건이 바뀌어 자동 생성을 기다리는 중이면 true
 let autoInsightTimer = null;
-// refresh=true 면 서버가 보관한 결과(30분) 대신 새로 만든다(「다시 만들기」·「다시 시도」, 2026-12-22 팀 결정 C4).
-const loadInsight = async ({ refresh = false } = {}) => {
-  clearTimeout(autoInsightTimer);   // 버튼으로 직접 만들면 예약된 자동 생성은 취소한다
+let insightLoading = false;   // 불러오는 중에 「다시 시도」를 여러 번 눌러 호출이 쌓이지 않게 한다
+const loadInsight = async () => {
+  clearTimeout(autoInsightTimer);   // 「다시 시도」로 직접 부르면 예약된 자동 생성은 취소한다
   insightPending = false;
   const seq = ++insightSeq;
   const basis = `${segmentName()} · ${scopeLabel()} · ${industryLabel()}`;
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
-  setInsightButton('loading');
+  insightLoading = true;
   renderInsight(insightArea, { state: 'loading' });
   try {
     if (new URLSearchParams(location.search).get('insight') === 'error') {
       throw Object.assign(new Error('미리보기: 오류 상태'), { status: 502 });
     }
-    const params = refresh ? { ...conditionParams(), refresh: true } : conditionParams();
-    const data = await api.getInsight('/api/sub3/insight', params);
+    const data = await api.getInsight('/api/sub3/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
     insightShown = true;
-    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     insightArea.innerHTML = '';
@@ -227,7 +219,8 @@ const loadInsight = async ({ refresh = false } = {}) => {
     $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
     $('insight-error').hidden = false;
     insightShown = true;
-    setInsightButton('idle');
+  } finally {
+    if (seq === insightSeq) insightLoading = false;
   }
 };
 
@@ -353,9 +346,8 @@ const bindEvents = () => {
   $('industry-select').addEventListener('change', (event) => { state.industry = event.target.value; render(); });
   $('dong-select').addEventListener('change', (event) => { state.dong = event.target.value; render(); });
   $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
-  // 만든 뒤의 「다시 만들기」와 「다시 시도」는 같은 조건으로 새로 만든다. 처음 「AI 인사이트 만들기」는 보관 결과가 있으면 그것을 쓴다.
-  $('insight-refresh').addEventListener('click', () => loadInsight({ refresh: insightShown }));
-  $('insight-retry').addEventListener('click', () => loadInsight({ refresh: true }));
+  // 「다시 시도」는 같은 조건으로 다시 부른다(실패는 저장하지 않으므로 AI 를 다시 부름). 불러오는 중에는 무시한다
+  $('insight-retry').addEventListener('click', () => { if (!insightLoading) loadInsight(); });
   $('summary-retry').addEventListener('click', render);
 };
 

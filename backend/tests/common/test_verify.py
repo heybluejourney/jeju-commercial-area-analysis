@@ -116,7 +116,7 @@ def test_unparsed_text_is_kept_whole_or_502():
         verify_insight(wrong, DATA, CONDITIONS)
 
 
-# ---------------------------------------------------------------- create_insight·create_insight_cached 연결
+# ---------------------------------------------------------------- create_insight·create_insight_stored 연결
 
 @pytest.fixture
 def reply(monkeypatch):
@@ -139,14 +139,14 @@ def test_create_insight_verifies(reply):
     assert out['removed_count'] == 1
 
 
-def test_cached_keeps_verified_result_and_skips_502(reply):
+def test_stored_keeps_verified_result_and_skips_502(reply):
     reply['text'] = '{"summary": "비중은 77%다.", "risks": [], "actions": []}'
-    for _ in range(2):   # 502 는 보관하지 않아 두 번 모두 AI 를 부른다
+    for _ in range(2):   # 502 는 저장하지 않아 두 번 모두 AI 를 부른다
         with pytest.raises(HTTPException):
-            asyncio.run(insight.create_insight_cached('분석가', '주제', DATA, CONDITIONS))
+            asyncio.run(insight.create_insight_stored('sub1', '분석가', '주제', DATA, CONDITIONS))
     assert reply['calls'] == 2
     reply['text'] = '{"summary": "소비금액은 19,324억 원이다. 비중은 77%다.", "risks": [], "actions": []}'
-    first = asyncio.run(insight.create_insight_cached('분석가', '주제', DATA, CONDITIONS))
-    again = asyncio.run(insight.create_insight_cached('분석가', '주제', DATA, CONDITIONS))
+    first = asyncio.run(insight.create_insight_stored('sub1', '분석가', '주제', DATA, CONDITIONS))
+    again = asyncio.run(insight.create_insight_stored('sub1', '분석가', '주제', DATA, CONDITIONS))
     assert first == again and first['removed_count'] == 1
     assert reply['calls'] == 3
