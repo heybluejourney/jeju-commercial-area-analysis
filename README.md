@@ -536,7 +536,7 @@ python -m pytest backend/tests/sub1 # 한 주제만
 python qa/run.py sub1 test          # QA 점검 (가짜 DB·가짜 AI). board: 결과 보드, mutate: 변이 테스트
 ```
 
-- **백엔드 테스트**: 459개 통과(2026-12-23, 팀 결정 C1~C4·sub4 Q2~Q4 반영 테스트 18개 추가, AI 인사이트 수치 검증 `backend/tests/common/test_verify.py` 35개, 질문하기 숫자 확인 `test_chat.py` 6개(2026-12-23 코드 피드백 ②), AI 대기 전 DB 연결 반납 `test_db_release.py` 4개(코드 피드백 ③), 입력 검증 공통 처리 `test_errors.py` 11개 포함, sub5는 91개). sub4 가공 파일이 없는 PC에서는 447개 통과, 12개 건너뜀. AI는 가짜 응답을 써서 실제 호출 한도를 쓰지 않습니다.
+- **백엔드 테스트**: 470개 통과(2026-12-23, 팀 결정 C1~C4·sub4 Q2~Q4 반영 테스트 18개 추가, AI 인사이트 수치 검증 `backend/tests/common/test_verify.py` 35개, 질문하기 숫자 확인 `test_chat.py` 6개(2026-12-23 코드 피드백 ②), AI 대기 전 DB 연결 반납 `test_db_release.py` 4개(코드 피드백 ③), 인사이트 DB 저장·하루 1회 배치 `test_insight_store.py`·`test_generate_insights.py` 17개(PR #44), 입력 검증 공통 처리 `test_errors.py` 11개 포함, sub5는 91개). sub4 가공 파일이 없는 PC에서는 458개 통과, 12개 건너뜀. AI는 가짜 응답을 써서 실제 호출 한도를 쓰지 않습니다.
 - **QA 점검**: 주제별 명세(`docs/SPEC_subN.md`)의 규칙마다 테스트를 두고, 코드를 일부러 틀리게 바꾼 변이를 테스트가 잡아내는지 확인합니다. 다섯 주제에 같은 입력 규칙은 `docs/SPEC_common.md`(C1~C10)와 공통 테스트 `qa/common/`으로 모았습니다(2026-12-22, sub3 적용. C10 조건 앞뒤 공백은 다섯 주제 모두 적용).
 
 | 주제 | 명세 규칙 | QA 테스트 | 변이 테스트 |
