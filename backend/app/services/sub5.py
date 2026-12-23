@@ -9,10 +9,11 @@
 import math
 from dataclasses import dataclass
 
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
+# 없는 조건 404 는 공통 not_found 를 쓴다(안내 속 깨진 유니코드는 '?' 로 바꿈, 00_공통설계서 4.6). 호출부 이름은 qa/sub5/mutate.py 가 찾으므로 그대로 둔다
+from app.common.errors import not_found as _not_found
 from app.core.database import read_then_release
 from app.models.common import CommonRegion
 from app.repositories import sub5 as repo
@@ -152,10 +153,6 @@ class Filters:
     visitor_type: str | None
     industry: str | None
     dong_codes: list[str] | None
-
-
-def _not_found(message: str):
-    return HTTPException(status_code=404, detail=message)
 
 
 def _check_years(cond: Sub5Condition, complete: set[str]):

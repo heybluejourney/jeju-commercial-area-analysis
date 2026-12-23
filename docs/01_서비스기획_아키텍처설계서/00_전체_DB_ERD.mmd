@@ -1,5 +1,5 @@
 ---
-title: 제주 소비 인사이트 대시보드 · 팀 전체 DB ERD (공용 PostgreSQL public, 테이블 15개, 2026-12-17 기준, 관리용은 2026-12-22)
+title: 제주 소비 인사이트 대시보드 · 팀 전체 DB ERD (공용 PostgreSQL public, 테이블 16개, 2026-12-17 기준, 관리용은 2026-12-22, common_insight는 2026-12-23 추가)
 ---
 %% 실선(||--o{) = DB 외래 키 제약, 점선(..) = FK 없이 백엔드 코드가 읽어 결합
 %% 설명은 00_전체_DB_ERD.md, 그림은 docs/images/전체_DB_ERD.png 를 함께 본다
@@ -31,6 +31,17 @@ erDiagram
         varchar emd_name "읍면동명"
         varchar emd_type "읍, 면, 동"
         varchar area_name "권역 6개"
+    }
+
+    common_insight {
+        bigserial id PK "일련번호"
+        varchar topic "주제 sub1~sub4 (topic + condition_key UNIQUE)"
+        text condition_key "기본값을 채운 조회 조건, 키 이름순 JSON"
+        char64 prompt_hash "프롬프트 SHA-256, 같을 때만 다시 씀"
+        jsonb result "수치 검증을 마친 summary·risks·actions·parsed"
+        integer removed_count "수치 검증에서 뺀 문장·항목 수"
+        varchar source "batch(하루 1회 배치) / on_demand(첫 요청)"
+        timestamptz generated_at "AI로 만든 시각"
     }
 
     %% ───── sub1 지역별 방문객 소비 ─────

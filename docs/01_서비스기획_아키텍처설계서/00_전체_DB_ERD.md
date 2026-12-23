@@ -1,8 +1,8 @@
 # 팀 전체 DB 설계서 (ERD)
 
 - 작성일: 2026-12-17 (같은 날 수정: DB 주석 3곳을 새 마이그레이션 `202612171637__common__update_stale_comments.sql`로 고침)
-- 대상: 팀 공용 PostgreSQL의 `public` 스키마 전체(sub1~sub5 주제 테이블 12개, 공통 코드표 1개, 관리용 2개, 모두 15개. 관리용 `alembic_version`은 2026-12-22 Alembic 전환으로 추가)
-- 기준: 2026-12-17 공용 DB를 직접 조회해 테이블·컬럼·기본 키·외래 키·행 수·기간을 읽었습니다. 마이그레이션은 10개 모두 적용된 상태입니다.
+- 대상: 팀 공용 PostgreSQL의 `public` 스키마 전체(sub1~sub5 주제 테이블 12개, 공통 2개(코드표 `common_region`, AI 인사이트 저장 `common_insight`), 관리용 2개, 모두 16개. 관리용 `alembic_version`은 2026-12-22 Alembic 전환으로, `common_insight`는 2026-12-23 추가)
+- 기준: 2026-12-17 공용 DB를 직접 조회해 테이블·컬럼·기본 키·외래 키·행 수·기간을 읽었습니다. 마이그레이션은 10개 모두 적용된 상태였고, 2026-12-23 11번째 리비전 `202612231534`(`common_insight` 생성)가 추가되었습니다(head).
 - 주제별 자세한 설계(가공 규칙, 품질 결정, API별 쿼리)는 각 주제의 ERD 문서를 봅니다: `sub1_DB_ERD.md` ~ `sub5_DB_ERD.md`
 - 그림 원본: `docs/images/전체_DB_ERD.svg`(확대해도 선명), `docs/images/전체_DB_ERD.png`
 
@@ -35,7 +35,7 @@
 | 주제 | 테이블 | 담는 내용 | 기본 키 (한 행의 단위) | 행 수 | 기간 |
 | --- | --- | --- | --- | ---: | --- |
 | 공통 | `common_region` | 읍면동 코드표. 행정동 10자리 ↔ 8자리 ↔ 제주관광빅데이터플랫폼 7·8자리, 시군구·읍면동 구분·권역 | 읍면동 | 43 | - |
-| 공통 | `common_insight` | AI 인사이트 저장(sub1~sub4, 2026-12-23 추가, 위 그림에는 아직 없음). 프롬프트 해시·결과(jsonb)·만든 방법(`batch`/`on_demand`)·만든 시각. 다른 테이블과 외래 키 없음 (`00_공통설계서.md` 3.6) | 주제 × 조건 키 | 배치 후 81 이상 | - |
+| 공통 | `common_insight` | AI 인사이트 저장(sub1~sub4, 2026-12-23 추가, 그림 맨 아래 「공통 · AI 인사이트 저장」). 프롬프트 해시·결과(jsonb)·만든 방법(`batch`/`on_demand`)·만든 시각. 다른 테이블과 외래 키 없음 (`00_공통설계서.md` 3.6) | 주제 × 조건 키 | 배치 후 81 이상 | - |
 | sub1 | `sub1_card_consumption_monthly` | BC카드 개인 소비(원). 이용건수, 품질 표시(`outlier`) | 월 × 방문객 유형(3) × 읍면동 × 업종(5) | 48,598 | 2020-01~2026-09 (81개월) |
 | sub1 | `sub1_visitors_monthly` | 읍면동 방문객 추정치(SKT, 연인원). 내국인·외국인·합계 | 월 × 읍면동 | 3,483 | 2020-01~2026-09 (81개월) |
 | sub2 | `sub2_nav_arrival_monthly` | 내비게이션 도착 수(표본, 실제 방문자 수 아님) | 월 × 읍면동 × 도민/관광객 | 860 | 2026-01~2026-10 |
@@ -239,6 +239,27 @@ erDiagram
     }
 ```
 
+### 4.5 공통 · AI 인사이트 저장 (2026-12-23 추가)
+
+다른 테이블과 외래 키가 없습니다. sub1~sub4 백엔드(`common/insight.py`의 `DbInsightStore`)와 하루 1회 배치(`backend/jobs/generate_insights.py`)가 읽고 씁니다. sub5는 AI를 쓰지 않는 고정 요약이라 행이 없습니다. 규칙은 `00_공통설계서.md` 3.6.
+
+```mermaid
+erDiagram
+    common_insight {
+        bigserial id PK "일련번호"
+        varchar topic "sub1~sub4 (topic + condition_key UNIQUE)"
+        text condition_key "기본값을 채운 조회 조건, 키 이름순 JSON"
+        char64 prompt_hash "프롬프트 SHA-256, 같을 때만 다시 씀"
+        jsonb result "수치 검증을 마친 summary, risks, actions, parsed"
+        integer removed_count "수치 검증에서 뺀 문장·항목 수"
+        varchar source "batch(하루 1회 배치) / on_demand(첫 요청)"
+        timestamptz generated_at "AI로 만든 시각"
+    }
+```
+
+- 한 행 = 주제 × 조건 키. `prompt_hash`가 지금 프롬프트와 같을 때만 저장값을 다시 쓰므로, 데이터를 다시 적재하거나 프롬프트를 고치면 저절로 새로 만듭니다.
+- 수치 검증을 마치고 `parsed: true`인 결과만 저장합니다. `on_demand` 행은 만든 지 7일이 지나면 배치가 지웁니다. 주제별 `load.py`는 이 테이블을 비우지 않습니다.
+
 ---
 
 ## 5. 함께 쓸 때 주의할 점
@@ -258,5 +279,5 @@ erDiagram
 
 ## 6. 다시 만들기
 
-- 테이블은 `database/migrations/`의 SQL 10개를 감싼 Alembic 리비전을 `alembic upgrade head`로 적용하면 같은 구조로 다시 만들어집니다. 데이터는 각 주제의 `backend/collectors/subN/load.py`로 채웁니다.
-- 스키마가 바뀌면(새 마이그레이션 추가) 이 문서의 2~4장과 그림을 함께 고칩니다. 행 수·기간은 적재를 다시 하면 달라질 수 있습니다.
+- 테이블은 Alembic 리비전 11개(`database/migrations/`의 SQL 10개를 감싼 리비전 + 2026-12-23 `common_insight` 리비전)를 `alembic upgrade head`로 적용하면 같은 구조로 다시 만들어집니다. 데이터는 각 주제의 `backend/collectors/subN/load.py`로 채우고, `common_insight`는 인사이트 배치(`python backend/jobs/generate_insights.py`)와 화면 첫 요청이 채웁니다.
+- 스키마가 바뀌면(새 마이그레이션 추가) 이 문서의 2~4장과 그림을 함께 고칩니다. 그림 원본 SVG는 스크립트 없이 직접 고친 파일이라, 상자를 더할 때는 기존 상자 마크업을 복사해 좌표만 바꾸고 PNG는 Chrome 헤드리스로 1.5배 캡처합니다(2026-12-23 `common_insight` 추가 때 사용). 행 수·기간은 적재를 다시 하면 달라질 수 있습니다.

@@ -82,7 +82,7 @@
 
 파일: `frontend/pages/sub4.html`, `frontend/css/sub4.css`, `frontend/js/sub4/main.js`, 메인 대시보드 카드용 `frontend/js/sub4/card.js`, 화면 샘플 `frontend/js/sub4/sampleData.js`(지금은 `USE_SAMPLE = false`라 표시에 쓰지 않음). 공통 스타일은 `frontend/css/style.css`, 주제 배경 틴트는 `frontend/css/glass.css`(`<body data-topic="sub4">`), 주제 구분색은 `--color-topic-sub4`입니다. 차트는 Chart.js, 연령대 × 시간대 히트맵만 ECharts(5.6.0)로 그리며 둘 다 CDN에서 받습니다.
 
-구현된 화면(전체 기간 · 전체 방문객). 인사이트 영역은 자동 생성으로 바꾸기 전(2026-12-23 이전) 모습이라 지금과 다릅니다:
+구현된 화면(전체 기간 · 전체 방문객, 2026-12-23 실제 서버에서 다시 찍음). 인사이트는 자동 생성·DB 저장 결과이며 아래에 생성 시각이 보입니다:
 
 ![sub4 대시보드 화면](../images/sub4_대시보드_전체화면.png)
 

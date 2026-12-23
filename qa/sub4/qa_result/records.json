@@ -127,7 +127,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:57.880850Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:32.906519Z\"}",
     "changed": false
    }
   ],
@@ -261,7 +261,7 @@
     "params": {},
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:57.956273Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:32.953363Z\"}",
     "changed": false
    }
   ],
@@ -1203,7 +1203,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.592863Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.378093Z\"}",
     "changed": false
    },
    {
@@ -1215,7 +1215,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.592863Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.378093Z\"}",
     "changed": false
    }
   ],
@@ -1260,7 +1260,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.614336Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.396235Z\"}",
     "changed": false
    },
    {
@@ -1272,7 +1272,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.614336Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.396235Z\"}",
     "changed": false
    }
   ],
@@ -1317,7 +1317,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.635756Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.414014Z\"}",
     "changed": false
    },
    {
@@ -1329,7 +1329,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.635756Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.414014Z\"}",
     "changed": false
    }
   ],
@@ -1875,7 +1875,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.835507Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.600368Z\"}",
     "changed": false
    }
   ],
@@ -1910,7 +1910,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:58.845527Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:33.610366Z\"}",
     "changed": false
    }
   ],
@@ -3504,7 +3504,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:59.447440Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:34.110847Z\"}",
     "changed": false
    }
   ],
@@ -3540,7 +3540,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:59.458531Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:34.121763Z\"}",
     "changed": false
    }
   ],
@@ -3576,7 +3576,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:04:59.470521Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:34.132592Z\"}",
     "changed": false
    }
   ],
@@ -6250,7 +6250,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.392509Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:34.982272Z\"}",
     "changed": false
    }
   ],
@@ -6493,7 +6493,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.478991Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.071771Z\"}",
     "changed": false
    }
   ],
@@ -6595,7 +6595,7 @@
     "params": {},
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.504051Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.097956Z\"}",
     "changed": false
    },
    {
@@ -6649,7 +6649,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.525791Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.120111Z\"}",
     "changed": false
    },
    {
@@ -6702,7 +6702,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.553684Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.139740Z\"}",
     "changed": false
    },
    {
@@ -6753,7 +6753,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.574360Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.159382Z\"}",
     "changed": false
    },
    {
@@ -6828,7 +6828,7 @@
     "params": {},
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:00.607682Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.190758Z\"}",
     "changed": false
    }
   ],
@@ -7787,7 +7787,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:00.973834Z\"}",
+    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.524005Z\"}",
     "changed": false
    }
   ],
@@ -7829,7 +7829,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"[1, 2, 3]\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:00.986223Z\"}",
+    "resp": "{\"summary\":\"[1, 2, 3]\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.535194Z\"}",
     "changed": false
    }
   ],
@@ -7871,7 +7871,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"null\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:00.997720Z\"}",
+    "resp": "{\"summary\":\"null\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.547447Z\"}",
     "changed": false
    }
   ],
@@ -7913,7 +7913,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"true\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.008857Z\"}",
+    "resp": "{\"summary\":\"true\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.559244Z\"}",
     "changed": false
    }
   ],
@@ -7955,7 +7955,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"7\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.022196Z\"}",
+    "resp": "{\"summary\":\"7\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.570397Z\"}",
     "changed": false
    }
   ],
@@ -7997,7 +7997,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"risks\\\": [\\\"a\\\"], \\\"actions\\\": [\\\"b\\\"]}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.034016Z\"}",
+    "resp": "{\"summary\":\"{\\\"risks\\\": [\\\"a\\\"], \\\"actions\\\": [\\\"b\\\"]}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.581828Z\"}",
     "changed": false
    }
   ],
@@ -8039,7 +8039,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": 7}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.046084Z\"}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": 7}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.593083Z\"}",
     "changed": false
    }
   ],
@@ -8081,7 +8081,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": null}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.062236Z\"}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": null}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.604098Z\"}",
     "changed": false
    }
   ],
@@ -8123,7 +8123,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.074057Z\"}",
+    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.615656Z\"}",
     "changed": false
    }
   ],
@@ -8165,7 +8165,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.086505Z\"}",
+    "resp": "{\"summary\":\"\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.626965Z\"}",
     "changed": false
    }
   ],
@@ -8207,7 +8207,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"깨진\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.098494Z\"}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"깨진\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.638224Z\"}",
     "changed": false
    }
   ],
@@ -8249,7 +8249,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"코드블록\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.110634Z\"}",
+    "resp": "{\"summary\":\"코드블록\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.649464Z\"}",
     "changed": false
    }
   ],
@@ -8291,7 +8291,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"앞뒤 설명\",\"risks\":[\"r\"],\"actions\":[\"a\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.135020Z\"}",
+    "resp": "{\"summary\":\"앞뒤 설명\",\"risks\":[\"r\"],\"actions\":[\"a\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.660653Z\"}",
     "changed": false
    }
   ],
@@ -8333,7 +8333,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"문자열 하나\"],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.154466Z\"}",
+    "resp": "{\"summary\":\"x\",\"risks\":[\"문자열 하나\"],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.672636Z\"}",
     "changed": false
    }
   ],
@@ -8375,7 +8375,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"x\",\"risks\":[\"1\",\"None\",\"{'a': 1}\"],\"actions\":[\"True\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.171075Z\"}",
+    "resp": "{\"summary\":\"x\",\"risks\":[\"1\",\"None\",\"{'a': 1}\"],\"actions\":[\"True\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.684120Z\"}",
     "changed": false
    }
   ],
@@ -8501,7 +8501,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.210733Z\"}",
+    "resp": "{\"summary\":\"?\",\"risks\":[],\"actions\":[],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.719039Z\"}",
     "changed": false
    }
   ],
@@ -8543,7 +8543,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"줄\\n바꿈\\\"}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.224381Z\"}",
+    "resp": "{\"summary\":\"{\\\"summary\\\": \\\"줄\\n바꿈\\\"}\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.730605Z\"}",
     "changed": false
    }
   ],
@@ -8651,7 +8651,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"숫자 없는 요약 문장이다.\",\"risks\":[\"위험 문장이다.\"],\"actions\":[\"제안 문장이다.\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.278089Z\"}",
+    "resp": "{\"summary\":\"숫자 없는 요약 문장이다.\",\"risks\":[\"위험 문장이다.\"],\"actions\":[\"제안 문장이다.\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:35.771545Z\"}",
     "changed": false
    }
   ],
@@ -8717,7 +8717,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T07:05:01.306260Z\"}",
+    "resp": "{\"summary\":\"그냥 문장입니다.\",\"risks\":[],\"actions\":[],\"parsed\":false,\"generatedAt\":\"2026-12-23T08:05:35.797292Z\"}",
     "changed": false
    }
   ],
@@ -9761,7 +9761,7 @@
     "params": {},
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.745024Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.186110Z\"}",
     "changed": false
    }
   ],
@@ -9805,7 +9805,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.755924Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.197264Z\"}",
     "changed": false
    }
   ],
@@ -9849,7 +9849,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.770198Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.208320Z\"}",
     "changed": false
    }
   ],
@@ -9894,7 +9894,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.781086Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.218709Z\"}",
     "changed": false
    }
   ],
@@ -9936,7 +9936,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.795479Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.230014Z\"}",
     "changed": false
    },
    {
@@ -10264,7 +10264,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.953968Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.376207Z\"}",
     "changed": false
    },
    {
@@ -10275,7 +10275,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.953968Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.376207Z\"}",
     "changed": false
    }
   ],
@@ -10295,8 +10295,8 @@
     "kind": null,
     "sample": "AI 1번, 같은 결과",
     "ok": true,
-    "want": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"generatedAt\": \"2026-12-23T07:05:01.953968Z\"}]",
-    "got": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"generatedAt\": \"2026-12-23T07:05:01.953968Z\"}]"
+    "want": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"generatedAt\": \"2026-12-23T08:05:36.376207Z\"}]",
+    "got": "[1, {\"summary\": \"요약\", \"risks\": [\"위험\"], \"actions\": [\"제안\"], \"parsed\": true, \"generatedAt\": \"2026-12-23T08:05:36.376207Z\"}]"
    }
   ],
   "rejected": 0,
@@ -10319,7 +10319,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.973397Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.395755Z\"}",
     "changed": false
    },
    {
@@ -10331,7 +10331,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.973397Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.395755Z\"}",
     "changed": false
    },
    {
@@ -10342,7 +10342,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:01.989787Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:36.411407Z\"}",
     "changed": false
    }
   ],
@@ -10367,6 +10367,2494 @@
    }
   ],
   "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_A3_common_method_and_path",
+  "doc": "C9. POST 만 받는 질문하기에 GET 은 405(Allow: POST), 없는 경로는 404, 오류는 {detail: ...} 형태다.",
+  "items": [
+   "A3"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": null,
+    "status": 405,
+    "resp": "{\"detail\":\"Method Not Allowed\"}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub4/nope",
+    "params": null,
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"Not Found\"}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 405,
+    "kind": "허용하지 않는 방식",
+    "sample": "chat에 GET",
+    "ok": true,
+    "want": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}",
+    "got": "{\"응답 코드\": 405, \"detail\": \"Method Not Allowed\"}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "Allow 헤더에 POST",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 1,
+    "status": 404,
+    "kind": "없는 주소",
+    "sample": "없는 API 주소",
+    "ok": true,
+    "want": "{\"응답 코드\": 404, \"detail\": \"Not Found\"}",
+    "got": "{\"응답 코드\": 404, \"detail\": \"Not Found\"}"
+   },
+   {
+    "req": 2,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "정상 질문은 된다",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 2,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc9c8\\ubb380\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 0자",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc9c8\\ubb381\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"가\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "질문 1자",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc9c8\\ubb38500\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "질문 500자",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc9c8\\ubb38501\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_too_long\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"String should have at most 500 characters\",\"input\":\"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가 …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 501자",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc774\\uc804\\ub300\\ud654500\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": \"assistant\", \"content\": \"나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나\"}, {\"role\": \"user …",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "이전 대화 500자",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B1_common_chat_content_length[\\uc774\\uc804\\ub300\\ud654501\\uc790]",
+  "doc": "C2. 메시지 하나는 1~500자다. 이전 대화(AI 답변 포함)도 같은 규칙으로 센다.",
+  "items": [
+   "B1"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": \"assistant\", \"content\": \"나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나\"}, {\"role\": \"use …",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_too_long\",\"loc\":[\"body\",\"messages\",1,\"content\"],\"msg\":\"String should have at most 500 characters\",\"input\":\"나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나 …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "이전 대화 501자",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_K4_common_blank_question[\\ube48 \\uae00\\uc790]",
+  "doc": "C2·C3. 빈 질문, 공백만 있는 질문은 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "K4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 ''",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_K4_common_blank_question[\\uacf5\\ubc31]",
+  "doc": "C2·C3. 빈 질문, 공백만 있는 질문은 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "K4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \" \"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\" \",\"ctx\":{\"error\":{}}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 ' '",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_K4_common_blank_question[\\uacf5\\ubc31 \\uc5ec\\ub7ec \\uac1c]",
+  "doc": "C2·C3. 빈 질문, 공백만 있는 질문은 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "K4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"   \"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"   \",\"ctx\":{\"error\":{}}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 '   '",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_K4_common_blank_question[\\uc904\\ubc14\\uafc8\\xb7\\ud0ed]",
+  "doc": "C2·C3. 빈 질문, 공백만 있는 질문은 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "K4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\n\\t\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"\\n\\t\",\"ctx\":{\"error\":{}}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 '\\n\\t'",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_K4_common_blank_question[\\uc804\\uac01 \\uacf5\\ubc31]",
+  "doc": "C2·C3. 빈 질문, 공백만 있는 질문은 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "K4"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"　\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Value error, 메시지 내용이 비어 있습니다.\",\"input\":\"　\",\"ctx\":{\"error\":{}}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "질문 '\\u3000'",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[messages \\ube60\\uc9d0]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"messages\"],\"msg\":\"Field required\",\"input\":{}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "messages 빠짐",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[messages null]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": null}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"messages\"],\"msg\":\"Input should be a valid list\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "messages null",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[messages \\uae00\\uc790]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": \"질문\"}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"messages\"],\"msg\":\"Input should be a valid list\",\"input\":\"질문\"}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "messages 글자",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[messages \\uac1d\\uccb4]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": {\"role\": \"user\", \"content\": \"질문\"}}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"messages\"],\"msg\":\"Input should be a valid list\",\"input\":{\"role\":\"user\",\"content\":\"질문\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "messages 객체",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[\\uba54\\uc2dc\\uc9c0 null]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [null]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\",\"messages\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "메시지 null",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[role \\ube60\\uc9d0]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"messages\",0,\"role\"],\"msg\":\"Field required\",\"input\":{\"content\":\"질문\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role 빠짐",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[content \\ube60\\uc9d0]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Field required\",\"input\":{\"role\":\"user\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "content 빠짐",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[content null]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": null}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "content null",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_body[content \\uc22b\\uc790]",
+  "doc": "C5. messages 가 없거나 타입이 다르거나 메시지 칸이 빠지면 422 이고 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": 123}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Input should be a valid string\",\"input\":123}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "content 숫자",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[\\ubcf8\\ubb38 \\uc5c6\\uc74c]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": null,
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "본문 없음",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[\\ube48 \\ubcf8\\ubb38]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "빈 본문",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[\\ubc30\\uc5f4]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "[]",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "배열 본문",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[null]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "null",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "null 본문",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[\\uae00\\uc790]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "\"질문\"",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"질문\"}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "글자 본문",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_bad_raw_body[\\uae68\\uc9c4 JSON]",
+  "doc": "C5. 본문이 없거나 객체가 아니거나 깨진 JSON 이면 422 다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{bad json",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "깨진 JSON",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "오류는 {detail: ...} 형태",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[\\ub300\\ubb38\\uc790 USER]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": \"USER\", \"content\": \"뒤\"}, {\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"messages\",1,\"role\"],\"msg\":\"Input should be 'user' or 'assistant'\",\"input\":\"USER\",\"ctx\":{\"expected\":\"'user' or 'assistant'\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role 'USER'",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[system]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": \"system\", \"content\": \"뒤\"}, {\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"messages\",1,\"role\"],\"msg\":\"Input should be 'user' or 'assistant'\",\"input\":\"system\",\"ctx\":{\"expected\":\"'user' or 'assistant'\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role 'system'",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[\\ube48 \\uae00\\uc790]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": \"\", \"content\": \"뒤\"}, {\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"messages\",1,\"role\"],\"msg\":\"Input should be 'user' or 'assistant'\",\"input\":\"\",\"ctx\":{\"expected\":\"'user' or 'assistant'\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role ''",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[null]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": null, \"content\": \"뒤\"}, {\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"messages\",1,\"role\"],\"msg\":\"Input should be 'user' or 'assistant'\",\"input\":null,\"ctx\":{\"expected\":\"'user' or 'assistant'\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role None",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[\\uc22b\\uc790]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"앞\"}, {\"role\": 1, \"content\": \"뒤\"}, {\"role\": \"user\", \"content\": \"질문\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"messages\",1,\"role\"],\"msg\":\"Input should be 'user' or 'assistant'\",\"input\":1,\"ctx\":{\"expected\":\"'user' or 'assistant'\"}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role 1",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B5_common_chat_role[\\ub9c8\\uc9c0\\ub9c9\\uc774 assistant]",
+  "doc": "C4. role 은 user·assistant 만 받고, 마지막 메시지는 user 여야 한다. 거절하면 AI 를 부르지 않는다.",
+  "items": [
+   "B5"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"질문\"}, {\"role\": \"assistant\", \"content\": \"답\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"messages\"],\"msg\":\"Value error, messages 의 마지막은 사용자 질문(user)이어야 합니다.\",\"input\":[{\"role\":\"user\",\"content\":\"질문\"},{\"role\":\"assistant\",\"content\":\"답\"}],\"ctx\":{\"error\":{}}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "role 'last_assistant'",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "AI 호출 0번",
+    "ok": true,
+    "want": "0",
+    "got": "0"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B6_common_chat_message_count[0-422]",
+  "doc": "C1. messages 는 1~21개다(마지막은 사용자 질문).",
+  "items": [
+   "B6"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": []}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"too_short\",\"loc\":[\"body\",\"messages\"],\"msg\":\"List should have at least 1 item after validation, not 0\",\"input\":[],\"ctx\":{\"field_type\":\"List\",\"min_length\":1,\"actual_length\":0}}]}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "메시지 0개",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B6_common_chat_message_count[1-200]",
+  "doc": "C1. messages 는 1~21개다(마지막은 사용자 질문).",
+  "items": [
+   "B6"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"말0\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "메시지 1개",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B6_common_chat_message_count[21-200]",
+  "doc": "C1. messages 는 1~21개다(마지막은 사용자 질문).",
+  "items": [
+   "B6"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"말0\"}, {\"role\": \"assistant\", \"content\": \"말1\"}, {\"role\": \"user\", \"content\": \"말2\"}, {\"role\": \"assistant\", \"content\": \"말3\"}, {\"role\": \"user\", \"content\": \"말4\"}, {\"role\": \"assistant\", \"content\": \"말5\"}, {\"role\": \"user\", \"content\": \"말6\"}, {\"role\": \"assistant\", \"content\": \"말7\"}, {\"role\": \"user\", \"content\": \"말8\"}, {\"role\": \"assistant\", \"content\": \"말9\"}, {\"role\": \"user\", \"content\": \"말10\"}, {\"role\": \"assistant\", \"content\": \"말11\"}, {\"role\": \"user\", \"content\": \"말12\"}, {\"role\": \"assistant\", \"content\": \"말13\"}, {\"role\": \"user\", \"content\": \"말14\"}, {\"role\": \"assistant\", …",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "메시지 21개",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B6_common_chat_message_count[22-422]",
+  "doc": "C1. messages 는 1~21개다(마지막은 사용자 질문).",
+  "items": [
+   "B6"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"말0\"}, {\"role\": \"assistant\", \"content\": \"말1\"}, {\"role\": \"user\", \"content\": \"말2\"}, {\"role\": \"assistant\", \"content\": \"말3\"}, {\"role\": \"user\", \"content\": \"말4\"}, {\"role\": \"assistant\", \"content\": \"말5\"}, {\"role\": \"user\", \"content\": \"말6\"}, {\"role\": \"assistant\", \"content\": \"말7\"}, {\"role\": \"user\", \"content\": \"말8\"}, {\"role\": \"assistant\", \"content\": \"말9\"}, {\"role\": \"user\", \"content\": \"말10\"}, {\"role\": \"assistant\", \"content\": \"말11\"}, {\"role\": \"user\", \"content\": \"말12\"}, {\"role\": \"assistant\", \"content\": \"말13\"}, {\"role\": \"user\", \"content\": \"말14\"}, {\"role\": \"assistant\", …",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"too_long\",\"loc\":[\"body\",\"messages\"],\"msg\":\"List should have at most 21 items after validation, not 22\",\"input\":[{\"role\":\"user\",\"content\":\"말0\"},{\"role\":\"assistant\",\"content\":\"말1\"},{\"role\":\"user\",\"content\":\"말2\"},{\"role\":\"assistant\",\"content\":\"말3\"},{\"role\":\"user\",\"content\":\"말4\"},{\"role\":\"assistant\",\"content\":\"말5\"},{\"role\":\"user\",\"content\":\"말6\"},{\"role\":\"assistant\",\"content\":\"말7\"},{\"role\":\"user\",\"content\":\"말8\"},{\"role\":\"assistant\",\"content\":\"말9\"},{\"role\":\"user\",\"content\":\"말10\"},{\"role\":\"assistant\",\"content\":\"말11\"},{\"role\":\"user\",\"content\":\"말12\"},{\"role\":\"assistant\",\"content\":\"말 …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 422,
+    "kind": "잘못된 입력",
+    "sample": "메시지 22개",
+    "ok": true,
+    "want": "{\"응답 코드\": 422}",
+    "got": "{\"응답 코드\": 422}"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uc774\\ubaa8\\uc9c0]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"😀🏪😀\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '😀🏪😀': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\ub530\\uc634\\ud45c]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\\"'`\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '\"\\'`': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uc774\\ub984 \\ub530\\uc634\\ud45c]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"O'Neil\\\"\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 'O\\'Neil\"': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\ud0dc\\uadf8]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"<script>alert(1)</script>\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '<script>aler': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uc911\\uad04\\ud638]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"{\\\"a\\\": {\\\"b\\\": 1}}\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '{\"a\": {\"b\": ': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uc11c\\uc2dd \\ubb38\\uc790]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"%s %d {0} {x}\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '%s %d {0} {x': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\ud37c\\uc13c\\ud2b8]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"%\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '%': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uc5ed\\uc2ac\\ub798\\uc2dc]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"\\\\\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '\\\\': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\ubc29\\ud5a5 \\uc81c\\uc5b4]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"‮뒤집힌‬\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '\\u202e뒤집힌\\u202c': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\ub110 \\ubb38\\uc790]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"가\\u0000나\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '가\\x00나': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[30\\uc790\\ub9ac \\uc22b\\uc790]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"999999999999999999999999999999\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '999999999999': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[\\uacbd\\ub85c]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"../../etc/passwd\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 '../../etc/pa': 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_chat_weird_text[SQL]",
+  "doc": "C6. 특이한 글자를 질문에 넣어도 500 이 나지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"'; DROP TABLE common_region; --\"}]}",
+    "status": 200,
+    "resp": "{\"answer\":\"{\\\"summary\\\": \\\"요약\\\", \\\"risks\\\": [\\\"위험\\\"], \\\"actions\\\": [\\\"제안\\\"]}\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 \"'; DROP TABL\": 응답 코드 200",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ubaa8\\uc9c0]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "😀🏪😀"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '😀🏪😀'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='😀🏪😀': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\ub530\\uc634\\ud45c]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "\"'`"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '\\\"'`'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='\"\\'`': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ub984 \\ub530\\uc634\\ud45c]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "O'Neil\""
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 'O'Neil\\\"'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='O\\'Neil\"': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\ud0dc\\uadf8]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "<script>alert(1)</script>"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '<script>alert(1)</script>'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='<script>aler': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uc911\\uad04\\ud638]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "{\"a\": {\"b\": 1}}"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '{\\\"a\\\": {\\\"b\\\": 1}}'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='{\"a\": {\"b\": ': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uc11c\\uc2dd \\ubb38\\uc790]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "%s %d {0} {x}"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '%s %d {0} {x}'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='%s %d {0} {x': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\ud37c\\uc13c\\ud2b8]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "%"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '%'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='%': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uc5ed\\uc2ac\\ub798\\uc2dc]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "\\"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '\\\\'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='\\\\': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\ubc29\\ud5a5 \\uc81c\\uc5b4]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "‮뒤집힌‬"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '‮뒤집힌‬'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='\\u202e뒤집힌\\u202c': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\ub110 \\ubb38\\uc790]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "가\u0000나"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '가\\u0000나'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='가\\x00나': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[30\\uc790\\ub9ac \\uc22b\\uc790]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "999999999999999999999999999999"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '999999999999999999999999999999'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='999999999999': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[\\uacbd\\ub85c]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "../../etc/passwd"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '../../etc/passwd'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='../../etc/pa': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[SQL]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "'; DROP TABLE common_region; --"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 ''; DROP TABLE common_region; --'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType=\"'; DROP TABL\": 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_condition_weird_text[5000\\uc790]",
+  "doc": "C7. 조건 칸에 특이한 글자를 넣으면 없는 조건(404) 또는 형식 오류(422)이고 500 이 아니다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary",
+    "params": {
+     "visitorType": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가 …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "visitorType='가가가가가가가가가가가가': 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 1,
+  "changed": []
+ },
+ {
+  "test": "tests/test_common.py::test_B7_common_broken_unicode",
+  "doc": "C8. 짝이 맞지 않는 유니코드(\\ud800)를 질문·조건 칸에 넣어도 500 이 아니고, 응답에 깨진 글자가 남지 않는다.",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"노형동 \\ud800 점포\"}]}",
+    "status": 422,
+    "resp": "{\"detail\":[{\"type\":\"string_unicode\",\"loc\":[\"body\",\"messages\",0,\"content\"],\"msg\":\"Input should be a valid string, unable to parse raw data as a unicode string\",\"input\":\"노형동 ? 점포\"}]}",
+    "changed": false
+   },
+   {
+    "method": "POST",
+    "url": "/api/sub4/chat",
+    "params": null,
+    "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"질문\"}], \"visitorType\": \"\\ud800\"}",
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '?'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub4/summary?visitorType=%ED%A0%80",
+    "params": null,
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"방문객 유형 '���'은(는) 없습니다. 선택지: 전체, 도민, 내국인 관광객, 외국인 관광객\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "질문 깨진 유니코드: 응답 코드 422",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 1,
+    "status": null,
+    "kind": null,
+    "sample": "질문하기 본문 visitorType 깨진 유니코드: 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   },
+   {
+    "req": 2,
+    "status": null,
+    "kind": null,
+    "sample": "조회 visitorType 깨진 UTF-8 바이트: 응답 코드 404",
+    "ok": true,
+    "want": "true",
+    "got": "true"
+   }
+  ],
+  "rejected": 3,
   "changed": []
  },
  {
@@ -11961,7 +14449,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:02.654110Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:37.732701Z\"}",
     "changed": false
    },
    {
@@ -12290,7 +14778,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:02.867250Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:37.912014Z\"}",
     "changed": false
    },
    {
@@ -12299,7 +14787,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:02.874930Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:37.919756Z\"}",
     "changed": false
    },
    {
@@ -12308,7 +14796,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:02.883136Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:37.928398Z\"}",
     "changed": false
    },
    {
@@ -12681,7 +15169,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:03.027176Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:38.081392Z\"}",
     "changed": false
    }
   ],
@@ -12734,7 +15222,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:03.039065Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:38.093446Z\"}",
     "changed": false
    }
   ],
@@ -12787,7 +15275,7 @@
     },
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:03.051457Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:38.104816Z\"}",
     "changed": false
    }
   ],
@@ -12991,7 +15479,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:03.108407Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:38.148503Z\"}",
     "changed": false
    }
   ],
@@ -13159,7 +15647,7 @@
     "params": null,
     "body": null,
     "status": 200,
-    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T07:05:03.155703Z\"}",
+    "resp": "{\"summary\":\"요약\",\"risks\":[\"위험\"],\"actions\":[\"제안\"],\"parsed\":true,\"generatedAt\":\"2026-12-23T08:05:38.193272Z\"}",
     "changed": false
    }
   ],
@@ -14387,6 +16875,98 @@
     "ok": false,
     "want": "{\"응답 코드\": 200, \"answer\": \"서버는 http://172.18.31.50:8001 입니다\"}",
     "got": "{\"응답 코드\": 200, \"answer\": \"※ 확인 필요: 아래 답변의 172.18, 8001는 집계 데이터에서 찾지 못한 숫자입니다\\n\\n서버는 http://172.18.31.50:8001 입니다\"}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_k.py::test_B7_answer_bold_markup_is_safe[bold]",
+  "doc": "AI 답의 **굵게**는 <strong>으로 바꾸되 안의 글자는 HTML로 해석하지 않는다(textContent만 쓴다, 규칙 14).",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [],
+  "checks": [
+   {
+    "req": -1,
+    "status": null,
+    "kind": null,
+    "sample": "답 '오후가 **27.6%**로 가'",
+    "ok": true,
+    "want": "[[\"text\", \"오후가 \", null], [\"strong\", \"27.6%\", null], [\"text\", \"로 가장 많습니다.\", null]]",
+    "got": "[[\"text\", \"오후가 \", null], [\"strong\", \"27.6%\", null], [\"text\", \"로 가장 많습니다.\", null]]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_k.py::test_B7_answer_bold_markup_is_safe[html_in_bold]",
+  "doc": "AI 답의 **굵게**는 <strong>으로 바꾸되 안의 글자는 HTML로 해석하지 않는다(textContent만 쓴다, 규칙 14).",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [],
+  "checks": [
+   {
+    "req": -1,
+    "status": null,
+    "kind": null,
+    "sample": "답 '**<img src=x one'",
+    "ok": true,
+    "want": "[[\"text\", \"\", null], [\"strong\", \"<img src=x onerror=alert(1)>\", null], [\"text\", \"\", null]]",
+    "got": "[[\"text\", \"\", null], [\"strong\", \"<img src=x onerror=alert(1)>\", null], [\"text\", \"\", null]]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_k.py::test_B7_answer_bold_markup_is_safe[html_outside]",
+  "doc": "AI 답의 **굵게**는 <strong>으로 바꾸되 안의 글자는 HTML로 해석하지 않는다(textContent만 쓴다, 규칙 14).",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [],
+  "checks": [
+   {
+    "req": -1,
+    "status": null,
+    "kind": null,
+    "sample": "답 '<b>태그</b> 그대로'",
+    "ok": true,
+    "want": "[[\"text\", \"<b>태그</b> 그대로\", null]]",
+    "got": "[[\"text\", \"<b>태그</b> 그대로\", null]]"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_k.py::test_B7_answer_bold_markup_is_safe[unpaired]",
+  "doc": "AI 답의 **굵게**는 <strong>으로 바꾸되 안의 글자는 HTML로 해석하지 않는다(textContent만 쓴다, 규칙 14).",
+  "items": [
+   "B7"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [],
+  "checks": [
+   {
+    "req": -1,
+    "status": null,
+    "kind": null,
+    "sample": "답 '짝 없는 **별표'",
+    "ok": true,
+    "want": "[[\"text\", \"짝 없는 별표\", null]]",
+    "got": "[[\"text\", \"짝 없는 별표\", null]]"
    }
   ],
   "rejected": 0,
