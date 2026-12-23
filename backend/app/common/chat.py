@@ -17,13 +17,20 @@ AI 서버는 요청마다 독립적이라 대화를 기억하지 못한다. 그�
         )
 """
 
+import logging
+
 from app.common import ai_client
 from app.common.prompt import _to_json
+from app.common.verify import collect_refs, mismatched_numbers
+
+logger = logging.getLogger(__name__)
 
 MAX_HISTORY = 10           # 프롬프트에 넣을 이전 대화 수 (너무 길어지는 것을 막는다)
 MAX_CONTENT_LENGTH = 500   # 한 메시지에서 프롬프트에 넣을 최대 글자 수
 
 ROLE_LABEL = {'user': '사용자', 'assistant': 'AI'}
+# 답변 숫자가 집계값과 맞지 않을 때 답변 앞에 붙이는 안내. {numbers} 에 숫자 목록이 들어간다
+UNVERIFIED_NOTE = '※ 확인 필요: 아래 답변의 {numbers}는 집계 데이터에서 찾지 못한 숫자입니다'
 
 
 def build_chat_prompt(role: str, topic: str, summary: dict, messages: list[dict], conditions: dict | None = None) -> str:
@@ -59,9 +66,33 @@ def build_chat_prompt(role: str, topic: str, summary: dict, messages: list[dict]
 
 
 async def create_chat_answer(role: str, topic: str, summary: dict, messages: list[dict], conditions: dict | None = None) -> str:
-    """AI 서버에 질문을 보내고 답변 문자열을 돌려준다. 실패하면 ai_client 가 502 를 낸다."""
+    """AI 서버에 질문을 보내고 답변 문자열을 돌려준다. 실패하면 ai_client 가 502 를 낸다.
+
+    답변 속 숫자는 집계값과 맞춰 보고, 맞지 않는 숫자가 있으면 답변 앞에 확인 안내를 붙인다(check_chat_numbers).
+    """
     prompt = build_chat_prompt(role, topic, summary, messages, conditions)
-    return ai_client.clean_text((await ai_client.generate(prompt)).strip())
+    answer = ai_client.clean_text((await ai_client.generate(prompt)).strip())
+    return check_chat_numbers(answer, summary, messages, conditions)
+
+
+def check_chat_numbers(answer: str, summary, messages: list[dict], conditions: dict | None = None) -> str:
+    """질문하기 답변의 숫자 검증 (2026-12-23 코드 피드백 ②).
+
+    인사이트(verify_insight)와 같은 규칙으로 숫자를 읽어 [집계 데이터]·[조회 조건]과 맞춰 본다. 사용자가 질문에 적은 숫자도
+    기준값으로 인정한다(「30% 넘는 곳?」처럼 되묻는 숫자). 맞지 않는 숫자가 있어도 대화 답은 AI 가 직접 계산한 차이값처럼
+    맞는 내용일 수 있으므로 문장을 지우거나 502 를 내지 않고, 답변 앞에 확인이 필요한 숫자만 알린다. AI 는 다시 부르지 않는다.
+    안내를 앞에 두고 마침표 없이 끝내는 까닭: 주제 서비스가 이 뒤에 하는 처리(sub1·sub5·sub3 의 3,800자 자르기,
+    sub2 의 끊긴 답 다듬기 trim_truncated_answer)는 답변 끝을 보므로, 안내가 잘리거나 다듬기를 막지 않게 한다.
+    """
+    refs = collect_refs(summary) + collect_refs(conditions)
+    for message in messages:
+        if message.get('role') == 'user':
+            refs += collect_refs(message.get('content') or '')
+    bad = list(dict.fromkeys(mismatched_numbers(answer, refs)))   # 같은 숫자는 한 번만
+    if not bad:
+        return answer
+    logger.warning('AI 질문하기 답변에 집계값에서 찾지 못한 숫자 %s 가 있어 확인 안내를 붙였습니다.', bad)
+    return f'{UNVERIFIED_NOTE.format(numbers=", ".join(bad))}\n\n{answer}'
 
 
 def _clip(text: str) -> str:
