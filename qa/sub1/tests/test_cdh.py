@@ -250,7 +250,9 @@ def test_H3_insight_long_parts_are_cut_in_order(client, ai):
     body = r.json()
     record.same([3000, [800], []], [len(body['summary']), [len(x) for x in body['risks']], body['actions']], 'summary 그대로, risks 800자, actions 없음', resp=r)
     ai.reply = '{"summary": "짧음", "risks": [], "actions": []}'
-    record.check(client.get(INSIGHT, params={'refresh': 'true'}), 200, sample='짧은 답은 그대로(다시 만들기)', summary='짧음')
+    from app.common.insight import clear_insight_cache
+    clear_insight_cache()   # 저장된 결과를 비워 새로 만들게 한다(「다시 만들기」는 없앰, 2026-12-23 결정 D3)
+    record.check(client.get(INSIGHT), 200, sample='짧은 답은 그대로', summary='짧음')
 
 
 def test_H4_insight_same_condition_is_reused(client, ai):
@@ -263,13 +265,13 @@ def test_H4_insight_same_condition_is_reused(client, ai):
     record.same(2, len(ai.prompts), '조건이 다르면 새로 만든다')
 
 
-def test_H4_insight_refresh_makes_new(client, ai):
-    """refresh=true(「다시 만들기」)면 보관한 결과를 쓰지 않고 새로 만든다."""
-    client.get(INSIGHT)
+def test_H4_insight_refresh_is_ignored(client, ai):
+    """「다시 만들기」(refresh)는 없앴다(2026-12-23 결정 D3). refresh=true 를 보내도 저장된 결과를 쓰고 AI 를 다시 부르지 않는다."""
+    first = client.get(INSIGHT)
     ai.reply = '{"summary": "새 답", "risks": [], "actions": []}'
     r = client.get(INSIGHT, params={'refresh': 'true'})
-    record.check(r, 200, sample='refresh=true', summary='새 답')
-    record.same([2, '새 답'], [len(ai.prompts), client.get(INSIGHT).json()['summary']], '다시 만든 결과를 이후에도 쓴다', resp=r)
+    record.check(r, 200, sample='refresh=true 무시')
+    record.same([1, first.json()['summary']], [len(ai.prompts), r.json()['summary']], '저장된 결과 그대로, AI 1번', resp=r)
 
 
 def test_H4_insight_failure_and_unparsed_are_not_reused(client, ai):

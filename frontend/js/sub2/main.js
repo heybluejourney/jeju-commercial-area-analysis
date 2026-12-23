@@ -2,7 +2,7 @@
  * sub2 상세 대시보드 (도민 외식·유입 패턴). 1단계 sub2 단독 + 2단계 sub1 결합(유입 대비 소비, 차량 의존도. 도민 음식점업 비중 차트는 2026-12-15 화면에서 뺌).
  * - 차트(/api/sub2/summary)와 인사이트(/api/sub2/insight)는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
  * - AI 인사이트는 화면을 열거나 조건을 바꾸면 차트를 그린 뒤 자동으로 만든다(2026-12-22 강사 피드백, 전에는 버튼). 같은 조건은 백엔드가
- *   30분 보관한 결과를 바로 주고(팀 한도 1분 10회), 「다시 만들기」만 refresh=true 로 새로 만든다.
+ *   DB 에 저장한 결과를 바로 준다(2026-12-23, 대표 조건은 하루 1회 배치, 나머지는 첫 요청 때 저장). 「다시 만들기」 버튼은 없다(결정 D3).
  * - 비중·증감률·지수·순위·제외 규칙은 백엔드(services/sub2.py)가 계산하고, 화면은 응답을 그리기만 한다.
  * - 시·읍면동 조건은 유입 패턴(내비)과 유입 대비 소비(sub1 결합)에만 걸린다. 상권 분석(sub3 결합)은 2026-09 한 달 스냅샷으로 조건과 상관없이 제주 전체를 그린다.
  * - sub1 카드·방문객 자료가 2026-09까지라 결합 영역은 기간이 잘릴 수 있다(combined.periodNote 를 그대로 보여 준다). 외식 소비·외식물가는 제주 전체 값이라 영역 제목 옆에 범위를 표시한다.
@@ -1014,31 +1014,23 @@ const renderPanelInsights = (data) => {
 
 // 인사이트는 버튼 없이 바로 보여 준다(2026-12-22 강사 피드백, sub1 과 같은 방식). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로
 // - 조건이 바뀌면 INSIGHT_WAIT_MS 동안 기다렸다가 마지막 조건으로 한 번만 부르고(연달아 바꿔도 한 번),
-// - 같은 조건의 결과는 백엔드가 보관해 두었다가 다시 준다(common/insight.py create_insight_cached). 「다시 만들기」만 refresh=true.
+// - 같은 조건의 결과는 백엔드가 DB(common_insight)에 저장해 두었다가 다시 준다(대표 조건은 하루 1회 배치, 나머지는 첫 요청 때 저장, 2026-12-23).
+//   「다시 만들기」 버튼은 없앴다(결정 D3: 저장값을 모두가 같이 보므로). 오류일 때만 「다시 시도」.
 const INSIGHT_WAIT_MS = 1000;   // 다섯 주제 공통 1초 (2026-12-22 팀 결정 C4, 전에는 0.8초)
-const INSIGHT_BUTTON = { idle: '다시 만들기', done: '다시 만들기', loading: '만드는 중…' };
 
-const setInsightButton = (mode) => {
-  const button = $('insight-refresh');
-  button.textContent = INSIGHT_BUTTON[mode];
-  button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
-};
-
-// 조건이 바뀐 직후(아직 부르기 전): 옛 인사이트 대신 곧 만든다는 안내를 보이고, 버튼은 잠근다.
+// 조건이 바뀐 직후(아직 부르기 전): 옛 인사이트 대신 곧 불러온다는 안내를 보인다.
 const showInsightWaiting = () => {
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
   insightArea.setAttribute('aria-busy', 'true');
-  insightArea.innerHTML = '<p class="insight-card__status">지금 조건(기간 · 시 · 읍면동)으로 AI 인사이트를 만들고 있습니다…</p>'
-    + '<p class="insight-card__notice">처음 만드는 조건은 응답까지 10초 안팎 걸립니다. 한 번 만든 조건은 바로 보여 줍니다.</p>';
-  setInsightButton('loading');
+  insightArea.innerHTML = '<p class="insight-card__status">지금 조건(기간 · 시 · 읍면동)으로 AI 인사이트를 불러오고 있습니다…</p>'
+    + '<p class="insight-card__notice">저장된 결과가 없는 조건은 새로 만들어 10초 안팎 걸립니다. 한 번 만든 조건은 바로 보여 줍니다.</p>';
 };
 
 // 차트 데이터를 불러오지 못하면 인사이트도 만들지 않는다(근거가 같은 집계값이라 어차피 실패한다).
 const showInsightSkipped = () => {
   insightArea.setAttribute('aria-busy', 'false');
-  insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 「다시 만들기」로 다시 시도할 수 있습니다.</p>';
-  setInsightButton('idle');
+  insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 조건을 다시 고르면 다시 시도합니다.</p>';
 };
 
 // AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. renderInsight 가 이미 HTML 을 이스케이프한 뒤라 안전하고, 짝이 안 맞는 ** 는 지운다.
@@ -1049,21 +1041,19 @@ const boldInsight = (container) => {
 };
 
 let insightSeq = 0;
-const loadInsight = async ({ refresh = false } = {}) => {
+const loadInsight = async () => {
   const seq = ++insightSeq;
   const basis = current ? `${periodLabel(current)} · ${scopeLabel()}` : scopeLabel();
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
-  setInsightButton('loading');
   renderInsight(insightArea, { state: 'loading' });
   try {
-    const data = await api.getInsight('/api/sub2/insight', { ...conditionParams(), ...(refresh ? { refresh: 'true' } : {}) });
+    const data = await api.getInsight('/api/sub2/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     boldInsight(insightArea);
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
-    setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
     insightArea.innerHTML = '';
@@ -1071,7 +1061,6 @@ const loadInsight = async ({ refresh = false } = {}) => {
     $('insight-error-code').textContent = error.status ? `오류 · ${error.status}` : '연결 실패';
     $('insight-error-text').textContent = typeof error.detail === 'string' ? error.detail : error.message;
     $('insight-error').hidden = false;
-    setInsightButton('idle');
   }
 };
 
@@ -1225,8 +1214,7 @@ const bindEvents = () => {
   map.addEventListener('focusin', (event) => { const path = event.target.closest('[data-dong]'); if (path) showSupplyTip(path); });
   map.addEventListener('focusout', () => { $('supply-tip').hidden = true; });
   $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
-  $('insight-refresh').addEventListener('click', () => loadInsight({ refresh: true }));   // 다시 만들기: 보관 결과 대신 새로
-  $('insight-retry').addEventListener('click', () => loadInsight());   // 실패는 보관하지 않으므로 그냥 다시 부르면 새로 만든다
+  $('insight-retry').addEventListener('click', () => loadInsight());   // 실패는 저장하지 않으므로 다시 부르면 AI 로 새로 만든다
   $('summary-retry').addEventListener('click', render);
 };
 

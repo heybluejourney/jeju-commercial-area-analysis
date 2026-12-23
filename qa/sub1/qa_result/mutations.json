@@ -131,12 +131,7 @@
  },
  {
   "id": "27",
-  "about": "보관한 인사이트를 다시 쓰지 않는다",
-  "caught": true
- },
- {
-  "id": "28",
-  "about": "refresh=true 를 무시한다",
+  "about": "저장한 인사이트를 다시 쓰지 않는다",
   "caught": true
  }
 ]

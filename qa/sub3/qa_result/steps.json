@@ -1210,7 +1210,8 @@
    "actions": [
     "제안"
    ],
-   "parsed": true
+   "parsed": true,
+   "generatedAt": "{D0}T06:49:58.689472Z"
   },
   "after": []
  },
@@ -1226,7 +1227,8 @@
    "actions": [
     "제안"
    ],
-   "parsed": true
+   "parsed": true,
+   "generatedAt": "{D0}T06:49:58.697476Z"
   },
   "after": []
  },

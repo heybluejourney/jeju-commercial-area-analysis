@@ -48,11 +48,11 @@ sequenceDiagram
     FE->>FE: chat.reset(), scheduleInsight()
 
     opt 1초 동안 조건이 더 바뀌지 않으면 (자동)
-        FE->>R: GET /api/sub4/insight?(같은 조건)<br/>「다시 만들기」는 refresh=true
+        FE->>R: GET /api/sub4/insight?(같은 조건)
         R->>S: get_insight() → get_summary() 다시 실행
         S->>DB: (같은 집계 조회 반복)
-        opt 보관한 결과(30분)가 없거나 refresh=true
-            S->>AI: create_insight_cached(줄인 집계값, 조건)
+        opt common_insight 에 같은 프롬프트의 결과가 없을 때만(2026-12-23 DB 저장)
+            S->>AI: create_insight_stored('sub4', 줄인 집계값, 조건) → 저장
             AI-->>S: summary / risks / actions
         end
         S-->>FE: InsightResult → renderInsight()
@@ -66,7 +66,7 @@ sequenceDiagram
 | ① 선택 | `visitor-select`의 `change` 핸들러가 `state.visitorType`을 바꾸고 바로 `render()`를 부른다. 고른 기간(`state.year`)은 그대로 유지한다. |
 | ② summary | `GET /api/sub4/summary`로 화면 전체 값을 한 번에 받아 `paint()`가 그린다. `전체`면 `visitorType`을 보내지 않는다. `loadSeq`로 더 새로운 조회가 있으면 이전 응답을 버린다. |
 | ③ 화면 정리 | 한 유형을 고르면 유형끼리 비교하는 패널 3개를 숨긴다. 보이던 인사이트는 조회를 시작할 때 지우고 "만들고 있습니다" 안내로 바꾸며, 질문하기 대화도 새로 시작한다. |
-| ④ insight | 차트를 그리고 1초 뒤 **자동으로** `GET /api/sub4/insight`를 부른다. 연달아 바꾸면 마지막 조건 한 번이다. 「다시 만들기」는 `refresh=true`로 새로 만든다. 실패해도 차트는 유지된다. |
+| ④ insight | 차트를 그리고 1초 뒤 **자동으로** `GET /api/sub4/insight`를 부른다. 연달아 바꾸면 마지막 조건 한 번이다. 같은 조건은 DB에 저장한 결과를 받는다(2026-12-23, 「다시 만들기」 없음). 실패해도 차트는 유지된다. |
 
 ## 2. get_summary 안에서 visitorType이 쓰이는 방식
 
@@ -132,7 +132,7 @@ flowchart TD
 | 화면 | `main.js:410` / `:489` / `:532` | `renderHourly()` / `renderAges()` / `renderAgeTime()` | 시간대·연령대 차트, 히트맵 |
 | 화면 | `main.js:423` / `:438` / `:509` | `renderUsers()` / `renderUserTime()` / `renderUserAges()` | 비교 패널. `전체`일 때만 그림 |
 | 화면 | `main.js:598` / `:640` | `renderTrend()` / `renderHolidayIndex()` | 월별 추이, 공휴일 수별 지수 |
-| 화면 | `main.js:761` / `:767` / `:731` | `resetInsight()` / `scheduleInsight()` / `loadInsight()` | 옛 인사이트를 지움 / 1초 뒤 마지막 조건으로 한 번 예약 / `/insight` 호출(「다시 만들기」는 `refresh=true`) |
+| 화면 | `main.js:761` / `:767` / `:731` | `resetInsight()` / `scheduleInsight()` / `loadInsight()` | 옛 인사이트를 지움 / 1초 뒤 마지막 조건으로 한 번 예약 / `/insight` 호출(저장된 결과가 있으면 바로, 2026-12-23 「다시 만들기」 없앰) |
 | 라우터 | `backend/app/routers/sub4.py:54` | `get_summary` | 쿼리를 `Sub4Condition`으로 받아 서비스 호출, 데이터 없음은 404 |
 | 라우터 | `routers/sub4.py:76` | `get_insight` | 서비스 `get_insight` 호출 |
 | 서비스 | `services/sub4.py:87` | `visitor_to_user_types` | 방문객 유형 → 원본 유형 목록, 없는 유형은 예외 |
@@ -149,8 +149,8 @@ flowchart TD
 
 ## 4. 참고 사항
 
-- **AI 자동 호출과 호출 한도**: AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 그래서 2026-12-15부터 버튼 방식이었으나 2026-12-23에 자동 생성으로 바꿨다. 1초 기다려 마지막 조건으로 한 번만 부르고, 같은 조건은 서버가 30분 보관한 결과를 주어 호출 수를 줄인다.
-- **집계 조회 중복**: 인사이트를 만들면 `get_summary`를 다시 실행해 같은 쿼리가 한 번 더 나간다(집계는 캐시하지 않고, AI 결과만 30분 보관). 실행 시간은 재지 않았다.
+- **AI 자동 호출과 호출 한도**: AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 그래서 2026-12-15부터 버튼 방식이었으나 2026-12-23에 자동 생성으로 바꿨다. 1초 기다려 마지막 조건으로 한 번만 부르고, 같은 조건은 DB(`common_insight`)에 저장한 결과를 주고 44개 조합은 하루 1회 배치가 미리 만들어 화면에서는 AI를 거의 부르지 않는다(2026-12-23).
+- **집계 조회 중복**: 인사이트를 만들면 `get_summary`를 다시 실행해 같은 쿼리가 한 번 더 나간다(집계는 캐시하지 않고, AI 결과만 DB에 저장). 실행 시간은 재지 않았다.
 - **외국인 관광객은 해석에 주의한다**: 전체의 2.82%로 금액이 작고 연도별 변화가 커서 공휴일 지수가 크게 흔들린다(전체 기간 +22.5p, 2020년 +175.2p). 화면도 KPI 아래에 주의 문구를 붙인다.
 - **외국인 관광객은 2023-05, 2023-06 자료가 없다**: 이 유형을 고르면 전체 기간은 117개월이 아니라 115개월, 2023년은 10개월로 계산된다. 2023년의 월평균(지수 기준)도 10개월 평균이다. 없는 이유는 ⚠️ 확인 필요.
 - **기간 목록은 유형을 바꿔도 그대로다**: 접속할 때 받은 전체 방문객의 월 목록(`allTrend`)으로 만들고 다시 만들지 않는다.

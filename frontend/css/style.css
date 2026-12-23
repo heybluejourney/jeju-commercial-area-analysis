@@ -261,6 +261,7 @@ table { border-collapse: collapse; }
 .insight-card__group--risks .insight-card__subtitle { color: var(--color-danger); }
 .insight-card__group--actions .insight-card__subtitle { color: var(--color-primary); }
 .insight-card__list { list-style: disc; padding-left: 1.25rem; line-height: 1.7; }
+.insight-card__generated { margin-top: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted); text-align: right; }
 
 /* 오류 안내 */
 .state { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 0.875rem 1.25rem; border-radius: var(--radius); font-size: 0.9375rem; }

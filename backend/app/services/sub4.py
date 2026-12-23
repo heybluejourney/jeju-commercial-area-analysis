@@ -15,7 +15,7 @@ from collections import defaultdict
 from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
-from app.common.insight import create_insight_cached
+from app.common.insight import create_insight_stored
 from app.core.database import read_then_release
 from app.repositories import sub4 as repository
 from app.schemas.common import ChatMessage
@@ -120,14 +120,13 @@ def get_summary(session: Session, year: str | None = None, visitor_type: str | N
                         visitor_type=None if include is None else visitor_type, visitor_share=visitor_share)
 
 
-async def get_insight(session: Session, year: str | None = None, visitor_type: str | None = ALL_VISITORS,
-                      refresh: bool = False) -> dict:
+async def get_insight(session: Session, year: str | None = None, visitor_type: str | None = ALL_VISITORS) -> dict:
     """/summary 와 같은 조건으로 집계한 뒤, 줄인 집계값만 AI 에 보내 요약·위험·행동을 받는다.
     데이터가 없으면 NoDataError(라우터가 404), AI 서버 실패는 공통 ai_client 가 502 로 바꾼다.
     응답이 JSON 이 아니면(목업 등) 공통 parse_ai_result 가 원문을 summary 에 넣고 parsed=False 로 준다.
-    같은 프롬프트의 결과는 서버 메모리에 30분 보관해 다시 쓰고, refresh=True 면 새로 만든다(2026-12-22 팀 결정 C4)."""
+    결과는 DB 에 저장해 같은 프롬프트면 다시 쓴다(2026-12-23 하루 1회 생성·DB 저장, common/insight.py 의 create_insight_stored)."""
     data, conditions = await read_then_release(session, _prompt_data, year, visitor_type)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
-    return await create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh=refresh)
+    return await create_insight_stored('sub4', ROLE, TOPIC, data, conditions, FOCUS)
 
 
 async def get_chat(session: Session, year: str | None, visitor_type: str | None, messages: list[ChatMessage]) -> str:

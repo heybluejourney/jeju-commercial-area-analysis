@@ -285,10 +285,10 @@ def test_H4_insight_same_condition_is_reused(client, ai):
     record.same((1, first.json()), (len(ai.prompts), again.json()), 'AI 1번, 같은 결과', resp=again)
 
 
-def test_H4_insight_refresh_makes_new(client, ai):
-    """refresh=true(같은 조건으로 다시 누름)면 새로 만들고, 다른 조건은 따로 만든다."""
+def test_H4_insight_refresh_is_ignored(client, ai):
+    """「다시 만들기」(refresh)는 없앴다(2026-12-23 결정 D3): refresh=true 를 보내도 저장된 결과를 쓴다. 다른 조건은 따로 만든다."""
     client.get(INSIGHT, params={'year': '2018'})
     r = client.get(INSIGHT, params={'year': '2018', 'refresh': 'true'})
-    record.check(r, 200, sample='refresh=true')
+    record.check(r, 200, sample='refresh=true 무시')
     client.get(INSIGHT, params={'year': '2017'})
-    record.same(3, len(ai.prompts), '처음 + 다시 만들기 + 다른 조건 = AI 3번', resp=r)
+    record.same(2, len(ai.prompts), '처음 + 다른 조건 = AI 2번(refresh 는 AI 를 부르지 않음)', resp=r)

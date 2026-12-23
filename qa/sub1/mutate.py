@@ -50,9 +50,8 @@ M = [
     ('값이 같으면 이름 내림차순으로 놓는다', SVC, 'return sorted(result, key=lambda item: (-item[1], name_of(item[0])))',
      'return sorted(sorted(result, key=lambda item: name_of(item[0]), reverse=True), key=lambda item: -item[1])'),
     ('인사이트 프롬프트를 3800자에 맞추지 않는다', SVC, '    data = fit_insight_data(data, conditions)\n', ''),
-    # 2026-12-22 인사이트 자동 표시(강사 피드백)
-    ('보관한 인사이트를 다시 쓰지 않는다', 'backend/app/common/insight.py', '    item = _cache.get(prompt)\n', '    item = None\n'),
-    ('refresh=true 를 무시한다', 'backend/app/common/insight.py', '    if not refresh and (hit := _cached(prompt)) is not None:\n        return hit\n    lock', '    if (hit := _cached(prompt)) is not None:\n        return hit\n    lock'),
+    # 2026-12-23 인사이트 DB 저장(00_공통설계서.md 3.6)
+    ('저장한 인사이트를 다시 쓰지 않는다', 'backend/app/common/insight.py', "        if row is not None and row['prompt_hash'] == hash_:\n", "        if False:\n"),
 ]
 
 

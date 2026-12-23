@@ -70,6 +70,15 @@ const renderList = (title, items, modifier) => {
     </div>`;
 };
 
+// 인사이트를 만든 시각(generatedAt, ISO 8601 UTC)을 「2026-12-24 09:10 생성」처럼 이 PC 시각으로 바꾼다. 없으면 ''.
+// 인사이트는 하루 1회 배치나 첫 요청 때 만들어 DB 에 저장한 결과를 다시 쓰므로(2026-12-23) 언제 만든 것인지 보여 준다.
+export const formatGeneratedAt = (iso) => {
+  const date = iso ? new Date(iso) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())} 생성`;
+};
+
 /**
  * 인사이트 영역 상태 표시. 차트와 따로 호출해서, 인사이트가 실패해도 차트는 그대로 보이게 한다.
  * 사용 예)
@@ -80,7 +89,7 @@ const renderList = (title, items, modifier) => {
 export const renderInsight = (container, { state, data, message } = {}) => {
   container.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
   if (state === 'loading') {
-    container.innerHTML = '<p class="insight-card__status" role="status">AI 인사이트를 생성하고 있습니다…</p>';
+    container.innerHTML = '<p class="insight-card__status" role="status">AI 인사이트를 불러오고 있습니다… 저장된 결과가 없는 조건은 새로 만들어 10초 안팎 걸립니다.</p>';
     return;
   }
   if (state === 'error') {
@@ -88,9 +97,11 @@ export const renderInsight = (container, { state, data, message } = {}) => {
     return;
   }
   const notice = data.parsed ? '' : '<p class="insight-card__notice">AI 응답 형식이 달라 원문을 그대로 표시합니다.</p>';
+  const generated = formatGeneratedAt(data.generatedAt);
   container.innerHTML = `
     ${notice}
     <p class="insight-card__summary">${escapeHtml(data.summary)}</p>
     ${renderList('위험 요인', data.risks, 'risks')}
-    ${renderList('실행 제안', data.actions, 'actions')}`;
+    ${renderList('실행 제안', data.actions, 'actions')}
+    ${generated ? `<p class="insight-card__generated">${generated}</p>` : ''}`;
 };

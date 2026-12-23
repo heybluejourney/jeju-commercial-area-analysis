@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
-from app.common.insight import create_insight_cached
+from app.common.insight import create_insight_stored
 from app.core.database import read_then_release
 from app.models.sub1 import INDUSTRIES as CARD_INDUSTRIES
 from app.models.sub2 import JEJU_REGION_CODE
@@ -604,13 +604,13 @@ def _fmt_ym(ym: str) -> str:
 
 # ---------------------------------------------------------------- insight, chat
 
-async def get_insight(session: Session, cond: Sub2Condition, refresh: bool = False) -> dict:
-    """화면이 열리거나 조건이 바뀌면 자동으로 부른다(2026-12-22 강사 피드백). 같은 프롬프트의 결과는 서버에 잠시 보관해 다시 쓰고,
-    refresh=True(「다시 만들기」)면 새로 만든다. 보관 규칙은 common/insight.py 의 create_insight_cached."""
+async def get_insight(session: Session, cond: Sub2Condition) -> dict:
+    """화면이 열리거나 조건이 바뀌면 자동으로 부른다. 결과는 DB 에 저장해 같은 프롬프트면 다시 쓴다
+    (2026-12-23 하루 1회 생성·DB 저장, common/insight.py 의 create_insight_stored)."""
     summary = await read_then_release(session, calc_summary, cond)   # 집계 후 DB 연결을 돌려주고 AI 를 기다린다
-    result = await create_insight_cached(
-        role=INSIGHT_ROLE, topic=INSIGHT_TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
-        focus=INSIGHT_FOCUS, refresh=refresh,
+    result = await create_insight_stored(
+        'sub2', role=INSIGHT_ROLE, topic=INSIGHT_TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
+        focus=INSIGHT_FOCUS,
     )
     return fit_insight_output(salvage_truncated_insight(result))
 
