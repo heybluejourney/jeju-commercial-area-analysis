@@ -67,19 +67,24 @@ def representative_conditions() -> dict[str, list[tuple[str, object]]]:
     }
 
 
-async def _run_one(topic: str, args) -> None:
+async def _run_one(topic: str, args):
     session = database.SessionLocal()
     try:
         if topic == 'sub1':
-            await sub1.get_insight(session, args)
-        elif topic == 'sub2':
-            await sub2.get_insight(session, args)
-        elif topic == 'sub3':
-            await sub3.get_insight(session, args)
-        else:
-            await sub4.get_insight(session, *args)
+            return await sub1.get_insight(session, args)
+        if topic == 'sub2':
+            return await sub2.get_insight(session, args)
+        if topic == 'sub3':
+            return await sub3.get_insight(session, args)
+        return await sub4.get_insight(session, *args)
     finally:
         session.close()
+
+
+def _is_parsed(result) -> bool:
+    """결과가 JSON 으로 읽힌(parsed) 인사이트인지. parsed=false 는 저장하지 않으므로 다음 실행에서 다시 만든다."""
+    value = result.get('parsed') if isinstance(result, dict) else getattr(result, 'parsed', True)
+    return value is not False
 
 
 def _is_connect_failure(error: HTTPException) -> bool:
@@ -107,11 +112,16 @@ async def run(topics: list[str], force: bool) -> dict:
                 for label, args in conditions:
                     before = calls['n']
                     try:
-                        await _run_one(topic, args)
+                        result = await _run_one(topic, args)
                         made = calls['n'] > before
-                        stats['made' if made else 'kept'] += 1
                         connect_failures = 0
-                        logger.info('%s %s: %s', topic, label, '새로 만듦' if made else '데이터가 같아 건너뜀')
+                        if not _is_parsed(result):
+                            # AI 답이 JSON 이 아니면 화면에는 보여 주지만 저장하지 않는다(다음 실행에서 다시 만듦)
+                            stats['failed'] += 1
+                            logger.warning('%s %s: AI 답이 JSON 형식이 아니어서 저장하지 않음(다시 실행하면 새로 만듦)', topic, label)
+                        else:
+                            stats['made' if made else 'kept'] += 1
+                            logger.info('%s %s: %s', topic, label, '새로 만듦' if made else '데이터가 같아 건너뜀')
                     except HTTPException as error:
                         stats['failed'] += 1
                         logger.warning('%s %s: 실패(%s) %s', topic, label, error.status_code, error.detail)
