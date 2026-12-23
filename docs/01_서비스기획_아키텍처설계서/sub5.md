@@ -176,13 +176,13 @@
 ## 5. 백엔드 설계 (구현 완료)
 
 ### 5.1 API
-| 메서드 | 경로 | 용도 |
-| --- | --- | --- |
-| GET | `/api/sub5/options` | 조건 선택 목록(연도, 물가 있는 연도, 방문객 유형, 업종, 시·군, 읍면동, 기본 기간) |
-| GET | `/api/sub5/summary` | KPI, 명목·실질 비교, 증감 분해, 그룹별 비교(방문객 유형·업종·읍면동)를 한 번에 반환 |
-| GET | `/api/sub5/survey` | 월별 소비자심리 지표와 도민 카드 증감률(결측 달은 null) |
-| GET | `/api/sub5/insight` | 같은 조건으로 집계한 뒤 AI 없이 만든 조건별 요약(`summary`·`risks`·`actions`·`parsed`) 반환. 같은 조건이면 늘 같은 문장 |
-| POST | `/api/sub5/chat` | 질문하기 |
+| 메서드 | 경로 | 용도 | 읽는 테이블 |
+| --- | --- | --- | --- |
+| GET | `/api/sub5/options` | 조건 선택 목록(카드가 12개월 모두 있는 연도, 물가 있는 연도, 방문객 유형, 업종, 시·군, 읍면동, 기본 기간) | `sub5_price_index_yearly`, `sub1_card_consumption_monthly`(읽기만), `common_region` |
+| GET | `/api/sub5/summary` | KPI, 명목·실질 비교, 증감 분해, 그룹별 비교(방문객 유형·업종·읍면동)를 한 번에 반환. `quality_flag = 'outlier'` 제외, 이용건수 30건·10건 기준 적용 | `sub5_price_index_yearly`, `sub1_card_consumption_monthly`(읽기만), `common_region` |
+| GET | `/api/sub5/survey` | 월별 소비자심리 지표와 도민 카드 증감률, 상관(결측 달은 null, 짝이 10개월 이상일 때만) | `sub5_consumer_survey_monthly`, `sub1_card_consumption_monthly`(읽기만, 도민) |
+| GET | `/api/sub5/insight` | 같은 조건으로 집계한 뒤 AI 없이 만든 조건별 요약(`summary`·`risks`·`actions`·`parsed`) 반환. 같은 조건이면 늘 같은 문장 | `summary`와 같은 집계(추가 테이블 없음) |
+| POST | `/api/sub5/chat` | 질문하기. 집계값 + 이전 대화 최근 10개 + 질문을 AI에 보냄. sub5에서 AI 서버를 부르는 유일한 API | `summary`·`survey`와 같은 집계 + AI 서버 |
 
 - 공통 쿼리: `fromYear`(기본 2021), `toYear`(기본 2024), `visitorType`, `industry`, `region`, `dong`(생략하면 모두 `전체`). 응답은 카멜케이스, Swagger 설명은 한국어. 응답에 `outlierExcluded: true`를 넣어 화면이 기준을 표시할 수 있게 합니다.
 - `summary`·`survey`와 `insight`는 따로 불러옵니다(어느 하나가 실패해도 나머지는 표시해야 하므로).
@@ -230,11 +230,11 @@
 
 ## 6. DB 설계
 
-스키마 기준은 `database/migrations/`의 SQL입니다. 테이블 구조·ERD·결합 쿼리는 `sub5_DB_ERD.md`에 있습니다.
-- `202612091117__sub5__create_tables.sql`: 아래 두 테이블과 카드 테이블을 만든 파일
-- `202612091518__sub5__drop_card_amount_monthly.sql`: 카드 테이블(`sub5_card_amount_monthly`)을 삭제. 카드 자료는 sub1·sub4가 적재하므로 sub5에서 적재하지 않기로 했기 때문
+스키마 기준은 Alembic 리비전(`database/alembic/versions/`, 안의 SQL)입니다(2026-12-22 Alembic으로 전환, `alembic upgrade head`로 적용). 예전 SQL(`database/migrations/`)은 같은 번호의 리비전이 실행하는 보관본이라 수정하지 않습니다. 테이블 구조·ERD·결합 쿼리는 `sub5_DB_ERD.md`에 있습니다.
+- `202612091117_sub5_create_tables`: 아래 두 테이블과 카드 테이블을 만든 리비전
+- `202612091518_sub5_drop_card_amount_monthly`: 카드 테이블(`sub5_card_amount_monthly`)을 삭제. 카드 자료는 sub1·sub4가 적재하므로 sub5에서 적재하지 않기로 했기 때문
 
-두 마이그레이션은 공유 DB `3TEAM_JEJU_Commerical`에 적용했고, `load.py`로 두 테이블(물가 5행, 소비자동향 2,160행)을 적재해 검증했습니다(2026-12-10).
+두 리비전은 공유 DB `3TEAM_JEJU_Commerical`에 적용했고, `load.py`로 두 테이블(물가 5행, 소비자동향 2,160행)을 적재해 검증했습니다(2026-12-10).
 
 ### 6.1 테이블
 | 테이블 | 내용 | 키 | 규모 |
