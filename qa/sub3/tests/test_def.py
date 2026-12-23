@@ -191,6 +191,38 @@ def test_D7_more_than_top_limit(client):
     record.same((10, 10, 8), (len(a['dongChart']), len(a['heatmap']['dongs']), len(b['industryChart'])), '상위 10·10·8', resp=r)
 
 
+# (조건, 0개 행을 섞을 조회 함수, 섞을 행). 섞은 행은 고른 범위 안에 있고, 그 범위에서 그 항목은 0개다.
+# 결과 목록이 상위 개수(세부 업종 8개)보다 짧아야 0개 항목이 잘리지 않고 드러난다: 남원읍 음식은 한식·카페 2개뿐이다.
+ZERO_ROW_CASES = [
+    ({'segment': 'specialized', 'region': '서귀포시'}, 'count_by_dong_view',
+     dict(emd_name='성산읍', sigungu_name='서귀포시', view_name='보건의료')),
+    ({'industry': '음식', 'dong': '남원읍'}, 'count_by_dong_mcls',
+     dict(emd_name='남원읍', sigungu_name='서귀포시', mcls_name='중식')),
+]
+
+
+@pytest.mark.parametrize('params,repo_fn,row', ZERO_ROW_CASES, ids=['업종 전체', '업종 선택'])
+def test_D7_zero_count_item_not_listed(client, monkeypatch, params, repo_fn, row):
+    """점포 0개 항목은 업종 막대(industryChart)에 넣지 않는다(규칙 13).
+
+    DB 는 CHECK store_count > 0 으로 0개 행을 막아 올바른 데이터로는 확인할 수 없으므로,
+    조회 결과에 0개 행 하나를 섞어 돌려준다(쿼리·계산은 그대로).
+    업종 묶음은 실제로 있는 것(보건의료)을 써야 한다. 제주 전체에 점포가 없는 묶음은 DB에 나올 수 없다.
+    """
+    from types import SimpleNamespace
+
+    from app.services import sub3 as service
+    real = getattr(service.repo, repo_fn)
+
+    def with_zero_row(*args):
+        return list(real(*args)) + [SimpleNamespace(store_count=0, **row)]
+    monkeypatch.setattr(service.repo, repo_fn, with_zero_row)
+
+    r = client.get(SUM, params=params)
+    body = record.check(r, 200, sample=f'0개 행 섞기 {params}')
+    record.same(expected(**params)['chart'], got(body)['chart'], f'0개 항목 제외 {params}', resp=r)
+
+
 def test_D7_empty_view_not_listed(client):
     """점포가 없는 업종 묶음(수리·개인)은 선택지·차트·히트맵 열에 나오지 않는다."""
     opts = client.get(OPT).json()
