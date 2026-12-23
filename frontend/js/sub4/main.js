@@ -718,7 +718,8 @@ const showInsightIdle = (changed) => {
 
 let insightSeq = 0;
 let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
-const loadInsight = async (v) => {
+// refresh=true 면 서버가 보관한 결과(30분) 대신 새로 만든다. 같은 조건으로 다시 누를 때(「다시 만들기」·「다시 시도」) 쓴다(2026-12-22 팀 결정 C4).
+const loadInsight = async (v, { refresh = false } = {}) => {
   if (!v) return;   // 아직 데이터를 못 불러왔으면 만들지 않는다
   const seq = ++insightSeq;
   const basis = scopeLabel();
@@ -732,7 +733,7 @@ const loadInsight = async (v) => {
     }
     const data = USE_SAMPLE
       ? await new Promise((resolve) => setTimeout(() => resolve(buildSampleInsight(v)), 500))
-      : await api.getInsight('/api/sub4/insight', requestParams());
+      : await api.getInsight('/api/sub4/insight', refresh ? { ...requestParams(), refresh: true } : requestParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     $('insight-basis').textContent = `기준: ${basis}`;
@@ -899,8 +900,8 @@ $('year-select').addEventListener('change', (event) => { state.year = event.targ
 $('visitor-select').addEventListener('change', (event) => { state.visitorType = event.target.value; render(); });
 $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
 $('data-retry').addEventListener('click', () => (allTrend.length ? render() : init()));
-$('insight-refresh').addEventListener('click', () => loadInsight(current));
-$('insight-retry').addEventListener('click', () => loadInsight(current));
+$('insight-refresh').addEventListener('click', () => loadInsight(current, { refresh: insightShown }));   // 처음 누르면 보관 결과가 있으면 그것을, 만든 뒤에는 새로
+$('insight-retry').addEventListener('click', () => loadInsight(current, { refresh: true }));
 
 $('data-badge').hidden = !USE_SAMPLE;
 initLayout('sub4');

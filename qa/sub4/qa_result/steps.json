@@ -1395,10 +1395,10 @@
       "query",
       "year"
      ],
-     "msg": "String should match pattern '^(\\d{4})?$'",
+     "msg": "String should match pattern '^([0-9]{4})?$'",
      "input": "abcd",
      "ctx": {
-      "pattern": "^(\\d{4})?$"
+      "pattern": "^([0-9]{4})?$"
      }
     }
    ]

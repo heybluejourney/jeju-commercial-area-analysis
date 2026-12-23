@@ -198,7 +198,8 @@ let insightShown = false;     // 지금 화면에 인사이트(또는 오류)가
 let insightKey = null;        // 인사이트 영역이 기준으로 삼는 조회 조건
 let insightPending = false;   // 조건이 바뀌어 자동 생성을 기다리는 중이면 true
 let autoInsightTimer = null;
-const loadInsight = async () => {
+// refresh=true 면 서버가 보관한 결과(30분) 대신 새로 만든다(「다시 만들기」·「다시 시도」, 2026-12-22 팀 결정 C4).
+const loadInsight = async ({ refresh = false } = {}) => {
   clearTimeout(autoInsightTimer);   // 버튼으로 직접 만들면 예약된 자동 생성은 취소한다
   insightPending = false;
   const seq = ++insightSeq;
@@ -211,7 +212,8 @@ const loadInsight = async () => {
     if (new URLSearchParams(location.search).get('insight') === 'error') {
       throw Object.assign(new Error('미리보기: 오류 상태'), { status: 502 });
     }
-    const data = await api.getInsight('/api/sub3/insight', conditionParams());
+    const params = refresh ? { ...conditionParams(), refresh: true } : conditionParams();
+    const data = await api.getInsight('/api/sub3/insight', params);
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     $('insight-basis').textContent = `기준: ${basis}`;
@@ -351,8 +353,9 @@ const bindEvents = () => {
   $('industry-select').addEventListener('change', (event) => { state.industry = event.target.value; render(); });
   $('dong-select').addEventListener('change', (event) => { state.dong = event.target.value; render(); });
   $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
-  $('insight-refresh').addEventListener('click', loadInsight);
-  $('insight-retry').addEventListener('click', loadInsight);
+  // 만든 뒤의 「다시 만들기」와 「다시 시도」는 같은 조건으로 새로 만든다. 처음 「AI 인사이트 만들기」는 보관 결과가 있으면 그것을 쓴다.
+  $('insight-refresh').addEventListener('click', () => loadInsight({ refresh: insightShown }));
+  $('insight-retry').addEventListener('click', () => loadInsight({ refresh: true }));
   $('summary-retry').addEventListener('click', render);
 };
 

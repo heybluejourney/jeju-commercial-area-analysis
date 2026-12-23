@@ -125,15 +125,30 @@ def test_B2_chat_spaces_are_trimmed_in_prompt(client, ai):
     record.same(True, ai.prompts[-1].endswith('[사용자 질문]\n오후  비율은?'), '앞뒤 공백만 지운다')
 
 
-@pytest.mark.parametrize('value', ['도민 ', ' 도민', '도민\u3000', '내국인  관광객'])
-@pytest.mark.parametrize('api', ['summary', 'insight', 'chat'])
-def test_B2_visitor_type_spaces_are_not_matched(client, ai, api, value):
-    """방문객 유형은 정확히 같아야 한다. 공백이 붙거나 겹치면 없는 유형(404)이다(세 API 모두)."""
+def _call(client, api, cond):
     if api == 'chat':
-        r = client.post(CHAT, json={'visitorType': value, 'messages': Q})
+        return client.post(CHAT, json={**cond, 'messages': Q})
+    return client.get(f'{B}/{api}', params={**cond, 'refresh': 'true'} if api == 'insight' else cond)
+
+
+@pytest.mark.parametrize('value', ['도민 ', ' 도민', '도민\u3000'])
+@pytest.mark.parametrize('api', ['summary', 'insight', 'chat'])
+def test_B2_visitor_type_spaces_are_trimmed(client, ai, api, value):
+    """방문객 유형의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과·프롬프트다(세 API 모두)."""
+    r = _call(client, api, {'visitorType': value})
+    record.check(r, 200, sample=f'{api} visitorType={value!r}')
+    clean = _call(client, api, {'visitorType': '도민'})
+    if api == 'summary':
+        record.same(clean.json(), r.json(), "'도민' 과 같은 결과", resp=r)
     else:
-        r = client.get(f'{B}/{api}', params={'visitorType': value})
-    record.check(r, 404, kind='없는 조건', sample=f'{api} visitorType={value!r}')
+        record.same(ai.prompts[0], ai.prompts[-1], "'도민' 과 같은 프롬프트", resp=r)
+
+
+@pytest.mark.parametrize('api', ['summary', 'insight', 'chat'])
+def test_B2_visitor_type_inner_spaces_are_not_matched(client, ai, api):
+    """안쪽 공백이 겹치면 없는 유형(404)이다(세 API 모두)."""
+    r = _call(client, api, {'visitorType': '내국인  관광객'})
+    record.check(r, 404, kind='없는 조건', sample=f'{api} visitorType=\'내국인  관광객\'')
 
 
 @pytest.mark.parametrize('value,status', [('2016', 404), ('2017', 200), ('2019', 200), ('2020', 404), ('0000', 404), ('9999', 404)])
@@ -164,16 +179,24 @@ def test_B3_chat_year_null_is_all_period(client, ai):
     record.same(True, '"기간": "전체 기간"' in ai.prompts[-1], '전체 기간으로 묻는다', resp=r)
 
 
-@pytest.mark.parametrize('value', ['201', '20171', '17', ' 2017', '2017 ', '20 17', '2017-01', '201701', '2017.0', '2017년', 'abcd', '-201', '+201', '1e03',
-                                   '0x7E1', '2017\n'])
+@pytest.mark.parametrize('value', ['201', '20171', '17', '20 17', '2017-01', '201701', '2017.0', '2017년', 'abcd', '-201', '+201', '1e03',
+                                   '0x7E1'])
 @pytest.mark.parametrize('api', ['summary', 'insight'])
 def test_B4_year_format(client, ai, api, value):
-    """year가 4자리 숫자가 아니면 422다(자릿수 ±1, 공백, 구분자, 연월, 소수, 글자)."""
+    """year가 4자리 숫자가 아니면 422다(자릿수 ±1, 안쪽 공백, 구분자, 연월, 소수, 글자)."""
     r = client.get(f'{B}/{api}', params={'year': value})
     record.check(r, 422, kind='잘못된 입력', sample=f'{api} year={value!r}')
 
 
-@pytest.mark.parametrize('value', ['201', '20171', ' 2017', '2017-01', 'abcd'])
+@pytest.mark.parametrize('value', [' 2017', '2017 ', '2017\n'])
+@pytest.mark.parametrize('api', ['summary', 'insight', 'chat'])
+def test_B4_year_spaces_are_trimmed(client, ai, api, value):
+    """연도의 앞뒤 공백은 지우고 형식을 본다(팀 결정 C3, 2026-12-22. 전에는 422)."""
+    r = _call(client, api, {'year': value})
+    record.check(r, 200, sample=f'{api} year={value!r}')
+
+
+@pytest.mark.parametrize('value', ['201', '20171', '20 17', '2017-01', 'abcd', '２０１７'])
 def test_B4_chat_year_format(client, ai, value):
     """질문하기 본문의 year도 같은 규칙이다(규칙 8)."""
     r = client.post(CHAT, json={'year': value, 'messages': Q})
@@ -183,16 +206,21 @@ def test_B4_chat_year_format(client, ai, value):
 
 @pytest.mark.parametrize('value', ['２０１７', '٢٠١٧', '२०१७'], ids=['fullwidth', 'arabic', 'devanagari'])
 def test_B4_year_non_ascii_digits(client, value):
-    """전각·아랍 숫자로 쓴 연도는 4자리 숫자가 아니므로 422다."""
+    """전각·아랍 숫자로 쓴 연도는 보통 숫자(0~9) 4자리가 아니므로 422다(팀 결정 Q2, 2026-12-22)."""
     r = client.get(SUMMARY, params={'year': value})
     record.check(r, 422, kind='잘못된 입력', sample=f'year={value}')
 
 
 @pytest.mark.parametrize('api', ['summary', 'chat'])
 def test_B4_visitor_type_empty(client, ai, api):
-    """빈 방문객 유형("")은 선택지(전체·도민·내국인 관광객·외국인 관광객)에 없으므로 404다(규칙 7을 글자 그대로 읽음)."""
-    r = client.post(CHAT, json={'visitorType': '', 'messages': Q}) if api == 'chat' else client.get(SUMMARY, params={'visitorType': ''})
-    record.check(r, 404, kind='없는 조건', sample=f'{api} visitorType=""')
+    """빈 방문객 유형("")은 「전체」로 본다(팀 결정 Q3, 2026-12-22). 「전체」와 같은 결과·프롬프트다."""
+    r = _call(client, api, {'visitorType': ''})
+    record.check(r, 200, sample=f'{api} visitorType=""')
+    whole = _call(client, api, {'visitorType': '전체'})
+    if api == 'summary':
+        record.same(whole.json(), r.json(), "'전체' 와 같은 결과", resp=r)
+    else:
+        record.same(ai.prompts[0], ai.prompts[-1], "'전체' 와 같은 프롬프트", resp=r)
 
 
 def test_B4_year_empty_is_all_period(client):
@@ -254,7 +282,7 @@ def test_B7_chat_weird_text(client, ai_http, text):
     record.check(r, 200, sample=f'질문 {text[:12]!r}')
 
 
-@pytest.mark.parametrize('text', ['😀' * 3, "'; DROP TABLE x; --", '<b>도민</b>', '%', '_', '9' * 30, '가\x00나', '전체 '])
+@pytest.mark.parametrize('text', ['😀' * 3, "'; DROP TABLE x; --", '<b>도민</b>', '%', '_', '9' * 30, '가\x00나', '전 체'])
 @pytest.mark.parametrize('api', ['summary', 'insight'])
 def test_B7_visitor_type_weird_text(client, ai, api, text):
     """방문객 유형에 특이한 글자를 넣으면 없는 유형(404)이고 서버 오류가 아니다."""

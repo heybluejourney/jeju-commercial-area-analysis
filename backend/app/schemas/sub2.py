@@ -14,15 +14,18 @@
 
 from pydantic import Field, model_validator
 
-from app.schemas.common import CamelModel, ChatRequest
+from app.schemas.common import CamelModel, ChatRequest, ConditionModel
 
 YEAR_MONTH_PATTERN = r'^20[0-9]{2}(0[1-9]|1[0-2])$'
 
 
 # ---------------------------------------------------------------- 요청
 
-class Sub2Condition(CamelModel):
-    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다."""
+class Sub2Condition(ConditionModel):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
+
+    ConditionModel(공통)이 글자 칸의 앞뒤 공백을 지우고 깨진 유니코드를 '?' 로 바꿔 받는다(2026-12-22 팀 결정 C3).
+    """
 
     ym_from: str | None = Field(default=None, pattern=YEAR_MONTH_PATTERN,
                                 description='시작 월(YYYYMM). 비우면 데이터 첫 달')

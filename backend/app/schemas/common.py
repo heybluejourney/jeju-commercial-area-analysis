@@ -26,12 +26,15 @@ class ConditionModel(CamelModel):
 
     글자 칸에 짝이 맞지 않는 유니코드(예: \\ud800)가 오면 받을 때 '?' 로 바꾼다. 그대로 두면 DB 조회나
     안내 문구를 만들 때 500 이 난다. '?' 는 어느 목록에도 없는 이름이라 주제 서비스가 없는 조건(404)으로 처리한다.
+    글자 칸의 앞뒤 공백(띄어쓰기·줄바꿈·탭·전각 공백)은 지운다(2026-12-22 팀 결정 C3, SPEC_common.md C10).
+    공백을 지워 빈 값('')이 되면 그 뜻(기본값·전체·형식 오류)은 주제 모델이 정한다.
     """
 
     @field_validator('*', mode='before')
     @classmethod
-    def clean_broken_unicode(cls, value):
-        return clean_text(value)
+    def clean_condition_text(cls, value):
+        value = clean_text(value)
+        return value.strip() if isinstance(value, str) else value
 
 
 class InsightResult(CamelModel):

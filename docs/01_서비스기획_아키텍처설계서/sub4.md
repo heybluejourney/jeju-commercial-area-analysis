@@ -110,7 +110,7 @@
 - 접속하면 sub4 API를 한 번(`GET /api/sub4/summary`, 조건 없음)만 부릅니다. **`/options` API가 없어** 기간 목록은 첫 응답의 월 목록(`allTrend`)으로 만들고, 방문객 유형 목록은 `main.js`의 `VISITOR_TYPES` 상수(백엔드와 같은 값)를 씁니다. 기간 목록은 유형을 바꿔도 다시 만들지 않습니다.
 - 기간이나 방문객 유형을 바꾸면 바로 `summary`를 다시 부르고 차트·KPI를 다시 그립니다. 기본값(전체)은 파라미터로 보내지 않습니다. 더 새로운 조회가 있으면 이전 응답은 버립니다(`loadSeq`).
 - 한 유형을 고르면 유형끼리 비교하는 패널 3개(#6, #7, #9)를 숨기고, 단위 문구를 "전체 이용금액 대비" → "도민 합계 대비"처럼 바꿉니다.
-- 인사이트는 **자동으로 만들지 않습니다.** 조건이 바뀌면 보이던 인사이트를 지우고 버튼 안내로 돌리며, 질문하기 대화도 초기화합니다. 버튼을 누를 때만 `/insight`를 부르고(AI 서버 토큰은 팀 전체가 1분 10회 공유, 2026-12-15 변경, S4-04), 만드는 중에는 버튼을 막고, 그사이 조건이 바뀌면 늦게 온 응답은 버립니다(`insightSeq`).
+- 인사이트는 **자동으로 만들지 않습니다.** 조건이 바뀌면 보이던 인사이트를 지우고 버튼 안내로 돌리며, 질문하기 대화도 초기화합니다. 버튼을 누를 때만 `/insight`를 부르고(AI 서버 토큰은 팀 전체가 1분 10회 공유, 2026-12-15 변경, S4-04), 만드는 중에는 버튼을 막고, 그사이 조건이 바뀌면 늦게 온 응답은 버립니다(`insightSeq`). 같은 조건의 결과는 서버가 30분 보관해 처음 누르면 보관 결과를 바로 주고, 같은 조건으로 다시 누르면(「다시 만들기」·「다시 시도」) `refresh=true`로 새로 만듭니다(2026-12-22 팀 결정 C4). 버튼 없는 자동 생성(공통 규칙, 조건 변경 1초 뒤)은 담당자가 변경 예정입니다.
 - 차트와 인사이트는 따로 불러옵니다. 인사이트가 실패해도 차트는 그대로입니다.
 - 조회에 실패하면 이전 유형의 차트가 남습니다(선택 상자와 차트의 유형이 다를 수 있음). 「다시 시도」로 새로 불러옵니다.
 - 오류 상태 미리보기: `sub4.html?insight=error`(AI를 부르지 않음).
@@ -130,7 +130,7 @@
 | GET | `/api/sub4/insight` | 같은 조건으로 집계 후 AI 인사이트 반환 |
 | POST | `/api/sub4/chat` | 질문하기 |
 
-- 조회 조건(`Sub4Condition`): `year`(4자리 숫자, 비우면 전체 기간), `visitorType`(기본 `전체`, sub5와 같은 이름·값). `summary`·`insight`는 쿼리 파라미터, `chat`은 요청 본문 필드로 같은 이름을 씁니다. 응답은 카멜케이스, Swagger 설명은 한국어입니다.
+- 조회 조건(`Sub4Condition`): `year`(보통 숫자 0~9 4자리 `^([0-9]{4})?$`, 비우면 전체 기간. 전각·아랍 숫자는 422, 2026-12-22 팀 결정 Q2), `visitorType`(기본 `전체`, 빈 값도 `전체`(팀 결정 Q3), sub5와 같은 이름·값). 조건 모델은 공통 `ConditionModel`을 상속해 앞뒤 공백을 지우고 확인합니다(팀 결정 C3). `summary`·`insight`는 쿼리 파라미터, `chat`은 요청 본문 필드로 같은 이름을 씁니다. 응답은 카멜케이스, Swagger 설명은 한국어입니다.
 - 응답(`Sub4Summary`): `hourly`, `userAge`, `userTime`, `ageTime`, `trend`, `kpi`(`topTime`, `secondTime`, `topAge`, `unknownAgeRatio`, `residentRatio`, `visitorType`, `visitorShare`, `holidayGap`).
 - `summary`와 `insight`는 분리합니다(인사이트가 느리거나 실패해도 차트는 표시해야 하므로).
 - 오류: 없는 연도(예: `year=2030`)·없는 방문객 유형(예: `법인`)은 `404`, 연도 형식 오류와 마지막 메시지가 사용자 질문이 아닌 `chat`은 `422`, DB 연결 실패는 `503`, AI 서버 호출 실패는 `502`(원인을 한국어 `detail`로).
@@ -156,7 +156,7 @@
 | model / schema | `app/models/sub4.py`, `app/schemas/sub4.py` | `Sub4CardTimeMonthly`, `Sub4HolidayMonthly` 테이블 매핑(테이블을 만들지 않음), 요청·응답 모델 |
 
 - 조회 쿼리 수는 `전체`일 때 5개, 한 유형일 때 6개입니다(비중을 구하려고 유형으로 좁히지 않은 합계를 한 번 더 조회).
-- 인사이트·질문하기는 `get_summary`를 다시 실행해 같은 집계를 한 번 더 조회합니다(캐시하지 않음).
+- 인사이트·질문하기는 `get_summary`를 다시 실행해 같은 집계를 한 번 더 조회합니다(집계는 캐시하지 않음. 인사이트 결과만 `create_insight_cached`로 30분 보관).
 
 ### 5.3 AI 프롬프트 (공통 규칙 적용)
 - 역할(`ROLE`): `제주 카드 소비 데이터 분석가`. 주제(`TOPIC`): 시간대·연령대·이용자 구분별 소비 패턴과 공휴일 수의 관계. 공통 `common/insight.py`의 `create_insight()` → `prompt.py`의 `build_prompt()`가 조립합니다.
@@ -199,7 +199,7 @@
 | 카드 CSV | (사람이 내려받음) | 제주데이터허브 → `data/raw/sub4/시간대별카드이용금액현황.csv` | ✅ 완료 |
 | 수집 | `backend/collectors/sub4/collect_holidays.py` | 특일 정보 API(2017~2026년) → `data/raw/sub4/holidays_raw.csv` (함께 만드는 `holidays_monthly.csv`는 적재에 쓰지 않음) | ✅ 완료 |
 | 가공 | `backend/collectors/sub4/preprocess.py` | `data/raw/sub4` → `data/processed/sub4/card_time.csv`(11,306행), `holidays_monthly.csv`(120행) | ✅ 완료 |
-| 적재 | `backend/collectors/sub4/load.py` | 위 CSV → 두 테이블(트랜잭션 하나에서 TRUNCATE 후 COPY, 행 수·합계가 CSV와 다르면 전체 취소) | ✅ 완료(2026-12-10) |
+| 적재 | `backend/collectors/sub4/load.py` | 위 CSV → 두 테이블(트랜잭션 하나에서 TRUNCATE 후 COPY, 행 수·합계가 CSV와 다르면 전체 취소. 카드 자료의 달 중 공휴일 표에 없는 달이 있어도 전체 취소 — 월별 추이는 두 표를 내부 조인하므로 빠진 달이 화면에서 사라지기 때문, 2026-12-22 팀 결정 Q4) | ✅ 완료(2026-12-10) |
 
 가공 규칙: 컬럼 이름을 `year_month`, `amount_million`으로 바꾸고, 모르는 시간대·이용자 유형이 있으면 멈춥니다(값을 임의로 바꾸지 않음). 공휴일은 같은 날짜를 1일로 세고, 평일(월~금) 수를 따로 세며, 공휴일 없는 달은 0으로 채웁니다.
 

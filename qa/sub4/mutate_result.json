@@ -99,7 +99,7 @@
   "rule": 3,
   "about": "응답 칸을 camelCase 로 바꾸지 않는다 (규칙 3)",
   "caught": true,
-  "note": "새 실패 68",
+  "note": "새 실패 60",
   "new": [
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[summary-params0]",
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[summary-params1]",
@@ -107,18 +107,9 @@
    "tests/test_ab.py::test_A1_summary_year",
    "tests/test_ab.py::test_A3_error_shapes",
    "tests/test_ab.py::test_A4_api_docs",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub3c4\\ubbfc\\u3000]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub3c4\\ubbfc\\u3000]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub3c4\\ubbfc\\u3000]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[chat]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[insight]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[summary]",
    "tests/test_ab.py::test_B5_chat_bad_body[body12]",
    "tests/test_ab.py::test_B5_chat_bad_body[body13]",
    "tests/test_ab.py::test_B7_broken_unicode_visitor_type_in_chat",
@@ -128,7 +119,7 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-<b>\\ub3c4\\ubbfc</b>]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\U0001f600\\U0001f600\\U0001f600]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uac00\\x00\\ub098]",
-   "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uc804\\uccb4 ]",
+   "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-_]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-%]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-'; DROP TABLE x; --]",
@@ -136,7 +127,7 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-<b>\\ub3c4\\ubbfc</b>]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\U0001f600\\U0001f600\\U0001f600]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uac00\\x00\\ub098]",
-   "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804\\uccb4 ]",
+   "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-_]",
    "tests/test_ch.py::test_H4_ai_not_called_when_input_is_bad[bad_visitor]",
    "tests/test_def.py::test_D4_fixed_display_order",
@@ -158,6 +149,7 @@
    "tests/test_def.py::test_D7_three_month_year",
    "tests/test_def.py::test_D7_top_time_first_or_last[max_first]",
    "tests/test_def.py::test_D7_top_time_first_or_last[max_last]",
+   "tests/test_def.py::test_D7_trend_keeps_months_without_holiday_row",
    "tests/test_def.py::test_D7_visitor_totals_add_up",
    "tests/test_def.py::test_E1_latest_month_moves_with_data",
    "tests/test_def.py::test_F1_many_holiday_threshold[weekday1]",
@@ -192,6 +184,72 @@
    "tests/test_ab.py::test_B4_year_format[insight-201]",
    "tests/test_ab.py::test_B4_year_format[summary-20171]",
    "tests/test_ab.py::test_B4_year_format[summary-201]"
+  ]
+ },
+ {
+  "rule": 5,
+  "about": "연도에 전각·아랍 숫자도 받는다(팀 결정 Q2) (규칙 5)",
+  "caught": true,
+  "note": "새 실패 4",
+  "new": [
+   "tests/test_ab.py::test_B4_chat_year_format[\\uff12\\uff10\\uff11\\uff17]",
+   "tests/test_ab.py::test_B4_year_non_ascii_digits[arabic]",
+   "tests/test_ab.py::test_B4_year_non_ascii_digits[devanagari]",
+   "tests/test_ab.py::test_B4_year_non_ascii_digits[fullwidth]"
+  ]
+ },
+ {
+  "rule": 7,
+  "about": "빈 방문객 유형을 404로 거절한다(팀 결정 Q3) (규칙 7)",
+  "caught": true,
+  "note": "새 실패 2",
+  "new": [
+   "tests/test_ab.py::test_B4_visitor_type_empty[chat]",
+   "tests/test_ab.py::test_B4_visitor_type_empty[summary]"
+  ]
+ },
+ {
+  "rule": 7,
+  "about": "방문객 유형의 앞뒤 공백을 지우지 않는다(팀 결정 C3) (규칙 7)",
+  "caught": true,
+  "note": "새 실패 18",
+  "new": [
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[chat- \\ub3c4\\ubbfc]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[chat-\\ub3c4\\ubbfc ]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[chat-\\ub3c4\\ubbfc\\u3000]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[insight- \\ub3c4\\ubbfc]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[insight-\\ub3c4\\ubbfc ]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[insight-\\ub3c4\\ubbfc\\u3000]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[summary- \\ub3c4\\ubbfc]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[summary-\\ub3c4\\ubbfc ]",
+   "tests/test_ab.py::test_B2_visitor_type_spaces_are_trimmed[summary-\\ub3c4\\ubbfc\\u3000]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[chat- 2017]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[chat-2017 ]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[chat-2017\\n]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[insight- 2017]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[insight-2017 ]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[insight-2017\\n]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[summary- 2017]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[summary-2017 ]",
+   "tests/test_ab.py::test_B4_year_spaces_are_trimmed[summary-2017\\n]"
+  ]
+ },
+ {
+  "rule": 17,
+  "about": "같은 조건이어도 인사이트를 보관하지 않는다(팀 결정 C4) (규칙 17)",
+  "caught": true,
+  "note": "새 실패 1",
+  "new": [
+   "tests/test_ch.py::test_H4_insight_same_condition_is_reused"
+  ]
+ },
+ {
+  "rule": 17,
+  "about": "refresh=true 여도 보관 결과를 준다(팀 결정 C4) (규칙 17)",
+  "caught": true,
+  "note": "새 실패 1",
+  "new": [
+   "tests/test_ch.py::test_H4_insight_refresh_makes_new"
   ]
  },
  {
@@ -246,21 +304,12 @@
   "rule": 7,
   "about": "없는 방문객 유형을 404로 거절하지 않는다 (규칙 7)",
   "caught": true,
-  "note": "새 실패 31",
+  "note": "새 실패 22",
   "new": [
    "tests/test_ab.py::test_A3_error_shapes",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[chat-\\ub3c4\\ubbfc\\u3000]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[insight-\\ub3c4\\ubbfc\\u3000]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary- \\ub3c4\\ubbfc]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub3c4\\ubbfc ]",
-   "tests/test_ab.py::test_B2_visitor_type_spaces_are_not_matched[summary-\\ub3c4\\ubbfc\\u3000]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[chat]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[insight]",
+   "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[summary]",
    "tests/test_ab.py::test_B7_broken_unicode_visitor_type_in_chat",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-%]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-'; DROP TABLE x; --]",
@@ -268,7 +317,7 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-<b>\\ub3c4\\ubbfc</b>]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\U0001f600\\U0001f600\\U0001f600]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uac00\\x00\\ub098]",
-   "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uc804\\uccb4 ]",
+   "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[insight-_]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-%]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-'; DROP TABLE x; --]",
@@ -276,7 +325,7 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-<b>\\ub3c4\\ubbfc</b>]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\U0001f600\\U0001f600\\U0001f600]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uac00\\x00\\ub098]",
-   "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804\\uccb4 ]",
+   "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-_]",
    "tests/test_ch.py::test_H4_ai_not_called_when_input_is_bad[bad_visitor]"
   ]
@@ -355,7 +404,7 @@
   "rule": 12,
   "about": "AI 실패를 502가 아니라 500으로 낸다 (규칙 12)",
   "caught": true,
-  "note": "새 실패 44",
+  "note": "새 실패 46",
   "new": [
    "tests/test_ch.py::test_C3_timeout_setting",
    "tests/test_ch.py::test_C3_token_missing_or_empty[-\\ube48 \\uac12-chat]",
@@ -399,6 +448,8 @@
    "tests/test_ch.py::test_H2_odd_http_body_is_502[result_object-insight]",
    "tests/test_ch.py::test_H2_odd_http_body_is_502[result_true-chat]",
    "tests/test_ch.py::test_H2_odd_http_body_is_502[result_true-insight]",
+   "tests/test_k.py::test_K6_connect_error_hides_ai_server_address[connect]",
+   "tests/test_k.py::test_K6_connect_error_hides_ai_server_address[protocol]",
    "tests/test_k.py::test_K6_error_detail_is_not_leaked[chat]",
    "tests/test_k.py::test_K6_error_detail_is_not_leaked[insight]"
   ]
@@ -407,13 +458,15 @@
   "rule": 12,
   "about": "연결 실패를 잡지 않는다 (규칙 12)",
   "caught": true,
-  "note": "새 실패 5",
+  "note": "새 실패 7",
   "new": [
    "tests/test_ch.py::test_H1_ai_failure_is_502[\\uc54c \\uc218 \\uc5c6\\ub294 \\uc5f0\\uacb0 \\uc624\\ub958-chat]",
    "tests/test_ch.py::test_H1_ai_failure_is_502[\\uc54c \\uc218 \\uc5c6\\ub294 \\uc5f0\\uacb0 \\uc624\\ub958-insight]",
    "tests/test_ch.py::test_H1_ai_failure_is_502[\\uc5f0\\uacb0 \\uc2e4\\ud328-chat]",
    "tests/test_ch.py::test_H1_ai_failure_is_502[\\uc5f0\\uacb0 \\uc2e4\\ud328-insight]",
-   "tests/test_ch.py::test_H1_summary_works_when_ai_is_down"
+   "tests/test_ch.py::test_H1_summary_works_when_ai_is_down",
+   "tests/test_k.py::test_K6_connect_error_hides_ai_server_address[connect]",
+   "tests/test_k.py::test_K6_connect_error_hides_ai_server_address[protocol]"
   ]
  },
  {
@@ -429,12 +482,9 @@
  {
   "rule": 14,
   "about": "굵게 글자를 HTML 로 넣는다 (규칙 14)",
-  "caught": true,
-  "note": "새 실패 2",
-  "new": [
-   "tests/test_k.py::test_B7_answer_bold_markup_is_safe[bold]",
-   "tests/test_k.py::test_B7_answer_bold_markup_is_safe[html_in_bold]"
-  ]
+  "caught": false,
+  "note": "새 실패 0",
+  "new": []
  },
  {
   "rule": 14,

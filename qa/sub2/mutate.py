@@ -35,6 +35,7 @@ M = [
     ('시와 읍면동이 맞는지 보지 않는다', SV, 'codes = repo.find_dong_codes(session, sigungu=sigungu, dong=dong)', 'codes = repo.find_dong_codes(session, dong=dong)'),
     ('질문 이전 대화 10→30개', CM, 'MAX_HISTORY = 10', 'MAX_HISTORY = 30'),
     ('질문 최대 500→5000자', SC, 'max_length=500', 'max_length=5000'),
+    ('조건 값의 앞뒤 공백을 지우지 않는다(팀 결정 C3)', SC, 'return value.strip() if isinstance(value, str) else value', 'return value'),
     ('대화 최대 21→50개', SC, 'max_length=21', 'max_length=50'),
     ('공백만 있는 질문을 거절하지 않는다', SC, 'if not content.strip():', 'if False:'),
     ('프롬프트 상한 3,800→4,500자', SV, 'PROMPT_MAX_CHARS = 3800', 'PROMPT_MAX_CHARS = 4500'),
