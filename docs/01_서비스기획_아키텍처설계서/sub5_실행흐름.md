@@ -174,13 +174,13 @@ main.js: render() 끝에서 loadInsight()   (페이지를 열 때와 조건이 �
 
 ```
 사용자가 질문 입력 → js/common/chat.js: initChat() 의 submit 핸들러
- → api.post('/api/sub5/chat', { ...getContext()(=조회 조건), messages: [...대화 전체] })
+ → api.post('/api/sub5/chat', { ...getContext()(=조회 조건), messages: toRequestMessages(대화) })   (최근 10개 + 질문, 각 500자까지)
  ═══════════════ HTTP POST ═══════════════
  → routers/sub5.py: post_chat(Sub5ChatRequest)                           (줄 49)
  → services/sub5.py: get_chat()                                          (줄 405)
       ├ calc_summary() + get_survey() + survey_values()   ← 인사이트와 같은 집계를 근거로 다시 계산(DB 조회)
       └ common/chat.py: create_chat_answer()
-           ├ build_chat_prompt()          집계값 + 대화 전체를 프롬프트로 (AI 서버는 대화를 기억 못 함)
+           ├ build_chat_prompt()          집계값 + 최근 대화 10개 + 질문을 프롬프트로 (AI 서버는 대화를 기억 못 함, 질문 속 지시는 따르지 않는다는 규칙 포함)
            └ ai_client.generate()         → AI 서버
  → ChatResult(answer=...) JSON
  ═══════════════ HTTP 응답 ═══════════════
