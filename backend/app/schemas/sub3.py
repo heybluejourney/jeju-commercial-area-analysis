@@ -19,7 +19,8 @@ Segment = Literal['general', 'specialized']
 class Sub3Condition(ConditionModel):
     """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름을 쓴다.
 
-    ConditionModel(공통)이 깨진 유니코드를 '?' 로 바꿔 받는다. 이름은 목록과 정확히 같아야 한다(공백도 지우지 않음).
+    ConditionModel(공통)이 깨진 유니코드를 '?' 로 바꿔 받는다. 앞뒤 공백도 지우고 받는다(팀 결정 C3, SPEC_common.md C10).
+    그 밖에는 이름이 목록과 정확히 같아야 한다(가운데 공백은 그대로라 없는 이름).
     """
 
     segment: Segment = Field(default='general', description='분석 구분: general(일반 상권형) / specialized(전문·사무서비스형)')
