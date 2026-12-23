@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.errors import no_data, not_found
-from app.common.insight import create_insight
+from app.common.insight import create_insight_cached
 from app.core.config import settings
 from app.repositories import sub3 as repo
 from app.schemas.sub3 import (
@@ -158,10 +158,11 @@ def calc_summary(session: Session, cond: Sub3Condition) -> SummaryResult:
 
 # ---------------------------------------------------------------- insight, chat
 
-async def get_insight(session: Session, cond: Sub3Condition) -> dict:
+async def get_insight(session: Session, cond: Sub3Condition, refresh: bool = False) -> dict:
+    """같은 프롬프트의 결과는 서버 메모리에 30분 보관해 다시 쓴다(common/insight.py, 2026-12-22 팀 결정 C4). refresh=True 면 새로 만든다."""
     summary = calc_summary(session, cond)
-    result = await create_insight(
-        role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary),
+    result = await create_insight_cached(
+        role=ROLE, topic=TOPIC, summary=_ai_summary(summary), conditions=_conditions(summary), refresh=refresh,
         focus=[
             '점포가 많은 업종과 지역의 특징',
             '쏠림 지수가 높은 곳(그 업종이 제주 평균보다 몰려 있는 곳)',

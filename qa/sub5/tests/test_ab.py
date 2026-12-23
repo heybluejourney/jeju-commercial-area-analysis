@@ -128,8 +128,16 @@ def test_B2_chat_spaces_are_trimmed_in_prompt(client, ai):
 
 
 @pytest.mark.parametrize('name,value', [('visitorType', '도민 '), ('visitorType', ' 도민'), ('industry', '소매업\u3000'), ('dong', ' 애월읍'), ('region', '제주시 ')])
-def test_B2_condition_spaces_are_not_matched(client, name, value):
-    """조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다."""
+def test_B2_condition_spaces_are_trimmed(client, name, value):
+    """조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다."""
+    r = client.get(f'{B}/summary', params={name: value})
+    record.check(r, 200, sample=f'{name}={value!r}')
+    record.same(client.get(f'{B}/summary', params={name: value.strip()}).json(), r.json(), '공백을 뺀 이름과 같은 결과', resp=r)
+
+
+@pytest.mark.parametrize('name,value', [('visitorType', '내국인  관광객'), ('dong', '애월 읍')])
+def test_B2_condition_inner_spaces_are_not_matched(client, name, value):
+    """안쪽 공백이 다르면 없는 조건(404)이다."""
     r = client.get(f'{B}/summary', params={name: value})
     record.check(r, 404, kind='없는 조건', sample=f'{name}={value!r}')
 

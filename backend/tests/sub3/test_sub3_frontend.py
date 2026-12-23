@@ -76,8 +76,16 @@ def test_load_insight_clears_pending_schedule(source):
 
 def test_buttons_still_wired(source):
     """버튼(다시 만들기)과 오류 시 다시 시도는 남겨 둔다."""
-    assert "$('insight-refresh').addEventListener('click', loadInsight);" in source
-    assert "$('insight-retry').addEventListener('click', loadInsight);" in source
+    assert "$('insight-refresh').addEventListener('click', () => loadInsight({ refresh: insightShown }));" in source
+    assert "$('insight-retry').addEventListener('click', () => loadInsight({ refresh: true }));" in source
+
+
+def test_refresh_param_only_when_remaking(source):
+    """팀 결정 C4(2026-12-22): 자동 생성은 서버 보관 결과를 쓰고, 다시 만들 때만 refresh=true 를 보낸다."""
+    body = _body(source, 'loadInsight')
+    assert 'async ({ refresh = false } = {})' in source
+    assert "refresh ? { ...conditionParams(), refresh: true } : conditionParams()" in body
+    assert 'setTimeout(loadInsight, AUTO_INSIGHT_DELAY_MS)' in source   # 자동 생성은 인자 없이(refresh=false)
 
 
 def test_no_button_only_wording(source):

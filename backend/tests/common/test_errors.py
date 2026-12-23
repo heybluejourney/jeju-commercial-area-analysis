@@ -48,8 +48,34 @@ def test_condition_model_replaces_broken_unicode():
 
 
 def test_condition_model_keeps_normal_values():
-    cond = _Cond(region=' 제주시 ', year='2024', count=3)
-    assert (cond.region, cond.year, cond.count) == (' 제주시 ', '2024', 3)   # 공백 처리는 주제별 규칙이라 건드리지 않는다
+    cond = _Cond(region='제주시', year='2024', count=3)
+    assert (cond.region, cond.year, cond.count) == ('제주시', '2024', 3)
+
+
+@pytest.mark.parametrize('raw', [' 제주시 ', '제주시\n', '\t제주시', '\u3000제주시\u3000'])
+def test_condition_model_strips_spaces(raw):
+    """팀 결정 C3(2026-12-22): 글자 칸의 앞뒤 공백(띄어쓰기·줄바꿈·탭·전각 공백)은 지운다. 가운데 공백은 그대로."""
+    assert _Cond(region=raw).region == '제주시'
+    assert _Cond(region=' 내국인 관광객 ').region == '내국인 관광객'
+
+
+def test_condition_model_strips_before_pattern_check():
+    """공백을 지운 값으로 형식을 본다. 공백만 있으면 빈 값이 되고, 빈 값의 뜻은 주제 모델이 정한다."""
+    assert _Cond(year=' 2024 ').year == '2024'
+    with pytest.raises(ValidationError):
+        _Cond(year='   ')   # 이 테스트 모델의 year 는 빈 값을 받지 않는다
+
+
+def test_topic_condition_models_inherit_condition_model():
+    """팀 결정 C3: 다섯 주제의 조건 모델이 모두 ConditionModel 을 상속해 같은 공백 규칙을 쓴다."""
+    from app.schemas.common import ConditionModel
+    from app.schemas.sub1 import Sub1Condition, Sub1OverviewCondition
+    from app.schemas.sub2 import Sub2Condition
+    from app.schemas.sub3 import Sub3Condition
+    from app.schemas.sub4 import Sub4Condition
+    from app.schemas.sub5 import Sub5Condition
+    for model in (Sub1Condition, Sub1OverviewCondition, Sub2Condition, Sub3Condition, Sub4Condition, Sub5Condition):
+        assert issubclass(model, ConditionModel), model.__name__
 
 
 def test_condition_model_keeps_type_and_pattern_checks():

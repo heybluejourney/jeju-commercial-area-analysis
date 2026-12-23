@@ -892,8 +892,8 @@
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_are_not_matched[visitorType-\\ub3c4\\ubbfc ]",
-  "doc": "조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_are_trimmed[visitorType-\\ub3c4\\ubbfc ]",
+  "doc": "조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -907,28 +907,48 @@
      "visitorType": "도민 "
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 방문객 유형입니다: 도민 \"}",
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":792000000.0,\"nominalPct\":10.0,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":754285714.0,\"realPct\":4.8},{\"year\":\"2022\",\"nominalAmount\":871200000.0,\"nominalPct\":10.0,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":792000000.0,\"realPct\":5.0},{\"year\":\"2023\",\"nominalAmount\":784080000.0,\"nominalPct\":-10.0,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":712800000.0,\"realPct\":-10.0},{\"year\":\"2024\",\"nominalAmount\":792000000.0,\"nominalPct\":1.0,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "visitorType": "도민"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":792000000.0,\"nominalPct\":10.0,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":754285714.0,\"realPct\":4.8},{\"year\":\"2022\",\"nominalAmount\":871200000.0,\"nominalPct\":10.0,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":792000000.0,\"realPct\":5.0},{\"year\":\"2023\",\"nominalAmount\":784080000.0,\"nominalPct\":-10.0,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":712800000.0,\"realPct\":-10.0},{\"year\":\"2024\",\"nominalAmount\":792000000.0,\"nominalPct\":1.0,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\" …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "visitorType='도민 '",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "공백을 뺀 이름과 같은 결과",
+    "ok": true,
+    "want": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 792000000.0, \"nominalPct\": 10.0, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 754285714.0, \"realPct\": 4.8}, {\"year\": \"2022\", \"nominalAmount\": 871200000.0, \"nominalPct\": 10.0, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 792000000.0, \"realPct\": 5.0}, {\"year\": \"20 …",
+    "got": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 792000000.0, \"nominalPct\": 10.0, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 754285714.0, \"realPct\": 4.8}, {\"year\": \"2022\", \"nominalAmount\": 871200000.0, \"nominalPct\": 10.0, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 792000000.0, \"realPct\": 5.0}, {\"year\": \"20 …"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_are_not_matched[visitorType- \\ub3c4\\ubbfc]",
-  "doc": "조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_are_trimmed[visitorType- \\ub3c4\\ubbfc]",
+  "doc": "조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -942,28 +962,48 @@
      "visitorType": " 도민"
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 방문객 유형입니다:  도민\"}",
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":792000000.0,\"nominalPct\":10.0,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":754285714.0,\"realPct\":4.8},{\"year\":\"2022\",\"nominalAmount\":871200000.0,\"nominalPct\":10.0,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":792000000.0,\"realPct\":5.0},{\"year\":\"2023\",\"nominalAmount\":784080000.0,\"nominalPct\":-10.0,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":712800000.0,\"realPct\":-10.0},{\"year\":\"2024\",\"nominalAmount\":792000000.0,\"nominalPct\":1.0,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\" …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "visitorType": "도민"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":792000000.0,\"nominalPct\":10.0,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":754285714.0,\"realPct\":4.8},{\"year\":\"2022\",\"nominalAmount\":871200000.0,\"nominalPct\":10.0,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":792000000.0,\"realPct\":5.0},{\"year\":\"2023\",\"nominalAmount\":784080000.0,\"nominalPct\":-10.0,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":712800000.0,\"realPct\":-10.0},{\"year\":\"2024\",\"nominalAmount\":792000000.0,\"nominalPct\":1.0,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\" …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "visitorType=' 도민'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "공백을 뺀 이름과 같은 결과",
+    "ok": true,
+    "want": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 792000000.0, \"nominalPct\": 10.0, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 754285714.0, \"realPct\": 4.8}, {\"year\": \"2022\", \"nominalAmount\": 871200000.0, \"nominalPct\": 10.0, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 792000000.0, \"realPct\": 5.0}, {\"year\": \"20 …",
+    "got": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 792000000.0, \"nominalPct\": 10.0, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 754285714.0, \"realPct\": 4.8}, {\"year\": \"2022\", \"nominalAmount\": 871200000.0, \"nominalPct\": 10.0, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 792000000.0, \"realPct\": 5.0}, {\"year\": \"20 …"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_are_not_matched[industry-\\uc18c\\ub9e4\\uc5c5\\u3000]",
-  "doc": "조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_are_trimmed[industry-\\uc18c\\ub9e4\\uc5c5\\u3000]",
+  "doc": "조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -977,28 +1017,48 @@
      "industry": "소매업　"
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 업종입니다: 소매업　\"}",
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":1206000000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":1148571429.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1263600000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":1148727273.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":1184040000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":1076400000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":1224000000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmou …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "industry": "소매업"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":1206000000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":1148571429.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1263600000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":1148727273.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":1184040000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":1076400000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":1224000000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmou …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "industry='소매업\\u3000'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "공백을 뺀 이름과 같은 결과",
+    "ok": true,
+    "want": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 1206000000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 1148571429.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1263600000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 1148727273.0, \"realPct\": 0.0}, {\"year\": \" …",
+    "got": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 1206000000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 1148571429.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1263600000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 1148727273.0, \"realPct\": 0.0}, {\"year\": \" …"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_are_not_matched[dong- \\uc560\\uc6d4\\uc74d]",
-  "doc": "조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_are_trimmed[dong- \\uc560\\uc6d4\\uc74d]",
+  "doc": "조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -1012,28 +1072,48 @@
      "dong": " 애월읍"
     },
     "body": null,
-    "status": 404,
-    "resp": "{\"detail\":\"없는 읍면동입니다:  애월읍\"}",
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":964800000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":918857143.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1010880000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":918981818.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":947232000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":861120000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":979200000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\":80 …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "dong": "애월읍"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":964800000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":918857143.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1010880000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":918981818.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":947232000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":861120000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":979200000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmount\":80 …",
     "changed": false
    }
   ],
   "checks": [
    {
     "req": 0,
-    "status": 404,
-    "kind": "없는 조건",
+    "status": 200,
+    "kind": "정상 동작",
     "sample": "dong=' 애월읍'",
     "ok": true,
-    "want": "{\"응답 코드\": 404}",
-    "got": "{\"응답 코드\": 404}"
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "공백을 뺀 이름과 같은 결과",
+    "ok": true,
+    "want": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 964800000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 918857143.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1010880000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 918981818.0, \"realPct\": 0.0}, {\"year\": \"202 …",
+    "got": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 964800000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 918857143.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1010880000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 918981818.0, \"realPct\": 0.0}, {\"year\": \"202 …"
    }
   ],
   "rejected": 0,
   "changed": []
  },
  {
-  "test": "tests/test_ab.py::test_B2_condition_spaces_are_not_matched[region-\\uc81c\\uc8fc\\uc2dc ]",
-  "doc": "조건 이름은 정확히 일치해야 한다. 공백이 붙으면 없는 조건(404)이다.",
+  "test": "tests/test_ab.py::test_B2_condition_spaces_are_trimmed[region-\\uc81c\\uc8fc\\uc2dc ]",
+  "doc": "조건 이름의 앞뒤 공백은 지운다(팀 결정 C3, 2026-12-22. 전에는 404). 공백을 뺀 이름과 같은 결과다.",
   "items": [
    "B2"
   ],
@@ -1047,8 +1127,63 @@
      "region": "제주시 "
     },
     "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":1688400000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":1608000000.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1769040000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":1608218182.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":1657656000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":1506960000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":1713600000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmou …",
+    "changed": false
+   },
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "region": "제주시"
+    },
+    "body": null,
+    "status": 200,
+    "resp": "{\"outlierExcluded\":true,\"source\":\"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\",\"years\":[{\"year\":\"2021\",\"nominalAmount\":1688400000.0,\"nominalPct\":8.1,\"priceIndex\":105.0,\"pricePct\":5.0,\"realAmount\":1608000000.0,\"realPct\":2.9},{\"year\":\"2022\",\"nominalAmount\":1769040000.0,\"nominalPct\":4.8,\"priceIndex\":110.0,\"pricePct\":4.8,\"realAmount\":1608218182.0,\"realPct\":0.0},{\"year\":\"2023\",\"nominalAmount\":1657656000.0,\"nominalPct\":-6.3,\"priceIndex\":110.0,\"pricePct\":0.0,\"realAmount\":1506960000.0,\"realPct\":-6.3},{\"year\":\"2024\",\"nominalAmount\":1713600000.0,\"nominalPct\":3.4,\"priceIndex\":121.0,\"pricePct\":10.0,\"realAmou …",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 200,
+    "kind": "정상 동작",
+    "sample": "region='제주시 '",
+    "ok": true,
+    "want": "{\"응답 코드\": 200}",
+    "got": "{\"응답 코드\": 200}"
+   },
+   {
+    "req": 0,
+    "status": null,
+    "kind": null,
+    "sample": "공백을 뺀 이름과 같은 결과",
+    "ok": true,
+    "want": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 1688400000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 1608000000.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1769040000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 1608218182.0, \"realPct\": 0.0}, {\"year\": \" …",
+    "got": "{\"outlierExcluded\": true, \"source\": \"BC카드 개인 소비(제주관광빅데이터플랫폼, sub1 적재). 이상치 제외\", \"years\": [{\"year\": \"2021\", \"nominalAmount\": 1688400000.0, \"nominalPct\": 8.1, \"priceIndex\": 105.0, \"pricePct\": 5.0, \"realAmount\": 1608000000.0, \"realPct\": 2.9}, {\"year\": \"2022\", \"nominalAmount\": 1769040000.0, \"nominalPct\": 4.8, \"priceIndex\": 110.0, \"pricePct\": 4.8, \"realAmount\": 1608218182.0, \"realPct\": 0.0}, {\"year\": \" …"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_are_not_matched[visitorType-\\ub0b4\\uad6d\\uc778  \\uad00\\uad11\\uac1d]",
+  "doc": "안쪽 공백이 다르면 없는 조건(404)이다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "visitorType": "내국인  관광객"
+    },
+    "body": null,
     "status": 404,
-    "resp": "{\"detail\":\"없는 시·군입니다: 제주시 \"}",
+    "resp": "{\"detail\":\"없는 방문객 유형입니다: 내국인  관광객\"}",
     "changed": false
    }
   ],
@@ -1057,7 +1192,42 @@
     "req": 0,
     "status": 404,
     "kind": "없는 조건",
-    "sample": "region='제주시 '",
+    "sample": "visitorType='내국인  관광객'",
+    "ok": true,
+    "want": "{\"응답 코드\": 404}",
+    "got": "{\"응답 코드\": 404}"
+   }
+  ],
+  "rejected": 0,
+  "changed": []
+ },
+ {
+  "test": "tests/test_ab.py::test_B2_condition_inner_spaces_are_not_matched[dong-\\uc560\\uc6d4 \\uc74d]",
+  "doc": "안쪽 공백이 다르면 없는 조건(404)이다.",
+  "items": [
+   "B2"
+  ],
+  "passed": true,
+  "error": "",
+  "requests": [
+   {
+    "method": "GET",
+    "url": "/api/sub5/summary",
+    "params": {
+     "dong": "애월 읍"
+    },
+    "body": null,
+    "status": 404,
+    "resp": "{\"detail\":\"없는 읍면동입니다: 애월 읍\"}",
+    "changed": false
+   }
+  ],
+  "checks": [
+   {
+    "req": 0,
+    "status": 404,
+    "kind": "없는 조건",
+    "sample": "dong='애월 읍'",
     "ok": true,
     "want": "{\"응답 코드\": 404}",
     "got": "{\"응답 코드\": 404}"
@@ -1786,7 +1956,7 @@
     },
     "body": null,
     "status": 422,
-    "resp": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"fromYear\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\" \"}]}",
+    "resp": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"fromYear\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}",
     "changed": false
    }
   ],
@@ -6370,7 +6540,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트 3485자",
+    "sample": "프롬프트 3551자",
     "ok": true,
     "want": "true",
     "got": "true"

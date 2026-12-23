@@ -171,22 +171,44 @@ def test_B2_chat_spaces_are_trimmed_in_prompt(client, ai):
     record.same(True, ai.prompts[-1].rstrip().endswith('[사용자 질문]\n애월읍  관광객은?'), '앞뒤 공백만 지우고 보낸다')
 
 
-@pytest.mark.parametrize('name,value', [('sigungu', '제주시 '), ('sigungu', ' 서귀포시'), ('dong', '애월읍 '), ('dong', ' 애월읍'), ('dong', '애월\u3000읍'), ('dong', '애월  읍')])
-def test_B2_condition_spaces_are_not_matched(client, name, value):
-    """시·읍면동 이름은 정확히 일치해야 한다. 공백이 붙거나 섞이면 없는 조건(404)이다."""
+# 팀 결정 C3(2026-12-22, SPEC_common.md C10): 앞뒤 공백은 지우고 본다(전에는 404). 안쪽 공백이 다르면 그대로 404
+TRIMMED = [('sigungu', '제주시 ', '제주시'), ('sigungu', ' 서귀포시', '서귀포시'), ('dong', '애월읍 ', '애월읍'), ('dong', ' 애월읍', '애월읍'),
+           ('dong', '애월읍\u3000', '애월읍')]
+
+
+@pytest.mark.parametrize('name,value,clean', TRIMMED)
+def test_B2_condition_spaces_are_trimmed(client, name, value, clean):
+    """시·읍면동 이름의 앞뒤 공백은 지운다. 공백을 뺀 이름과 같은 결과다."""
+    r = client.get(f'{B}/summary', params={name: value})
+    record.check(r, 200, sample=f'{name}={value!r}')
+    record.same(client.get(f'{B}/summary', params={name: clean}).json(), r.json(), f'{clean!r} 와 같은 결과', resp=r)
+
+
+@pytest.mark.parametrize('name,value', [('dong', '애월\u3000읍'), ('dong', '애월  읍')])
+def test_B2_condition_inner_spaces_are_not_matched(client, name, value):
+    """안쪽 공백이 섞이면 없는 조건(404)이다."""
     r = client.get(f'{B}/summary', params={name: value})
     record.check(r, 404, kind='없는 조건', sample=f'{name}={value!r}')
 
 
 @pytest.mark.parametrize('name,value', [('sigungu', '제주시 '), ('dong', ' 애월읍')])
 def test_B2_condition_spaces_in_chat_body(client, ai, name, value):
-    """질문하기 본문의 시·읍면동도 같은 규칙이다(AI를 부르지 않고 404)."""
+    """질문하기 본문의 시·읍면동도 같은 규칙이다(앞뒤 공백을 지우고 AI 를 한 번 부름, 공백을 뺀 이름과 같은 프롬프트)."""
     r = client.post(CHAT, json={name: value, 'messages': Q})
-    record.check(r, 404, kind='없는 조건', sample=f'chat {name}={value!r}')
-    record.same(0, len(ai.prompts), 'AI 호출 없음', resp=r)
+    record.check(r, 200, sample=f'chat {name}={value!r}')
+    client.post(CHAT, json={name: value.strip(), 'messages': Q})
+    record.same(ai.prompts[0], ai.prompts[-1], '공백을 뺀 이름과 같은 프롬프트', resp=r)
 
 
-YM_BAD = ['2026-01', '2026.01', '20261', '2026011', '２０２６０１', '٢٠٢٦٠١', '202613', '202600', '202601T00', '199901', '210001', 'abcdef', ' 202601', '202601 ']
+YM_BAD = ['2026-01', '2026.01', '20261', '2026011', '２０２６０１', '٢٠٢٦٠١', '202613', '202600', '202601T00', '199901', '210001', 'abcdef', '2026 01', '   ']
+
+
+@pytest.mark.parametrize('name', ['ymFrom', 'ymTo'])
+@pytest.mark.parametrize('value', [' 202601', '202601 ', '202601\n'])
+def test_B4_ym_spaces_are_trimmed(client, name, value):
+    """월 값의 앞뒤 공백은 지우고 형식을 본다(팀 결정 C3, 2026-12-22. 전에는 422). 공백만 있으면 빈 글자라 422(팀 결정 Q1)."""
+    r = client.get(f'{B}/summary', params={name: value})
+    record.check(r, 200, sample=f'{name}={value!r}')
 
 
 @pytest.mark.parametrize('name', ['ymFrom', 'ymTo'])

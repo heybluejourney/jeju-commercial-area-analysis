@@ -14,14 +14,14 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from app.schemas.common import CamelModel, ChatRequest
+from app.schemas.common import CamelModel, ChatRequest, ConditionModel
 
 ALL = '전체'
 
 
 # ---------------------------------------------------------------- 요청
 
-class Sub1RegionCondition(CamelModel):
+class Sub1RegionCondition(ConditionModel):
     """지역·업종 조회 조건(연도 없음). overview 가 쓰고, 연도가 있는 Sub1Condition 이 이어받는다.
 
     지역은 아래 단계(읍면동 → 권역 → 시)를 우선한다. 예) dong=안덕면 이면 area·sigungu 는 안덕면이 속한 값으로 맞춘다.

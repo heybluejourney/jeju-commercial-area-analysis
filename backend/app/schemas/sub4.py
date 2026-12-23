@@ -9,17 +9,22 @@ CamelModel 을 상속해 파이썬에서는 snake_case, 응답 JSON 에서는 ca
 
 from pydantic import Field
 
-from app.schemas.common import CamelModel, ChatRequest
+from app.schemas.common import CamelModel, ChatRequest, ConditionModel
 
 
 # ───────── 요청 ─────────
 
-class Sub4Condition(CamelModel):
-    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름(year, visitorType)을 쓴다."""
+class Sub4Condition(ConditionModel):
+    """조회 조건. summary·insight 의 쿼리 파라미터와 chat 요청 본문이 같은 이름(year, visitorType)을 쓴다.
 
-    year: str | None = Field(default=None, pattern=r'^(\d{4})?$', description='조회 연도 (예: 2025). 비우면 전체 기간')
+    ConditionModel(공통)이 글자 칸의 앞뒤 공백을 지우고 깨진 유니코드를 '?' 로 바꿔 받는다(2026-12-22 팀 결정 C3).
+    year 는 보통 숫자(0~9)만 받는다. \\d 는 전각·아랍 숫자도 통과시켜 404 가 되므로 [0-9] 로 막아 422 로 거절한다(팀 결정 Q2).
+    visitorType 이 빈 값이면 「전체」로 본다(팀 결정 Q3).
+    """
+
+    year: str | None = Field(default=None, pattern=r'^([0-9]{4})?$', description='조회 연도 (예: 2025, 보통 숫자 0~9 네 자리). 비우면 전체 기간')
     visitor_type: str = Field(
-        default='전체', description='방문객 유형: 전체 / 도민 / 내국인 관광객 / 외국인 관광객 (sub5 와 같은 이름·값)',
+        default='전체', description='방문객 유형: 전체 / 도민 / 내국인 관광객 / 외국인 관광객 (sub5 와 같은 이름·값). 비우면 전체',
     )
 
 

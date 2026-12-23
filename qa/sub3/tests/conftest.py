@@ -174,3 +174,12 @@ def summary_url():
 @pytest.fixture
 def condition_names():
     return ['region', 'industry', 'dong']
+
+
+@pytest.fixture(autouse=True)
+def _clear_insight_cache():
+    """인사이트 보관(캐시)이 테스트끼리 섞이지 않게 테스트마다 비운다(서버 보관 적용, 2026-12-22 팀 결정 C4)."""
+    from app.common.insight import clear_insight_cache
+    clear_insight_cache()
+    yield
+    clear_insight_cache()

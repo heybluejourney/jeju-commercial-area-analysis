@@ -273,3 +273,22 @@ def test_H4_ai_not_called_when_input_is_bad(client, ai, cond):
     client.get(INSIGHT, params=cond)
     client.post(CHAT, json={**cond, 'messages': Q})
     record.same(0, len(ai.prompts), f'{cond}: AI 호출 수')
+
+
+# ───────── 인사이트 서버 보관 (팀 결정 C4, 2026-12-22, 규칙 17) ─────────
+
+def test_H4_insight_same_condition_is_reused(client, ai):
+    """같은 조건으로 다시 부르면 서버가 보관한 결과를 주고 AI 를 다시 부르지 않는다."""
+    first = client.get(INSIGHT, params={'year': '2018'})
+    again = client.get(INSIGHT, params={'year': '2018'})
+    record.check(again, 200, sample='같은 조건 두 번')
+    record.same((1, first.json()), (len(ai.prompts), again.json()), 'AI 1번, 같은 결과', resp=again)
+
+
+def test_H4_insight_refresh_makes_new(client, ai):
+    """refresh=true(같은 조건으로 다시 누름)면 새로 만들고, 다른 조건은 따로 만든다."""
+    client.get(INSIGHT, params={'year': '2018'})
+    r = client.get(INSIGHT, params={'year': '2018', 'refresh': 'true'})
+    record.check(r, 200, sample='refresh=true')
+    client.get(INSIGHT, params={'year': '2017'})
+    record.same(3, len(ai.prompts), '처음 + 다시 만들기 + 다른 조건 = AI 3번', resp=r)

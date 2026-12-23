@@ -8310,7 +8310,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트 3718자",
+    "sample": "프롬프트 3784자",
     "ok": true,
     "want": "true",
     "got": "true"
