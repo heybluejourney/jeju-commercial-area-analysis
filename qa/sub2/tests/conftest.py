@@ -147,3 +147,25 @@ def _clear_insight_cache():
     yield
     insight.clear_insight_cache()
     insight.use_store(previous)
+
+
+# ───────── 공통 입력 검증 테스트(qa/common/input_cases.py, docs/SPEC_common.md)가 쓰는 주제 정보 ─────────
+
+@pytest.fixture
+def chat_url():
+    return '/api/sub2/chat'
+
+
+@pytest.fixture
+def chat_body():
+    return {}   # 조건 칸을 빼면 기본값(데이터 전체 기간·전체 지역)
+
+
+@pytest.fixture
+def summary_url():
+    return '/api/sub2/summary'
+
+
+@pytest.fixture
+def condition_names():
+    return ['sigungu', 'dong', 'ymFrom', 'ymTo']   # 시·읍면동은 없으면 404, 기간은 형식 오류 422
