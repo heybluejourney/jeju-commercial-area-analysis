@@ -6540,7 +6540,7 @@
     "req": 0,
     "status": null,
     "kind": null,
-    "sample": "프롬프트 3551자",
+    "sample": "프롬프트 3544자",
     "ok": true,
     "want": "true",
     "got": "true"
