@@ -48,7 +48,7 @@ qa/
    from qa.common.input_cases import *  # noqa: F401,F403  공통 입력 검증(docs/SPEC_common.md)
    ```
    `run.py`가 `PYTHONPATH`에 저장소 루트를 넣으므로 `qa.common`으로 불러온다. pytest는 불러온 `test_*` 함수도 그 주제의 테스트로 모아 돌리고, 결과는 그 주제의 `qa_result`에 남는다.
-3. `test_ab.py`·`test_k.py`에서 공통 테스트와 같은 내용(아래 표)을 지운다. 주제마다 다른 규칙(조건 공백, 기간 형식·범위, 확인 순서, 질문이 프롬프트에 그대로 들어가는지)은 남긴다.
+3. `test_ab.py`·`test_k.py`에서 공통 테스트와 같은 내용(아래 표)을 지운다. 주제마다 다른 규칙(빈 조건 값의 뜻, 기간 형식·범위, 확인 순서, 질문이 프롬프트에 그대로 들어가는지)은 남긴다. 조건 앞뒤 공백은 공통 규칙 C10(다섯 주제 모두 지움, 팀 결정 C3)이지만, 조건 이름이 주제마다 달라 공백 테스트는 주제의 `test_ab.py`에 둔다.
 4. `mutate.py`의 앱 복사 부분에 `qa/common`도 복사하는 줄을 더한다(없으면 변이 테스트에서 `test_common.py`를 불러오지 못함).
    ```python
    shutil.copytree(SRC / 'qa' / 'common', W / 'qa' / 'common', ignore=IGN)
