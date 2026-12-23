@@ -18,7 +18,7 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common import ai_client
+from app.common.errors import no_data, not_found
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight_stored
 from app.core.database import read_then_release
@@ -863,7 +863,7 @@ def _max_min(values: dict[str, int]) -> str:
 def _require_months(session) -> list[str]:
     months = repo.list_year_months(session)
     if not months:
-        raise HTTPException(status_code=404, detail='sub2 데이터가 없습니다. backend/collectors/sub2/load.py 로 먼저 적재하세요.')
+        raise no_data('sub2')
     return months
 
 
@@ -878,15 +878,15 @@ def _resolve_period(cond: Sub2Condition, months: list[str]) -> tuple[str, str]:
 
 
 def _resolve_dongs(session, sigungu: str, dong: str) -> list[str]:
-    # 짝이 맞지 않는 유니코드는 '?' 로 바꾼다. 그대로 두면 DB 조회·안내 문구에서 500 이 난다('?' 는 없는 조건이라 404).
-    sigungu, dong = ai_client.clean_text(sigungu), ai_client.clean_text(dong)
+    # 짝이 맞지 않는 유니코드는 조건 모델(ConditionModel)이 받을 때 '?' 로 바꾸고('?' 는 없는 조건이라 404),
+    # 안내 문구는 공통 not_found 가 한 번 더 정리한다(00_공통설계서 4.6).
     if sigungu not in SIGUNGUS:
-        raise HTTPException(status_code=404, detail=f'없는 시입니다: {sigungu}')
+        raise not_found(f'없는 시입니다: {sigungu}')
     codes = repo.find_dong_codes(session, sigungu=sigungu, dong=dong)
     if not codes:
         if not repo.find_dong_codes(session, dong=dong):
-            raise HTTPException(status_code=404, detail=f'없는 읍면동입니다: {dong}')
-        raise HTTPException(status_code=404, detail=f'{dong}은(는) {sigungu}에 속하지 않습니다.')
+            raise not_found(f'없는 읍면동입니다: {dong}')
+        raise not_found(f'{dong}은(는) {sigungu}에 속하지 않습니다.')
     return codes
 
 

@@ -111,7 +111,7 @@
 
 - **문제**: 질문하기 본문의 `visitorType`에 짝이 맞지 않는 유니코드(`"\ud800"`)를 넣으면 404(없는 방문객 유형)가 아니라 500 서버 오류가 남. `qa/sub4` 점검의 `test_B7_broken_unicode_visitor_type_in_chat`에서 찾음.
 - **원인**: 404 안내(「방문객 유형 '…'은(는) 없습니다」)에 사용자가 보낸 값을 그대로 넣음. 깨진 유니코드가 든 안내는 응답(JSON)을 만들 때 UTF-8로 바꿀 수 없어 500이 됨. QA에서는 값을 JSON 본문으로 받는 질문하기에서 확인함.
-- **해결**(커밋 `49b7ca0`, `backend/app/routers/sub4.py`): `_not_found()`가 404 안내를 공통 `ai_client.clean_text()`로 걸러, 깨진 글자를 `?`로 바꾼 뒤 돌려주게 함.
+- **해결**(커밋 `49b7ca0`, `backend/app/routers/sub4.py`): `_not_found()`가 404 안내를 공통 `ai_client.clean_text()`로 걸러, 깨진 글자를 `?`로 바꾼 뒤 돌려주게 함. 2026-12-23부터는 `_not_found(exc)`가 공통 `common/errors.py`의 `not_found(str(exc))`를 부르고, 조건 값은 공통 `ConditionModel`이 받을 때 먼저 정리함(응답 코드·문구 같음, QA 423개 통과, 변이 36/36).
 - **결과**(2026-12-22 확인): 같은 요청이 404로 응답하고 `test_B7_broken_unicode_visitor_type_in_chat` 통과. 연도에 깨진 유니코드를 넣는 경우(`test_B7_broken_unicode_year_in_chat`)는 422로 통과.
 - **재발 방지**: 사용자가 보낸 값을 안내 문구에 넣을 때는 `clean_text()`를 거친다. sub1·sub3도 같은 방식(`services/sub1.py`, `services/sub3.py`의 404 안내에 `clean_text`)으로 고쳤다.
 

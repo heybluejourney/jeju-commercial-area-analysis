@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.common import ai_client
+from app.common.errors import not_found
 from app.core.database import get_session
 from app.schemas.common import ChatResult, InsightResult
 from app.schemas.sub4 import Sub4ChatRequest, Sub4Condition, Sub4Summary
@@ -28,8 +28,8 @@ ERRORS_AI = {**ERRORS_COMMON, 502: {'description': 'AI 서버 호출 실패(원�
 
 
 def _not_found(exc: Exception) -> HTTPException:
-    # 안내에 사용자가 보낸 값(방문객 유형)이 들어가므로, 짝이 맞지 않는 유니코드는 '?' 로 바꿔 응답을 만들 때 500 이 나지 않게 한다.
-    return HTTPException(status_code=404, detail=ai_client.clean_text(str(exc)))
+    # 서비스의 NoDataError 를 404 로 바꾼다. 안내 속 깨진 유니코드 정리는 공통 not_found 가 한다(00_공통설계서 4.6).
+    return not_found(str(exc))
 
 
 @router.get(
