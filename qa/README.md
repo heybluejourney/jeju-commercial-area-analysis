@@ -1,7 +1,7 @@
 # qa/ — 주제별 QA 결과 보관
 
 `qa_kit/`(팀 공용 점검 도구, 수정 금지)을 주제마다 따로 돌리고, 테스트와 결과를 주제 폴더에 모아 둔다.
-다섯 주제에 똑같은 입력 검증 테스트는 `qa/common/`에 한 벌만 두고 주제마다 불러 쓴다(2026-12-22 구현, sub3·sub5 12-22, sub2 12-23 적용, sub1·sub4는 담당자 적용 예정).
+다섯 주제에 똑같은 입력 검증 테스트는 `qa/common/`에 한 벌만 두고 주제마다 불러 쓴다(2026-12-22 구현, sub3·sub5 12-22, sub2·sub1·sub4 12-23 적용으로 다섯 주제 모두 적용).
 
 ```
 qa/
@@ -12,7 +12,7 @@ qa/
 ├── sub2/, sub3/, sub4/ # 담당자가 같은 구조로 만든다(명세 docs/SPEC_subN.md)
 └── sub5/
     ├── tests/          # 테스트(test_*.py), 가짜 DB(fakedb.py), 손계산 기대값(exp.py), 보드 정의(build_board.py)
-    │   └── test_common.py  # qa/common 공통 테스트를 불러오는 파일 (sub2, sub3, sub5 적용)
+    │   └── test_common.py  # qa/common 공통 테스트를 불러오는 파일 (다섯 주제 모두 적용)
     ├── qa_result/      # records.json, steps.json, board.json, 테스트_보드.html (자동 생성)
     └── mutate.py       # 변이 테스트(앱 복사본은 프로젝트 밖 임시 폴더)
 ```

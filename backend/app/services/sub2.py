@@ -638,7 +638,7 @@ TRUNCATED_NOTE = '(AI 서버 응답 시간 제한으로 답변 뒷부분이 잘�
 def salvage_truncated_insight(result: dict) -> dict:
     """끊긴 JSON(parsed=false)에서 온전한 summary 와 따옴표가 닫힌 risks·actions 항목만 살려 parsed=true 로 돌려준다.
 
-    summary 가 끊겼거나 JSON 이 아니면 그대로 돌려준다(화면은 원문 표시 + 「다시 만들기」).
+    summary 가 끊겼거나 JSON 이 아니면 그대로 돌려준다(화면은 원문 표시. parsed=false 는 DB 에 저장하지 않으므로 같은 조건을 다시 열면 새로 만든다).
     """
     if result.get('parsed'):
         return result

@@ -19,8 +19,9 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.common import ai_client
 from app.common.chat import build_chat_prompt, create_chat_answer
+# 없는 조건 404 는 공통 not_found 를 쓴다(안내 속 깨진 유니코드는 '?' 로 바꿈, 00_공통설계서 4.6). 호출부 이름은 그대로 둔다
+from app.common.errors import not_found as _not_found
 from app.common.insight import create_insight_stored
 from app.common.prompt import build_prompt
 from app.core.database import read_then_release
@@ -176,11 +177,6 @@ class Resolved:
     year_months: list[str]
     prev_months: list[str]
     industries: list[str] | None
-
-
-def _not_found(message: str):
-    # 안내에 사용자가 보낸 값을 넣으므로, 짝이 맞지 않는 유니코드는 '?' 로 바꾼다(그대로 두면 응답을 만들 때 500)
-    return HTTPException(status_code=404, detail=ai_client.clean_text(message))
 
 
 def _context(session: Session) -> Context:

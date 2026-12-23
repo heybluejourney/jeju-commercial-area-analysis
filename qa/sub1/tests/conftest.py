@@ -152,3 +152,25 @@ def _clear_insight_cache():
     yield
     insight.clear_insight_cache()
     insight.use_store(previous)
+
+
+# ───────── 공통 입력 검증(qa/common/input_cases.py, docs/SPEC_common.md C1~C9)이 쓰는 주제 정보 ─────────
+
+@pytest.fixture
+def chat_url():
+    return '/api/sub1/chat'
+
+
+@pytest.fixture
+def chat_body():
+    return {}   # 조건 칸을 빼면 기본값(제주 전체·분석 기간 전체·모든 업종)
+
+
+@pytest.fixture
+def summary_url():
+    return '/api/sub1/summary'
+
+
+@pytest.fixture
+def condition_names():
+    return ['sigungu', 'area', 'dong', 'industry']
