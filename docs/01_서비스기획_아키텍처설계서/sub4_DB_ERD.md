@@ -122,7 +122,7 @@ erDiagram
 
 ## 6. DDL (적용된 마이그레이션)
 
-`database/migrations/202612101056__sub4__create_tables.sql`의 내용입니다(주석·`COMMENT` 생략). 적용된 파일은 수정하지 않고, 바꿀 때는 새 마이그레이션 파일을 추가합니다.
+`database/migrations/202612101056__sub4__create_tables.sql`의 내용입니다(주석·`COMMENT` 생략). 지금은 같은 번호의 Alembic 리비전(`database/alembic/versions/202612101056_sub4_create_tables.py`)이 이 SQL을 실행하며, 적용은 `alembic upgrade head`로 합니다. 적용된 파일은 수정하지 않고, 바꿀 때는 `python database/new_migration.py sub4 설명`으로 새 리비전을 추가합니다.
 
 ```sql
 CREATE TABLE sub4_card_time_monthly (

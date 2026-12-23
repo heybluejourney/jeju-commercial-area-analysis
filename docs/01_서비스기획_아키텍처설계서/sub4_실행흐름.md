@@ -30,7 +30,7 @@
 | 모델 | `backend/app/models/sub4.py`, `models/base.py` | 테이블 ↔ 클래스 매핑 |
 | 코어 | `backend/app/core/config.py`, `core/database.py` | .env 설정, DB 엔진·세션 |
 | AI 공통 | `backend/app/common/insight.py`, `chat.py`, `prompt.py`, `ai_client.py` | 프롬프트 생성, AI 서버 호출, 응답 파싱 |
-| DB | `database/migrations/202612101056__sub4__create_tables.sql` | 테이블 2개 생성 |
+| DB | `database/alembic/versions/202612101056_sub4_create_tables.py` | 테이블 2개 생성(Alembic 리비전. `database/migrations/`의 같은 번호 SQL을 실행) |
 
 차트는 Chart.js로 그리고, 연령대 × 시간대 히트맵만 ECharts(5.6.0)로 그린다. 둘 다 CDN에서 받는다.
 
@@ -53,7 +53,7 @@
 `main.js` 실행 순서:
 
 1. `initChat()` (`common/chat.js`) — 질문하기 영역을 그림
-2. 이벤트 연결 — 기간·방문객 유형 선택 상자, 「조회」, 「다시 시도」, 「AI 인사이트 만들기」
+2. 이벤트 연결 — 기간·방문객 유형 선택 상자, 「조회」, 「다시 시도」, 인사이트 「다시 만들기」
 3. `initLayout('sub4')` (`common/layout.js`) — 헤더·푸터, 주제 탭, 서버 상태 배지(`GET /api/health`)
 4. `init()` → `fetchData('', '전체')` → `GET /api/sub4/summary` (조건 없음 = 전체 기간·전체 방문객)
 5. 응답의 `trend`를 `allTrend`에 보관 → `renderBasis()`(데이터 기준월), `fillYearSelect()`(기간 목록), `fillVisitorSelect()`(방문객 유형 목록)
@@ -68,6 +68,7 @@
 ```
 [사용자 선택]
  → main.js: change 핸들러 → state 변경 → render() (loadSeq 증가)
+ → resetInsight()  (옛 인사이트를 지우고 "만들고 있습니다" 안내)
  → api.get('/api/sub4/summary', {year, visitorType})     기본값(전체)은 보내지 않음
  ═══════════════ HTTP GET ═══════════════
  → routers/sub4.py: get_summary(cond: Sub4Condition)      year 는 4자리 숫자만 허용(아니면 422)
@@ -85,7 +86,7 @@
  → Sub4Summary 반환 (JSON)
  ═══════════════ HTTP 응답 ═══════════════
  → main.js: paint() → toView() → 패널 숨김·표시 → 핵심 한 줄 → KPI → 차트·히트맵
- → resetInsight()  (인사이트 안내로 되돌림, AI 호출 없음)  +  chat.reset()  (대화 초기화)
+ → chat.reset()  (대화 초기화)  +  scheduleInsight()  (1초 뒤 인사이트 자동 생성, 시나리오 ③)
 ```
 
 - 법인 카드는 DB 조회 단계에서 모든 값에서 뺀다.
@@ -113,28 +114,32 @@ repositories/sub4.py (select(...))
 
 ## 5. 시나리오 ③ AI 인사이트 (`/api/sub4/insight`)
 
-차트와 **별도 요청**이고, **「AI 인사이트 만들기」 버튼을 누를 때만** 부른다. AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰기 때문이다(sub1과 같은 방식).
+차트와 **별도 요청**이고, 화면을 열거나 조건을 바꾸면 차트를 그린 뒤 **1초(`INSIGHT_WAIT_MS`) 뒤 자동으로** 부른다(2026-12-23 변경, sub1·sub2와 같은 방식). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로, 연달아 바꾸면 마지막 조건으로 한 번만 부르고 같은 조건은 서버가 30분 보관한 결과를 준다. 「다시 만들기」 버튼만 `refresh=true`로 새로 만든다.
 
 ```
-[버튼 클릭] main.js: loadInsight(current) (insightSeq 증가, 버튼 비활성화)
- → api.getInsight('/api/sub4/insight', 조건)        (타임아웃 40초)
+[자동] main.js: paint() → scheduleInsight(insightSeq) → 1초 뒤 loadInsight()
+[「다시 만들기」] main.js: loadInsight({ refresh: true })
+ → loadInsight(): insightSeq 증가, 버튼 비활성화
+ → api.getInsight('/api/sub4/insight', 조건 [+ refresh=true])        (타임아웃 40초)
  ═══════════════ HTTP GET ═══════════════
  → routers/sub4.py: get_insight()  (async)
  → services/sub4.py: get_insight()
       ├ _prompt_data()
       │    ├ get_summary()                 ← 시나리오 ②와 동일(DB 조회 포함)
       │    └ build_insight_summary()       집계값을 '이름 값 / 이름 값' 한 줄 문자열로 줄임
-      └ common/insight.py: create_insight(ROLE, TOPIC, data, conditions, FOCUS)
+      └ common/insight.py: create_insight_cached(ROLE, TOPIC, data, conditions, FOCUS, refresh)
+           ├ 같은 프롬프트의 보관 결과(30분)가 있고 refresh 가 아니면 AI 를 부르지 않고 바로 반환
            ├ common/prompt.py: build_prompt()        프롬프트 조립
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
            └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions / parsed
  ═══════════════ HTTP 응답 ═══════════════
- → utils.js: renderInsight(insightArea, {state:'done', data}),  버튼은 「다시 만들기」로 바뀜
+ → utils.js: renderInsight(insightArea, {state:'done', data}),  「다시 만들기」 버튼이 다시 눌림
 ```
 
 - AI 서버 실패는 모두 `ai_client._bad_gateway()` 에서 **502** 로 변환된다. 화면은 `#insight-error`와 「다시 시도」를 보이고 차트는 그대로 둔다.
 - 응답이 JSON 으로 해석되지 않으면 오류가 아니라 200 이며, 원문이 `summary`에 들어가고 `parsed`가 `false`다.
-- 만드는 중에 조건을 바꾸면 `insightSeq`가 달라져 늦게 온 응답을 버린다.
+- 만드는 중에 조건을 바꾸면 `insightSeq`가 달라져 늦게 온 응답을 버린다. 1초를 기다리는 중에 바꾸면 옛 예약도 같은 번호로 걸러 실행하지 않는다.
+- 차트 조회가 실패하면 자동으로 만들지 않고 안내만 보인다(`showInsightSkipped()`).
 - 토큰은 백엔드 `.env` 에만 있고 브라우저는 AI 서버를 직접 호출하지 않는다.
 
 **프롬프트 길이**: AI 서버는 4,000자까지만 받는다. 2026-12-15에 실제 DB 값으로 44개 조건(전체 기간과 2017~2026년, 11가지 × 방문객 유형 4가지)을 잰 결과다(담당자 측정).
@@ -167,7 +172,7 @@ repositories/sub4.py (select(...))
  → chat.js 가 대화 로그에 답변 표시
 ```
 
-- ⚠️ **현재 질문하기는 502가 난다(2026-12-15 확인, 공통 수정 대기).** 공통 `common/chat.py`의 답변 규칙 한 줄이 AI 서버 필터에 걸려 400이 돌아온다. 400이 난 프롬프트는 1,777자(전체 기간·전체)라 길이 문제가 아니다. 같은 원인이 `sub1_트러블슈팅보고서.md` S1-11에 있다.
+- 2026-12-15에 있던 질문하기 502(공통 `chat.py` 문구가 AI 서버 필터에 걸림)는 해결됐고, 2026-12-17에 실제 AI 서버에서 200을 확인했다(`sub4_트러블슈팅보고서.md` S4-06).
 - 공통 스키마(`schemas/common.py`)는 대화를 21개, 메시지 하나를 500자까지만 받는다. 넘으면 AI를 부르기 전에 422다.
 
 ## 7. 사전 단계: DB 에 데이터가 들어가는 흐름 (서비스 실행 전 1회)
@@ -175,8 +180,8 @@ repositories/sub4.py (select(...))
 사용자 요청과 무관한 오프라인 파이프라인이다. 저장소 루트에서 실행한다.
 
 ```
-1) database/migrate.py up
-     └ migrations/202612101056__sub4__create_tables.sql   → sub4_card_time_monthly, sub4_holiday_monthly 생성
+1) alembic upgrade head        (예전 database/migrate.py 는 2026-12-22 부터 쓰지 않음)
+     └ alembic/versions/202612101056_sub4_create_tables.py → sub4_card_time_monthly, sub4_holiday_monthly 생성
 2) 제주데이터허브에서 카드 CSV 내려받기                    → data/raw/sub4/시간대별카드이용금액현황.csv
 3) backend/collectors/sub4/collect_holidays.py  특일 API  → data/raw/sub4/holidays_raw.csv
 4) backend/collectors/sub4/preprocess.py  가공            → data/processed/sub4/ (card_time.csv, holidays_monthly.csv)
@@ -199,4 +204,4 @@ repositories/sub4.py (select(...))
 - 방문객 유형을 바꿀 때의 상세 흐름: `docs/01_서비스기획_아키텍처설계서/sub4_방문객유형변경_흐름.md`
 - 실행·검증: `docs/02_구축운영가이드/07_sub4_서버실행_검증가이드.md`
 - 문제 기록: `docs/03_트러블슈팅보고서/sub4_트러블슈팅보고서.md`
-- 주제 설계서 `sub4.md`는 아직 없다.
+- 주제 설계서: `docs/01_서비스기획_아키텍처설계서/sub4.md`

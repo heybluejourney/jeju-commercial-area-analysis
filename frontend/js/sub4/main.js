@@ -18,6 +18,8 @@
  *   화면이 하는 일은 kpi 두 값의 차이를 SIMILAR_THRESHOLD_P 와 비교해 "거의 비슷"을 붙이는 것뿐이다.
  * - 금액 표시는 formatAmount() 한 곳에서만 한다 (단위가 바뀌면 그 함수만 고친다).
  * - 차트와 인사이트는 따로 불러온다: 인사이트가 실패(502)해도 차트는 보여야 한다.
+ * - AI 인사이트는 화면을 열거나 조건을 바꾸면 차트를 그린 뒤 자동으로 만든다(2026-12-23, sub1·sub2 와 같은 방식, 전에는 버튼).
+ *   같은 조건은 백엔드가 30분 보관한 결과를 바로 주고(팀 한도 1분 10회), 「다시 만들기」만 refresh=true 로 새로 만든다.
  * - 차트는 Chart.js, 연령대 × 시간대 히트맵만 ECharts 로 그린다 (CDN 이 실패해도 다른 차트는 그대로 보인다).
  */
 
@@ -695,9 +697,11 @@ const buildSampleInsight = (v) => {
 
 const requestParams = () => conditionParams();
 
-// AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓴다. 조건을 바꿀 때마다 부르면 다른 팀원 호출까지 막히므로,
-// 인사이트는 「AI 인사이트 만들기」 버튼을 누를 때만 만든다(sub1 과 같은 방식). 조건이 바뀌면 옛 인사이트를 지우고 안내한다.
-const INSIGHT_BUTTON = { idle: 'AI 인사이트 만들기', done: '다시 만들기', loading: '만드는 중…' };
+// 인사이트는 버튼 없이 바로 보여 준다(sub1·sub2 와 같은 방식). AI 서버는 팀 토큰 하나를 팀 전체가 1분 10회로 나눠 쓰므로
+// - 조건이 바뀌면 INSIGHT_WAIT_MS 동안 기다렸다가 마지막 조건으로 한 번만 부르고(연달아 바꿔도 한 번),
+// - 같은 조건의 결과는 백엔드가 보관해 두었다가 다시 준다(common/insight.py create_insight_cached). 「다시 만들기」만 refresh=true.
+const INSIGHT_WAIT_MS = 1000;   // 다섯 주제 공통 1초 (2026-12-22 팀 결정 C4)
+const INSIGHT_BUTTON = { idle: '다시 만들기', done: '다시 만들기', loading: '만드는 중…' };
 const INSIGHT_ERROR_CODE = { 0: '연결 실패', 404: '오류 · 404', 422: '오류 · 422', 502: '오류 · 502', 503: '오류 · 503' };
 
 const setInsightButton = (mode) => {
@@ -706,21 +710,25 @@ const setInsightButton = (mode) => {
   button.disabled = mode === 'loading';   // 만드는 중에 여러 번 눌러 호출이 쌓이지 않게 한다
 };
 
-const showInsightIdle = (changed) => {
+// 조건이 바뀐 직후(아직 부르기 전): 옛 인사이트 대신 곧 만든다는 안내를 보이고, 버튼은 잠근다.
+const showInsightWaiting = () => {
   $('insight-error').hidden = true;
   $('insight-basis').hidden = true;
+  insightArea.setAttribute('aria-busy', 'true');
+  insightArea.innerHTML = '<p class="insight-card__status">지금 조건(기간 · 방문객 유형)으로 AI 인사이트를 만들고 있습니다…</p>'
+    + '<p class="insight-card__notice">처음 만드는 조건은 응답까지 10초 안팎 걸립니다. 한 번 만든 조건은 바로 보여 줍니다.</p>';
+  setInsightButton('loading');
+};
+
+// 차트 데이터를 불러오지 못하면 인사이트도 만들지 않는다(근거가 같은 집계값이라 어차피 실패한다).
+const showInsightSkipped = () => {
   insightArea.setAttribute('aria-busy', 'false');
-  insightArea.innerHTML = `<p class="insight-card__status">${changed ? '조회 조건이 바뀌었습니다. ' : ''}`
-    + '「AI 인사이트 만들기」를 누르면 지금 조건(기간 · 방문객 유형)으로 AI가 분석합니다.</p>'
-    + '<p class="insight-card__notice">AI 서버는 팀 전체가 1분에 10회까지 쓸 수 있어, 누를 때만 만듭니다. 응답까지 10초 안팎 걸립니다.</p>';
+  insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 「다시 만들기」로 다시 시도할 수 있습니다.</p>';
   setInsightButton('idle');
 };
 
 let insightSeq = 0;
-let insightShown = false;   // 지금 화면에 인사이트(또는 오류)가 있으면 true. 조건이 바뀌면 지운다
-// refresh=true 면 서버가 보관한 결과(30분) 대신 새로 만든다. 같은 조건으로 다시 누를 때(「다시 만들기」·「다시 시도」) 쓴다(2026-12-22 팀 결정 C4).
-const loadInsight = async (v, { refresh = false } = {}) => {
-  if (!v) return;   // 아직 데이터를 못 불러왔으면 만들지 않는다
+const loadInsight = async ({ refresh = false } = {}) => {
   const seq = ++insightSeq;
   const basis = scopeLabel();
   $('insight-error').hidden = true;
@@ -732,13 +740,12 @@ const loadInsight = async (v, { refresh = false } = {}) => {
       throw Object.assign(new Error('미리보기: 오류 상태'), { status: 502 });
     }
     const data = USE_SAMPLE
-      ? await new Promise((resolve) => setTimeout(() => resolve(buildSampleInsight(v)), 500))
+      ? await new Promise((resolve) => setTimeout(() => resolve(buildSampleInsight(current)), 500))
       : await api.getInsight('/api/sub4/insight', refresh ? { ...requestParams(), refresh: true } : requestParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
     renderInsight(insightArea, { state: 'done', data });
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = !basis;
-    insightShown = true;
     setInsightButton('done');
   } catch (error) {
     if (seq !== insightSeq) return;
@@ -746,17 +753,18 @@ const loadInsight = async (v, { refresh = false } = {}) => {
     insightArea.setAttribute('aria-busy', 'false');
     $('insight-error-code').textContent = INSIGHT_ERROR_CODE[error.status] || `오류 · ${error.status ?? '알 수 없음'}`;
     $('insight-error').hidden = false;
-    insightShown = true;
     setInsightButton('idle');
   }
 };
 
-// 조건이 바뀌면: 만들던 인사이트는 버리고(insightSeq 증가), 보이던 인사이트는 지운 뒤 다시 누르라고 안내한다.
+// 조건이 바뀌면: 만들던 인사이트와 예약은 버리고(insightSeq 증가), 보이던 인사이트는 지운 뒤 곧 만든다고 안내한다.
 const resetInsight = () => {
   insightSeq += 1;
-  showInsightIdle(insightShown);
-  insightShown = false;
+  showInsightWaiting();
 };
+// 차트를 그린 뒤 scheduleInsight(insightSeq) 로 부른다. 기다리는 사이 조건이 또 바뀌면 번호가 달라져 옛 예약은 실행되지 않는다
+// (debounce 만으로는 새 차트를 받는 동안 옛 예약이 먼저 실행되어 AI 를 두 번 부를 수 있다).
+const scheduleInsight = debounce((seq) => { if (seq === insightSeq) loadInsight(); }, INSIGHT_WAIT_MS);
 
 /* ───────── 질문하기 (공통 컴포넌트 js/common/chat.js) ───────── */
 
@@ -858,18 +866,20 @@ const paint = (data) => {
   renderAgeTime(current);
   renderTrend(current);
   renderHolidayIndex(current);
-  resetInsight();   // AI 는 부르지 않고 「AI 인사이트 만들기」 안내로 돌린다(옛 조건의 인사이트가 남지 않게)
   chat.reset();   // 조건이 바뀌면 근거 데이터가 달라지므로 대화를 새로 시작한다
+  scheduleInsight(insightSeq);   // 인사이트는 버튼 없이 자동으로
 };
 
 const showDataError = (error) => {
   $('data-error-message').textContent = error.message || '데이터를 불러오지 못했습니다.';
   $('data-error').hidden = false;
+  showInsightSkipped();
 };
 
 const render = async () => {
   const seq = ++loadSeq;
   $('data-error').hidden = true;
+  resetInsight();   // 옛 조건의 인사이트가 남지 않게 바로 지우고 「만드는 중」 안내를 보인다
   try {
     const data = await fetchData(state.year, state.visitorType);
     if (seq !== loadSeq) return;   // 그사이 조건이 바뀌었으면 버린다
@@ -883,6 +893,7 @@ const render = async () => {
 const init = async () => {
   const seq = ++loadSeq;
   $('data-error').hidden = true;
+  resetInsight();
   try {
     const data = await fetchData('', ALL_VISITORS);
     if (seq !== loadSeq) return;
@@ -900,8 +911,8 @@ $('year-select').addEventListener('change', (event) => { state.year = event.targ
 $('visitor-select').addEventListener('change', (event) => { state.visitorType = event.target.value; render(); });
 $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
 $('data-retry').addEventListener('click', () => (allTrend.length ? render() : init()));
-$('insight-refresh').addEventListener('click', () => loadInsight(current, { refresh: insightShown }));   // 처음 누르면 보관 결과가 있으면 그것을, 만든 뒤에는 새로
-$('insight-retry').addEventListener('click', () => loadInsight(current, { refresh: true }));
+$('insight-refresh').addEventListener('click', () => loadInsight({ refresh: true }));   // 다시 만들기: 보관 결과 대신 새로
+$('insight-retry').addEventListener('click', () => loadInsight());   // 실패는 보관하지 않으므로 그냥 다시 부르면 새로 만든다
 
 $('data-badge').hidden = !USE_SAMPLE;
 initLayout('sub4');
