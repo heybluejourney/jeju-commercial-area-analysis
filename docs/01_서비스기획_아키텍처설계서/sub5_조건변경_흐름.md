@@ -109,7 +109,7 @@ flowchart TD
     P --> DB[("PostgreSQL")]
     P --> S["build_insight_summary()<br/>연도별·그룹별 증감, 소비자심리 연도별 평균,<br/>상관, 한계 (집계값만, 한 줄 문장으로 압축)"]
     S --> D["근거 + _conditions()"]
-    D --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 대화 전체"]
+    D --> CP["create_chat_answer() → build_chat_prompt()<br/>근거 + 최근 대화 10개 + 질문"]
     CP --> L{"프롬프트 3800자 이하?"}
     L -- "아니오: 오래된 대화부터 덜어냄<br/>(fit_chat_messages)" --> CP
     L -- 예 --> G["ai_client.generate()<br/>X-Team-Token"]
@@ -138,7 +138,7 @@ flowchart TD
 | 화면 | `main.js` | `loadInsight()` | 조건별 요약(`/insight`, AI 없음)을 자동으로 호출, `insightSeq`로 옛 응답 폐기, 만든 조건(기준) 표시, 실패해도 차트 유지 |
 | 화면 | `main.js` | `initChat()` | 질문하기 연결 (`endpoint: '/api/sub5/chat'`) |
 | 공통(프론트) | `frontend/js/common/api.js` | `api.get` / `api.post` / `api.getInsight` | 백엔드 호출(인사이트·질문 40초), 상태 코드별 안내 |
-| 공통(프론트) | `frontend/js/common/chat.js` | `send()` | 대화 전체를 보내고 말풍선 추가 |
+| 공통(프론트) | `frontend/js/common/chat.js` | `send()` | 최근 대화 10개·500자까지 줄여 보내고(`toRequestMessages`) 말풍선 추가 |
 | 라우터 | `backend/app/routers/sub5.py` | `get_summary` | 쿼리를 `Sub5Condition`으로 받아 서비스 호출 |
 | 라우터 | `routers/sub5.py` | `get_insight` | 서비스 `get_insight` 호출 |
 | 라우터 | `routers/sub5.py` | `post_chat` | 서비스 `get_chat` 호출 |
