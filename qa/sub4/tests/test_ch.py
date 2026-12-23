@@ -145,7 +145,7 @@ INSIGHT_REPLIES = [
     ('{"summary": "' + 'a' * 5000 + '", "risks": [], "actions": []}', True, 'long_summary'),
     ('[' * 6000, False, 'deep_nesting'),
     ('{"summary": "\\ud800"}', True, 'broken_unicode'),
-    ('{"summary": "줄\n바꿈"}', False, 'raw_newline_in_string'),
+    ('{"summary": "줄\n바꿈"}', True, 'raw_newline_in_string'),   # 2026-12-23 공통 파서 strict=False 로 줄바꿈도 읽음(통합 트러블슈팅 7장 3번)
 ]
 
 

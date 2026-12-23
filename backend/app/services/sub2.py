@@ -10,7 +10,6 @@
   이용건수 30건 미만은 순위에서 뺌. sub1 자료가 2026-09까지라 결합 분석은 조회 끝 월을 그 달로 자른다.
 """
 
-import json
 import re
 import statistics
 from collections import defaultdict
@@ -21,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.common.errors import no_data, not_found
 from app.common.chat import build_chat_prompt, create_chat_answer
 from app.common.insight import create_insight_stored
+from app.common.prompt import salvage_truncated_insight  # noqa: F401  (공통으로 옮김, 이전 이름 유지)
 from app.core.database import read_then_release
 from app.models.sub1 import INDUSTRIES as CARD_INDUSTRIES
 from app.models.sub2 import JEJU_REGION_CODE
@@ -628,42 +628,11 @@ async def get_chat(session: Session, request) -> str:
 
 # ---------------------------------------------------------------- AI 서버가 끊은 답 다듬기
 # AI 서버는 응답 시간 약 10초 전후에서 답을 자르는 일이 있다(2026-12-17, sub2 트러블슈팅 S2-12). 서버 설정은 바꿀 수 없으므로
-# 끊긴 답에서 온전한 부분만 살린다. 규칙은 sub5 의 salvage_truncated_insight(S5-13)와 같고, 공통 파서는 고치지 않는다.
+# 끊긴 답에서 온전한 부분만 살린다. 인사이트 JSON 살리기(salvage_truncated_insight)는 2026-12-23 공통 parse_ai_result 로 올려
+# sub1~sub4 모두에 적용되고, 여기서는 이전 이름 그대로 불러 쓴다. 질문하기 답 다듬기(trim_truncated_answer)는 sub2 에만 있다.
 
-_JSON_STR = r'"((?:[^"\\]|\\.)*)"'   # JSON 문자열 하나(따옴표 짝이 맞는 것만)
 _SENTENCE_END = re.compile(r'[.!?。](?=\s|$)')   # 소수점(13.7)은 뒤에 숫자가 와서 걸리지 않는다
 TRUNCATED_NOTE = '(AI 서버 응답 시간 제한으로 답변 뒷부분이 잘렸습니다.)'
-
-
-def salvage_truncated_insight(result: dict) -> dict:
-    """끊긴 JSON(parsed=false)에서 온전한 summary 와 따옴표가 닫힌 risks·actions 항목만 살려 parsed=true 로 돌려준다.
-
-    summary 가 끊겼거나 JSON 이 아니면 그대로 돌려준다(화면은 원문 표시. parsed=false 는 DB 에 저장하지 않으므로 같은 조건을 다시 열면 새로 만든다).
-    """
-    if result.get('parsed'):
-        return result
-    raw = result.get('summary') or ''
-    start = raw.find('{')
-    match = re.search(r'"summary"\s*:\s*' + _JSON_STR, raw[start:]) if start >= 0 else None
-    if not match:
-        return result
-
-    def load(text: str) -> str:
-        try:
-            return json.loads(f'"{text}"')
-        except ValueError:
-            return text
-
-    def items(key: str, next_key: str | None) -> list[str]:
-        found = re.search(rf'"{key}"\s*:\s*\[', raw)
-        if not found:
-            return []
-        end = raw.find(f'"{next_key}"', found.end()) if next_key else -1
-        body = raw[found.end():end if end >= 0 else len(raw)]
-        return [load(item) for item in re.findall(_JSON_STR, body)]
-
-    return {'summary': load(match.group(1)).strip(), 'risks': items('risks', 'actions'),
-            'actions': items('actions', None), 'parsed': True}
 
 
 def trim_truncated_answer(answer: str) -> str:

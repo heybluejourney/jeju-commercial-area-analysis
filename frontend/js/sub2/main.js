@@ -1033,13 +1033,6 @@ const showInsightSkipped = () => {
   insightArea.innerHTML = '<p class="insight-card__status">데이터를 불러오지 못해 AI 인사이트를 만들지 않았습니다. 조건을 다시 고르면 다시 시도합니다.</p>';
 };
 
-// AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. renderInsight 가 이미 HTML 을 이스케이프한 뒤라 안전하고, 짝이 안 맞는 ** 는 지운다.
-const boldInsight = (container) => {
-  container.querySelectorAll('.insight-card__summary, .insight-card__list li').forEach((el) => {
-    el.innerHTML = el.innerHTML.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '');
-  });
-};
-
 let insightSeq = 0;
 const loadInsight = async () => {
   const seq = ++insightSeq;
@@ -1050,8 +1043,7 @@ const loadInsight = async () => {
   try {
     const data = await api.getInsight('/api/sub2/insight', conditionParams());
     if (seq !== insightSeq) return;   // 그사이 조건이 바뀌었으면 옛 조건의 결과는 버린다
-    renderInsight(insightArea, { state: 'done', data });
-    boldInsight(insightArea);
+    renderInsight(insightArea, { state: 'done', data });   // **굵게** 변환은 공통 renderInsight 가 함(2026-12-23)
     $('insight-basis').textContent = `기준: ${basis}`;
     $('insight-basis').hidden = false;
   } catch (error) {

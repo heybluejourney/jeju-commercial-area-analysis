@@ -10,13 +10,28 @@ export const debounce = (fn, wait = 300) => {
   };
 };
 
+// wait 동안 한 번만 부르고, 그 사이에 들어온 마지막 호출은 wait 가 끝날 때 한 번 더 부른다(마지막 이벤트를 버리지 않음, 2026-12-23).
 export const throttle = (fn, wait = 200) => {
   let last = 0;
+  let timer = null;
+  let pending = null;
   return (...args) => {
     const now = Date.now();
-    if (now - last >= wait) {
+    const remain = wait - (now - last);
+    if (remain <= 0) {
+      clearTimeout(timer);
+      timer = null;
       last = now;
       fn(...args);
+      return;
+    }
+    pending = args;
+    if (!timer) {
+      timer = setTimeout(() => {
+        last = Date.now();
+        timer = null;
+        fn(...pending);
+      }, remain);
     }
   };
 };
@@ -60,9 +75,15 @@ const escapeHtml = (text) => String(text)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
+// AI 가 **굵게** 로 감싼 곳을 <strong> 으로 바꾼다. escapeHtml 을 거친 뒤에 부르므로 안전하고, 짝이 안 맞는 ** 는 지운다.
+// 처음에는 sub2 화면에만 있던 처리를 2026-12-23 공통 renderInsight 로 올렸다(sub1~sub4 인사이트의 별표 노출 방지).
+const boldMarkdown = (escaped) => escaped
+  .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*\*/g, '');
+
 const renderList = (title, items, modifier) => {
   if (!items || items.length === 0) return '';
-  const lis = items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  const lis = items.map((item) => `<li>${boldMarkdown(escapeHtml(item))}</li>`).join('');
   return `
     <div class="insight-card__group insight-card__group--${modifier}">
       <h3 class="insight-card__subtitle">${title}</h3>
@@ -100,7 +121,7 @@ export const renderInsight = (container, { state, data, message } = {}) => {
   const generated = formatGeneratedAt(data.generatedAt);
   container.innerHTML = `
     ${notice}
-    <p class="insight-card__summary">${escapeHtml(data.summary)}</p>
+    <p class="insight-card__summary">${boldMarkdown(escapeHtml(data.summary))}</p>
     ${renderList('위험 요인', data.risks, 'risks')}
     ${renderList('실행 제안', data.actions, 'actions')}
     ${generated ? `<p class="insight-card__generated">${generated}</p>` : ''}`;
