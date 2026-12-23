@@ -4,9 +4,11 @@
 Swagger: http://localhost:8000/docs
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
@@ -87,7 +89,10 @@ async def http_error(request: Request, exc: StarletteHTTPException):
 @app.get('/api/health', response_model=HealthResult, tags=['공통'], summary='서버 상태 확인',
          description='백엔드, DB, AI 서버 연결 상태를 확인합니다. DB·AI 서버가 실패해도 200 으로 응답합니다.')
 async def health():
-    return HealthResult(status='ok', database=check_db(), ai_server=await ai_client.health())
+    # 화면은 3초까지만 기다리므로 DB(최대 1초)와 AI 서버(최대 2초)를 동시에 확인한다.
+    # check_db 는 동기 함수라 스레드에서 돌려, DB 를 기다리는 동안 다른 요청이 멈추지 않게 한다.
+    database, ai_server = await asyncio.gather(run_in_threadpool(check_db), ai_client.health())
+    return HealthResult(status='ok', database=database, ai_server=ai_server)
 
 
 # 프론트엔드(정적 파일)를 같은 서버에서 서빙한다. 화면과 API 가 같은 출처라 CORS 설정이 필요 없다.

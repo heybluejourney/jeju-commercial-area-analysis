@@ -101,11 +101,15 @@ def get_conn():
 
 
 def check_db():
-    """헬스 체크용: 'ok' / 'not_configured' / 'error' 중 하나를 돌려준다."""
+    """헬스 체크용: 'ok' / 'not_configured' / 'error' 중 하나를 돌려준다.
+
+    화면은 /api/health 를 3초까지만 기다리므로(화면 조회 3초 규칙) DB 커넥션은 1초까지만 기다린다.
+    AI 서버 확인(2초)과 동시에 돌리므로(main.py) DB 가 꺼져도 AI 상태를 3초 안에 돌려준다.
+    """
     if pool is None or engine is None:
         return 'not_configured'
     try:
-        with pool.connection(timeout=3) as conn:
+        with pool.connection(timeout=1) as conn:
             conn.execute('SELECT 1')
         with engine.connect() as conn:
             conn.execute(text('SELECT 1'))
