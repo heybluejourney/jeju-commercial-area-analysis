@@ -174,6 +174,6 @@
 - **P1 해결** (`backend/app/main.py`, 공통 파일): 화면 마운트(`FrontendFiles.__call__`)가 `/api/…` 요청을 받으면, 다른 방식으로는 맞는 라우트가 있는지 확인해 405와 `Allow` 헤더를 돌려준다. 없는 API 주소는 그대로 404이고 화면 파일은 그대로 200이다. sub1·sub5 모두 적용된다.
 - **P2 현상**: 질문하기 본문이나 조회 조건의 읍면동·업종 값에 짝이 맞지 않는 유니코드(`\ud800`)가 들어오면 404 대신 500이 난다.
 - **P2 원인**: 「없는 읍면동입니다: …」 안내에 입력값을 그대로 넣는데, 응답을 JSON으로 만들 때 `UnicodeEncodeError`가 났다.
-- **P2 해결** (`backend/app/services/sub1.py`): `_not_found`가 안내 문구를 `ai_client.clean_text`로 정리해(깨진 글자 → `?`) 404를 돌려준다. 화면에서 고르는 값으로는 생기지 않는다.
+- **P2 해결** (`backend/app/services/sub1.py`): `_not_found`가 안내 문구를 `ai_client.clean_text`로 정리해(깨진 글자 → `?`) 404를 돌려준다. 화면에서 고르는 값으로는 생기지 않는다. 2026-12-23부터는 깨진 글자를 조건 모델 `ConditionModel`이 받을 때 `?`로 바꾸고, `_not_found`는 공통 `common/errors.py`의 `not_found`를 불러 쓴다(응답 코드·문구 같음).
 - **확인**: sub1 QA 297개 모두 통과, 변이 테스트(앱 사본에 버그 24개를 넣어 보기) 24/24 잡음, `backend/tests` 384개 통과. 커밋 `30db8b0`(수정), `ea1e441`(명세·QA).
 - **재발 방지**: 안내 문구에 사용자 입력을 넣을 때는 깨진 글자를 먼저 정리한다. 정적 파일을 `/`에 마운트할 때는 API 주소의 405·404 구분을 테스트로 고정한다(`qa/sub1/tests/test_ab.py`의 `test_A3_get_on_post_only_api`, `test_B7_broken_unicode`).
