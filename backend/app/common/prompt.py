@@ -5,6 +5,9 @@
 2. 원본 행 대신 집계값(calc_summary 결과)만 넣는다.
 3. 출력 형식을 JSON 한 개로 강제한다.
 4. 응답이 JSON 이 아니면 원문을 summary 에 넣고 parsed=False 로 표시한다.
+   다만 AI 서버가 답을 중간에 끊어 JSON 이 닫히지 않았으면(약 10초 제한, S2-12·S5-13) 온전한 summary 와
+   따옴표가 닫힌 risks·actions 항목만 살려 parsed=True 로 돌려준다(salvage_truncated_insight, 2026-12-23 sub2 에서 공통으로 올림).
+5. JSON 문자열 안의 줄바꿈도 읽는다(json.loads strict=False, S4-05).
 """
 
 import json
@@ -55,7 +58,44 @@ def parse_ai_result(text: str) -> dict:
             'actions': [clean_text(item) for item in _to_str_list(data.get('actions'))],
             'parsed': True,
         }
-    return {'summary': clean_text((text or '').strip()), 'risks': [], 'actions': [], 'parsed': False}
+    return salvage_truncated_insight(
+        {'summary': clean_text((text or '').strip()), 'risks': [], 'actions': [], 'parsed': False})
+
+
+# ---------------------------------------------------------------- AI 서버가 끊은 답 살리기
+_JSON_STR = r'"((?:[^"\\]|\\.)*)"'   # JSON 문자열 하나(따옴표 짝이 맞는 것만)
+
+
+def salvage_truncated_insight(result: dict) -> dict:
+    """끊긴 JSON(parsed=false)에서 온전한 summary 와 따옴표가 닫힌 risks·actions 항목만 살려 parsed=true 로 돌려준다.
+
+    summary 가 끊겼거나 JSON 이 아니면 그대로 돌려준다(화면은 원문 표시. parsed=false 는 DB 에 저장하지 않으므로
+    같은 조건을 다시 열면 새로 만든다). 처음에는 sub2(S2-12)에만 있던 규칙을 2026-12-23 공통으로 올렸다.
+    """
+    if result.get('parsed'):
+        return result
+    raw = result.get('summary') or ''
+    start = raw.find('{')
+    match = re.search(r'"summary"\s*:\s*' + _JSON_STR, raw[start:]) if start >= 0 else None
+    if not match:
+        return result
+
+    def load(text: str) -> str:
+        try:
+            return json.loads(f'"{text}"', strict=False)
+        except ValueError:
+            return text
+
+    def items(key: str, next_key: str | None) -> list[str]:
+        found = re.search(rf'"{key}"\s*:\s*\[', raw)
+        if not found:
+            return []
+        end = raw.find(f'"{next_key}"', found.end()) if next_key else -1
+        body = raw[found.end():end if end >= 0 else len(raw)]
+        return [load(item) for item in re.findall(_JSON_STR, body)]
+
+    return {'summary': load(match.group(1)).strip(), 'risks': items('risks', 'actions'),
+            'actions': items('actions', None), 'parsed': True}
 
 
 def _to_json(value):
@@ -77,7 +117,7 @@ def _extract_json(text):
         candidates.append(text[start:end + 1])
     for candidate in candidates:
         try:
-            return json.loads(candidate)
+            return json.loads(candidate, strict=False)   # 문자열 속 줄바꿈 허용(S4-05)
         except (ValueError, RecursionError):   # 아주 깊게 겹친 구조는 RecursionError 로 실패한다
             continue
     return None

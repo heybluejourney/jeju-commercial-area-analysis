@@ -40,7 +40,7 @@ M = [
     ('공백만 있는 질문을 거절하지 않는다', SC, 'if not content.strip():', 'if False:'),
     ('프롬프트 상한 3,800→4,500자', SV, 'PROMPT_MAX_CHARS = 3800', 'PROMPT_MAX_CHARS = 4500'),
     ('출력 상한 3,800→9,000자', SV, 'OUTPUT_MAX_CHARS = 3800', 'OUTPUT_MAX_CHARS = 9000'),
-    ('끊긴 인사이트 JSON을 살리지 않는다', SV, "if result.get('parsed'):\n        return result", "if True:\n        return result"),
+    ('끊긴 인사이트 JSON을 살리지 않는다(2026-12-23 공통 prompt.py로 옮김)', 'backend/app/common/prompt.py', "if result.get('parsed'):\n        return result", "if True:\n        return result"),
     ('끊긴 질문 답에 안내를 붙이지 않는다', SV, "return f'{text[:ends[-1]].rstrip()} {TRUNCATED_NOTE}'", 'return text'),
     ('AI 프롬프트에 공항 표시를 하지 않는다', SV, "return f'{name}(공항)' if name in AIRPORT_DONGS else name", 'return name'),
     ('관광객 비중 동점을 이름순으로 두지 않는다', SV, 'by_dong.sort(key=lambda d: (d.tourist_share is None, -(d.tourist_share or 0), d.dong))', 'by_dong.sort(key=lambda d: (d.tourist_share is None, -(d.tourist_share or 0), 0))'),

@@ -9,7 +9,7 @@
 - CHECK 제약은 DB 에 있으므로 모델에서 다시 검사하지 않는다. 코드에서 쓰는 값만 아래 상수로 모은다.
 - sub1 테이블(BC카드, SKT 방문객)은 여기서 다시 매핑하지 않는다. 결합할 때는 app.models.sub1 을 import 한다.
 - 관계(relationship)는 lazy='raise' 다. 몰래 SQL 이 나가는 일(N+1)을 막고, 필요하면 repository 에서 join 으로 명시한다.
-- 분석 규칙(추자·우도 제외, 메뉴 → 업종 연결)은 테이블이 아니라 services/sub2.py 상수에 있다.
+- 분석 규칙(추자·우도 제외)은 테이블이 아니라 services/sub2.py 상수(EXCLUDED_DONGS)에 있다. 메뉴 → 업종 연결은 2026-12-15부터 쓰지 않는다.
 """
 
 from sqlalchemy import BigInteger, CHAR, ForeignKey, Integer, String
@@ -62,7 +62,7 @@ class Sub2DiningSpendMonthly(Base):
 class Sub2DiningPriceMonthly(Base):
     """외식물가 평균 가격: 월 × 시도 16개 × 메뉴 9개 (1,440행). 행정안전부 지방물가정보.
 
-    메뉴 → 음식점 세부업종 연결은 services/sub2.py 의 MENU_INDUSTRY 에 있다(팀 확정 전 제안안).
+    메뉴 → 음식점 세부업종 연결은 2026-12-15부터 쓰지 않는다(sub2.md L10).
     """
 
     __tablename__ = 'sub2_dining_price_monthly'

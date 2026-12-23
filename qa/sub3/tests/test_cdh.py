@@ -176,6 +176,8 @@ INSIGHT_REPLIES = [
     ('{"summary": null}', False, None, 'summary null'),
     ('```json\n{"summary": "코드블록", "risks": [], "actions": []}\n```', True, '코드블록', '```json 감쌈'),
     ('앞에 {중괄호} 설명\n```json\n{"summary": "코드블록 안", "risks": [], "actions": []}\n```', True, '코드블록 안', '```json + 바깥 중괄호'),
+    # 코드블록 바깥에도 "summary" 가 있으면 끊긴 JSON 살리기(공통, 2026-12-23)는 바깥 값을 고르므로 코드블록 해석이 꼭 필요하다
+    ('예시 {"summary": "바깥"} 무시\n```json\n{"summary": "코드블록 안", "risks": [], "actions": []}\n```', True, '코드블록 안', '```json + 바깥 summary'),
     ('결과입니다: {"summary": "앞 설명", "risks": [], "actions": []} 끝.', True, '앞 설명', '앞뒤 설명 글'),
     ('{"summary": "S", "risks": "하나", "actions": null}', True, 'S', 'risks 글자·actions null'),
     ('{"summary": "S", "risks": [1, 2], "actions": [true]}', True, 'S', '목록 안 숫자·true'),

@@ -40,9 +40,8 @@ DB에 적재한 뒤 조회 단계(repositories/services)에서 한다.
        (과거 값에는 이상치가 있다: 2011-09 제주 삼계탕 4,000원, 2020-01 제주 짜장면·칼국수가 다른 메뉴 값과 같음)
        원본은 2011-09부터 그대로 보관하므로 시작 시점을 바꿀 때 다시 받을 필요가 없다.
        메뉴도 코드와 이름을 가격 행에 함께 둔다(메뉴 이름은 행안부 원본 그대로, collect_dining_price.ITEMS).
-       메뉴 → 음식점 세부업종 연결(분석 4)은 테이블로 만들지 않고 backend/app/services/sub2.py 의
-       MENU_INDUSTRY 상수로 둔다(팀 확정 전 제안안, CLAUDE.md 확인 필요 목록 3번).
-       가공할 때 그 상수의 메뉴 코드가 원본과 같은지, 업종 코드가 음식점 세부 데이터에 있는지 확인한다.
+       메뉴 → 음식점 세부업종 연결표는 쓰지 않는다(2026-12-15 결정, sub2.md L10, CLAUDE.md 확인 필요 3번).
+       가공할 때 원본 메뉴 코드가 collect_dining_price.ITEMS(메뉴 9개)와 같은지만 확인한다.
 
 실행: 저장소 루트에서 python backend/collectors/sub2/preprocess.py
 """
@@ -53,9 +52,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # backend (app.services.sub2 를 읽기 위해)
 from collect_dining_price import ITEMS as DINING_PRICE_MENUS, read_raw_prices  # noqa: E402
-from app.services.sub2 import MENU_INDUSTRY  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 RAW_DIR = ROOT_DIR / 'data' / 'raw' / 'sub2'
@@ -181,8 +178,8 @@ def build_dining_spend(dining_rows):
     return set(industry_names), monthly
 
 
-def build_dining_price(raw_prices, industry_codes):
-    """행안부 외식물가를 월 × 시도 × 메뉴 가격으로 정리하고, 메뉴 → 업종 연결 상수(MENU_INDUSTRY)를 확인한다."""
+def build_dining_price(raw_prices):
+    """행안부 외식물가를 월 × 시도 × 메뉴 가격으로 정리하고, 메뉴가 수집 대상 9개(ITEMS)와 같은지 확인한다."""
     prices = sorted((r for r in raw_prices.values() if r['year_month'] >= DINING_PRICE_START),
                     key=lambda r: (r['year_month'], r['region_code'], r['menu_code']))
     region_names = {}
@@ -198,12 +195,9 @@ def build_dining_price(raw_prices, industry_codes):
         region_names[code] = new_name
 
     menus = {row['menu_code'] for row in prices}
-    if menus != set(MENU_INDUSTRY):
-        raise ValueError(f'MENU_INDUSTRY(services/sub2.py)와 외식물가 메뉴가 다릅니다. '
-                         f'상수에 없음: {menus - set(MENU_INDUSTRY)}, 원본에 없음: {set(MENU_INDUSTRY) - menus}')
-    for menu_code, (industry_code, _) in MENU_INDUSTRY.items():
-        if industry_code not in industry_codes:
-            raise ValueError(f'메뉴 {menu_code}의 업종코드 {industry_code}가 음식점 세부 데이터에 없습니다.')
+    if menus != set(DINING_PRICE_MENUS):
+        raise ValueError(f'수집 대상 메뉴(collect_dining_price.ITEMS)와 외식물가 메뉴가 다릅니다. '
+                         f'ITEMS에 없음: {menus - set(DINING_PRICE_MENUS)}, 원본에 없음: {set(DINING_PRICE_MENUS) - menus}')
 
     price_rows = [
         {'year_month': row['year_month'], 'region_code': row['region_code'],
@@ -212,7 +206,7 @@ def build_dining_price(raw_prices, industry_codes):
         for row in prices
     ]
     print(f'  확인: 외식물가 시도 {len(region_names)}개 (코드 하나에 이름 하나), '
-          f'메뉴 {len(menus)}개가 MENU_INDUSTRY와 일치')
+          f'메뉴 {len(menus)}개가 수집 대상(ITEMS)과 일치')
     return price_rows
 
 
@@ -243,8 +237,8 @@ def main():
     dong_map = build_dong_map(nav_rows)
     nav_arrival = build_nav_arrival(nav_rows, dong_map)
     check_nav_totals(nav_rows, nav_arrival)
-    industry_codes, dining_spend = build_dining_spend(dining_rows)
-    dining_price = build_dining_price(raw_prices, industry_codes)
+    _, dining_spend = build_dining_spend(dining_rows)
+    dining_price = build_dining_price(raw_prices)
     check_dining_totals(dining_rows, dining_spend)
 
     print('저장 중')

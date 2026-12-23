@@ -27,3 +27,24 @@ def test_parse_mock_response_falls_back():
 
 def test_parse_empty():
     assert parse_ai_result('')['parsed'] is False
+
+
+def test_parse_newline_inside_json_string():
+    # JSON 문자열 안의 줄바꿈도 읽는다(strict=False, 통합 트러블슈팅 7장 3번, S4-05)
+    result = parse_ai_result('{"summary": "첫 줄\n둘째 줄", "risks": ["위험"], "actions": []}')
+    assert result['parsed'] is True
+    assert result['summary'] == '첫 줄\n둘째 줄'
+
+
+def test_parse_truncated_json_keeps_complete_parts():
+    # AI 서버가 답을 끊어 JSON 이 닫히지 않으면 온전한 summary 와 닫힌 항목만 살린다(7장 2번, 공통으로 올림)
+    text = '{"summary": "요약 문장입니다.", "risks": ["위험 하나", "위험 둘"], "actions": ["실행 하나", "실행 끊'
+    result = parse_ai_result(text)
+    assert result == {'summary': '요약 문장입니다.', 'risks': ['위험 하나', '위험 둘'],
+                      'actions': ['실행 하나'], 'parsed': True}
+
+
+def test_parse_truncated_summary_stays_raw():
+    # summary 가 끊겼으면 살릴 것이 없으므로 원문 그대로 parsed=False
+    text = '{"summary": "요약이 중간에'
+    assert parse_ai_result(text) == {'summary': text, 'risks': [], 'actions': [], 'parsed': False}
