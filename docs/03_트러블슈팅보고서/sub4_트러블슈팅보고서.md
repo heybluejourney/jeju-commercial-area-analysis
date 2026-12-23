@@ -13,7 +13,7 @@
 | S4-06 | 질문하기가 502로 실패 | 해결(공통 `chat.py` 문구 삭제) |
 | S4-07 | 질문하기 주소에 GET을 보내면 405가 아니라 404 | 해결(공통 `main.py`) |
 | S4-08 | 질문하기 방문객 유형에 깨진 유니코드를 넣으면 500 | 해결(`routers/sub4.py`) |
-| S4-09 | 공휴일 조인 때문에 공휴일 자료 없는 달의 매출이 합계에서 빠짐 | 해결(`repositories/sub4.py`, `services/sub4.py`), 화면 표시 규칙은 팀 결정 대기 |
+| S4-09 | 공휴일 조인 때문에 공휴일 자료 없는 달의 매출이 합계에서 빠짐 | 해결(`repositories/sub4.py`, `services/sub4.py`), 빠진 달은 적재에서 막음(팀 결정 Q4, `load.py` `check_holiday_months()`) |
 
 ## S4-01 공용 DB 접속이 `connection timeout`으로 실패 (12/14 ~ 12/15)
 
@@ -127,7 +127,7 @@
   - `repositories/sub4.py`: **LEFT OUTER JOIN**(`.outerjoin`)으로 바꿔 카드 쪽 달은 모두 남기고, 공휴일 수 두 칸은 `coalesce(..., 0)`으로 0을 채움. 공휴일 행이 없는 달은 `holiday_missing=True`로 함께 돌려줌.
   - `services/sub4.py`: 공휴일 수를 `int(... or 0)`으로 한 번 더 막음. `holiday_missing`은 `row.get('holiday_missing', False)`로 읽어, 이 키가 없는 가짜 repository로 도는 테스트도 깨지지 않게 함.
   - 0으로 채운 달은 **공휴일 비교 KPI(`holidayGap`)에서 뺌.** 빼지 않으면 「평일 공휴일 0일인 달」로 섞여 비교 값이 틀어짐. 매출은 실제 값이라 그해 월평균(지수 기준)에는 그대로 넣음.
-  - 응답 형식(`schemas/sub4.py`)과 화면은 바꾸지 않음. 월별 추이에는 그 달이 공휴일 0으로 나옴. 이 달을 화면에서 어떻게 표시할지는 ⚠️ 팀 결정 대기.
+  - 응답 형식(`schemas/sub4.py`)과 화면은 바꾸지 않음. 공휴일이 빠진 달의 처리는 2026-12-22 팀 결정 Q4(`docs/SPEC_sub4.md` 규칙 18)로 정함: 적재 단계에서 막는다. `backend/collectors/sub4/load.py`의 `check_holiday_months()`가 카드 자료의 달 중 공휴일 행이 빠진 달이 있으면 오류를 내 적재 전체를 취소하므로, 그런 달은 DB에 들어가지 않고 화면에도 나타나지 않음. 위 LEFT OUTER JOIN과 0 채우기는 그래도 빠진 달이 생길 때 매출이 사라지지 않게 하는 안전장치로 남김.
 - **확인**(2026-12-22, 최신 main을 합친 뒤):
   - `python qa/run.py sub4 test`: `test_D7_trend_keeps_months_without_holiday_row` **통과**. 공휴일 표에서 2018-05를 지워도 2018년 월별 추이는 12개월이고 합계는 시간대 합계와 같음. 전체는 348개 중 343개 통과. 남은 실패 5개는 입력 검증 B4(`test_B4_year_non_ascii_digits` 3개, `test_B4_visitor_type_empty` 2개)로 이번 수정과 무관함.
   - `python -m pytest backend/tests/sub4`: 70개 모두 통과.
