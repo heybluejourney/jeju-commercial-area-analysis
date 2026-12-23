@@ -69,6 +69,7 @@ def main():
     for d in ('backend', 'qa_kit', 'frontend'):
         shutil.copytree(SRC / d, W / d, ignore=ignore)
     shutil.copytree(SRC / 'qa' / SUB, W / 'qa' / SUB, ignore=ignore)
+    shutil.copytree(SRC / 'qa' / 'common', W / 'qa' / 'common', ignore=ignore)   # 공통 입력 검증 테스트(test_common.py 가 불러옴)
     cwd = W / 'qa' / SUB
     base = fails(sh(cwd, 120))
     print('원래 앱에서 실패하는 테스트', len(base))
