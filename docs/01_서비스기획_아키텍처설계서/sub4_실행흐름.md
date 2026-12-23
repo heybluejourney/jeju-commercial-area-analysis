@@ -53,7 +53,7 @@
 `main.js` 실행 순서:
 
 1. `initChat()` (`common/chat.js`) — 질문하기 영역을 그림
-2. 이벤트 연결 — 기간·방문객 유형 선택 상자, 「조회」, 「다시 시도」, 인사이트 「다시 만들기」
+2. 이벤트 연결 — 기간·방문객 유형 선택 상자, 「조회」, 「다시 시도」(인사이트 「다시 만들기」는 2026-12-23에 없앰)
 3. `initLayout('sub4')` (`common/layout.js`) — 헤더·푸터, 주제 탭, 서버 상태 배지(`GET /api/health`)
 4. `init()` → `fetchData('', '전체')` → `GET /api/sub4/summary` (조건 없음 = 전체 기간·전체 방문객)
 5. 응답의 `trend`를 `allTrend`에 보관 → `renderBasis()`(데이터 기준월), `fillYearSelect()`(기간 목록), `fillVisitorSelect()`(방문객 유형 목록)

@@ -125,23 +125,23 @@ repositories/sub3.py (select(...))
 차트와 **별도 요청**이다. AI 가 느리거나 실패(502)해도 차트는 이미 표시된 상태를 유지하기 위함.
 버튼을 누르지 않아도 **자동으로** 부른다(2026-12-22 변경). 처음 열 때와 조건이 바뀔 때, 차트 조회가 성공하고 1초(`AUTO_INSIGHT_DELAY_MS`) 동안 조건이 더 바뀌지 않으면 부른다.
 조건을 연달아 바꾸면 이전 예약을 취소해 마지막 조건으로 한 번만 부르고, 같은 조건으로 「조회」만 다시 누르거나 차트 조회가 실패하면 부르지 않는다(팀 AI 호출 한도 1분 10회 보호).
-버튼(「AI 인사이트 만들기」/「다시 만들기」)과 오류 시 「다시 시도」는 같은 조건으로 바로 다시 만든다.
+오류 시 「다시 시도」는 같은 조건으로 바로 다시 부른다(실패는 저장하지 않으므로 AI로 새로 만듦). 「AI 인사이트 만들기」/「다시 만들기」 버튼은 2026-12-23에 없앴다(`00_공통설계서.md` 3.6 결정 D3).
 
 ```
-[render() 의 차트 조회 성공 → scheduleAutoInsight() → 1초 뒤]  또는  [버튼 클릭]
- → main.js: loadInsight()   예약 취소, 버튼 잠금, "생성하고 있습니다" 표시
+[render() 의 차트 조회 성공 → scheduleAutoInsight() → 1초 뒤]  또는  [오류 시 「다시 시도」]
+ → main.js: loadInsight()   예약 취소, 겹쳐 부르지 않게 막음, "생성하고 있습니다" 표시
  → api.getInsight('/api/sub3/insight', 조건)        (타임아웃 40초)
  ═══════════════ HTTP GET ═══════════════
  → routers/sub3.py: get_insight()  (async)
  → services/sub3.py: get_insight()
       ├ calc_summary()                    ← 시나리오 ②와 동일(DB 조회 포함)
       ├ _ai_summary() / _conditions()     집계값을 AI 입력용 dict 로 축약
-      └ common/insight.py: create_insight()
+      └ common/insight.py: create_insight_stored()   common_insight 에 같은 prompt_hash 가 있으면 바로 반환(AI 미호출), 없으면 아래로 만들고 저장(parsed true 만, 2026-12-23)
            ├ common/prompt.py: build_prompt()        프롬프트 조립
            ├ common/ai_client.py: generate()         POST {AI_SERVER_URL}/ai/generate  (X-Team-Token 헤더)
            └ common/prompt.py: parse_ai_result()     JSON 파싱 → summary / risks / actions
  ═══════════════ HTTP 응답 ═══════════════
- → utils.js: renderInsight(insightArea, {state:'done', data}) → "기준: 구분 · 지역 · 업종" 표시, 버튼은 「다시 만들기」
+ → utils.js: renderInsight(insightArea, {state:'done', data}) → "기준: 구분 · 지역 · 업종" 표시, 아래에 「… 생성」 시각
    (그사이 조건이 바뀌었으면 insightSeq 가 달라 응답을 버린다)
 ```
 
