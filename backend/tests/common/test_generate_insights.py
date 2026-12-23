@@ -51,3 +51,11 @@ def test_other_failures_do_not_stop(job, monkeypatch):
     monkeypatch.setattr(job, '_run_one', run_one)
     stats = asyncio.run(job.run(['sub2'], force=False))
     assert stats == {'made': 0, 'kept': 0, 'failed': 3, 'stopped': False}
+
+
+def test_unparsed_result_counts_as_failed(job, monkeypatch):
+    async def run_one(topic, args):
+        return {'summary': '원문', 'risks': [], 'actions': [], 'parsed': False}
+    monkeypatch.setattr(job, '_run_one', run_one)
+    stats = asyncio.run(job.run(['sub2'], force=False))
+    assert stats == {'made': 0, 'kept': 0, 'failed': 3, 'stopped': False}

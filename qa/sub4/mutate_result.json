@@ -99,7 +99,7 @@
   "rule": 3,
   "about": "응답 칸을 camelCase 로 바꾸지 않는다 (규칙 3)",
   "caught": true,
-  "note": "새 실패 76",
+  "note": "새 실패 61",
   "new": [
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[insight-params2]",
    "tests/test_ab.py::test_A1_response_keys_are_camel_case[summary-params0]",
@@ -131,21 +131,6 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-_]",
    "tests/test_ch.py::test_H4_ai_not_called_when_input_is_bad[bad_visitor]",
-   "tests/test_common.py::test_B7_common_broken_unicode",
-   "tests/test_common.py::test_B7_common_condition_weird_text[30\\uc790\\ub9ac \\uc22b\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[5000\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[SQL]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uacbd\\ub85c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ub110 \\ubb38\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ub530\\uc634\\ud45c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ubc29\\ud5a5 \\uc81c\\uc5b4]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc11c\\uc2dd \\ubb38\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc5ed\\uc2ac\\ub798\\uc2dc]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ub984 \\ub530\\uc634\\ud45c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ubaa8\\uc9c0]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc911\\uad04\\ud638]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ud0dc\\uadf8]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ud37c\\uc13c\\ud2b8]",
    "tests/test_def.py::test_D4_fixed_display_order",
    "tests/test_def.py::test_D4_second_time_tie",
    "tests/test_def.py::test_D4_top_age_tie",
@@ -312,7 +297,7 @@
   "rule": 7,
   "about": "없는 방문객 유형을 404로 거절하지 않는다 (규칙 7)",
   "caught": true,
-  "note": "새 실패 37",
+  "note": "새 실패 22",
   "new": [
    "tests/test_ab.py::test_A3_error_shapes",
    "tests/test_ab.py::test_B2_visitor_type_inner_spaces_are_not_matched[chat]",
@@ -335,22 +320,7 @@
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uac00\\x00\\ub098]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-\\uc804 \\uccb4]",
    "tests/test_ab.py::test_B7_visitor_type_weird_text[summary-_]",
-   "tests/test_ch.py::test_H4_ai_not_called_when_input_is_bad[bad_visitor]",
-   "tests/test_common.py::test_B7_common_broken_unicode",
-   "tests/test_common.py::test_B7_common_condition_weird_text[30\\uc790\\ub9ac \\uc22b\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[5000\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[SQL]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uacbd\\ub85c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ub110 \\ubb38\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ub530\\uc634\\ud45c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ubc29\\ud5a5 \\uc81c\\uc5b4]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc11c\\uc2dd \\ubb38\\uc790]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc5ed\\uc2ac\\ub798\\uc2dc]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ub984 \\ub530\\uc634\\ud45c]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc774\\ubaa8\\uc9c0]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\uc911\\uad04\\ud638]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ud0dc\\uadf8]",
-   "tests/test_common.py::test_B7_common_condition_weird_text[\\ud37c\\uc13c\\ud2b8]"
+   "tests/test_ch.py::test_H4_ai_not_called_when_input_is_bad[bad_visitor]"
   ]
  },
  {
@@ -367,22 +337,19 @@
   "rule": 9,
   "about": "메시지 최대 21개 → 50개 (규칙 9)",
   "caught": true,
-  "note": "새 실패 2",
+  "note": "새 실패 1",
   "new": [
-   "tests/test_ab.py::test_B6_chat_message_count[22-422]",
-   "tests/test_common.py::test_B6_common_chat_message_count[22-422]"
+   "tests/test_ab.py::test_B6_chat_message_count[22-422]"
   ]
  },
  {
   "rule": 9,
   "about": "메시지 하나 최대 500자 → 5,000자 (규칙 9)",
   "caught": true,
-  "note": "새 실패 5",
+  "note": "새 실패 3",
   "new": [
    "tests/test_ab.py::test_B1_chat_content_length[501-422]",
    "tests/test_ab.py::test_B1_history_content_length[501-422]",
-   "tests/test_common.py::test_B1_common_chat_content_length[\\uc774\\uc804\\ub300\\ud654501\\uc790]",
-   "tests/test_common.py::test_B1_common_chat_content_length[\\uc9c8\\ubb38501\\uc790]",
    "tests/test_k.py::test_K4_question_length[501-422]"
   ]
  },
@@ -390,10 +357,9 @@
   "rule": 10,
   "about": "마지막이 사용자 질문인지 검사하지 않는다 (규칙 10)",
   "caught": true,
-  "note": "새 실패 3",
+  "note": "새 실패 2",
   "new": [
    "tests/test_ab.py::test_B5_chat_last_must_be_user[assistant]",
-   "tests/test_common.py::test_B5_common_chat_role[\\ub9c8\\uc9c0\\ub9c9\\uc774 assistant]",
    "tests/test_def.py::test_F6_body_validation_before_condition"
   ]
  },
@@ -401,10 +367,9 @@
   "rule": 10,
   "about": "빈 messages 를 받는다 (규칙 10)",
   "caught": true,
-  "note": "새 실패 4",
+  "note": "새 실패 3",
   "new": [
    "tests/test_ab.py::test_B6_chat_message_count[0-422]",
-   "tests/test_common.py::test_B6_common_chat_message_count[0-422]",
    "tests/test_def.py::test_F6_body_validation_before_condition",
    "tests/test_def.py::test_I2_rejected_requests_change_nothing"
   ]
@@ -510,12 +475,9 @@
  {
   "rule": 14,
   "about": "굵게 글자를 HTML 로 넣는다 (규칙 14)",
-  "caught": true,
-  "note": "새 실패 2",
-  "new": [
-   "tests/test_k.py::test_B7_answer_bold_markup_is_safe[bold]",
-   "tests/test_k.py::test_B7_answer_bold_markup_is_safe[html_in_bold]"
-  ]
+  "caught": false,
+  "note": "새 실패 0",
+  "new": []
  },
  {
   "rule": 14,
